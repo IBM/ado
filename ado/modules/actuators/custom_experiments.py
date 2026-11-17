@@ -380,6 +380,8 @@ def custom_experiment(
     """Decorator for custom experiment functions.
 
     Args:
+        required_properties: List of ConstitutiveProperty or ObservedProperty instances
+            that are required input values.
         output_property_identifiers: List of strings identifying the output property names.
         required_properties: List of ConstitutiveProperty and ObservedProperty instances
             that are required input values. The value of a ConstitutiveProperty is passed
@@ -465,20 +467,15 @@ def custom_experiment(
                 _required_properties=required_properties,
                 _optional_properties=_optional_properties,
             )
-        except ValueError as error:
-            raise ValueError(
-                f"Unable to generate custom experiment for {func.__name__} via decorator.\n\t{error}"
-            ) from error
 
-        # Create an ExperimentModuleConf instance describing where the function is
-        metadata["module"] = ExperimentModuleConf(
-            moduleType=ModuleTypeEnum.EXPERIMENT,
-            moduleName=func.__module__,
-            moduleFunction=func.__name__,
-        )
+            # Create an ExperimentModuleConf instance describing where the function is
+            metadata["module"] = ExperimentModuleConf(
+                moduleType=ModuleTypeEnum.EXPERIMENT,
+                moduleName=func.__module__,
+                moduleFunction=func.__name__,
+            )
 
-        # Create and store the Experiment instance
-        try:
+            # Create and store the Experiment instance
             experiment = Experiment(
                 actuatorIdentifier="custom_experiments",
                 identifier=func.__name__,
@@ -502,7 +499,7 @@ def custom_experiment(
                 version=version,
                 constraints=tuple(constraints or []),
             )
-        except pydantic.ValidationError as error:
+        except ValueError as error:
             raise ValueError(
                 f"Unable to generate custom experiment for {func.__name__} via decorator.\n\t{error}"
             ) from error

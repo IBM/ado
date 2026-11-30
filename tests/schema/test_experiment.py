@@ -5,6 +5,12 @@ from typing import Any
 
 import pydantic
 import pytest
+import yaml
+
+try:
+    from yaml import CSafeLoader as SafeLoader
+except ImportError:  # pragma: nocover
+    from yaml import SafeLoader  # type: ignore[assignment]
 
 from ado.modules.actuators.catalog import ExperimentCatalog
 from ado.modules.actuators.registry import (
@@ -35,6 +41,7 @@ from ado.schema.reference import (
     check_parameterization_validity,
 )
 from ado.schema.result import ValidMeasurementResult
+from ado.utilities.output import pydantic_model_as_yaml
 from ado.utilities.support import get_experiment_input_values
 
 # test experiment from concrete property identifiers
@@ -449,11 +456,53 @@ def test_experiment_rich_print_includes_fully_qualified_identifier() -> None:
 def test_experiment_constraints_lifecycle(
     constrained_parameterizable_experiment: Experiment,
 ) -> None:
+    """Test constraints survive model dump and YAML load."""
     from_dump = Experiment.model_validate(
         constrained_parameterizable_experiment.model_dump()
     )
+    assert from_dump.model_dump() == constrained_parameterizable_experiment.model_dump()
 
-    assert from_dump.constraints == constrained_parameterizable_experiment.constraints
+    from_yaml = Experiment.model_validate(
+        yaml.load(
+            pydantic_model_as_yaml(constrained_parameterizable_experiment),
+            Loader=SafeLoader,
+        )
+    )
+    assert from_yaml.model_dump() == constrained_parameterizable_experiment.model_dump()
+
+
+def test_parameterized_reference_keeps_experiment_constraints(
+    constrained_parameterizable_experiment: Experiment,
+    customParameterization: list[ConstitutivePropertyValue],
+) -> None:
+    """Test resolving a parameterized reference keeps and renders constraints."""
+    from io import StringIO
+
+    from rich.console import Console
+
+    catalog = ExperimentCatalog(
+        experiments={
+            constrained_parameterizable_experiment.identifier: (
+                constrained_parameterizable_experiment
+            )
+        }
+    )
+    reference = ExperimentReference(
+        actuatorIdentifier=constrained_parameterizable_experiment.actuatorIdentifier,
+        experimentIdentifier=constrained_parameterizable_experiment.identifier,
+        parameterization=customParameterization,
+    )
+
+    resolved = catalog.experimentForReference(reference, resolve=True)
+
+    assert isinstance(resolved, ParameterizedExperiment)
+    assert resolved.constraints == constrained_parameterizable_experiment.constraints
+
+    output = StringIO()
+    Console(file=output, width=120).print(resolved)
+    rendered = output.getvalue()
+    assert "Constraints:" in rendered
+    assert "x_needs_non_negative_opt2" in rendered
 
 
 def test_experiment_rejects_constraint_on_property_it_does_not_take(

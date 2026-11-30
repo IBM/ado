@@ -9,14 +9,13 @@ of two operands, or a combination of predicates using allOf, anyOf, or not.
 """
 
 import enum
-import typing
 from collections.abc import Iterable
-from typing import Annotated, NoReturn, Self
+from typing import TYPE_CHECKING, Annotated, NoReturn, Self
 
 import pydantic
 from pydantic import ConfigDict
 
-if typing.TYPE_CHECKING:  # pragma: nocover
+if TYPE_CHECKING:  # pragma: nocover
     from rich.console import RenderableType
 
 ScalarLiteral = (

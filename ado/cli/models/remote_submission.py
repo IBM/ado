@@ -26,6 +26,7 @@ class RemoteSubmissionFlagSpec(BaseModel):
     flags that the submission preparation logic needs to recognize and handle.
 
     Attributes:
+        model_config: Pydantic model configuration; instances are frozen.
         names: All forms of the flag (e.g., {"-f", "--file"}).
         hasValue: Whether the flag expects a value.
         valueType: Type of value: "string", "file_path", or "key_value".
@@ -77,6 +78,7 @@ class RemoteSubmissionFlagMatch(BaseModel):
     not just any arbitrary command-line flag.
 
     Attributes:
+        model_config: Pydantic model configuration; instances are frozen.
         position: Index in original argv where the flag appears.
         name: The actual flag string used (e.g., "-f" or "--file").
         value: The value associated with the flag, if any.

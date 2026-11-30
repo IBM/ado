@@ -41,6 +41,7 @@ class PackageProvenance(pydantic.BaseModel):
     replication or debugging.
 
     Attributes:
+        model_config: Pydantic model configuration; instances are frozen.
         distributionName: The PyPI distribution name (e.g. ``"ado-ray-tune"``).
         distributionVersion: The installed version of the distribution (e.g. ``"1.7.1"``).
     """

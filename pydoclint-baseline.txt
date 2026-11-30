@@ -99,12 +99,6 @@ ado/cli/core/config.py
     DOC111: Method `AdoConfiguration.local_db_path_for_context`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
     DOC001: Function/method `project_context_model_for_context`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
-ado/cli/models/remote_submission.py
-    DOC601: Class `RemoteSubmissionFlagSpec`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
-    DOC603: Class `RemoteSubmissionFlagSpec`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [model_config: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
-    DOC601: Class `RemoteSubmissionFlagMatch`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
-    DOC603: Class `RemoteSubmissionFlagMatch`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [model_config: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
---------------------
 ado/cli/resources/actuator_configuration/delete.py
     DOC503: Function `delete_actuator_configuration` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DeleteFromDatabaseError', 'ResourceDoesNotExistError', 'ResourceHasChildrenError']. Raised exceptions in the body: ['Exception', 'ResourceDoesNotExistError', 'ResourceHasChildrenError'].
 --------------------
@@ -216,10 +210,6 @@ ado/core/discoveryspace/stats.py
     DOC503: Function `lightweight_space_statistics` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['KeyError', 'TypeError'].
     DOC501: Function `space_statistics_for_spaces` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Function `space_statistics_for_spaces` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
---------------------
-ado/core/metadata.py
-    DOC601: Class `PackageProvenance`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
-    DOC603: Class `PackageProvenance`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [model_config: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
 --------------------
 ado/core/operation/config.py
     DOC503: Function `get_actuator_configurations` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ResourceDoesNotExistError', 'ValueError']. Raised exceptions in the body: ['ValueError'].

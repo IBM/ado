@@ -449,11 +449,7 @@ ado/utilities/ray_env/ordered_pip.py
 --------------------
 ado/utilities/rich.py
     DOC301: Class `ConsoleWidthRenderable`: __init__() should not have a docstring; please combine it with the docstring of the class
-    DOC201: Method `ConsoleWidthRenderable.__rich_console__` does not have a return section in docstring
-    DOC403: Method `ConsoleWidthRenderable.__rich_console__` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
     DOC301: Class `RstrippedRenderable`: __init__() should not have a docstring; please combine it with the docstring of the class
-    DOC201: Method `RstrippedRenderable.__rich_console__` does not have a return section in docstring
-    DOC403: Method `RstrippedRenderable.__rich_console__` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
 --------------------
 examples/trim/custom_experiments/trim_custom_experiments/experiments.py
     DOC111: Function `calculate_pressure_gas`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
@@ -554,12 +550,8 @@ plugins/operators/trim/src/trim/operator.py
     DOC503: Function `trim` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError', 'ValueError'].
 --------------------
 plugins/operators/trim/src/trim/samplers/no_priors_sampler.py
-    DOC201: Method `NoPriorsSampleSelector.remoteEntityIterator` does not have a return section in docstring
-    DOC403: Method `NoPriorsSampleSelector.remoteEntityIterator` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
     DOC501: Method `NoPriorsSampleSelector.remoteEntityIterator` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Method `NoPriorsSampleSelector.remoteEntityIterator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
-    DOC201: Method `NoPriorsSampleSelector.entityIterator` does not have a return section in docstring
-    DOC403: Method `NoPriorsSampleSelector.entityIterator` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
     DOC501: Method `NoPriorsSampleSelector.entityIterator` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Method `NoPriorsSampleSelector.entityIterator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
@@ -588,8 +580,6 @@ tests/fixtures/core/space.py
 tests/fixtures/modules/actuators.py
     DOC301: Class `TestActuator`: __init__() should not have a docstring; please combine it with the docstring of the class
     DOC201: Method `TestActuator.submit` does not have a return section in docstring
-    DOC201: Function `test_actuator_catalog` does not have a return section in docstring
-    DOC403: Function `test_actuator_catalog` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
 --------------------
 tests/fixtures/shared_mysql_instance.py
     DOC501: Function `get_or_start_shared_instance` has raise statements, but the docstring does not have a "Raises" section

@@ -1,10 +1,11 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 import typing
+from collections.abc import Iterator
 
 import rich.box
 import rich.style
-from rich.console import Console, ConsoleOptions, RenderResult
+from rich.console import Console, ConsoleOptions
 from rich.pretty import Pretty
 from rich.segment import Segment
 from rich.table import Table
@@ -36,7 +37,7 @@ class ConsoleWidthRenderable:
 
     def __rich_console__(
         self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    ) -> Iterator[Segment]:
         """Yield segments rendered with wrapping enabled at the console width.
 
         Args:
@@ -72,7 +73,7 @@ class RstrippedRenderable:
 
     def __rich_console__(
         self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    ) -> Iterator[Segment]:
         """Yield segments with trailing whitespace stripped from each line.
 
         Args:

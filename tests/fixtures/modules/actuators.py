@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 
+from collections.abc import Iterator
+
 import pytest
 
 import ado.core.samplestore.csv
@@ -67,7 +69,7 @@ class TestActuator(ActuatorBase):
 
 
 @pytest.fixture
-def test_actuator_catalog() -> ExperimentCatalog:
+def test_actuator_catalog() -> Iterator[ExperimentCatalog]:
     """Register TestActuator into the global registry and yield a fresh catalog.
 
     Registers the test actuator under identifier "test" (idempotent if already

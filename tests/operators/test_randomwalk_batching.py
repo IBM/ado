@@ -107,6 +107,23 @@ def test_independent_experiments_free_the_slot_once_submitted() -> None:
     assert tracker.has_room(batch_size=1, measurement_space=space)
 
 
+def test_requeued_experiment_keeps_the_slot_until_it_is_submitted_again() -> None:
+    """A submitted experiment queued again for retry occupies the slot until resubmitted."""
+
+    experiment = _experiment("a")
+    space = _space(experiment)
+    tracker = EntitySubmissionTracker()
+
+    tracker.note_submitted(0, experiment.reference)
+    assert tracker.has_room(batch_size=1, measurement_space=space)
+
+    tracker.note_queued(0, experiment.reference)
+    assert not tracker.has_room(batch_size=1, measurement_space=space)
+
+    tracker.note_submitted(0, experiment.reference)
+    assert tracker.has_room(batch_size=1, measurement_space=space)
+
+
 def test_single_dependent_holds_the_slot_until_it_is_submitted() -> None:
     """A dependent of the only submitted experiment keeps the slot until it is submitted."""
 

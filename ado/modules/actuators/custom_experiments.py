@@ -374,12 +374,12 @@ def custom_experiment(
     """Decorator for custom experiment functions.
 
     Args:
+        output_property_identifiers: List of strings identifying the output property names.
         required_properties: List of ConstitutiveProperty and ObservedProperty instances
             that are required input values. The value of a ConstitutiveProperty is passed
             to the function parameter named by its identifier. The value of an
             ObservedProperty is passed to the function parameter named by its target
             property identifier.
-        output_property_identifiers: List of strings identifying the output property names.
         optional_properties: List of ConstitutiveProperty instances that are optional input values.
         parameterization: Dictionary mapping optional property identifiers to their default values.
         metadata: Metadata for the experiment.

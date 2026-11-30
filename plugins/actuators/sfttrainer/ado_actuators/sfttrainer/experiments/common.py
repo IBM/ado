@@ -323,10 +323,10 @@ def generate_parameterisable_finetune_experiment(
             names of the required properties
         default_params:
             Key value pairs with default values of optional properties for experiment measurements
-        fms_hf_tuning_versions:
-            A list of supported versions of the fms-hf-tuning framework
         hardcoded_parameters:
             These are hardcoded parameters in the experiment which a user cannot change in any way
+        fms_hf_tuning_versions:
+            A list of supported versions of the fms-hf-tuning framework
         properties:
             the names of the properties that this experiment measures. When not provided they default to
             the output of get_default_measured_properties()

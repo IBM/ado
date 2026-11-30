@@ -48,9 +48,6 @@ class EntitySpaceRepresentation:
 
         Returns:
             The entity space.
-
-        Raises:
-            ValueError: If the constraints are invalid for the dimensions.
         """
 
         return cls(constitutiveProperties=conf, constraints=constraints)

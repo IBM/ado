@@ -390,9 +390,6 @@ class SampleStore(abc.ABC):
         Returns:
             A SampleStore instance.
 
-        Raises:
-            ResourceDoesNotExistError: If no SampleStore with the given identifier exists.
-
         Example:
             >>> store = SampleStore.from_identifier("abc123", metastore)
         """
@@ -419,9 +416,6 @@ class SampleStore(abc.ABC):
 
         Returns:
             A SampleStore instance associated with the space.
-
-        Raises:
-            ResourceDoesNotExistError: If the space or its SampleStore doesn't exist.
 
         Example:
             >>> store = SampleStore.from_space_identifier("space-123", metastore)
@@ -452,9 +446,6 @@ class SampleStore(abc.ABC):
 
         Returns:
             A SampleStore instance associated with the operation's space.
-
-        Raises:
-            ResourceDoesNotExistError: If the operation, space, or SampleStore doesn't exist.
 
         Example:
             >>> store = SampleStore.from_operation_identifier("op-456", metastore)
@@ -607,9 +598,6 @@ class ActiveSampleStore(SampleStore, ABC):
         Returns:
             A list of OperationMeasurementStatistics instances, one per
             operation found in the store.
-
-        Raises:
-            ValueError: If ``operation_ids`` is an empty set.
         """
 
     @abc.abstractmethod

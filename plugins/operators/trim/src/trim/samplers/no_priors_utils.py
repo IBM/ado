@@ -59,9 +59,6 @@ def _select_least_dense_index(
 
     Returns:
         The selected index.
-
-    Raises:
-        ValueError: If ``occupancy`` has no unsampled index.
     """
     last_position = len(occupancy) - 1
     cumulative_occupancy = np.concatenate(([0], np.cumsum(occupancy)))
@@ -502,9 +499,6 @@ def order_df_for_sampling_with_no_priors(
 
     Returns:
         DataFrame with n sampled rows
-
-    Raises:
-        ValueError: If n <= 0 after adjustment or no samples available
     """
     len_original = len(df)
     df_unique = df.drop_duplicates(subset=constitutive_properties).reset_index(
@@ -606,9 +600,6 @@ def get_df_all_entities_no_measurements(
 
     Returns:
         DataFrame with columns: ['identifier', <constitutive properties>]
-
-    Raises:
-        ValueError: If the entity space has a non-discrete dimension.
     """
     space = get_space(space_or_space_id=discoverySpace)
     entity_space = space.entitySpace

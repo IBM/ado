@@ -166,9 +166,6 @@ def validate_operator_registration(
         required_resource_inputs: Resource inputs deduced from *operator_function*.
         operation_type: Collection the operator is registered into.
         configuration_model: The operator's parameter model class.
-
-    Raises:
-        ValueError: If any validation check fails.
     """
     from ado.modules.operators.inputs import (
         validate_resource_inputs_for_operation_type,

@@ -51,9 +51,6 @@ def simulate_json_contains_on_sqlite(
 
     Returns:
         str: The SQLite query that checks whether the provided document exists.
-
-    Raises:
-        ValueError: If table_name, json_column, or id_column contain invalid characters.
     """
     # Quote SQL identifiers to prevent SQL injection
     quoted_table_name = _quote_sql_identifier(table_name)
@@ -125,9 +122,6 @@ def check_field_in_sqlite_json_document(
     Returns:
         list[str]: A list of SQL SELECT statements that can be combined via INTERSECT
         to filter rows whose JSON documents contain the specified structure or values.
-
-    Raises:
-        ValueError: If id_column contains invalid characters.
     """
     # Note: id_column is expected to already be quoted by the caller
     # (simulate_json_contains_on_sqlite) to prevent SQL injection

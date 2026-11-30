@@ -188,9 +188,6 @@ def references_for_operator_inputs(
     Returns:
         Mapping of parameter name to the corresponding resource reference or
         list of references.
-
-    Raises:
-        ValueError: If an input has an unsupported type.
     """
     dumped: dict[str, OperationInputResourceReference] = {}
     for name, value in inputs.items():
@@ -457,10 +454,6 @@ def verify_inputs_exist_in_metastore(
         inputs: Mapping of parameter name to a rich operator input or a list
             of rich operator inputs.
         metastore: The store that must contain all inputs.
-
-    Raises:
-        ResourcesDoNotExistError: If an input does not belong to *metastore*.
-        ValueError: If an input has an unsupported type.
     """
     identifiers = {
         _reference_for_operator_input(resource).identifier
@@ -486,10 +479,6 @@ def metastore_for_operation_inputs(
 
     Returns:
         The metastore, and operation info with ``projectContext`` set.
-
-    Raises:
-        ValueError: If the project context cannot be resolved, or an input has
-            an unsupported type or is not in the metastore.
     """
     from ado.core.operation.config import FunctionOperationInfo
     from ado.metastore.sqlstore import SQLResourceStore
@@ -524,12 +513,6 @@ def resource_references_to_operation_inputs(
 
     Returns:
         Mapping of name to a rich input object or a list of rich input objects.
-
-    Raises:
-        ValueError: If a reference has no ``kind`` set, or if an unsupported
-            resource kind is requested.
-        ResourceDoesNotExistError: If an identifier does not exist in the
-            project's metastore.
     """
     return {
         name: (

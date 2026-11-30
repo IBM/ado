@@ -236,13 +236,6 @@ def validate_actuator_configuration_ids_against_space_ids(
 
     Returns:
         List of ActuatorConfiguration instances that were validated
-
-    Raises:
-        ValueError: If any actuator configuration is not compatible with any of the
-            discovery spaces, or if more than one ActuatorConfiguration references
-            the same actuator
-        ResourceDoesNotExistError: If any of the identifiers is not found in the project.
-
     """
     import ado.metastore.sqlstore
 
@@ -609,9 +602,6 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
 
         Returns:
             Self: The validated instance with downcast parameters.
-
-        Raises:
-            ValidationError: If parameter validation fails.
         """
         if ignore_plugin_validation(info):
             return self

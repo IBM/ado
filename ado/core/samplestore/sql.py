@@ -698,9 +698,6 @@ class SQLSampleStore(ActiveSampleStore):
         Returns:
             Tuple of (number of new entities fetched, number of new measurement results processed)
 
-        Raises:
-            SystemError: If database queries fail
-
         Example:
             >>> store = SQLSampleStore(...)
             >>> new_entities, new_results = store.refresh()

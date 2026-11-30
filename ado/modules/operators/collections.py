@@ -380,10 +380,6 @@ def explore_operation(
 
     Returns:
         *cls* unchanged.
-
-    Raises:
-        NotImplementedError: If ``cls.operator_metadata()`` is not implemented.
-        TypeError: If ``cls`` fails :func:`_validate_explore_cls`.
     """
     metadata = cls.operator_metadata()
     _validate_explore_cls(cls, metadata)

@@ -823,12 +823,6 @@ class SQLResourceStore(ResourceStore):
             instance.  An empty dictionary is returned when no matching
             resources are found.
 
-        Raises:
-            ValueError: If ``kind`` is not a recognised
-                :class:`ado.core.resources.CoreResourceKinds`
-                value, or if ignore_validation_errors is False and a resource
-                fails validation.
-
         See Also:
             - getResourceIdentifiersOfKind's documentation
             - https://dev.mysql.com/doc/refman/8.4/en/json-search-functions.html#function_json-contains
@@ -874,10 +868,6 @@ class SQLResourceStore(ResourceStore):
                 that is the subject of a relationship, and ``TYPE`` is its
                 ``kind``.  If no related resources are found an empty
                 dataframe is returned.
-
-        Raises:
-            sqlalchemy.exc.SQLAlchemyError:
-                Propagated if the underlying database query fails.
 
         See Also:
             getRelatedObjectResourceIdentifiers
@@ -945,10 +935,6 @@ class SQLResourceStore(ResourceStore):
                 that is the object of a relationship, and ``TYPE`` is its
                 ``kind``.  If no related resources are found an empty
                 dataframe is returned.
-
-        Raises:
-            sqlalchemy.exc.SQLAlchemyError:
-                Propagated if the underlying database query fails.
 
         See Also:
             getRelatedSubjectResourceIdentifiers
@@ -1200,11 +1186,6 @@ class SQLResourceStore(ResourceStore):
         Args:
             resources: Resources to update. Each resource must already be
                 stored; its current stored representation is replaced.
-
-        Raises:
-            ResourcesDoNotExistError: If any resource in the list is not
-                already stored. No resource is modified in this case.
-
         """
         if resources:
             self.has_resources_with_identifiers(resources, raise_if_missing=True)

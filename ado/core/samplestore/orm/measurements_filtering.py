@@ -168,9 +168,6 @@ class MeasurementFilterBuilder:
 
         Returns:
             SQLAlchemy filter condition
-
-        Raises:
-            ValueError: If path is not a known column or data field
         """
         # Strip leading "$." if present for compatibility
         path = path.removeprefix("$.")

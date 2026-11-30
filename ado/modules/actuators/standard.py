@@ -345,11 +345,6 @@ class StandardActuator(ActuatorBase):
 
         Returns:
             A zero-argument callable returning a completed MeasurementRequest.
-
-        Raises:
-            KeyError: If no implementation exists for the requested experiment.
-            UnknownExperimentError: If the experiment is not found in the catalog.
-            DeprecatedExperimentError: If the experiment is deprecated.
         """
         fn, experiment = self._resolve_fn_and_experiment(request)
         executor = (

@@ -219,10 +219,6 @@ def _copy_files_and_rewrite_args(
 
     Returns:
         A new argument list with file paths replaced by basenames.
-
-    Raises:
-        ValueError: If two file arguments share the same basename.
-        FileNotFoundError: If a ``--with KEY=VALUE`` value looks like a path but doesn't exist.
     """
     copied_basenames: set[str] = set()
 

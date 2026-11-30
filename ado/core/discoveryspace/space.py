@@ -345,10 +345,6 @@ class DiscoverySpace:
 
         Returns:
             DiscoverySpace: The newly created discovery space instance.
-
-        Raises:
-            ResourceDoesNotExistError: If the specified operation or related space do not exist.
-            NoRelatedResourcesError: If no sample store is associated with the specified operation or related space.
         """
         from ado.metastore.sqlstore import SQLResourceStore
 

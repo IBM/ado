@@ -74,10 +74,6 @@ class ActuatorBase(abc.ABC):
 
             A list with the ids of the experiments it submitted.
             NOTE: An actuator may not submit all entities in one batch.
-
-        Raises:
-            DeprecatedExperimentError: if the experimentReference points to an experiment that is deprecated.
-            UnknownExperimentError: if the experimentReference points to an experiment that is deprecated.
         """
 
     @classmethod

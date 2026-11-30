@@ -266,10 +266,6 @@ class ResourceStore(abc.ABC):
 
         Returns:
             A dictionary mapping each resource identifier to whether it exists.
-
-        Raises:
-            ResourcesDoNotExistError: If raise_if_missing is True and one or more
-                identifiers are missing.
         """
 
     @abc.abstractmethod
@@ -323,11 +319,6 @@ class ResourceStore(abc.ABC):
         Args:
             resources: Resources to update. Each resource must already be
                 stored; its current stored representation is replaced.
-
-        Raises:
-            ResourcesDoNotExistError: If any resource in the list is not
-                already stored. No resource is modified in this case.
-
         """
 
     @abc.abstractmethod
@@ -411,9 +402,6 @@ class ResourceStore(abc.ABC):
         Returns:
             A nested dict whose shape depends on whether a single or multiple
             identifiers were requested and whether ``identifiers_only`` is set.
-
-        Raises:
-            ValueError: If arguments are invalid or incompatible.
         """
 
     @abc.abstractmethod

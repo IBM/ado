@@ -459,9 +459,6 @@ def parse_use_latest_options(
 
     Returns:
         The unqualified kinds and the named operation inputs, in option order.
-
-    Raises:
-        typer.Exit: If a qualified kind cannot be an operation input.
     """
     kinds: list[CoreResourceKinds] = []
     named_inputs: list[OperationInputReference] = []

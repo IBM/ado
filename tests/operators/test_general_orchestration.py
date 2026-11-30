@@ -12,12 +12,11 @@ from ado.core.datacontainer.resource import DataContainer, DataContainerResource
 from ado.core.operation.config import (
     FunctionOperationInfo,
     GenericOperatorParameters,
-    OperatorModuleConf,
 )
 from ado.core.operation.inputs import resolve_operation_project_context
 from ado.core.operation.operation import OperationOutput
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.modules.operators._general_orchestration import _operator_callable_for_harness
 from ado.modules.operators.collections import (
     characterize,
@@ -78,16 +77,6 @@ def test_operation_provenance_uses_package_provenance() -> None:
     assert provenance.actuators == {}
 
 
-def test_operation_provenance_empty_for_module_conf() -> None:
-    """Non-reference operator modules record no operator provenance."""
-    provenance = operation_provenance(
-        OperatorModuleConf.model_construct(moduleClass="X", moduleName="x.y")
-    )
-    assert provenance.operators == {}
-    assert provenance.experiments == []
-    assert provenance.actuators == {}
-
-
 @pytest.mark.parametrize(
     "operator_name",
     ["profile"],
@@ -103,7 +92,7 @@ def test_operator_callable_for_harness_unwraps_decorated_operator(
 
 
 def test_summarize_operator_receives_list_inputs_and_relates_every_member(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     create_resources: Callable,
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> None:

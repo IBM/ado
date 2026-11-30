@@ -595,11 +595,6 @@ tests/actuators/test_standard_actuator.py
 tests/fixtures/core/space.py
     DOC301: Class `_StubSpace`: __init__() should not have a docstring; please combine it with the docstring of the class
 --------------------
-tests/fixtures/ml_multi_cloud/fixtures.py
-    DOC102: Function `backdate_resource`: Docstring contains more arguments than in function signature.
-    DOC103: Function `backdate_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [valid_ado_project_context: ProjectContext]. Arguments in the docstring but not in the function signature: [created: , identifier: , kind: ].
-    DOC201: Function `backdate_resource` does not have a return section in docstring
---------------------
 tests/fixtures/modules/actuators.py
     DOC301: Class `TestActuator`: __init__() should not have a docstring; please combine it with the docstring of the class
     DOC201: Method `TestActuator.submit` does not have a return section in docstring

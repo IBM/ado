@@ -146,6 +146,28 @@ def _report_deletion_results(
             )
 
 
+DELETE_RESOURCE_HELP = """
+Delete resources and contexts.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-delete
+for detailed documentation and examples.
+
+Examples:
+
+# Delete an operation and its results
+ado delete operation <operation-id>
+
+# Delete multiple operations
+ado delete operation <op-id-1> <op-id-2> <op-id-3>
+
+# Delete a sample store that contains data
+ado delete samplestore <sample-store-id> --force
+
+# Delete a local context and its db
+ado delete context <context-name> --delete-local-db
+"""
+
+
 def delete_resource(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -193,25 +215,19 @@ def delete_resource(
         ),
     ] = None,
 ) -> None:
-    """
-    Delete resources and contexts.
+    """Delete resources and contexts.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-delete
-    for detailed documentation and examples.
-
-    Examples:
-
-    # Delete an operation and its results
-    ado delete operation <operation-id>
-
-    # Delete multiple operations
-    ado delete operation <op-id-1> <op-id-2> <op-id-3>
-
-    # Delete a sample store that contains data
-    ado delete samplestore <sample-store-id> --force
-
-    # Delete a local context and its db
-    ado delete context <context-name> --delete-local-db
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to delete.
+        resource_ids: The id(s) of the resource(s) to delete. Multiple IDs can be
+            provided.
+        force: Force the deletion of a resource. Only supported when deleting sample
+            stores that contain data or when deleting operations while other
+            operations are executing.
+        delete_local_db: Explicitly delete or keep the sqlite database file when
+            deleting a local context. If not explicitly set, the user will be
+            prompted for an option.
     """
 
     ado_configuration: AdoConfiguration = ctx.obj
@@ -272,6 +288,7 @@ def delete_resource(
 def register_delete_command(app: typer.Typer) -> None:
     app.command(
         name="delete",
+        help=DELETE_RESOURCE_HELP,
         no_args_is_help=True,
         options_metavar="[--force] [--delete-local-db] [--no-delete-local-db]",
     )(delete_resource)

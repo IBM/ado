@@ -37,6 +37,39 @@ if typing.TYPE_CHECKING:
     from ado.cli.core.config import AdoConfiguration
 
 
+SHOW_TRACE_FOR_RESOURCES_HELP = """
+Show the measurement trace (requests and results) for a resource.
+
+This command provides a unified view of measurement requests and results.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-show-trace
+for detailed documentation and examples.
+
+Examples:
+
+# Show request-level trace for an operation
+ado show trace operation <operation-id>
+
+# Show request-level trace for the latest operation
+ado show trace operation --use-latest
+
+# Show result-level trace with unrolled entities
+ado show trace operation <operation-id> --unroll-entities
+
+# Multiple filters with AND logic (YAML fields)
+ado show trace operation <operation-id> --filter status=Success --filter requestIndex=5
+
+# Output as YAML
+ado show trace operation <operation-id> --output yaml
+
+# Show trace for all operations in a discovery space
+ado show trace discoveryspace <space-id>
+
+# Show trace for all operations that share a sample store
+ado show trace samplestore <store-id>
+"""
+
+
 def show_trace_for_resources(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -129,36 +162,29 @@ def show_trace_for_resources(
         ),
     ] = False,
 ) -> None:
-    """
-    Show the measurement trace (requests and results) for a resource.
+    """Show the measurement trace (requests and results) for a resource.
 
-    This command provides a unified view of measurement requests and results.
-
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-show-trace
-    for detailed documentation and examples.
-
-    Examples:
-
-    # Show request-level trace for an operation
-    ado show trace operation <operation-id>
-
-    # Show request-level trace for the latest operation
-    ado show trace operation --use-latest
-
-    # Show result-level trace with unrolled entities
-    ado show trace operation <operation-id> --unroll-entities
-
-    # Multiple filters with AND logic (YAML fields)
-    ado show trace operation <operation-id> --filter status=Success --filter requestIndex=5
-
-    # Output as YAML
-    ado show trace operation <operation-id> --output yaml
-
-    # Show trace for all operations in a discovery space
-    ado show trace discoveryspace <space-id>
-
-    # Show trace for all operations that share a sample store
-    ado show trace samplestore <store-id>
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to show the measurement trace for.
+        resource_id: The id of the resource to show the measurement trace for.
+        use_latest: Show the measurement trace for the latest identifier of the
+            selected resource type. Ignored if a resource identifier is also
+            specified.
+        unroll_entities: Show result-level view with unrolled entities instead of
+            request-level view.
+        filters: Filter using YAML field names from the data model. Can be used
+            multiple times for AND logic. Only request-level filters are supported.
+            Available fields: requestIndex, requestid, status, timestamp, metadata
+            (use dot notation for nested fields, e.g., metadata.key=value),
+            experimentReference.
+        output_format: The format in which to output the trace.
+        output_file: Write output to the specified file instead of stdout.
+        hide_fields: Hide columns (fields) from the output. Can be used multiple
+            times. Different resource types might support different fields.
+        no_trunc: Prevent truncation of table content. When enabled, columns will be
+            sized to fit all content without truncation. Only applies to console
+            output format.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -218,6 +244,7 @@ def show_trace_for_resources(
 def register_show_trace_command(app: typer.Typer) -> None:
     app.command(
         name="trace",
+        help=SHOW_TRACE_FOR_RESOURCES_HELP,
         no_args_is_help=True,
         options_metavar="[--unroll-entities] [--filter <key=value>] [-o | --output <format>] [--output-file <path>] [--hide <column>] [--no-trunc]",
     )(show_trace_for_resources)

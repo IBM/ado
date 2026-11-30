@@ -307,6 +307,14 @@ def _handle_name_format(
     """
     Handle NAME output format - output identifiers only (most efficient).
 
+    Args:
+        parameters: The parameters of the get command; supplies the output file and
+            the identifier column override.
+        resource_type: The kind of the resources being output.
+        dataframe: A dataframe holding the resources. When provided, identifiers
+            are read from its identifier column.
+        resources: The resources to output. Used when no dataframe is provided.
+
     Raises:
         ValueError: If an identifier column (either "IDENTIFIER" or the value of
             parameters.no_trunc if it's a list with a single element) is not found

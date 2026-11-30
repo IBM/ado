@@ -1386,12 +1386,13 @@ class SFTTrainer(ActuatorBase):
     ) -> list[str]:
         """Submits the entities for measurement by experiment via the receiver
 
-        :param entities: A list of Entity representing the entities to be measured
-        :param experimentReference: An ExperimentReference defining the
-            experiment to run on the entities
-        :param requesterid: Unique identifier of the requester of this measurement
-        :param requestIndex: The index of this request i.e. this is the ith request by
-            the requester in the current run
+        Args:
+            entities: A list of Entity representing the entities to be measured
+            experimentReference: An ExperimentReference defining the
+                experiment to run on the entities
+            requesterid: Unique identifier of the requester of this measurement
+            requestIndex: The index of this request i.e. this is the ith request by
+                the requester in the current run
 
         Returns:
 

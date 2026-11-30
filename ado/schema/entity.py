@@ -656,7 +656,7 @@ class Entity(pydantic.BaseModel):
         Params:
             experimentReferences: The experiments to add results for. If empty, no series will be returned.
             virtualTargetPropertyIdentifiers: virtual properties that should be added to the output
-            aggregate: If True properties with multiple values are averaged if possible
+            aggregationMethod: Controls how properties with multiple values are aggregated
 
         Returns:
             A list of series, one per experiment reference that has results.

@@ -302,6 +302,13 @@ def mysql_test_instance(
     when the run ends. Without xdist the instance is stopped when the session
     ends.
 
+    Args:
+        request: The pytest request; identifies whether the session runs under
+            pytest-xdist.
+        tmp_path_factory: Factory for the directory shared between xdist workers.
+        mysql_test_password: The password of the root user of the instance.
+        mysql_test_port: The port MySQL listens on inside the container.
+
     Yields:
         The connection details of the shared instance.
     """

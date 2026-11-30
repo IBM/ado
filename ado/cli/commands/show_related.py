@@ -43,6 +43,28 @@ if typing.TYPE_CHECKING:
     from ado.cli.core.config import AdoConfiguration
 
 
+SHOW_RELATED_FOR_RESOURCES_HELP = """
+Show resources related to the requested resource, grouped by type.
+
+By default the full resource graph is traversed in both directions.
+Use --max-hops to limit the traversal depth.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-show-related
+for detailed documentation and examples.
+
+Examples:
+
+# Show the resources related to a space
+ado show related space <space-id>
+
+# Show the resources related to the latest space
+ado show related space --use-latest
+
+# Show only directly linked (1-hop) resources
+ado show related space <space-id> --max-hops 1
+"""
+
+
 def show_related_for_resources(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -83,25 +105,16 @@ def show_related_for_resources(
         ),
     ] = 1,
 ) -> None:
-    """
-    Show resources related to the requested resource, grouped by type.
+    """Show resources related to the requested resource, grouped by type.
 
-    By default the full resource graph is traversed in both directions.
-    Use --max-hops to limit the traversal depth.
-
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-show-related
-    for detailed documentation and examples.
-
-    Examples:
-
-    # Show the resources related to a space
-    ado show related space <space-id>
-
-    # Show the resources related to the latest space
-    ado show related space --use-latest
-
-    # Show only directly linked (1-hop) resources
-    ado show related space <space-id> --max-hops 1
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to show related resources for.
+        resource_id: The id of the resource to show related resources for.
+        use_latest: Show related resources for the latest identifier of the selected
+            resource type. Ignored if a resource identifier is also specified.
+        max_hops: Maximum number of relationship hops to follow from the start
+            resource.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -147,6 +160,7 @@ def show_related_for_resources(
 def register_show_related_command(app: typer.Typer) -> None:
     app.command(
         name="related",
+        help=SHOW_RELATED_FOR_RESOURCES_HELP,
         no_args_is_help=True,
         options_metavar="",
     )(show_related_for_resources)

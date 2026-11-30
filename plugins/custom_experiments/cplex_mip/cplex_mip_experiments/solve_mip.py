@@ -912,6 +912,11 @@ def _run_single_seed(
         variable_selection: Variable selection strategy (CPX_PARAM_VARSEL).
         heuristic_frequency: Heuristic frequency (CPX_PARAM_HEURFREQ).
         time_limit_s: Time limit in seconds (CPX_PARAM_TILIM).
+        n_threads: Number of parallel B&B threads (CPX_PARAM_THREADS).
+        rins_frequency: RINS heuristic frequency (CPX_PARAM_RINSHEUR). -1=disabled,
+            0=automatic, n=apply every n nodes.
+        cut_passes: Max cutting-plane passes at root (CPX_PARAM_CUTPASSES).
+            -1=no cuts, 0=automatic, n=at most n passes.
         cut_passes_all: Uniform MIP cut aggressiveness for all families, capped
             per family, or ``cplex_default`` to leave CPLEX defaults unchanged.
         mip_emphasis: MIP emphasis (CPX_PARAM_MIPEMPHASIS): 0-5, see property

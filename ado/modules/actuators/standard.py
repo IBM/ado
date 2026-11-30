@@ -115,6 +115,10 @@ def _ray_fn_runner(
     aborting the entire batch.  This wrapper returns (result, error) tuples so
     _execute_experiments_parallel can handle per-entity failures gracefully.
 
+    Args:
+        fn: The experiment function to run.
+        kwargs: Keyword arguments passed to fn.
+
     Returns:
         ``(result_dict, None)`` on success or ``(None, error_string)`` on failure.
     """
@@ -212,6 +216,8 @@ def _enqueue_completed(
     Args:
         execute_fn: Zero-argument callable returning a completed MeasurementRequest.
         queue: The MeasurementQueue to which the result is written.
+        actuator_actor: Handle of the actuator to notify once the request has
+            completed, or None.
     """
     try:
         result = execute_fn()

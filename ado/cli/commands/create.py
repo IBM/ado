@@ -89,6 +89,25 @@ def resource_type_callback(
     return value
 
 
+CREATE_RESOURCE_HELP = """
+Create resources, contexts, and start operations.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-create
+for detailed documentation and examples.
+
+Examples:
+
+# Create a space with a new sample store
+ado create space -f <space.yaml> --new-sample-store
+
+# Start an operation
+ado create operation -f <operation.yaml>
+
+# Create a context
+ado create context -f <file.yaml>
+"""
+
+
 def create_resource(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -193,22 +212,36 @@ def create_resource(
         ),
     ] = False,
 ) -> None:
-    """
-    Create resources, contexts, and start operations.
+    """Create resources, contexts, and start operations.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-create
-    for detailed documentation and examples.
-
-    Examples:
-
-    # Create a space with a new sample store
-    ado create space -f <space.yaml> --new-sample-store
-
-    # Start an operation
-    ado create operation -f <operation.yaml>
-
-    # Create a context
-    ado create context -f <file.yaml>
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to create.
+        resource_configuration: Resource configuration details as YAML. If creating
+            a sample store and using --new-sample-store, this is optional.
+        new_sample_store: Request and use a new, empty sample store. Available only
+            for space and sample store. Ignored if --with or --use-latest are used.
+        set_values: Override fields in the resource configuration. Can be used
+            multiple times. Requires using JSONPath syntax. See
+            https://github.com/h2non/jsonpath-ng?tab=readme-ov-file#jsonpath-syntax
+            for more detailed information.
+        with_resources: Specify additional resources to use or create via KIND=VALUE
+            pairs, or INPUT:KIND=VALUE for named operation inputs, where VALUE is a
+            resource ID or a resource configuration file. Supports creating spaces
+            with sample stores and operations with spaces, data containers, and
+            actuator configurations. For operations, use INPUT:KIND=VALUE to set the
+            operation input named INPUT, e.g. reference:space=space-abc.
+        use_latest: Reuse the latest identifier of a resource kind. Can be used
+            multiple times. Supported kinds depend on the resource being created: -
+            space: samplestore. - operation: space, datacontainer, and
+            actuatorconfiguration. For operations, use INPUT:KIND to set the
+            operation input named INPUT, e.g. reference:space.
+        use_default_sample_store: Request and use the default sample store.
+            Available only for spaces. Ignored if --with, --use-latest, or
+            --new-sample-store are used. Alias for --set
+            sampleStoreIdentifier=default.
+        dry_run: Validate the resource configuration file without creating the
+            associated resource.
     """
 
     # AP 29/05/2025:
@@ -293,6 +326,7 @@ def create_resource(
 def register_create_command(app: typer.Typer) -> None:
     app.command(
         name="create",
+        help=CREATE_RESOURCE_HELP,
         no_args_is_help=True,
         options_metavar="[-f | --file <configuration>] [--set <path=document> ...] "
         "[--new-sample-store] [--dry-run]",

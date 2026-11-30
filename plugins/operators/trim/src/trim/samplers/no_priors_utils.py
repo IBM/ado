@@ -816,6 +816,10 @@ def validate_points_in_space(
     """
     Validate point dictionaries against a Discovery Space.
 
+    Args:
+        points: The point dictionaries to validate.
+        space: The Discovery Space whose entity space the points must belong to.
+
     Returns:
         Tuple of (valid_points, invalid_indices)
     """

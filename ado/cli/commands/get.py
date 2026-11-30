@@ -59,6 +59,49 @@ ACTUATORS_ONLY_OPTIONS = "Actuators-only options"
 DISCOVERY_SPACE_ONLY_OPTIONS = "Space-only options"
 
 
+GET_RESOURCE_HELP = """
+List, search, and retrieve representation of resources, contexts, actuators, and operators.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-get
+for detailed documentation and examples.
+
+Examples:
+
+# List sample stores
+ado get samplestores
+
+# Save the configuration of a discovery space as YAML
+ado get space <space-id> -o yaml > space.yaml
+
+# Save the list of operations as CSV
+ado get operations -o csv --output-file operations.csv
+
+# Get the latest space as YAML
+ado get space --use-latest -o yaml
+
+# Get the latest operation as YAML
+ado get operation --use-latest -o yaml
+
+# List actuators and details about them
+ado get actuators --details
+
+# List all experiments
+ado get experiments
+
+# List experiments with details
+ado get experiments --details
+
+# Get all operations related to a sample store
+ado get operations --related-to samplestore=<store-id>
+
+# Get all discovery spaces related to a sample store (name output only)
+ado get spaces --related-to samplestore=<store-id> -o name
+
+# Get all operations related to a space, filtered by name
+ado get operations --related-to discoveryspace=<space-id> --filter config.metadata.name=<op-name>
+"""
+
+
 def get_resource(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -316,46 +359,80 @@ def get_resource(
         ),
     ] = None,
 ) -> None:
-    """
-    List, search, and retrieve representation of resources, contexts, actuators, and operators.
+    """List, search, and retrieve representation of resources, contexts, actuators, and operators.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-get
-    for detailed documentation and examples.
-
-    Examples:
-
-    # List sample stores
-    ado get samplestores
-
-    # Save the configuration of a discovery space as YAML
-    ado get space <space-id> -o yaml > space.yaml
-
-    # Save the list of operations as CSV
-    ado get operations -o csv --output-file operations.csv
-
-    # Get the latest space as YAML
-    ado get space --use-latest -o yaml
-
-    # Get the latest operation as YAML
-    ado get operation --use-latest -o yaml
-
-    # List actuators and details about them
-    ado get actuators --details
-
-    # List all experiments
-    ado get experiments
-
-    # List experiments with details
-    ado get experiments --details
-
-    # Get all operations related to a sample store
-    ado get operations --related-to samplestore=<store-id>
-
-    # Get all discovery spaces related to a sample store (name output only)
-    ado get spaces --related-to samplestore=<store-id> -o name
-
-    # Get all operations related to a space, filtered by name
-    ado get operations --related-to discoveryspace=<space-id> --filter config.metadata.name=<op-name>
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource(s) to get.
+        resource_id: The id of the resource to get. If unspecified, the command will
+            return all resources of the specified type (unless --use-latest is
+            used).
+        use_latest: Get the latest identifier of the selected resource type. Ignored
+            if a resource identifier is also specified.
+        filters: Filter results by values contained in the resources. Will return
+            all resources that match the input. Can be specified multiple times to
+            ensure all filters are matched. Inputs must be specified in the form of
+            key=value, where key is a path in the resource and value is a JSON
+            document. Please refer to the documentation provided for more
+            information and examples:
+            https://ibm.github.io/ado/latest/cli-reference/#searching-and-filtering.
+        labels: Filter results by labels contained in the resources' metadata. Can
+            be specified multiple times. Labels need to be specified in the form of
+            key=value.
+        show_details: Add DESCRIPTION and LABELS columns to table and csv output.
+        show_stats: Add statistics to table, csv, yaml and json output: for
+            operations (TOTAL_MEASUREMENTS, SUCCESSFUL_MEASUREMENTS,
+            FAILED_MEASUREMENTS, SAMPLED_ENTITIES), for discovery spaces
+            (EXPERIMENTS, OPERATIONS, EXPLORE_OPS, SAMPLED_ENTITIES), for sample
+            stores (ENTITIES, RESULTS, EXPERIMENTS), and for data containers
+            (TABLES, LOCATIONS, KEY_VALUES, DATA_BYTES). SAMPLED_ENTITIES counts
+            entities with at least one measurement, whether successful, failed, or
+            both. In yaml and json output the statistics are placed under
+            metadata.stats with lowercase keys (e.g. total_measurements).
+        include_properties: Include discovery-space properties. Specify
+            constitutive, parameterized, optional, all, or one or more property
+            identifiers.
+        output_format: Output information in a different format. The 'json', 'raw',
+            and 'yaml' formats will output the entire resource. The 'name' format
+            outputs only resource identifiers (similar to kubectl get -o name). The
+            'csv' format outputs the same data as the table, as CSV. The 'stats'
+            format is deprecated, use --stats instead. Not all formats may be
+            supported by all resources.
+        exclude_default: Exclude/Include fields using default values in the output.
+        exclude_unset: Exclude/Include fields that have not been set in the output.
+        exclude_none: Exclude/Include fields that have a null/None value in the
+            output.
+        exclude_fields: Exclude fields from the output using JSONPath expressions.
+            Only supported when the output type is yaml, json, config. *NOTE*:
+            depending on the exclusions requested, this command might output models
+            that are not valid if passed as input to ado create commands.
+        minimize_output: Make an attempt to minimize the output produced. This might
+            entail applying transformations on the model, changing it from the
+            original. Ignored when the output type is table or raw. If set, implies
+            --exclude-default --exclude-unset --exclude-none.
+        no_trunc: Prevent truncation of table content. When enabled, columns will be
+            sized to fit all content without truncation. Only applies to default
+            (table) output format.
+        output_file: Write output to the specified file instead of stdout.
+        show_deprecated: Show deprecated experiments. Ignored unless --details is
+            provided.
+        matching_point: Provide a point configuration to match a space. Only for
+            spaces. If set, disregards --filter and --label.
+        matching_space: Provide a space YAML file as a reference to find matching
+            spaces. Only for spaces. A space matches if it shares at least one
+            experiment with the reference and its entity space overlaps with or is
+            hierarchically related to the reference. If set, disregards --filter and
+            --label, and uses the table output format (or csv if requested).
+        matching_space_id: Provide an existing space ID as a reference to find
+            matching spaces. Only for spaces. Takes precedence over
+            --matching-space. A space matches if it shares at least one experiment
+            with the reference and its entity space overlaps with or is
+            hierarchically related to the reference. If set, disregards --filter and
+            --label, and uses the table output format (or csv if requested).
+        related_to: Filter results to resources related to the given source
+            resource, including through multi-hop relationships. Specify as kind=id
+            (e.g. samplestore=store-123). Incompatible with specifying a direct
+            resource_id argument or --use-latest.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -557,5 +634,6 @@ def get_resource(
 def register_get_command(app: typer.Typer) -> None:
     app.command(
         name="get",
+        help=GET_RESOURCE_HELP,
         no_args_is_help=True,
     )(get_resource)

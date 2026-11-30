@@ -359,6 +359,9 @@ class EntitySpaceRepresentation:
 
         Note: This means the point may have more dimensions (keys/constitutive properties) than the entityspace.
 
+        Args:
+            point: A dictionary of property identifier to value.
+
         Returns:
             - True if point is compatible with space otherwise false
             - False if:
@@ -381,6 +384,9 @@ class EntitySpaceRepresentation:
         """An entity is compatible if all the entityspaces constitutive properties are also constitutive properties of the entity
 
         Note: This means an entity may have more constitutive properties than the entityspace.
+
+        Args:
+            entity: The entity to check.
 
         Returns:
             - True if entity is compatible with space otherwise false

@@ -60,10 +60,11 @@ class ActuatorBase(abc.ABC):
     ) -> list[str]:
         """Submits the entities for measurement by experiment via the receiver
 
-        :param entities: A list of Entity representing the entities to be measured
-        :param experimentReference: An ExperimentReference defining the experiment to run on the entities
-        :param requesterid: Unique identifier of the requester of this measurement
-        :param requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
+        Args:
+            entities: A list of Entity representing the entities to be measured
+            experimentReference: An ExperimentReference defining the experiment to run on the entities
+            requesterid: Unique identifier of the requester of this measurement
+            requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
 
         Returns:
 
@@ -118,6 +119,10 @@ class ActuatorBase(abc.ABC):
     def default_parameters(cls, is_template: bool = False) -> GenericActuatorParameters:
         """
         Returns a default set of parameters for the actuator.
+
+        Args:
+            is_template: If True, the parameters are constructed without
+                validation, so that required fields may be left unset.
 
         Returns:
             An instance of ado.model.config.GenericActuatorParameters

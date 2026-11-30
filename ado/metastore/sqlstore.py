@@ -402,6 +402,10 @@ class SQLResourceStore(ResourceStore):
             ignore_validation_errors: If True (default), resources with validation
                 errors are skipped and a warning is logged. If False, ValueError
                 is raised when a resource fails validation.
+            ignore_plugin_validation: When ``True`` (default), nested operation
+                and actuator configuration fields skip plugin registry
+                validation during deserialization. Set to ``False`` when
+                loading resources for runtime use.
 
         Returns:
             dict[str, ado.core.resources.ADOResource]:

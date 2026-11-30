@@ -32,6 +32,22 @@ TEMPLATE_SPACE_PANEL_NAME = "Space-specific options"
 TEMPLATE_CONTEXT_PANEL_NAME = "Context-specific options"
 
 
+TEMPLATE_RESOURCE_HELP = """
+Output templates for creating resources and contexts.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-template
+for detailed documentation and examples.
+
+Examples:
+
+# Create a template for a local context
+ado template context --local-context
+
+# Create a template for an operation that uses the ray_tune operator
+ado template operation --operator-name ray_tune
+"""
+
+
 def template_resource(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -138,19 +154,32 @@ def template_resource(
         ),
     ] = True,
 ) -> None:
-    """
-    Output templates for creating resources and contexts.
+    """Output templates for creating resources and contexts.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-template
-    for detailed documentation and examples.
-
-    Examples:
-
-    # Create a template for a local context
-    ado template context --local-context
-
-    # Create a template for an operation that uses the ray_tune operator
-    ado template operation --operator-name ray_tune
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to template.
+        operator_name: Name of the operator to use in the operation. If unset, a
+            generic operation will be output. Disregarded when resource type is not
+            operation.
+        actuator_identifier: Identifier of the actuator to template a configuration
+            for. If unset, a generic actuatorconfiguration will be output.
+            Disregarded when resource type is not actuatorconfiguration.
+        from_experiments: Identifier of the experiments to template a space for. Can
+            be specified multiple times. If unset, a generic actuatorconfiguration
+            will be output. If an actuator id is required to uniquely identify an
+            experiment, include it in the resource id as actuator_id.experiment_id.
+            Disregarded when resource type is not space.
+        operator_type: Type of the operator to use in the operation. If unset, an
+            attempt will be made to find the operator by name. Disregarded when
+            resource type is not operation.
+        template_local_context: Reference a local in the context.
+        output_file: Write output to the specified file instead of stdout.
+        include_schema: Output the JSON schema of the requested model in addition to
+            the template.
+        parameters_only_schema: When set (default) and using --include-schema, the
+            schema output will be that of the operator parameters, not of the
+            operation. Disregarded when resource type is not operation.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -181,5 +210,6 @@ def template_resource(
 def register_template_command(app: typer.Typer) -> None:
     app.command(
         name="template",
+        help=TEMPLATE_RESOURCE_HELP,
         no_args_is_help=True,
     )(template_resource)

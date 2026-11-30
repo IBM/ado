@@ -669,6 +669,9 @@ class ActuatorRegistry:
         against the registry catalog experiment (inputs, domains, optional defaults,
         and outputs). All interface mismatches for an experiment are collected.
 
+        Args:
+            measurement_space: The measurement space whose experiments are checked.
+
         Returns:
             A list of issue strings. An empty list means no issues were found.
         """

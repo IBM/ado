@@ -211,6 +211,9 @@ class Experiment(pydantic.BaseModel):
         considered to perform the same science regardless of minor/patch
         version differences.
 
+        Args:
+            other: The object to compare with.
+
         Returns:
             True if both experiments have the same actuator and major version
             identifier.

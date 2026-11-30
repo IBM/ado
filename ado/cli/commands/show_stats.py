@@ -34,6 +34,25 @@ if typing.TYPE_CHECKING:
     from ado.cli.core.config import AdoConfiguration
 
 
+SHOW_STATS_FOR_RESOURCES_HELP = """
+Show full in-depth statistics for one or more resources.
+
+Examples:
+
+# Show stats for all operations
+ado show stats operation
+
+# Show stats for a specific discovery space
+ado show stats discoveryspace <space-id>
+
+# Show stats for the latest operation as JSON
+ado show stats operation --use-latest -o json
+
+# Show stats for samplestores matching a label
+ado show stats samplestore -l key=value
+"""
+
+
 def show_stats_for_resources(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -133,22 +152,32 @@ def show_stats_for_resources(
         ),
     ] = False,
 ) -> None:
-    """
-    Show full in-depth statistics for one or more resources.
+    """Show full in-depth statistics for one or more resources.
 
-    Examples:
-
-    # Show stats for all operations
-    ado show stats operation
-
-    # Show stats for a specific discovery space
-    ado show stats discoveryspace <space-id>
-
-    # Show stats for the latest operation as JSON
-    ado show stats operation --use-latest -o json
-
-    # Show stats for samplestores matching a label
-    ado show stats samplestore -l key=value
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to show full statistics for.
+        ids: The ids of the resources to show statistics for.
+        use_latest: Show stats for the latest identifier of the selected resource
+            type. Ignored if resource identifiers are also specified.
+        filters: Filter results by values contained in the resources. Will return
+            all resources that match the input. Can be specified multiple times to
+            ensure all filters are matched. Inputs must be specified in the form of
+            key=value, where key is a path in the resource and value is a JSON
+            document. Please refer to the documentation provided for more
+            information and examples:
+            https://ibm.github.io/ado/latest/cli-reference/#searching-and-filtering.
+        labels: Filter results by labels contained in the resources' metadata. Can
+            be specified multiple times. Labels need to be specified in the form of
+            key=value.
+        output_format: The format in which to output the statistics. Options: table
+            (rich console table), md-table (markdown table), csv (CSV format), json
+            (JSON), yaml (YAML).
+        output_file: Write output to the specified file instead of stdout.
+        show_details: Output additional information on each object, such as names
+            and descriptions.
+        render_output: Render the output in the console. Only supported for markdown
+            table output.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -202,5 +231,6 @@ def register_show_stats_command(app: typer.Typer) -> None:
     """
     app.command(
         name="stats",
+        help=SHOW_STATS_FOR_RESOURCES_HELP,
         no_args_is_help=True,
     )(show_stats_for_resources)

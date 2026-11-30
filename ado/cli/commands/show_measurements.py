@@ -50,6 +50,31 @@ if typing.TYPE_CHECKING:
 SPACE_PANEL_NAME = "Space-only options"
 
 
+SHOW_MEASUREMENTS_FOR_RESOURCES_HELP = """
+Show measurements related to a space, an operation, or a samplestore.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-show-measurements
+for detailed documentation and examples.
+
+Examples:
+
+# Show the measurements for entities that have been sampled in a space
+ado show measurements space <space-id> --include sampled
+
+# Show the measurements for entities in the latest space
+ado show measurements space --use-latest
+
+# Show the measurements for an operation, one row per entity
+ado show measurements operation <operation-id> --property-format target
+
+# Show all measured entities in a samplestore
+ado show measurements samplestore <samplestore-id>
+
+# Show only measurements produced by a specific experiment
+ado show measurements samplestore <samplestore-id> --from-experiment my_exp
+"""
+
+
 def show_measurements_for_resources(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -167,28 +192,30 @@ def show_measurements_for_resources(
         ),
     ] = None,
 ) -> None:
-    """
-    Show measurements related to a space, an operation, or a samplestore.
+    """Show measurements related to a space, an operation, or a samplestore.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-show-measurements
-    for detailed documentation and examples.
-
-    Examples:
-
-    # Show the measurements for entities that have been sampled in a space
-    ado show measurements space <space-id> --include sampled
-
-    # Show the measurements for entities in the latest space
-    ado show measurements space --use-latest
-
-    # Show the measurements for an operation, one row per entity
-    ado show measurements operation <operation-id> --property-format target
-
-    # Show all measured entities in a samplestore
-    ado show measurements samplestore <samplestore-id>
-
-    # Show only measurements produced by a specific experiment
-    ado show measurements samplestore <samplestore-id> --from-experiment my_exp
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to show measurements for.
+        resource_id: The id of the resource to show measurements for.
+        use_latest: Show measurements for the latest identifier of the selected
+            resource type. Ignored if a resource identifier is also specified.
+        resource_configuration: Resource configuration details as YAML.
+        entity_type: The type of entities to include. Only supported for spaces.
+        property_format: The naming format to be used when displaying measured
+            properties.
+        output_format: The format in which to output the measurements.
+        output_file: Write output to the specified file instead of stdout.
+        properties: Return only certain property values. Can be used multiple times.
+        aggregation_method: Aggregate the results in case of multiple values. By
+            default, no aggregation will be applied.
+        no_trunc: Prevent truncation of table content. When enabled, columns will be
+            sized to fit all content without truncation. Only applies to console
+            output format.
+        from_experiment: Filter measurements to those produced by any of these
+            experiments (OR semantics). Can be repeated. Each value accepts an
+            experiment identifier string or a path to an ExperimentReference YAML
+            file.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -270,5 +297,6 @@ def show_measurements_for_resources(
 def register_show_measurements_command(app: typer.Typer) -> None:
     app.command(
         name="measurements",
+        help=SHOW_MEASUREMENTS_FOR_RESOURCES_HELP,
         no_args_is_help=True,
     )(show_measurements_for_resources)

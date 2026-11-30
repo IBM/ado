@@ -584,62 +584,22 @@ def test_experiment_requires_ray_sandbox_venv() -> None:
     )
 
 
-@pytest.fixture
-def observed_input_experiments() -> tuple[Callable[..., Any], Callable[..., Any]]:
-    """Return an upstream experiment and a downstream experiment using its output.
-
-    The downstream experiment requires the constitutive property ``x`` and the
-    upstream experiment's ``upstream_value`` output, and returns their sum as
-    ``total``.
-
-    Returns:
-        Tuple of ``(upstream, downstream)`` decorated experiment functions.
-    """
-
-    @custom_experiments.custom_experiment(
-        output_property_identifiers=["upstream_value"]
-    )
-    def observed_input_upstream_exp(x: float) -> dict[str, float]:
-        return {"upstream_value": x * 10}
-
-    upstream_value = (
-        observed_input_upstream_exp._experiment.observedPropertyForTargetIdentifier(
-            "upstream_value"
-        )
-    )
-    x = ConstitutiveProperty(
-        identifier="x",
-        propertyDomain=PropertyDomain(
-            variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE
-        ),
-    )
-
-    @custom_experiments.custom_experiment(
-        output_property_identifiers=["total"],
-        required_properties=[x, upstream_value],
-    )
-    def observed_input_downstream_exp(
-        x: float, upstream_value: float
-    ) -> dict[str, float]:
-        return {"total": x + upstream_value}
-
-    return observed_input_upstream_exp, observed_input_downstream_exp
-
-
 def _entity_with_observed_values(
-    x: float, observed_property: ObservedProperty, values: list[float]
+    input_value: float, observed_property: ObservedProperty, values: list[float]
 ) -> Entity:
-    """Return an entity with constitutive value ``x`` and measured observed values.
+    """Return an entity with one constitutive value and measured observed values.
 
     Args:
-        x: Value of the constitutive property ``x``.
+        input_value: Value of the constitutive property ``input_value``.
         observed_property: The observed property the values are measurements of.
         values: Measured values, each added as a separate measurement result.
 
     Returns:
         The entity.
     """
-    entity = SpacePoint.model_validate({"entity": {"x": x}}).to_entity()
+    entity = SpacePoint.model_validate(
+        {"entity": {"input_value": input_value}}
+    ).to_entity()
     for value in values:
         entity.add_measurement_result(
             ValidMeasurementResult(
@@ -660,8 +620,8 @@ def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
     upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(
         "upstream_value"
     )
-    x = ConstitutiveProperty(
-        identifier="x",
+    input_value = ConstitutiveProperty(
+        identifier="input_value",
         propertyDomain=PropertyDomain(
             variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE
         ),
@@ -669,15 +629,16 @@ def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
 
     @custom_experiments.custom_experiment(
         output_property_identifiers=["total"],
-        required_properties=[x, upstream_value],
+        required_properties=[input_value, upstream_value],
     )
     def observed_input_with_default_exp(
-        x: float, upstream_value: float = 0.0, scale: float = 2.0
+        input_value: float, upstream_value: float = 0.0, scale: float = 2.0
     ) -> dict[str, float]:
-        return {"total": scale * (x + upstream_value)}
+        """Scale the sum of the constitutive input and the upstream measurement."""
+        return {"total": scale * (input_value + upstream_value)}
 
     experiment = observed_input_with_default_exp._experiment
-    assert [p.identifier for p in experiment.optionalProperties] == ["scale"]
+    assert [prop.identifier for prop in experiment.optionalProperties] == ["scale"]
 
 
 def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
@@ -703,6 +664,7 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
             ],
         )
         def two_observed_inputs_same_target(value: float) -> dict[str, float]:
+            """Return the value shared by both observed inputs."""
             return {"out": value}
 
     constitutive_value = ConstitutiveProperty(
@@ -721,6 +683,7 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
             ],
         )
         def constitutive_and_observed_same_name(value: float) -> dict[str, float]:
+            """Return the value shared by the constitutive and observed inputs."""
             return {"out": value}
 
 

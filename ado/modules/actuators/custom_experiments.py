@@ -224,19 +224,25 @@ def derive_optional_properties_and_parameterization(
     func: Callable,
     required_properties: list[ConstitutiveProperty | ObservedProperty],
 ) -> tuple[list[ConstitutiveProperty], dict[str, Any]]:
-    """This function derives the optional properties and their parameterization from the function signature.
+    """Derive optional properties and their parameterization from a function.
 
-    The optional properties are the keyword parameters of the function that do not receive a required property.
-    The parameterization of an optional property is the default value of the corresponding parameter in func_signature.
+    The optional properties are the keyword parameters of the function that do
+    not receive a required property. The parameterization of an optional
+    property is the default value of the corresponding parameter.
 
-    Parameters:
-    - func: The function to derive the optional properties and parameterization from
-    - required_properties: The properties that are required input values.
+    Args:
+        func: The function to derive the optional properties and
+            parameterization from.
+        required_properties: The properties that are required input values.
+
     Returns:
-    - A tuple. The first element is a list of optional properties, the second element is a dictionary of property identifiers and their default values
-    Exceptions:
-    - ValueError: If a parameterization cannot be derived for any optional property (unexpected)
-    - ValueError: If a domain cannot be inferred for any optional property"""
+        A tuple of the optional properties and a dictionary of property
+        identifiers to their default values.
+
+    Raises:
+        ValueError: If a parameterization or a domain cannot be derived for an
+            optional property.
+    """
     optional_properties = []
     required_parameter_names = {
         _parameter_name_for_property(prop) for prop in required_properties

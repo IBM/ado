@@ -287,9 +287,21 @@ following example, `calculate_buoyancy` uses the `density` measured by
 `calculate_density`:
 
 ```python
+from ado.modules.actuators.custom_experiments import custom_experiment
 from ado.schema.observed_property import ObservedProperty
 from ado.schema.property import AbstractPropertyDescriptor
 from ado.schema.reference import ExperimentReference
+
+
+@custom_experiment(
+    required_properties=[mass, volume],
+    output_property_identifiers=["density"],
+    version="1.0.0",
+)
+def calculate_density(mass, volume):
+    density_value = mass / volume if volume else None
+    return {"density": density_value}
+
 
 density = ObservedProperty(
     targetProperty=AbstractPropertyDescriptor(identifier="density"),
@@ -340,7 +352,8 @@ Both experiments must be in the same `discoveryspace`, so that the input is
 measured before the experiment that uses it. Two inputs can't map to the same
 parameter: for example, two observed inputs with the same target property from
 different experiments, or a constitutive property with the same name as an
-observed input's target property.
+observed input's target property. Listing the same property twice in
+`required_properties` also raises `ValueError`.
 
 ### Declaring an experiment version
 

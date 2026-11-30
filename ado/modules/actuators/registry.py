@@ -571,7 +571,7 @@ class ActuatorRegistry:
         Returns the set of actuators that contain an experiment with given base identifier
 
         Args:
-            experiment_base_identifier (str): The base identifier of the experiment.
+            experiment_base_identifier: The base identifier of the experiment.
 
         Returns:
             set[str]: A set of actuator identifiers

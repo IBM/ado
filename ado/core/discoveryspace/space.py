@@ -319,8 +319,8 @@ class DiscoverySpace:
         Creates a DiscoverySpace instance of the class from the given operation id and project context.
 
         Args:
-            operation_id (str): The operation id to be used for finding the space identifier.
-            project_context (ProjectContext): The project context to be used for creating the discovery space.
+            operation_id: The operation id to be used for finding the space identifier.
+            project_context: The project context to be used for creating the discovery space.
             metadata_store: Optional SQLResourceStore instance to reuse. If None, a new instance will be created.
 
         Returns:

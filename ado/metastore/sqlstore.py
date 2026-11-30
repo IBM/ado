@@ -479,20 +479,20 @@ class SQLResourceStore(ResourceStore):
         the current status.
 
         Args:
-            kind (str):
+            kind:
                 The kind of resource to filter on.  Must be a value from
                 :class:`ado.core.resources.CoreResourceKinds`.
-            version (str | None, optional):
+            version:
                 When provided only resources with this exact version are
                 returned.  Set to ``None`` to ignore the version filter.
-            field_selectors (list[dict[str, str]] | None, optional):
+            field_selectors:
                 A list of dictionaries used to filter on JSON fields. Each
                 dictionary maps a MySQL JSON path (e.g. ``"$.config.owner"``)
                 to the value the field must contain. The matcher uses
                 ``JSON_CONTAINS`` under the hood and is subject to its
                 restrictions listed at:
                 https://dev.mysql.com/doc/refman/8.4/en/json-search-functions.html#function_json-contains.
-            details (bool, optional):
+            details:
                 If ``True`` the dataframe will contain extra columns
                 (``DESCRIPTION``, ``LABELS`` and, for operations, ``STATUS``).
                 Defaults to ``False`` for a lightweight payload.
@@ -807,15 +807,15 @@ class SQLResourceStore(ResourceStore):
         :meth:`getResources`.
 
         Args:
-            kind (str): The kind of resources to fetch. Must be one of
+            kind: The kind of resources to fetch. Must be one of
                 :class:`ado.core.resources.CoreResourceKinds`.
-            version (str, optional): If supplied, only resources with this
+            version: If supplied, only resources with this
                 exact version are returned.
-            field_selectors (list[dict[str, str]], optional): A list of
+            field_selectors: A list of
                 JSON-field selectors used to narrow the result set.  Each
                 selector maps a MySQL JSON path (e.g. ``"$.config.owner"``)
                 to the value the field must contain.
-            ignore_validation_errors (bool): If True (default), resources with
+            ignore_validation_errors: If True (default), resources with
                 validation errors are skipped and a warning is logged. If False,
                 ValueError is raised when a resource fails validation.
 
@@ -858,14 +858,14 @@ class SQLResourceStore(ResourceStore):
         ``kind`` or ``version`` is supported.
 
         Args:
-            identifier (str):
+            identifier:
                 The resource identifier that will be queried as the object
                 side of the relationship.
-            kind (str | None, optional):
+            kind:
                 If provided, only resources whose ``kind`` matches this
                 value will be returned.  Pass ``None`` to ignore the kind
                 filter.
-            version (str | None, optional):
+            version:
                 If provided, only resources whose ``version`` matches this
                 value will be returned.  Pass ``None`` to ignore the
                 version filter.
@@ -929,14 +929,14 @@ class SQLResourceStore(ResourceStore):
         ``kind`` or ``version`` is supported.
 
         Args:
-            identifier (str):
+            identifier:
                 The resource identifier that will be queried as the subject
                 side of the relationship.
-            kind (str | None, optional):
+            kind:
                 If provided, only resources whose ``kind`` matches this
                 value will be returned.  Pass ``None`` to ignore the kind
                 filter.
-            version (str | None, optional):
+            version:
                 If provided, only resources whose ``version`` matches this
                 value will be returned.  Pass ``None`` to ignore the
                 version filter.

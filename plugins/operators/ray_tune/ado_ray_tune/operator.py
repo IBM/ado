@@ -190,10 +190,10 @@ def process_metric(
     If it is not, it returns the failed metric value.
 
     Args:
-        metric (str): Name or identifier of the metric to process.
-        all_results (dict[str, list[Any]]): A dictionary of all results, keyed by metric name.
-        entity (Entity): The entity for which the metric is being processed.
-        trainable_params (OrchTrainableParameters): Parameters/configuration for the trainable/orchestrator.
+        metric: Name or identifier of the metric to process.
+        all_results: A dictionary of all results, keyed by metric name.
+        entity: The entity for which the metric is being processed.
+        trainable_params: Parameters/configuration for the trainable/orchestrator.
 
     Returns:
         Any: The processed metric value, or the failed metric value if the metric could not be found or computed.

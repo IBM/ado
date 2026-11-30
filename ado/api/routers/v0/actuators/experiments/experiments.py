@@ -27,7 +27,7 @@ async def list_actuator_experiments(actuator_id: str) -> list[Experiment]:
     """List all experiments for a given actuator.
 
     Args:
-        actuator_id (str): The unique identifier of the actuator.
+        actuator_id: The unique identifier of the actuator.
 
     Returns:
         list[Experiment]: A list of experiments associated with the actuator.
@@ -47,8 +47,8 @@ async def get_actuator_experiment_by_id(
     """Retrieve a specific experiment by its identifier for a given actuator.
 
     Args:
-        actuator_id (str): The unique identifier of the actuator.
-        experiment_id (str): The unique identifier of the experiment.
+        actuator_id: The unique identifier of the actuator.
+        experiment_id: The unique identifier of the experiment.
 
     Returns:
         Experiment: The corresponding Experiment instance.

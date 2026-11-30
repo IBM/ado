@@ -26,10 +26,10 @@ def parse_key_value_pairs(
     Converts a list of key-value pairs into a list of dictionaries.
 
     Args:
-        pairs (Optional[List[str]]): A list of strings representing key-value pairs.
-        separator (str): The separator character used to split the key-value pairs. Defaults to "="
-        allow_only_key (bool): Whether to allow only keys without values. Defaults to False.
-        invert_key_value (bool): Whether to invert the key-value pairs. Defaults to False.
+        pairs: A list of strings representing key-value pairs.
+        separator: The separator character used to split the key-value pairs. Defaults to "="
+        allow_only_key: Whether to allow only keys without values. Defaults to False.
+        invert_key_value: Whether to invert the key-value pairs. Defaults to False.
 
     Returns:
         list[dict[str, Optional[str]]]: A list of dictionaries containing the key-value pairs.
@@ -63,7 +63,7 @@ def resource_shorthands_to_full_names(value: str) -> str:
     Resolves a resource shorthand to its full CLI name.
 
     Args:
-        value (str): The shorthand or full CLI name of a resource.
+        value: The shorthand or full CLI name of a resource.
 
     Returns:
         str: The full CLI name corresponding to the shorthand if found;

@@ -219,7 +219,7 @@ class AdoConfiguration(pydantic.BaseModel):
         Note that this function does not check whether the context exists or not.
 
         Parameters:
-            context_name (str): The name of the context.
+            context_name: The name of the context.
 
         Returns:
             Path: The path to the project context file for the given context.
@@ -239,7 +239,7 @@ class AdoConfiguration(pydantic.BaseModel):
         Note that this function does not check whether the context exists or not.
 
         Parameters:
-            context_name (str): The name of the context.
+            context_name: The name of the context.
 
         Returns:
             Path: The path to the local db for the given context.

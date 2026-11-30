@@ -146,7 +146,6 @@ def test_custom_experiments(
 def test_execute_nevergrad_opt_3d_test_func(
     experiment_catalogs: list[ExperimentCatalog],
 ) -> None:
-    from ado.schema.point import SpacePoint
     from ado.utilities.run_experiment import local_execution_closure
 
     execute = local_execution_closure(
@@ -232,9 +231,10 @@ def test_execute_acid_test() -> None:
     pka = experiment.requiredObservedProperties[0]
     acid = _entity_with_observed_value({"smiles": "CC(=O)O"}, pka, -1.5)
     not_acid = _entity_with_observed_value({"smiles": "CCO"}, pka, 4.0)
+    boundary = _entity_with_observed_value({"smiles": "C"}, pka, 0.0)
 
     request = ado.modules.actuators.custom_experiments.CustomExperiments().execute(
-        entities=[acid, not_acid],
+        entities=[acid, not_acid, boundary],
         experimentReference=reference,
         requesterid="test-acid-test",
         requestIndex=0,
@@ -244,24 +244,35 @@ def test_execute_acid_test() -> None:
     measured_values = _measured_target_values(request)
     assert measured_values[acid.identifier]["isAcid"] == 1
     assert measured_values[not_acid.identifier]["isAcid"] == 0
+    assert measured_values[boundary.identifier]["isAcid"] == 0
 
 
 def test_execute_ml_multicloud_cost(ml_multi_cloud_cost_experiment: Experiment) -> None:
     """ml_multicloud_cost reproduces the total cost in the search-custom-objective docs."""
+    wall_clock = ml_multi_cloud_cost_experiment.requiredObservedProperties[0]
     entity = _entity_with_observed_value(
         {"provider": "B", "cpu_family": 0, "vcpu_size": 0, "nodes": 3},
-        ml_multi_cloud_cost_experiment.requiredObservedProperties[0],
+        wall_clock,
+        153.51639366149902,
+    )
+    family_one = _entity_with_observed_value(
+        {"provider": "B", "cpu_family": 1, "vcpu_size": 0, "nodes": 3},
+        wall_clock,
         153.51639366149902,
     )
 
     request = ado.modules.actuators.custom_experiments.CustomExperiments().execute(
-        entities=[entity],
+        entities=[entity, family_one],
         experimentReference=ml_multi_cloud_cost_experiment.reference,
         requesterid="test-ml-multicloud-cost",
         requestIndex=0,
     )
 
     assert request.status == ado.schema.request.MeasurementRequestStateEnum.SUCCESS
-    assert _measured_target_values(request)[entity.identifier][
-        "total_cost"
-    ] == pytest.approx(1.2793032805124918)
+    measured_values = _measured_target_values(request)
+    assert measured_values[entity.identifier]["total_cost"] == pytest.approx(
+        1.2793032805124918
+    )
+    assert measured_values[family_one.identifier]["total_cost"] == pytest.approx(
+        2.5586065610249836
+    )

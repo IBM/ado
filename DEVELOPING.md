@@ -99,6 +99,32 @@ run linting checks, execute:
 ruff check --exclude website
 ```
 
+## Linting docstrings with pydoclint
+
+> [!NOTE]
+>
+> See the
+> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
+> section to automate this.
+
+This repository uses [`pydoclint`](https://jsh9.github.io/pydoclint/) to check
+that Google-style docstrings match the code they describe: arguments, return
+values, yields, raised exceptions, and class attributes. It is installed in the
+`dev` dependency group, and its options are in the `[tool.pydoclint]` section of
+`pyproject.toml`. To run it, execute:
+
+```commandline
+uv run pydoclint .
+```
+
+Violations that existed before `pydoclint` was adopted are recorded in
+`pydoclint-baseline.txt` and are not reported. When you fix some of them,
+`pydoclint` removes them from the baseline file the next time it runs; commit
+the updated file. Do not add new violations to the baseline. If a violation is a
+false positive, suppress it inline by adding `# noqa: DOCxxx` after the closing
+quotes of the docstring. See
+[how to ignore violations](https://jsh9.github.io/pydoclint/how_to_ignore.html).
+
 ## Linting markdown with markdownlint-cli2
 
 > [!NOTE]
@@ -325,6 +351,10 @@ highlighting any issues and preventing the commit if problems are found.
    automatically. If you review its error message and still don't see a clear
    explanation or solution, try recommitting your changes and let the tool
    re-run.
+9. **pydoclint failures**: update the docstring of the function or class
+   reported so that it matches the code, as specified in
+   [Linting docstrings with pydoclint](#linting-docstrings-with-pydoclint). If
+   the hook only modified `pydoclint-baseline.txt`, commit the updated file.
 
 ## Making changes to dependencies
 

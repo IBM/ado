@@ -9,124 +9,6 @@ from collections.abc import Callable
 
 import pytest
 
-PARAMS_EXTRA_ARG = '''\
-def f(a: int) -> int:
-    """Doc.
-
-    Args:
-        a: The a.
-        b: The b.
-
-    Returns:
-        The a.
-    """
-    return a
-'''
-
-PARAMS_NO_ARGS_SECTION = '''\
-def f(a: int) -> int:
-    """Doc.
-
-    Returns:
-        The a.
-    """
-    return a
-'''
-
-PARAMS_NO_RETURNS_SECTION = '''\
-def f(a: int) -> int:
-    """Doc.
-
-    Args:
-        a: The a.
-    """
-    return a
-'''
-
-PARAMS_NO_YIELDS_SECTION = '''\
-def f(a: int) -> Iterator[int]:
-    """Doc.
-
-    Args:
-        a: The a.
-    """
-    yield a
-'''
-
-PARAMS_RETURNS_WITHOUT_VALUE = '''\
-def f(a: int) -> None:
-    """Doc.
-
-    Args:
-        a: The a.
-
-    Returns:
-        Nothing.
-    """
-    print(a)
-'''
-
-PARAMS_CONSISTENT = '''\
-class Holder:
-    """Holds."""
-
-    def method(self, *values: int, **options: str) -> int:
-        """Combine.
-
-        Arguments:
-            values: The values.
-            options (dict): The options.
-
-        Returns:
-            The sum.
-
-        Raises:
-            ValueError: When empty.
-        """
-        if not values:
-            raise ValueError("empty")
-        return sum(values)
-
-
-def outer(a: int) -> int:
-    """Doc.
-
-    Args:
-        a: The a.
-
-    Returns:
-        The a.
-    """
-
-    def inner() -> None:
-        raise ValueError
-
-    inner()
-    return a
-
-
-def test_thing(a: int) -> None:
-    """Doc.
-
-    Args:
-        b: Tests are not compared.
-    """
-
-
-def plain(a: int) -> int:
-    """Doc without sections."""
-    return a
-
-
-def nothing(a: int) -> None:
-    """Doc.
-
-    Args:
-        a: The a.
-    """
-    return None
-'''
-
 SHORT_NAMES = '''\
 def f(a: int) -> int:
     """Doc."""
@@ -258,45 +140,7 @@ def test_helper(value: int) -> None:
     assert_equal(value, 1)
 '''
 
-PARAMS_RULES = ("docstring-params",)
-
 RULE_CASES = {
-    "params-extra-argument": (
-        PARAMS_RULES,
-        {"module.py": PARAMS_EXTRA_ARG},
-        None,
-        ["docstring-params module.py:1 f: Args describes b, which is not a parameter"],
-    ),
-    "params-no-args-section": (
-        PARAMS_RULES,
-        {"module.py": PARAMS_NO_ARGS_SECTION},
-        None,
-        ["docstring-params module.py:1 f: no Args section for its parameters"],
-    ),
-    "params-no-returns-section": (
-        PARAMS_RULES,
-        {"module.py": PARAMS_NO_RETURNS_SECTION},
-        None,
-        ["docstring-params module.py:1 f: returns a value but has no Returns section"],
-    ),
-    "params-no-yields-section": (
-        PARAMS_RULES,
-        {"module.py": PARAMS_NO_YIELDS_SECTION},
-        None,
-        ["docstring-params module.py:1 f: yields but has no Yields section"],
-    ),
-    "params-returns-without-value": (
-        PARAMS_RULES,
-        {"module.py": PARAMS_RETURNS_WITHOUT_VALUE},
-        None,
-        ["docstring-params module.py:1 f: has a Returns section but returns no value"],
-    ),
-    "params-consistent-docstrings": (
-        PARAMS_RULES,
-        {"module.py": PARAMS_CONSISTENT},
-        None,
-        [],
-    ),
     "short-names": (
         ("short-names",),
         {"module.py": SHORT_NAMES},
@@ -438,10 +282,6 @@ def test_check_branch_reports_deviations(
         (
             "pydantic-fields module.py:30 "
             "mutable default; use default_factory inside Field"
-        ),
-        (
-            "docstring-params module.py:44 "
-            "scale: Args lacks offset; raises but has no Raises section"
         ),
         "process-comments module.py:71 mentions the development process",
         "test-mocks tests/test_module.py:3 uses a mock or monkeypatch",

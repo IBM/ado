@@ -26,7 +26,6 @@ import pathlib
 import re
 import subprocess
 import sys
-from collections.abc import Iterator
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
 
@@ -40,8 +39,6 @@ MOCK_PATTERN = re.compile(
 PROCESS_COMMENT_PATTERN = re.compile(
     r"(?i)\b(written|added) before (the )?implementation|expected to fail|\bTDD\b"
 )
-SECTION_PATTERN = re.compile(r"^(Args|Arguments|Returns|Yields|Raises):\s*$")
-ENTRY_PATTERN = re.compile(r"^(\*{0,2}\w+)(?:\s*\(.*\))?:")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -193,17 +190,6 @@ def function_parameters(
     return parameters
 
 
-def own_nodes(function: FunctionNode) -> Iterator[ast.AST]:
-    """Yield the nodes of a function body, without entering nested scopes."""
-    stack: list[ast.AST] = list(function.body)
-    while stack:
-        node = stack.pop()
-        yield node
-        if isinstance(node, (*FUNCTION_TYPES, ast.ClassDef, ast.Lambda)):
-            continue
-        stack.extend(ast.iter_child_nodes(node))
-
-
 def check_annotations(tree: ast.Module, path: str, added: set[int]) -> list[Deviation]:
     """Report touched functions with unannotated parameters or return type."""
     deviations = []
@@ -237,113 +223,6 @@ def check_docstrings(tree: ast.Module, path: str, added: set[int]) -> list[Devia
         for function in touched_functions(tree, added)
         if ast.get_docstring(function) is None
     ]
-
-
-def parse_docstring_sections(docstring: str) -> dict[str, list[str]]:
-    """Split a Google-style docstring into its Args, Returns, Yields, and Raises.
-
-    Args:
-        docstring: The docstring, with its indentation already removed.
-
-    Returns:
-        The lines of each section present, keyed by section name. ``Arguments``
-        is returned as ``Args``.
-    """
-    sections: dict[str, list[str]] = {}
-    current: str | None = None
-    for line in docstring.splitlines():
-        header = SECTION_PATTERN.match(line)
-        if header:
-            current = "Args" if header[1] == "Arguments" else header[1]
-            sections[current] = []
-            continue
-        if current is None:
-            continue
-        if line and not line[0].isspace():
-            current = None
-            continue
-        sections[current].append(line)
-    return sections
-
-
-def documented_parameters(lines: list[str]) -> set[str]:
-    """Return the parameter names that the lines of an Args section describe."""
-    entries = [line for line in lines if line.strip()]
-    if not entries:
-        return set()
-    indentation = min(len(line) - len(line.lstrip()) for line in entries)
-    names = set()
-    for line in entries:
-        entry = ENTRY_PATTERN.match(line[indentation:])
-        if len(line) - len(line.lstrip()) == indentation and entry:
-            names.add(entry[1].lstrip("*"))
-    return names
-
-
-def check_docstring_params(
-    tree: ast.Module, path: str, added: set[int]
-) -> list[Deviation]:
-    """Report touched functions whose sectioned docstring disagrees with the code.
-
-    Only docstrings with an Args, Returns, Yields, or Raises section are
-    compared with the function: parameters missing from or extra in Args, no
-    Args section for a function with parameters, a returned or yielded value
-    without a Returns or Yields section, a Returns section for a function that
-    returns nothing, and an explicit ``raise`` without a Raises section.
-    Functions named ``test_*`` are skipped.
-    """
-    deviations = []
-    methods = bound_methods(tree)
-    for function in touched_functions(tree, added):
-        docstring = ast.get_docstring(function)
-        if docstring is None or function.name.startswith("test_"):
-            continue
-        sections = parse_docstring_sections(docstring)
-        if not sections:
-            continue
-        nodes = list(own_nodes(function))
-        returns_value = any(
-            isinstance(node, ast.Return)
-            and node.value is not None
-            and not (isinstance(node.value, ast.Constant) and node.value.value is None)
-            for node in nodes
-        )
-        yields_value = any(
-            isinstance(node, ast.Yield | ast.YieldFrom) for node in nodes
-        )
-        raises = any(isinstance(node, ast.Raise) and node.exc for node in nodes)
-
-        names = {parameter.arg for parameter in function_parameters(function, methods)}
-        problems = []
-        if "Args" in sections:
-            documented = documented_parameters(sections["Args"])
-            if names - documented:
-                problems.append(f"Args lacks {', '.join(sorted(names - documented))}")
-            if documented - names:
-                problems.append(
-                    f"Args describes {', '.join(sorted(documented - names))}, "
-                    "which is not a parameter"
-                )
-        elif names:
-            problems.append("no Args section for its parameters")
-        if returns_value and "Returns" not in sections:
-            problems.append("returns a value but has no Returns section")
-        if yields_value and "Yields" not in sections:
-            problems.append("yields but has no Yields section")
-        if "Returns" in sections and not returns_value:
-            problems.append("has a Returns section but returns no value")
-        if raises and "Raises" not in sections:
-            problems.append("raises but has no Raises section")
-        if problems:
-            deviations.append(
-                Deviation(
-                    "docstring-params",
-                    path,
-                    function.lineno,
-                    f"{function.name}: {'; '.join(problems)}",
-                )
-            )
-    return deviations
 
 
 def check_short_names(tree: ast.Module, path: str, added: set[int]) -> list[Deviation]:
@@ -625,7 +504,6 @@ def check_python_file(
     deviations = [
         *check_annotations(tree, path, added),
         *check_docstrings(tree, path, added),
-        *check_docstring_params(tree, path, added),
         *check_short_names(tree, path, added),
         *check_private_helpers(repo, tree, path, added, target_tree),
         *check_yaml_loaders(tree, path, added),

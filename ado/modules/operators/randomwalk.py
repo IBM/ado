@@ -567,6 +567,9 @@ class EntitySubmissionTracker:
     ) -> None:
         """Record that an experiment is waiting in the submit queue.
 
+        A previously submitted experiment is recorded as waiting to be submitted
+        again.
+
         Args:
             request_index: Index of the sampled entity.
             experiment_reference: Experiment placed on the queue.
@@ -574,6 +577,7 @@ class EntitySubmissionTracker:
 
         self._ensure_entity(request_index)
         self._queued[request_index].add(experiment_reference)
+        self._submitted[request_index].discard(experiment_reference)
 
     def note_submitted(
         self, request_index: int, experiment_reference: ExperimentReference

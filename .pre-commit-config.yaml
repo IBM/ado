@@ -48,13 +48,13 @@ repos:
         additional_dependencies: ['tomli']
         args: ['--toml', 'pyproject.toml']
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.9
+    rev: 0.13.10
     hooks:
       - id: uv-lock
       - id: uv-export
         args: ["--frozen", "--no-emit-project", "--no-default-groups", "--output-file=requirements.txt"]
   - repo: https://github.com/hashicorp/copywrite
-    rev: v0.25.3
+    rev: v0.25.3-alpha
     hooks:
       - id: add-headers
   - repo: https://github.com/DavidAnson/markdownlint-cli2

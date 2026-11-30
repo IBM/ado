@@ -132,6 +132,9 @@ def _port_forward_context(
     Args:
         pf_config: Port-forward configuration from the remote execution context.
         cluster_url: The Ray cluster URL (used to extract the target service port).
+
+    Raises:
+        RuntimeError: If the port-forward process fails or times out.
     """
     parsed = urlparse(cluster_url)
     service_port = parsed.port or 8265
@@ -372,6 +375,10 @@ def _build_source_wheels(
 
     Returns:
         Basenames of the wheel files copied to *working_dir*.
+
+    Raises:
+        FileNotFoundError: If a plugin directory does not exist.
+        RuntimeError: If building the wheel fails or produces no wheels.
     """
     wheel_names: list[str] = []
     for plugin_path_str in from_source:

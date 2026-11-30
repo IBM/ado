@@ -246,6 +246,10 @@ def _handle_remote_dispatch(
         remote_context_file: Path to the RemoteExecutionContext YAML file.
         ado_config: The loaded AdoConfiguration for this invocation. Must have a valid
             project context loaded (either from ``-c`` or the active context).
+
+    Raises:
+        typer.Exit: If no project context is active, the context uses SQLite, or
+            remote execution fails.
     """
     # Guard: remote execution requires a non-SQLite project context
     # Note: AdoConfiguration.load() ensures project_context is set when not using

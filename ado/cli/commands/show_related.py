@@ -115,6 +115,9 @@ def show_related_for_resources(
             resource type. Ignored if a resource identifier is also specified.
         max_hops: Maximum number of relationship hops to follow from the start
             resource.
+
+    Raises:
+        typer.Exit: If neither resource id nor use-latest is specified.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 

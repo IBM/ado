@@ -228,6 +228,9 @@ def delete_resource(
         delete_local_db: Explicitly delete or keep the sqlite database file when
             deleting a local context. If not explicitly set, the user will be
             prompted for an option.
+
+    Raises:
+        typer.Exit: If any resource deletion fails.
     """
 
     ado_configuration: AdoConfiguration = ctx.obj

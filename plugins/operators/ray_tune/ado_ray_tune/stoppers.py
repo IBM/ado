@@ -443,6 +443,9 @@ class RepeatedSampleStopper(AdoStopperMixin, ray.tune.Stopper):
         Args:
             max_repeats: Stop when one configuration has been sampled this many times.
             experiment_key: Key in the trial result dict that holds the sampled config.
+
+        Raises:
+            ValueError: If max_repeats is less than 1.
         """
         if int(max_repeats) < 1:
             raise ValueError(f"max_repeats must be >= 1 (was {max_repeats})")
@@ -845,6 +848,9 @@ class BayesianMetricDifferenceStopper(AdoStopperMixin, ray.tune.Stopper):
             target_probability: Probability threshold for stopping (default: 0.95)
                 Stop when we're this confident the difference is above OR below threshold
             min_samples: Minimum number of samples before applying stopping criteria (default: 10)
+
+        Raises:
+            ValueError: If target_probability is not between 0 and 1.
         """
         self.metric_a = metric_a
         self.metric_b = metric_b

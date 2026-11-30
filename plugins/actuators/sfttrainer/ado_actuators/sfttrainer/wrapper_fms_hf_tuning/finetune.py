@@ -953,6 +953,9 @@ def get_tokens_per_sample_in_dataset(
             For running vision language model tuning pass the column name for text data.
     Returns:
         An array containing the number of samples for each sample in a dataset
+
+    Raises:
+        NotImplementedError: If the dataset file extension is not .jsonl or .parquet.
     """
     log = logging.getLogger("sft_trainer")
     # VV: Calculating the tokens for every measurement can be expensive, so we use a cache of number of tokens

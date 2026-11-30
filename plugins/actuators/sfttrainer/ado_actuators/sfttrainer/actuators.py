@@ -1201,6 +1201,11 @@ class SFTTrainer(ActuatorBase):
 
         Returns:
             Nothing
+
+        Raises:
+            InternalInconsistencyError: If experiment resolution or measurement fails inconsistently.
+            InvalidEntityError: If the entity definition is invalid.
+            NotImplementedError: If typed_parameters is None or evaluation is not supported.
         """
         exp_name = "*UnknownExperiment*"
 

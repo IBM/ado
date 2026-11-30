@@ -33,6 +33,9 @@ def parse_key_value_pairs(
 
     Returns:
         list[dict[str, Optional[str]]]: A list of dictionaries containing the key-value pairs.
+
+    Raises:
+        ValueError: If a pair cannot be split by the separator and allow_only_key is False.
     """
     result = []
 

@@ -728,6 +728,9 @@ class DiscoverySpace:
 
         Returns:
             A dataframe of the entities with at least one measured property.
+
+        Raises:
+            ValueError: If *property_type* is not 'observed' or 'target'.
         """
 
         from pandas import DataFrame
@@ -803,6 +806,9 @@ class DiscoverySpace:
         Returns:
             A dataframe of the entities in the sample store that match the space
             definition.
+
+        Raises:
+            ValueError: If *property_type* is not 'observed' or 'target'.
         """
 
         from pandas import DataFrame

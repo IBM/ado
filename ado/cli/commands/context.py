@@ -54,6 +54,9 @@ def manage_contexts(
         ctx: The Typer context; its ``obj`` holds the ado configuration.
         context_name: Optional name of the context to activate. Leave blank to print
             the current context.
+
+    Raises:
+        typer.Exit: If no context name is provided and there is no active context.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 

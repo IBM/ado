@@ -127,6 +127,9 @@ class NoPriorsSampleSelector(BaseSampler):
         Returns:
             An async generator yielding lists of Entity objects to be measured,
             in the determined order
+
+        Raises:
+            ValueError: If batchsize is not 1.
         """
         if batchsize != 1:
             raise ValueError(
@@ -163,6 +166,9 @@ class NoPriorsSampleSelector(BaseSampler):
         Returns:
             A generator yielding lists of Entity objects to be measured, in the
             determined order
+
+        Raises:
+            ValueError: If batchsize is not 1.
         """
         if batchsize != 1:
             raise ValueError(

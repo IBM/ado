@@ -433,6 +433,9 @@ def get_resource(
             resource, including through multi-hop relationships. Specify as kind=id
             (e.g. samplestore=store-123). Incompatible with specifying a direct
             resource_id argument or --use-latest.
+
+    Raises:
+        typer.Exit: If incompatible options or invalid arguments are provided.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 

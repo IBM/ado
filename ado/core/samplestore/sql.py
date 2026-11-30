@@ -196,6 +196,9 @@ class SQLSampleStore(ActiveSampleStore):
             An :class:`~ado.modules.actuators.catalog.ExperimentCatalog` when
             replay results are present, or ``None`` when the store is empty or
             contains no replay results.
+
+        Raises:
+            SystemError: If querying replay entity IDs fails.
         """
         if self._experiment_catalog is not _UNSET:
             return self._experiment_catalog  # type: ignore[return-value]
@@ -1443,6 +1446,9 @@ class SQLSampleStore(ActiveSampleStore):
             - 'entities_with_at_least_one_successful_measurement': count of entities
               with at least one successful measurement
             - 'total_entities': total distinct entities measured in the operation
+
+        Raises:
+            SystemError: If querying entity statistics fails.
         """
         from sqlalchemy import case, func, select
 
@@ -1847,6 +1853,9 @@ class SQLSampleStore(ActiveSampleStore):
         Returns:
             A list of MeasurementRequest objects when passed a single operation ID,
             or a dict keyed by operation ID when passed a set of operation IDs
+
+        Raises:
+            SystemError: If querying measurement requests fails.
         """
         from sqlalchemy import and_, select
 
@@ -2002,6 +2011,9 @@ class SQLSampleStore(ActiveSampleStore):
 
         Returns:
             List of MeasurementResult objects matching the filters
+
+        Raises:
+            SystemError: If querying measurement results fails.
         """
         from sqlalchemy import and_, select
 
@@ -2240,6 +2252,9 @@ class SQLSampleStore(ActiveSampleStore):
             A flat set of entity identifier strings when group_by_operation is
             False, or a dict mapping operation ID to set of entity identifiers
             when group_by_operation is True.
+
+        Raises:
+            SystemError: If querying entity identifiers fails.
         """
         if isinstance(operation_ids, str):
             operation_ids = {operation_ids}

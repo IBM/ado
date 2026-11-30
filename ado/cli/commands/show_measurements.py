@@ -216,6 +216,9 @@ def show_measurements_for_resources(
             experiments (OR semantics). Can be repeated. Each value accepts an
             experiment identifier string or a path to an ExperimentReference YAML
             file.
+
+    Raises:
+        typer.Exit: If resource arguments are invalid or an error occurs.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 

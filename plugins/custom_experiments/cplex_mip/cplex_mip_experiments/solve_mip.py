@@ -953,6 +953,9 @@ def _run_single_seed(
         Dictionary with keys: solve_time_s, objective_value, best_bound, mip_gap,
         nodes_explored, solve_status, best_solution_mst, and progress_samples when
         progress_interval_s > 0.
+
+    Raises:
+        cplex.exceptions.CplexSolverError: If CPLEX limits are exceeded.
     """
     import cplex
 
@@ -1314,6 +1317,9 @@ def solve_mip(
           A terminal sample at solve completion is appended so forward-filled
           grid values can reflect the final incumbent and best bound, not only
           the last periodic callback.
+
+    Raises:
+        ValueError: If parallel is True but Ray is not initialized.
     """
     import ray
 

@@ -132,6 +132,9 @@ def edit_resource(
             mode; --editor is ignored if specified.
         patch_file: File with YAML/JSON to merge into metadata. Non-interactive
             mode; --editor is ignored if specified.
+
+    Raises:
+        typer.Exit: If options are invalid or specified resources do not exist.
     """
     if patch is not None and patch_file is not None:
         console_print(

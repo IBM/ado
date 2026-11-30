@@ -242,6 +242,9 @@ def create_resource(
             sampleStoreIdentifier=default.
         dry_run: Validate the resource configuration file without creating the
             associated resource.
+
+    Raises:
+        typer.Exit: If required arguments are missing or invalid options are provided.
     """
 
     # AP 29/05/2025:

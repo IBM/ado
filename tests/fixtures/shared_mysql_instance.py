@@ -153,6 +153,9 @@ def get_or_start_shared_instance(
 
     Returns:
         The connection details of the shared instance.
+
+    Raises:
+        BaseException: If starting or recording the shared instance fails.
     """
     with filelock.FileLock(shared_directory / LOCK_FILE_NAME):
         recorded_details = read_shared_instance(shared_directory)

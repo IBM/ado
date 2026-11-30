@@ -462,6 +462,9 @@ class ExplicitEntitySpaceGroupedGridSampleGenerator(
         Returns:
             A generator yielding groups of entities, in sequential or random
             order depending on the sampler's mode
+
+        Raises:
+            ValueError: If the entity space is not compatible with this sampler.
         """
 
         entity_space = discoverySpace.entitySpace

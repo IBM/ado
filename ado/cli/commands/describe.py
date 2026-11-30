@@ -114,6 +114,9 @@ def describe_resource(
             specified.
         resource_configuration: Resource configuration details as YAML. Supported
             only for spaces.
+
+    Raises:
+        typer.Exit: If arguments are invalid or an unknown actuator is encountered.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 

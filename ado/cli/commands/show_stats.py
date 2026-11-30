@@ -178,6 +178,9 @@ def show_stats_for_resources(
             and descriptions.
         render_output: Render the output in the console. Only supported for markdown
             table output.
+
+    Raises:
+        typer.Exit: If no resource IDs are specified or matching resources are not found.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 

@@ -546,6 +546,9 @@ def tune(
     Returns:
         ray.tune.Result instance containing information on the best result found
         If no valid result was found before failure the result object will be for the entity that caused the error
+
+    Raises:
+        Exception: If Tuner initialisation or search fails.
     """
 
     import logging

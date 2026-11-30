@@ -333,6 +333,9 @@ def generate_parameterisable_finetune_experiment(
 
     Returns:
         An experiment
+
+    Raises:
+        ValueError: If default parameterisation or required properties fail validation.
     """
     import pydantic_core
 

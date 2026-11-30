@@ -218,6 +218,9 @@ def _enqueue_completed(
         queue: The MeasurementQueue to which the result is written.
         actuator_actor: Handle of the actuator to notify once the request has
             completed, or None.
+
+    Raises:
+        Exception: If *execute_fn* or putting the result on the queue fails.
     """
     try:
         result = execute_fn()

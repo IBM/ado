@@ -185,6 +185,9 @@ def show_trace_for_resources(
         no_trunc: Prevent truncation of table content. When enabled, columns will be
             sized to fit all content without truncation. Only applies to console
             output format.
+
+    Raises:
+        typer.Exit: If resource identifier is not provided or resource is not found.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 

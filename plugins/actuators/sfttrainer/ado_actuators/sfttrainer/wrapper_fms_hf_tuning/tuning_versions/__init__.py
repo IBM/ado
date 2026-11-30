@@ -71,6 +71,9 @@ def _select_compatible_version(
 
     Returns:
         The candidate which best matches the desired version
+
+    Raises:
+        NotImplementedError: If the requested version is older than the minimum supported version.
     """
     candidates = sorted(candidates, key=functools.cmp_to_key(semver_cmp), reverse=True)
 

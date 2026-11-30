@@ -400,8 +400,8 @@ def _connect_to_vllm_server(
         - If a port-forward is created the POpen object for the port-forward
           Otherwise None
 
-    Raise:
-        K8ConnectionError if a port-forward could not be created
+    Raises:
+        K8sConnectionError: If a port-forward could not be created.
     """
 
     # create environment

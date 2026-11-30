@@ -310,6 +310,10 @@ def get_sampling_indices_multi_dimensional(
 
     Returns:
         List of sampled multi-dimensional coordinates
+
+    Raises:
+        NotImplementedError: If strategy is unknown.
+        ValueError: If space dimensions are inconsistent or n is an invalid string.
     """
     if seed is not None:
         random.seed(seed)
@@ -842,6 +846,9 @@ def df_to_points(
 
     Returns:
         List of point dictionaries
+
+    Raises:
+        KeyError: If requested columns are not present in the DataFrame.
     """
     if cols is None:
         cols = list(df.columns)
@@ -913,6 +920,9 @@ def make_points_from_df(
 
     Returns:
         List of point dictionaries
+
+    Raises:
+        KeyError: If requested columns are not present in the DataFrame.
     """
     if cols is None:
         cols = [cp.identifier for cp in space.entitySpace.constitutiveProperties]

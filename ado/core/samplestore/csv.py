@@ -202,6 +202,9 @@ class CSVSampleStore(PassiveSampleStore):
             constitutivePropertyColumns: List of columns containing constitutive properties
             propertyFormat: The naming format used for the observed property columns.
                 Only relevant when actuatorIdentifier is not 'replay'
+
+        Returns:
+            A CSVSampleStore backed by the CSV file.
         """
         import pandas as pd
 

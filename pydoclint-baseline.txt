@@ -158,7 +158,6 @@ ado/cli/utils/queries/parser.py
     DOC001: Function/method `prepare_query_filters_for_db`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
 ado/cli/utils/remote/dispatch.py
-    DOC201: Function `_find_port_forward_tool` does not have a return section in docstring
     DOC501: Function `_port_forward_context` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Function `_port_forward_context` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
     DOC502: Function `_copy_files_and_rewrite_args` has a "Raises" section in the docstring, but there are not "raise" statements in the body
@@ -179,26 +178,17 @@ ado/core/discoveryspace/config.py
 --------------------
 ado/core/discoveryspace/group_samplers.py
     DOC301: Class `SequentialGroupSampleSelector`: __init__() should not have a docstring; please combine it with the docstring of the class
-    DOC201: Method `SequentialGroupSampleSelector.entityGroupIterator` does not have a return section in docstring
     DOC301: Class `RandomGroupSampleSelector`: __init__() should not have a docstring; please combine it with the docstring of the class
-    DOC201: Method `RandomGroupSampleSelector.entityGroupIterator` does not have a return section in docstring
     DOC301: Class `ExplicitEntitySpaceGroupedGridSampleGenerator`: __init__() should not have a docstring; please combine it with the docstring of the class
-    DOC201: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.entityGroupIterator` does not have a return section in docstring
     DOC501: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.entityGroupIterator` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.entityGroupIterator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/core/discoveryspace/space.py
-    DOC201: Method `DiscoverySpace.from_configuration` does not have a return section in docstring
-    DOC201: Method `DiscoverySpace.from_stored_configuration` does not have a return section in docstring
     DOC111: Method `DiscoverySpace.from_operation_id`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
     DOC502: Method `DiscoverySpace.from_operation_id` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC301: Class `DiscoverySpace`: __init__() should not have a docstring; please combine it with the docstring of the class
-    DOC201: Method `DiscoverySpace.sampledEntities` does not have a return section in docstring
-    DOC201: Method `DiscoverySpace.matchingEntities` does not have a return section in docstring
-    DOC201: Method `DiscoverySpace.measuredEntitiesTable` does not have a return section in docstring
     DOC501: Method `DiscoverySpace.measuredEntitiesTable` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Method `DiscoverySpace.measuredEntitiesTable` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
-    DOC201: Method `DiscoverySpace.matchingEntitiesTable` does not have a return section in docstring
     DOC501: Method `DiscoverySpace.matchingEntitiesTable` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Method `DiscoverySpace.matchingEntitiesTable` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC001: Function/method `storedEntitiesWithConstitutivePropertyValues`: Potential formatting errors in docstring. Error message: Expected a colon in 'and more than one entity is found in the source that has exactly those constitutive properties.'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
@@ -233,7 +223,6 @@ ado/core/samplestore/base.py
     DOC502: Method `ActiveSampleStore.operation_measurement_statistics` has a "Raises" section in the docstring, but there are not "raise" statements in the body
 --------------------
 ado/core/samplestore/csv.py
-    DOC201: Method `CSVSampleStore.from_csv` does not have a return section in docstring
     DOC301: Class `CSVSampleStore`: __init__() should not have a docstring; please combine it with the docstring of the class
     DOC001: Function/method `_entity_from_csv_entry`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raise a KeyError if there is no entry in row related to a property in propertyNames'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
@@ -323,9 +312,6 @@ ado/modules/actuators/registry.py
     DOC101: Method `ActuatorRegistry.checkMeasurementSpaceSupported`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ActuatorRegistry.checkMeasurementSpaceSupported`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [measurement_space: MeasurementSpace].
 --------------------
-ado/modules/actuators/replay.py
-    DOC201: Function `replay` does not have a return section in docstring
---------------------
 ado/modules/actuators/standard.py
     DOC101: Function `_ray_fn_runner`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_ray_fn_runner`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [fn: Callable[..., dict[str, Any]], kwargs: dict[str, Any]].
@@ -396,7 +382,6 @@ ado/schema/domain.py
 ado/schema/entity.py
     DOC001: Function/method `virtualObservedPropertiesFromIdentifier`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raises ValueError if identifier is not a virtual property identifier'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
     DOC103: Method `Entity.experimentSeries`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [aggregationMethod: PropertyAggregationMethodEnum | None]. Arguments in the docstring but not in the function signature: [aggregate: ].
-    DOC201: Method `Entity.experimentSeries` does not have a return section in docstring
 --------------------
 ado/schema/entityspace.py
     DOC502: Method `EntitySpaceRepresentation.representationFromConfiguration` has a "Raises" section in the docstring, but there are not "raise" statements in the body
@@ -414,18 +399,10 @@ ado/schema/experiment.py
     DOC103: Method `Experiment.__eq__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [other: object].
     DOC001: Function/method `virtualObservedPropertyFromIdentifier`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raises ValueError if identifier is not a virtual property identifier'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
     DOC001: Function/method `valueForOptionalProperty`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError, If property_identifier is not the id of any optionalProperty'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
-    DOC201: Method `Experiment.propertyValuesFromEntity` does not have a return section in docstring
-    DOC501: Method `Experiment.propertyValuesFromEntity` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `Experiment.propertyValuesFromEntity` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC001: Function/method `valueForOptionalProperty`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError, If property_identifier is not the id of any optionalProperty'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
 ado/schema/measurementspace.py
     DOC301: Class `MeasurementSpace`: __init__() should not have a docstring; please combine it with the docstring of the class
---------------------
-ado/schema/request.py
-    DOC101: Method `MeasurementRequest.measurement_for_entity`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `MeasurementRequest.measurement_for_entity`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entity_identifier: str].
-    DOC201: Method `MeasurementRequest.measurement_for_entity` does not have a return section in docstring
 --------------------
 ado/schema/result.py
     DOC502: Method `IntermediateMeasurementResult.series_representation` has a "Raises" section in the docstring, but there are not "raise" statements in the body
@@ -444,9 +421,6 @@ ado/utilities/pandas.py
 ado/utilities/pydantic.py
     DOC502: Function `semver_major` has a "Raises" section in the docstring, but there are not "raise" statements in the body
 --------------------
-ado/utilities/ray_env/ordered_pip.py
-    DOC201: Method `OrderedPipPlugin.validate` does not have a return section in docstring
---------------------
 ado/utilities/rich.py
     DOC301: Class `ConsoleWidthRenderable`: __init__() should not have a docstring; please combine it with the docstring of the class
     DOC301: Class `RstrippedRenderable`: __init__() should not have a docstring; please combine it with the docstring of the class
@@ -455,7 +429,6 @@ examples/trim/custom_experiments/trim_custom_experiments/experiments.py
     DOC111: Function `calculate_pressure_gas`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
 --------------------
 plugins/actuators/sfttrainer/ado_actuators/sfttrainer/actuators.py
-    DOC201: Function `dynamic_name_function` does not have a return section in docstring
     DOC301: Class `FinetuneContext`: __init__() should not have a docstring; please combine it with the docstring of the class
     DOC503: Method `SFTTrainer._cli_args_for_measurement` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['InternalInconsistencyError', 'InvalidEntityError', 'NotImplementedError']. Raised exceptions in the body: ['InternalInconsistencyError', 'NotImplementedError'].
     DOC501: Method `SFTTrainer._evaluate_one_entity` has raise statements, but the docstring does not have a "Raises" section
@@ -520,7 +493,6 @@ plugins/custom_experiments/autoconf/autoconf/utils/autoconf_build/ml_classifier.
     DOC503: Function `build_model` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DatasetDownloadError', 'FileExistsError']. Raised exceptions in the body: ['FileExistsError'].
 --------------------
 plugins/custom_experiments/cplex_mip/cplex_mip_experiments/solve_mip.py
-    DOC201: Function `_make_progress_callback` does not have a return section in docstring
     DOC101: Function `_run_single_seed`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_run_single_seed`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [cut_passes: int, n_threads: int, rins_frequency: int].
     DOC501: Function `_run_single_seed` has raise statements, but the docstring does not have a "Raises" section
@@ -579,16 +551,12 @@ tests/fixtures/core/space.py
 --------------------
 tests/fixtures/modules/actuators.py
     DOC301: Class `TestActuator`: __init__() should not have a docstring; please combine it with the docstring of the class
-    DOC201: Method `TestActuator.submit` does not have a return section in docstring
 --------------------
 tests/fixtures/shared_mysql_instance.py
     DOC501: Function `get_or_start_shared_instance` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Function `get_or_start_shared_instance` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['BaseException'].
     DOC101: Function `mysql_test_instance`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `mysql_test_instance`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [mysql_test_password: str, mysql_test_port: int, request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory].
---------------------
-tests/metastore/test_shared_mysql_instance.py
-    DOC201: Function `failing_starter` does not have a return section in docstring
 --------------------
 tests/operators/test_discovery_space_manager.py
     DOC301: Class `_ErrorCapturingSubscriber`: __init__() should not have a docstring; please combine it with the docstring of the class

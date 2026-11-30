@@ -831,10 +831,10 @@ class Experiment(pydantic.BaseModel):
                      if target=True it will be 'x'.
                 In the later case if the experiment depends on A.x and B.x both values will be added to 'x'
 
-        Return:
+        Returns:
             A dictionary of property identifier: property value pairs
 
-        Raise:
+        Raises:
             ValueError: If entity does not have a value for a required property of the Experiment instance
         """
 

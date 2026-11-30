@@ -306,6 +306,9 @@ class SequentialGroupSampleSelector(GroupSampler):
 
         Parameters:
             discoverySpace: An ado.model.space.DiscoverySpace instance
+
+        Returns:
+            A generator yielding groups of entities
         """
         points = _get_space_matching_points(discovery_space=discoverySpace)
         return _sequential_iterator(
@@ -380,6 +383,9 @@ class RandomGroupSampleSelector(GroupSampler):
 
         Parameters:
             discoverySpace: An ado.model.space.DiscoverySpace instance
+
+        Returns:
+            A generator yielding groups of entities
         """
         points = _get_space_matching_points(discovery_space=discoverySpace)
         return _random_iterator(
@@ -455,6 +461,10 @@ class ExplicitEntitySpaceGroupedGridSampleGenerator(
 
         Parameters:
             discoverySpace: An ado.model.space.DiscoverySpace instance
+
+        Returns:
+            A generator yielding groups of entities, in sequential or random
+            order depending on the sampler's mode
         """
 
         entity_space = discoverySpace.entitySpace

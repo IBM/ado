@@ -625,6 +625,9 @@ def _make_progress_callback(
         samples: List appended with progress dictionaries.
         abort_if: If provided and returns True, abort the current solve. Used to
             stop quickly when CPLEX has discarded every MIP start.
+
+    Returns:
+        The callback class, ready to be registered with a CPLEX instance.
     """
     import cplex
 

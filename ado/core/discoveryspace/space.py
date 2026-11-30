@@ -172,6 +172,8 @@ class DiscoverySpace:
                 registered globally. Use ``False`` for read-only paths (e.g. CLI show commands)
                 to avoid conflicting with experiments already registered in the same process.
 
+        Returns:
+            The created DiscoverySpace.
         """
 
         from ado.core.samplestore.base import SampleStore
@@ -265,6 +267,9 @@ class DiscoverySpace:
             samplestore_resource: Optional pre-fetched SampleStoreResource. Forwarded
                 to :meth:`from_configuration` to skip the samplestore round-trip.
             load_experiment_catalog: Forwarded to :meth:`from_configuration`.
+
+        Returns:
+            The DiscoverySpace built from the stored configuration.
         """
         from ado.metastore.sqlstore import SQLResourceStore
 
@@ -634,6 +639,10 @@ class DiscoverySpace:
                 are guaranteed to be attached to each entity.  Pass ``False`` to
                 load only constitutive properties (measurement results may still
                 be present if already loaded).
+
+        Returns:
+            The sampled entities that are in the entity space, or an empty list
+            if the space has no operations.
         """
 
         operation_ids = self.operations
@@ -656,15 +665,18 @@ class DiscoverySpace:
     def matchingEntities(self, *, require_measurements: bool = True) -> list[Entity]:
         """Returns all entities in the sample store that match the space.
 
+        If
+        - ExplicitEntitySpace defined -> filter on the space
+        - No space defined -> implies the space entities == all entities in the source.
+
         Args:
             require_measurements: When ``True`` (default), measurement results
                 are guaranteed to be attached to each entity.  Pass ``False`` to
                 load only constitutive properties (measurement results may still
                 be present if already loaded).
 
-        If
-        - ExplicitEntitySpace defined -> filter on the space
-        - No space defined -> implies the space entities == all entities in the source.
+        Returns:
+            The entities in the sample store that match the space.
         """
 
         # Get all entities in the store
@@ -718,6 +730,9 @@ class DiscoverySpace:
             experimentReferences: When supplied, only entities whose
                 ``experimentReferences`` contain at least one of these references
                 are included (OR semantics).
+
+        Returns:
+            A dataframe of the entities with at least one measured property.
         """
 
         from pandas import DataFrame
@@ -789,6 +804,10 @@ class DiscoverySpace:
             experimentReferences: When supplied, only entities whose
                 ``experimentReferences`` contain at least one of these references
                 are included (OR semantics).
+
+        Returns:
+            A dataframe of the entities in the sample store that match the space
+            definition.
         """
 
         from pandas import DataFrame

@@ -391,6 +391,9 @@ def dynamic_name_function(
             The original function
         new_name:
             The name for the new function
+
+    Returns:
+        A wrapper that calls the original function under the new name.
     """
 
     def wrapper(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401

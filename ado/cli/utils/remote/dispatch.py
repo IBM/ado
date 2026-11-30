@@ -61,6 +61,9 @@ _PORT_FORWARD_READY_POLL_S = 0.1
 def _find_port_forward_tool() -> str:
     """Return the first available port-forward CLI tool (``oc`` or ``kubectl``).
 
+    Returns:
+        The name of the first tool found on PATH.
+
     Raises:
         RuntimeError: If neither ``oc`` nor ``kubectl`` is available on PATH.
     """

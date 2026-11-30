@@ -658,6 +658,8 @@ class Entity(pydantic.BaseModel):
             virtualTargetPropertyIdentifiers: virtual properties that should be added to the output
             aggregate: If True properties with multiple values are averaged if possible
 
+        Returns:
+            A list of series, one per experiment reference that has results.
         """
 
         import pandas as pd

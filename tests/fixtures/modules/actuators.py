@@ -3,6 +3,7 @@
 
 
 from collections.abc import Iterator
+from typing import NoReturn
 
 import pytest
 
@@ -39,7 +40,7 @@ class TestActuator(ActuatorBase):
         experimentReference: ExperimentReference,
         requesterid: str,
         requestIndex: int,
-    ) -> list[str]:
+    ) -> NoReturn:
         """Not implemented — test actuator is never used for real submissions.
 
         Args:

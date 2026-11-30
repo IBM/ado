@@ -134,6 +134,27 @@ def get_cuda_device_indices(cuda_visible_devices: str) -> list[int]:
 
 
 class ResourceTrackerCallback(TrainerCallback):
+    """A TrainerCallback that tracks resource usage during training.
+
+    Args:
+        system_tracking_interval:
+            Seconds between successive resource snapshots.
+        aggregate_metrics:
+            Whether to store the min, avg, and max of each metric instead of
+            all of its values.
+        output_info_path:
+            Path of the JSON file that receives the metrics when training ends.
+            If unset, no file is written.
+        stop_after_seconds:
+            Stops training once this many seconds have elapsed since training
+            began. A negative value disables the limit.
+        auto_stop_method:
+            The method that decides when to stop training early, or None.
+
+    Attributes:
+        training_steps: The number of training steps observed
+    """
+
     training_steps = 0
 
     def __init__(
@@ -144,23 +165,6 @@ class ResourceTrackerCallback(TrainerCallback):
         stop_after_seconds: float = -1.0,
         auto_stop_method: constants.AutoStopMethod | None = None,
     ) -> None:
-        """Initializes the callback and its resource tracker.
-
-        Args:
-            system_tracking_interval:
-                Seconds between successive resource snapshots.
-            aggregate_metrics:
-                Whether to store the min, avg, and max of each metric instead of
-                all of its values.
-            output_info_path:
-                Path of the JSON file that receives the metrics when training ends.
-                If unset, no file is written.
-            stop_after_seconds:
-                Stops training once this many seconds have elapsed since training
-                began. A negative value disables the limit.
-            auto_stop_method:
-                The method that decides when to stop training early, or None.
-        """
         self._output_info_path = output_info_path
 
         self._stop_after_seconds = stop_after_seconds

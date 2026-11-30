@@ -605,13 +605,14 @@ class ResourceSnapshot:
 
 
 class ResourceTracker:
-    def __init__(self, period: float = 10.0) -> None:
-        """Takes a snapshot of system metrics every @period seconds
+    """Takes a snapshot of system metrics every @period seconds
 
-        Args:
-            period:
-                Seconds between successive snapshots
-        """
+    Args:
+        period:
+            Seconds between successive snapshots
+    """
+
+    def __init__(self, period: float = 10.0) -> None:
         import psutil
 
         self._log = logging.getLogger("ResourceTracker")

@@ -33,14 +33,12 @@ class QueueMonitorActor:
     The actor maintains an in-memory data structure that the API can access
     to retrieve Measurement Requests. It launches a background task that
     continuously pulls from the queue until the actor is terminated.
+
+    Initialisation configures logging, obtains the shared queue, and
+    starts the background monitoring coroutine.
     """
 
     def __init__(self) -> None:
-        """Create a new :class:`QueueMonitorActor`.
-
-        The constructor configures logging, obtains the shared queue, and
-        starts the background monitoring coroutine.
-        """
         self.logger = logging.getLogger("QueueMonitorActor")
         self.shared_queue = MeasurementQueue()
 

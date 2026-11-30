@@ -19,19 +19,21 @@ from ado.schema.reference import ExperimentReference
 
 
 class TestActuator(ActuatorBase):
-    """Minimal actuator used only in tests."""
+    """Minimal actuator used only in tests.
+
+    Args:
+        queue: A measurement queue the actuator can use to put results.
+        params: Optional parameters dict.
+
+    Attributes:
+        identifier: The identifier of the actuator
+    """
 
     identifier = "test"
 
     def __init__(
         self, queue: MeasurementQueue | NullQueue, params: dict | None = None
     ) -> None:
-        """Initialize the TestActuator.
-
-        Args:
-            queue: A measurement queue the actuator can use to put results.
-            params: Optional parameters dict.
-        """
         super().__init__(queue=queue, params=params)
 
     def submit(

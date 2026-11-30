@@ -117,9 +117,19 @@ def format_measurement_space_interface_issue(
 
 
 class ActuatorRegistry:
-    gRegistry = None
+    """Provides access to actuators and the experiments they can execute
 
-    """Provides access to actuators and the experiments they can execute"""
+    Initialisation detects and loads Actuator plugins.
+
+    Args:
+        actuator_configurations: Maps actuator ids to generic actuator parameter
+            payloads from configuration.
+
+    Attributes:
+        gRegistry: The global registry instance, once created
+    """
+
+    gRegistry = None
 
     @classmethod
     def globalRegistry(cls) -> "ActuatorRegistry":
@@ -137,8 +147,6 @@ class ActuatorRegistry:
         self,
         actuator_configurations: dict[str, GenericActuatorParameters] | None = None,
     ) -> None:
-        """Detects and loads Actuator plugins"""
-
         import importlib.metadata
         import inspect
         import pkgutil

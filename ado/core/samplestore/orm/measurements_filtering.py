@@ -40,15 +40,12 @@ class MeasurementFilterBuilder:
 
     Handles both direct column access and JSON field queries with
     proper dialect-specific SQL generation.
+
+    Args:
+        dialect: Database dialect (mysql or sqlite)
     """
 
     def __init__(self, dialect: Literal["mysql", "sqlite"] = "mysql") -> None:
-        """
-        Initialize the filter builder.
-
-        Args:
-            dialect: Database dialect (mysql or sqlite)
-        """
         self.dialect = dialect
 
     def _parse_filter_value(

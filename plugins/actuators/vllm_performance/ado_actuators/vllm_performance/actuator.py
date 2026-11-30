@@ -81,6 +81,17 @@ def _build_ray_runtime_env_with_extra(benchmark_tool: str) -> dict[str, list[Any
 # 2. Provide a way to run those experiments asynchronously - the submit method
 # 3. Provide the results of the experiments - via the Results Queue
 class VLLMPerformanceTest(ActuatorBase):
+    """Actuator that runs vLLM performance experiments.
+
+    Args:
+        queue: Queue where experiment results are put for consumers
+        params: This actuators configuration parameters (Note: Soon this will be a model defined by the Actuator)
+
+    Attributes:
+        identifier: The user-facing label of the actuator
+        parameters_class: The class of the parameters the actuator accepts
+    """
+
     identifier = "vllm_performance"  # The user-facing label you want this actuator to be called by
     parameters_class = (
         VLLMPerformanceTestParameters  # we tell ado what our parameters class is
@@ -124,11 +135,6 @@ class VLLMPerformanceTest(ActuatorBase):
         queue: MeasurementQueue,
         params: VLLMPerformanceTestParameters,
     ) -> None:
-        """
-        queue: Queue where experiment results are put for consumers
-        params: This actuators configuration parameters (Note: Soon this will be a model defined by the Actuator)
-        """
-
         # Set logging and the ivar self._stateUpdateQueue and self._parameters
         super().__init__(queue=queue, params=params)
         # Set parameters

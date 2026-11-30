@@ -28,11 +28,6 @@ class ConsoleWidthRenderable:
     """
 
     def __init__(self, renderable: "RenderableType") -> None:
-        """Initialise with the renderable to wrap.
-
-        Args:
-            renderable: The rich-renderable to wrap.
-        """
         self._renderable = renderable
 
     def __rich_console__(
@@ -64,11 +59,6 @@ class RstrippedRenderable:
     """
 
     def __init__(self, renderable: "RenderableType") -> None:
-        """Initialise with the renderable to wrap.
-
-        Args:
-            renderable: The rich-renderable to wrap.
-        """
         self._renderable = renderable
 
     def __rich_console__(

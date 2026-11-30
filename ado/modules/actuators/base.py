@@ -25,7 +25,16 @@ moduleLog = logging.getLogger("actuatorsbase")
 
 
 class ActuatorBase(abc.ABC):
-    """Base class for actuators defining their interface"""
+    """Base class for actuators defining their interface
+
+    Args:
+        queue: A StateUpdateQueue the actuator can use to put results.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        identifier: The identifier of the actuator
+        parameters_class: The class of the parameters the actuator accepts
+    """
 
     identifier: str
     parameters_class: type[GenericActuatorParameters] = GenericActuatorParameters
@@ -33,11 +42,6 @@ class ActuatorBase(abc.ABC):
     def __init__(
         self, queue: MeasurementQueue | NullQueue, params: dict | None = None
     ) -> None:
-        """
-        :param queue: A StateUpdateQueue the actuator can use to put results.
-        :return: An ActuatorBase subclass
-        """
-
         import os
 
         LOGLEVEL = os.environ.get("LOGLEVEL", "WARNING").upper()

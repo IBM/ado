@@ -133,6 +133,26 @@ class DiscoverySpace:
 
     Note: A sampleGenerator requires an entitySpace.
     Note: You can use other samplers to sample from the EntitySpace. The ones provided here will act as defaults.
+
+    Args:
+        project_context: Contains information for connecting to backend databases.
+        identifier: The identifier of this space. If not specified the receiver will generate one
+        sample_store: Where to read entities from and store them to
+        entitySpace: A representation of the mathematical space the entities are
+            from. Can be None if this is not None i.e. it is implicit in the currently sampled entities.
+        measurementSpace: The measurement space of the discovery space
+        properties: A DiscoverySpaceProperties object containing information on the spaces characteristics
+        metadata: Metadata describing the discovery space
+        metadata_store: The metadata store used to store the space and its metadata
+
+    Attributes:
+        PropertyFormatType: The formats in which properties can be referred to
+
+    Raises:
+        SpaceInconsistencyError: If the MeasurementSpace does not contain an experiment
+            measuring an observed property required by another experiment in the space,
+            or if the EntitySpace is inconsistent with the measurement space
+        ValueError: If project_context is None
     """
 
     PropertyFormatType = typing.Literal["observed", "target"]
@@ -375,27 +395,6 @@ class DiscoverySpace:
         metadata: ado.core.metadata.ConfigurationMetadata | None = None,
         metadata_store: "ado.metastore.sqlstore.SQLResourceStore | None" = None,
     ) -> None:
-        """
-
-        Parameters:
-
-            identifier: The identifier of this space. If not specified the receiver will generate one
-            sample_store: Where to read entities from and store them to
-            entitySpace: A representation of the mathematical space the entities are
-            from. Can be None if this is not None i.e. it is implicit in the currently sampled entities.
-            measurementSpace:
-            properties: A DiscoverySpaceProperties object containing information on the spaces characteristics
-            project_context: Contains information for connecting to backend databases.
-                If None the backends try to initialise themselves based on env-vars
-                The project name will be "default"
-
-        Raises:
-            SpaceInconsistencyError if:
-            1. The MeasurementSpace does not contain an experiment measuring an observed property
-               required by another experiment in the space
-            2. The EntitySpace is inconsistent with the measurement space
-        """
-
         import uuid
 
         if not properties:

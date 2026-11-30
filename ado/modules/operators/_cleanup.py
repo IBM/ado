@@ -47,9 +47,6 @@ class ResourceCleaner:
     """
 
     def __init__(self) -> None:
-        """
-        Constructor
-        """
         # list of handles for the actors to be cleaned
         self.to_clean = []
 

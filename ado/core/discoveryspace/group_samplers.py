@@ -278,6 +278,9 @@ async def _sequential_group_iterator_async(
 class SequentialGroupSampleSelector(GroupSampler):
     """
     This class sequentially selects groups of entities, that can/should be processed together
+
+    Args:
+        group: List of variable names that should have the same values
     """
 
     @classmethod
@@ -287,10 +290,6 @@ class SequentialGroupSampleSelector(GroupSampler):
         return True
 
     def __init__(self, group: list[str]) -> None:
-        """
-        Creates sampler based on group of variables that should have the same values
-        :param group: List of variable names that should have the same values
-        """
         self.group = group
 
     def entityGroupIterator(
@@ -355,6 +354,9 @@ class SequentialGroupSampleSelector(GroupSampler):
 class RandomGroupSampleSelector(GroupSampler):
     """
     This class sequentially selects groups of entities, that can/should be processed together
+
+    Args:
+        group: List of variable names that should have the same values
     """
 
     @classmethod
@@ -364,10 +366,6 @@ class RandomGroupSampleSelector(GroupSampler):
         return True
 
     def __init__(self, group: list[str]) -> None:
-        """
-        Creates sampler based on group of variables that should have the same values
-        :param group: List of variable names that should have the same values
-        """
         self.group = group
 
     def entityGroupIterator(
@@ -436,14 +434,13 @@ class ExplicitEntitySpaceGroupedGridSampleGenerator(
 
     Grid means the probability distribution associated with the dimensions is not used
     Here we are only overwriting remoteEntityIterator of the base implementation
+
+    Args:
+        mode: operation mode - sequential, random, grouped
+        group: The group
     """
 
     def __init__(self, mode: WalkModeEnum, group: list[str]) -> None:
-        """
-        Initialization
-        :param mode: operation mode - sequential, random, grouped
-        :param group: The group
-        """
         super().__init__(mode)
         self.group = group
         print(

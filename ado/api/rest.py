@@ -38,17 +38,18 @@ app.include_router(v0.router, prefix="/api")
 @serve.deployment
 @serve.ingress(app)
 class AdoRESTApi:
+    """Ray Serve deployment that exposes the ado REST API.
+
+    Initialisation configures coloured logging, then creates and
+    keeps references to the :class:`~ado.api.state.queue.QueueMonitorActor`
+    and :class:`~ado.api.state.actuator_actors.ActuatorDictionaryActor`.
+
+    Keeping the actor references as instance attributes prevents
+    Ray from garbage-collecting them while the deployment remains
+    active.
+    """
+
     def __init__(self) -> None:
-        """Initialise the REST API deployment.
-
-        The constructor configures coloured logging, then creates and
-        keeps references to the :class:`~ado.api.state.queue.QueueMonitorActor`
-        and :class:`~ado.api.state.actuator_actors.ActuatorDictionaryActor`.
-
-        Keeping the actor references as instance attributes prevents
-        Ray from garbage-collecting them while the deployment remains
-        active.
-        """
         configure_logging()
 
         self.queue_monitor = QueueMonitorActor.options(

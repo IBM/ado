@@ -59,15 +59,12 @@ class SQLResourceStore(ResourceStore):
     - methods to add data to the db will instead print the information added.
     - methods to get data from the db will raise exceptions
 
+    Args:
+        project_context: The ProjectContext containing credentials to connect
+            to the SQL db.
     """
 
     def __init__(self, project_context: ProjectContext) -> None:
-        """Create a SQLResourceStore instance based on the ProjectContext.
-
-        Args:
-            project_context: The ProjectContext containing credentials to connect
-                to the SQL db.
-        """
         self.project_context = project_context
         self.configuration = project_context.metadataStore
         self._engine = engine_for_sql_store(configuration=project_context.metadataStore)

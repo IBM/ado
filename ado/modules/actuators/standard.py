@@ -258,6 +258,14 @@ class StandardActuator(ActuatorBase):
 
     Subclasses must still implement ``catalog()``.  Experiment logic is
     provided through one of two hooks (see module docstring).
+
+    Args:
+        queue: MeasurementQueue for submit()-based async operation.
+            If None, a NullQueue is used — suitable for execute()-only use.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        parameters_class: The class of the parameters the actuator accepts
     """
 
     parameters_class = StandardActuatorParameters
@@ -267,14 +275,6 @@ class StandardActuator(ActuatorBase):
         queue: MeasurementQueue | NullQueue | None = None,
         params: dict | StandardActuatorParameters | None = None,
     ) -> None:
-        """Initialise the actuator.
-
-        Args:
-            queue: MeasurementQueue for submit()-based async operation.
-                   If None, a NullQueue is used — suitable for execute()-only use.
-            params: Actuator configuration parameters.
-        """
-
         # This does not convert params from dict or None
         super().__init__(
             queue=queue if queue is not None else NullQueue(), params=params

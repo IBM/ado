@@ -832,6 +832,17 @@ class CustomExperiments(StandardActuator):
     process or as one Ray remote task configured with the experiment's
     ``ray_options``. ``execute`` selects between them with its ``use_ray``
     argument, and ``submit`` with the experiment's ``use_ray`` setting.
+
+    Initialisation loads the custom experiment implementations.
+
+    Args:
+        queue: MeasurementQueue for submit()-based async operation.
+            If None, a NullQueue is used — suitable for execute()-only use.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        identifier: The identifier of the actuator
+        parameters_class: The class of the parameters the actuator accepts
     """
 
     identifier = "custom_experiments"
@@ -842,14 +853,6 @@ class CustomExperiments(StandardActuator):
         queue: MeasurementQueue | NullQueue | None = None,
         params: dict | None = None,
     ) -> None:
-        """Initialise the actuator and load custom experiment implementations.
-
-        Args:
-            queue: MeasurementQueue for submit()-based async operation.
-                If None, a NullQueue is used — suitable for execute()-only use.
-            params: Actuator configuration parameters.
-        """
-
         enable_ray_actor_coverage("custom_experiments")
         super().__init__(queue=queue, params=params)
 

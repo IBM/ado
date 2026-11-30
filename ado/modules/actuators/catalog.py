@@ -77,19 +77,17 @@ class BaseCatalog(abc.ABC):
 
 
 class ExperimentCatalog(BaseCatalog):
-    """Base class for class that provide information on the available experiments"""
+    """Base class for class that provide information on the available experiments
+
+    Args:
+        experiments: A dictionary whose keys are experiment identifiers
+            The values are ado.model.data.Experiment instances
+        catalogIdentifier: The identifier of the catalog
+    """
 
     def __init__(
         self, experiments: dict | None = None, catalogIdentifier: str = "UnnamedCatalog"
     ) -> None:
-        """
-        Parameters:
-            experiments: A dictionary whose keys are experiment identifiers
-                The values are ado.model.data.Experiment instances
-
-        :return: An ExperimentCatalog subclass
-        """
-
         import os
 
         LOGLEVEL = os.environ.get("LOGLEVEL", "WARNING").upper()

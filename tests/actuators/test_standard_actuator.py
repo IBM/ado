@@ -166,7 +166,17 @@ class _EmptyImplementationsActuator(StandardActuator):
 
 
 class _CustomActuator(StandardActuator):
-    """Custom-path actuator: overrides _get_request_executor to track calls."""
+    """Custom-path actuator: overrides _get_request_executor to track calls.
+
+    Initialisation adds a call counter for side-effect tracking.
+
+    Args:
+        queue: MeasurementQueue for submit()-based async operation.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        identifier: The identifier of the actuator
+    """
 
     identifier = _ACTUATOR_ID
 
@@ -175,7 +185,6 @@ class _CustomActuator(StandardActuator):
         queue: MeasurementQueue | NullQueue | None = None,
         params: dict | None = None,
     ) -> None:
-        """Initialise with a call counter for side-effect tracking."""
         super().__init__(queue=queue, params=params)
         self.build_fn_calls = 0
 

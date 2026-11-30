@@ -151,6 +151,15 @@ class CSVSampleStore(PassiveSampleStore):
 
     Entities are assumed to be in rows, properties are column headers
 
+    Args:
+        storageLocation: The location of the CSV file
+        parameters: A description of how to parse the CSV file. It contains the following keys
+            - "identifierColumn" the column containing the entity identifier
+            - "experiments" An list of dicts. Each describing an "Experiment" defined by the CSV File contents.
+                    Each dict has two keys - experimentIdentifier and propertyMap
+            - "generatorIdentifier" an identifier for the source of the entities
+
+            If generatorIdentifier is not in parameters then the value of storage_location.file_hash is used
     """
 
     @staticmethod
@@ -257,17 +266,6 @@ class CSVSampleStore(PassiveSampleStore):
         storageLocation: ado.utilities.location.FilePathLocation,
         parameters: CSVSampleStoreDescription,
     ) -> None:
-        """
-
-        :param parameters: A dictionary that describes how parse the CSV file. It contains the following keys
-            - "identifierColumn" the column containing the entity identifier
-            - "experiments" An list of dicts. Each describing an "Experiment" defined by the CSV File contents.
-                    Each dict has two keys - experimentIdentifier and propertyMap
-            - "generatorIdentifier" an identifier for the source of the entities
-
-        If generatorIdentifier is not in parameters then the value of storage_location.file_hash is used
-        """
-
         self.log = logging.getLogger("CSVSampleStore")
         self.sourceDescription = parameters
         self.storageLocation = storageLocation

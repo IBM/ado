@@ -23,7 +23,16 @@ if typing.TYPE_CHECKING:
 
 
 class EntitySpaceRepresentation:
-    """Provides explicit details of the dimensions of the space"""
+    """Provides explicit details of the dimensions of the space
+
+    Initialisation raises a ValueError if two constraints share a name, or a
+    constraint references a property that is not a dimension of the space.
+
+    Args:
+        constitutiveProperties: The constitutive properties defining the
+            dimensions of the space.
+        constraints: Constraints on the values of the dimensions.
+    """
 
     @classmethod
     def representationFromConfiguration(
@@ -51,18 +60,6 @@ class EntitySpaceRepresentation:
         constitutiveProperties: list[ConstitutiveProperty],
         constraints: list[PropertyConstraint] | None = None,
     ) -> None:
-        """Create an entity space from its dimensions and constraints.
-
-        Args:
-            constitutiveProperties: The constitutive properties defining the
-                dimensions of the space.
-            constraints: Constraints on the values of the dimensions.
-
-        Raises:
-            ValueError: If two constraints share a name, or a constraint
-                references a property that is not a dimension of the space.
-        """
-
         constraints = list(constraints or [])
         check_constraints_against_properties(
             constraints, [c.identifier for c in constitutiveProperties]

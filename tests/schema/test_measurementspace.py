@@ -145,9 +145,9 @@ def test_measurement_space_experiment_constraints(
     )
 
     assert ms.experiment_constraints == {
-        str(
-            constrained_parameterizable_experiment
-        ): constrained_parameterizable_experiment.constraints
+        constrained_parameterizable_experiment.reference: (
+            constrained_parameterizable_experiment.constraints
+        )
     }
 
 

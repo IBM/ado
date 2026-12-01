@@ -304,15 +304,17 @@ class MeasurementSpace:
         return self._experiments.copy()
 
     @property
-    def experiment_constraints(self) -> dict[str, tuple[PropertyConstraint, ...]]:
+    def experiment_constraints(
+        self,
+    ) -> dict[ExperimentReference, tuple[PropertyConstraint, ...]]:
         """Return the constraints of each experiment in the measurement space.
 
         Returns:
-            A dict mapping the string form of each experiment with constraints
-            to its constraints. Experiments without constraints are omitted.
+            A dict mapping each experiment's reference to its constraints.
+            Experiments without constraints are omitted.
         """
 
-        return {str(e): e.constraints for e in self._experiments if e.constraints}
+        return {e.reference: e.constraints for e in self._experiments if e.constraints}
 
     @property
     def supported_experiments(self) -> list[Experiment]:

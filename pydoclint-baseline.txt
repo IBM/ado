@@ -232,7 +232,6 @@ ado/core/operation/inputs.py
     DOC503: Function `_resolve_one_reference` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ResourceDoesNotExistError', 'ValueError']. Raised exceptions in the body: ['ValueError'].
     DOC502: Function `verify_inputs_exist_in_metastore` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC502: Function `metastore_for_operation_inputs` has a "Raises" section in the docstring, but there are not "raise" statements in the body
-    DOC502: Function `resource_references_to_rich_types` has a "Raises" section in the docstring, but there are not "raise" statements in the body
 --------------------
 ado/core/samplestore/base.py
     DOC001: Function/method `experimentCatalogFromReference`: Potential formatting errors in docstring. Error message: Expected a colon in 'A reference is required as the class method may need identifier/parameters/storageLocation'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
@@ -385,9 +384,6 @@ ado/modules/operators/console_output.py
 --------------------
 ado/modules/operators/discovery_space_manager.py
     DOC301: Class `DiscoverySpaceManager`: __init__() should not have a docstring; please combine it with the docstring of the class
---------------------
-ado/modules/operators/orchestrate.py
-    DOC503: Function `orchestrate` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['OperationException', 'ValueError', 'pydantic.ValidationError', 'ray.exceptions.ActorDiedError']. Raised exceptions in the body: ['BaseException', 'KeyboardInterrupt', 'OperationException', 'ResourceDoesNotExistError', 'ValueError', 'pydantic.ValidationError', 'ray.exceptions.ActorDiedError'].
 --------------------
 ado/modules/operators/setup.py
     DOC001: Function/method `setup_actuators`: Potential formatting errors in docstring. Error message: Expected a colon in 'ray.exceptions.ActorDiedError if any actuator'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)

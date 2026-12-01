@@ -16,7 +16,7 @@ window.MathJax = {
   },
 };
 
-// Re-typeset after each page load (the theme uses instant navigation)
+// Re-typeset after each page load.
 document$.subscribe(() => {
   MathJax.startup.output.clearCache();
   MathJax.typesetClear();

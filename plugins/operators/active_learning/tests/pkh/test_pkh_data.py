@@ -13,8 +13,10 @@ from active_learning.pkh.data import (
     encode_feature_matrix,
     feature_frame,
     measured_labels,
+    target_label,
     validate_candidate_space,
     validate_target_output,
+    walk_measurement_labels,
 )
 from scipy.sparse import issparse
 
@@ -26,7 +28,8 @@ from ado.schema.experiment import Experiment
 from ado.schema.measurementspace import MeasurementSpace, MeasurementSpaceConfiguration
 from ado.schema.observed_property import ObservedPropertyValue
 from ado.schema.property import ConcretePropertyDescriptor, ConstitutiveProperty
-from ado.schema.result import ValidMeasurementResult
+from ado.schema.request import MeasurementRequest, MeasurementRequestStateEnum
+from ado.schema.result import InvalidMeasurementResult, ValidMeasurementResult
 
 
 def test_grid_requires_a_constitutive_property() -> None:
@@ -153,10 +156,42 @@ def test_qualified_target_takes_precedence(categorical_space: DiscoverySpace) ->
     assert target.targetProperty.identifier == "self"
 
 
-def test_rejects_reserved_target_name(categorical_space: DiscoverySpace) -> None:
-    """Reserve the prediction marker column for PKH output."""
+@pytest.mark.parametrize(
+    ("feature_name", "target_name"),
+    [
+        pytest.param("code", "is_predicted", id="reserved-target"),
+        pytest.param("entityIdentifier", "self", id="reserved-identifier-feature"),
+        pytest.param("is_predicted", "self", id="reserved-prediction-feature"),
+        pytest.param("self", "self", id="target-matches-feature"),
+    ],
+)
+def test_rejects_conflicting_output_column_names(
+    make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
+    feature_name: str,
+    target_name: str,
+) -> None:
+    """Require distinct feature, target, and PKH metadata columns."""
+    feature = ConstitutiveProperty(
+        identifier=feature_name, propertyDomain=PropertyDomain(values=[1])
+    )
     with pytest.raises(ValueError, match="output column names conflict"):
-        validate_target_output("is_predicted", categorical_space)
+        validate_target_output(target_name, make_pkh_space([feature]))
+
+
+def test_rejects_multiple_experiments(categorical_space: DiscoverySpace) -> None:
+    """Reject a space with two experiments even when the target is unambiguous."""
+    experiment = categorical_space.measurementSpace.experiments[0]
+    other_experiment = experiment.model_copy(update={"identifier": "alternate"})
+    space = DiscoverySpace(
+        project_context=categorical_space.project_context,
+        sample_store=categorical_space.sample_store,
+        entitySpace=categorical_space.entitySpace,
+        measurementSpace=MeasurementSpace(
+            MeasurementSpaceConfiguration(experiments=[experiment, other_experiment])
+        ),
+    )
+    with pytest.raises(ValueError, match="PKH requires exactly 1 experiment; found 2"):
+        validate_target_output("selected-self", space)
 
 
 def test_rejects_duplicate_target_names(categorical_space: DiscoverySpace) -> None:
@@ -177,22 +212,47 @@ def test_rejects_duplicate_target_names(categorical_space: DiscoverySpace) -> No
         validate_target_output("pressure", space)
 
 
-def test_numeric_text_leaves_candidate_unlabeled(
+@pytest.mark.parametrize(
+    "value",
+    ["12", float("nan"), float("inf"), None],
+    ids=["numeric-text", "nan", "infinity", "failed-result"],
+)
+def test_unsuitable_measurements_leave_candidate_unlabeled(
     categorical_space: DiscoverySpace,
+    value: str | float | None,
 ) -> None:
-    """Ignore text measurements even when they contain digits."""
+    """Exclude invalid targets from the measured labels and mark them in the walk."""
     candidate = categorical_space.entitySpace.entity_for_point({"code": None})
     target = validate_target_output("self", categorical_space)
-    categorical_space.sample_store.add_measurement_results(
-        [
-            ValidMeasurementResult(
-                entityIdentifier=candidate.identifier,
-                measurements=[ObservedPropertyValue(property=target, value="12")],
-            )
-        ],
-        skip_relationship_to_request=True,
+    if value is None:
+        result = InvalidMeasurementResult(
+            entityIdentifier=candidate.identifier,
+            experimentReference=target.experimentReference,
+            reason="Measurement failed",
+        )
+    else:
+        observation = ObservedPropertyValue(property=target, value=value)
+        # ADO's JSON serialization converts non-finite floats to null.
+        assert target_label([observation], target) is None
+        result = ValidMeasurementResult(
+            entityIdentifier=candidate.identifier, measurements=[observation]
+        )
+
+    operation_id = "pkh-walk"
+    categorical_space.addMeasurement(
+        MeasurementRequest(
+            operation_id=operation_id,
+            requestIndex=0,
+            experimentReference=target.experimentReference,
+            entities=[candidate],
+            status=MeasurementRequestStateEnum.SUCCESS,
+            measurements=(result,),
+        )
     )
     assert not measured_labels(categorical_space, target, [candidate])
+    assert walk_measurement_labels(categorical_space, target, operation_id) == {
+        candidate.identifier: None
+    }
 
 
 def test_measured_labels_span_sqlite_bind_limit(

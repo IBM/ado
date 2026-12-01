@@ -83,8 +83,6 @@ def _complete_dataset(
             f"Missing finite target measurements for '{target.identifier}': "
             f"{', '.join(sorted(missing))}"
         )
-    if not labels:
-        raise ValueError(f"No completed measurements for '{target.identifier}'.")
     labels.update(
         (identifier, label)
         for identifier, label in sampled_labels.items()
@@ -150,8 +148,7 @@ def _output_after_sampling(
 ) -> OperationOutput:
     """Return the measurement operation and publish its completed dataset on success.
 
-    If publication fails, keep the measurement operation in the output, so that
-    ADO still records it as related to this operation, and report the failure.
+    If publication fails, return the measurement operation with a failed exit status.
     """
     result = OperationOutput(resources=[walk.operation], exitStatus=walk.exitStatus)
     if walk.exitStatus.exit_state != OperationExitStateEnum.SUCCESS:

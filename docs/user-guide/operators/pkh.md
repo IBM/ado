@@ -341,12 +341,14 @@ By default, `random_forest` uses AutoGluon to fit a Random Forest. To compare
 models, choose `autogluon`. PKH selects the model with the lowest validation
 root mean squared error (RMSE) from the available models, including the
 weighted ensemble when it fits. Ties favor a base model over an ensemble,
-then use the model name. PKH requests a full-data fit for the chosen
-model’s base regressors. Some families, such as `DUMMY`, can retain the
-original training split or a single training fold. When the regressors report their
-training row counts, the dataset label `config.metadata.labels.predictorTrainingRows`
-records the smallest count among the regressors used for prediction. PKH logs
-a warning if that count is below the number of measured targets.
+then use the model name. PKH requests a full-data fit for the chosen model’s
+base regressors and records the model used for prediction in the dataset
+label `config.metadata.labels.predictor`. Some families, such as `DUMMY`, can
+retain the original training split or a single training fold. When the regressors
+report their training row counts, the dataset label
+`config.metadata.labels.predictorTrainingRows` records the smallest count among
+the regressors used for prediction. PKH logs a warning if that count is below the
+number of measured targets.
 
 If any entities still need predictions after sampling, either mode requires
 Python 3.11–3.13 and at least four entities with finite target measurements.

@@ -48,6 +48,60 @@ def test_winning_ensemble_refits_on_all_measured_rows() -> None:
     assert 0 <= low < high <= labels.max()
 
 
+def test_predictions_use_full_data_refit() -> None:
+    """Include validation rows as neighbors when predicting after the refit."""
+    coordinates = np.arange(8, dtype=float)
+    frame = pd.DataFrame({"x": np.concatenate((coordinates, coordinates + 0.1))})
+    labels = frame["x"].where(frame.index < len(coordinates)) ** 2
+    parameters = PKHParameters(
+        targetOutput="y",
+        numberEntities=len(coordinates),
+        finalPredictor="autogluon",
+        autoGluon={"hyperparameters": {"KNN": {"n_neighbors": 1}}},
+    )
+    values, _ = predict_unmeasured(frame, labels, "y", parameters)
+    np.testing.assert_array_equal(values, coordinates**2)
+
+
+def test_default_preset_selects_a_predictor() -> None:
+    """Predict missing labels using the model candidates from the preset."""
+    frame = pd.DataFrame({"x": range(17)})
+    labels = frame["x"].astype(float).mask(frame.index == 16)
+    parameters = PKHParameters(
+        targetOutput="y",
+        numberEntities=1,
+        finalPredictor="autogluon",
+        autoGluon={"timeLimit": 10},
+    )
+    assert parameters.prediction_hyperparameters() is None
+    values, metadata = predict_unmeasured(frame, labels, "y", parameters)
+    assert values.shape == (1,)
+    assert np.isfinite(values).all()
+    assert metadata["predictor"].endswith("_FULL")
+
+
+@pytest.mark.parametrize(
+    ("additional_models", "message"),
+    [({}, "criterion"), ({"XT": {"n_estimators": 2}}, "fitted 1 of 2 requested")],
+)
+def test_requested_model_fit_failure(
+    additional_models: dict[str, dict[str, int]], message: str
+) -> None:
+    """Report a failed fit even when another requested model was trained."""
+    frame = pd.DataFrame({"x": range(9)})
+    labels = frame["x"].astype(float).mask(frame.index == 8)
+    parameters = PKHParameters(
+        targetOutput="y",
+        numberEntities=1,
+        finalPredictor="autogluon",
+        autoGluon={
+            "hyperparameters": {"RF": {"criterion": "invalid"}, **additional_models}
+        },
+    )
+    with pytest.raises(ValueError, match=message):
+        predict_unmeasured(frame, labels, "y", parameters)
+
+
 def test_missing_ensemble_leaves_scored_models_eligible() -> None:
     """Predict with a scored regressor when the variants have disjoint validation rows."""
     frame = pd.DataFrame({"x": range(13)})
@@ -112,14 +166,13 @@ def test_validation_tie_uses_stable_model_order() -> None:
 
 
 @pytest.mark.parametrize(
-    ("preset", "coordinate_values", "label_count", "variant", "message"),
+    ("preset", "coordinates", "variant", "message"),
     [
-        ("medium_quality", [0, 1, 2, 3, 4], 4, {}, "2 available training rows"),
-        ("best_quality", [0, 1, 2, 3, 4, 5], 5, {}, "4 available training rows"),
+        ("medium_quality", range(5), {}, "2 available training rows"),
+        ("best_quality", range(6), {}, "4 available training rows"),
         (
             "best_quality",
-            [0, 1, 2, 3, 4, 5],
-            5,
+            range(6),
             {
                 "ag_args_ensemble": {
                     "use_child_oof": True,
@@ -129,21 +182,41 @@ def test_validation_tie_uses_stable_model_order() -> None:
             },
             "4 available training rows",
         ),
-        (
-            "best_quality",
-            [0, 1, 2, 3, 4, 5],
-            5,
-            {"ag_args_ensemble": {"use_child_oof": False}},
-            "KNN uses the preset's default validation",
+        *(
+            (
+                "best_quality",
+                range(6),
+                {"ag_args_ensemble": override},
+                "KNN uses the preset's default validation",
+            )
+            for override in (
+                {"use_child_oof": False},
+                {"custom_splits": []},
+                {"num_folds": 2},
+            )
         ),
-        ("medium_quality", list("abcdefghijk"), 10, {}, "numeric feature"),
+        *(
+            (
+                "medium_quality",
+                range(5),
+                {"n_neighbors": count},
+                "n_neighbors must be a positive integer",
+            )
+            for count in (1.5, True, 0)
+        ),
+        (
+            "medium_quality",
+            range(5),
+            {"ag_args_ensemble": []},
+            "ag_args_ensemble must be a mapping",
+        ),
+        ("medium_quality", "abcdefghijk", {}, "numeric feature"),
     ],
 )
-def test_knn_preflight_requires_enough_neighbors_and_numeric_features(
+def test_knn_preflight_rejects_infeasible_settings(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
     preset: str,
-    coordinate_values: list[int] | list[str],
-    label_count: int,
+    coordinates: range | str,
     variant: dict,
     message: str,
 ) -> None:
@@ -151,13 +224,13 @@ def test_knn_preflight_requires_enough_neighbors_and_numeric_features(
     space = make_pkh_space(
         [
             ConstitutiveProperty(
-                identifier="x", propertyDomain=PropertyDomain(values=coordinate_values)
+                identifier="x", propertyDomain=PropertyDomain(values=list(coordinates))
             )
         ]
     )
     parameters = PKHParameters(
         targetOutput="self",
-        numberEntities=label_count,
+        numberEntities=len(coordinates) - 1,
         finalPredictor="autogluon",
         autoGluon={"presets": preset, "hyperparameters": {"KNN": variant}},
     )

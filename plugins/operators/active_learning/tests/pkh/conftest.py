@@ -3,12 +3,18 @@
 
 """Finite discovery spaces for PKH selection and publication tests."""
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
+from ado.cli.core.cli import app
+from ado.cli.core.config import AdoConfiguration
 from ado.core.discoveryspace.space import DiscoverySpace
+from ado.core.operation.operation import OperationOutput
+from ado.core.operation.resource import OperationResource
 from ado.core.samplestore.sql import SQLSampleStore
 from ado.metastore.project import ProjectContext
 from ado.schema.domain import PropertyDomain
@@ -21,6 +27,60 @@ from ado.schema.property import ConcretePropertyDescriptor, ConstitutiveProperty
 from ado.schema.request import MeasurementRequest, MeasurementRequestStateEnum
 from ado.schema.result import ValidMeasurementResult
 from ado.utilities.location import SQLiteStoreConfiguration
+
+
+@pytest.fixture
+def child_walk(categorical_space: DiscoverySpace) -> OperationOutput:
+    """Create the RandomWalk output associated with the categorical space."""
+    return OperationOutput(
+        operation=OperationResource(
+            operationType="explore",
+            operatorIdentifier="random_walk",
+            config={
+                "inputs": {"discoverySpace": categorical_space.reference},
+                "operation": {
+                    "module": {
+                        "operatorName": "random_walk",
+                        "operationType": "explore",
+                    },
+                },
+            },
+        )
+    )
+
+
+@pytest.fixture
+def make_robotic_lab_space(tmp_path: Path) -> Callable[[list[float]], DiscoverySpace]:
+    """Create example-actuator spaces over the requested peptide concentrations."""
+
+    def create(concentrations: list[float]) -> DiscoverySpace:
+        """Create and load the configured space from the test catalog."""
+        created = CliRunner().invoke(
+            app,
+            [
+                "--override-ado-app-dir",
+                str(tmp_path),
+                "create",
+                "space",
+                "-f",
+                "plugins/actuators/example_actuator/yamls/discoveryspace.yaml",
+                "--new-sample-store",
+                "--set",
+                f"entitySpace[1].propertyDomain.values={concentrations}",
+                "--set",
+                "entitySpace[2].propertyDomain.values=[0.1]",
+            ],
+        )
+        assert created.exit_code == 0, created.output
+        [space_id] = re.findall(r"Created space with identifier: (\S+)", created.output)
+        return DiscoverySpace.from_stored_configuration(
+            project_context=AdoConfiguration.load(
+                _override_config_dir=tmp_path
+            ).project_context,
+            space_identifier=space_id,
+        )
+
+    return create
 
 
 @pytest.fixture

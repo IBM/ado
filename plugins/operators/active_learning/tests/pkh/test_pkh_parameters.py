@@ -11,9 +11,20 @@ from active_learning.pkh.parameters import PKHParameters
 BASE_PARAMETERS = {"targetOutput": "y", "numberEntities": 4}
 
 
-def test_catboost_settings_survive_serialization() -> None:
-    """PKH supplies the constant-target default while preserving an explicit override."""
-    variants = [{"allow_const_label": False}, {"depth": 2}]
+@pytest.mark.parametrize(
+    ("variants", "expected"),
+    [
+        ({"depth": 2}, {"depth": 2, "allow_const_label": True}),
+        (
+            [{"allow_const_label": False}, {"depth": 2}],
+            [{"allow_const_label": False}, {"depth": 2, "allow_const_label": True}],
+        ),
+    ],
+)
+def test_catboost_settings_survive_serialization(
+    variants: dict | list[dict], expected: dict | list[dict]
+) -> None:
+    """Supply the constant-target default and preserve an explicit override."""
     parameters = PKHParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",
@@ -21,54 +32,43 @@ def test_catboost_settings_survive_serialization() -> None:
     )
     restored = PKHParameters.model_validate(parameters.model_dump(by_alias=True))
     assert restored == parameters
-    assert restored.prediction_hyperparameters() == {
-        "CAT": [{"allow_const_label": False}, {"depth": 2, "allow_const_label": True}]
-    }
+    assert restored.prediction_hyperparameters() == {"CAT": expected}
 
 
 @pytest.mark.parametrize(
-    ("settings", "message"),
+    ("final_predictor", "hyperparameters", "message"),
     [
-        ({"autoGluon": {"hyperparameters": {"CAT": {}}}}, "random_forest"),
+        ("random_forest", {"CAT": {}}, "random_forest"),
+        ("autogluon", {"ENS_WEIGHTED": {}}, "ENS_WEIGHTED"),
+        ("random_forest", {"RF": {"ag_args": []}}, "RF.*ag_args must be a mapping"),
         (
-            {
-                "finalPredictor": "autogluon",
-                "autoGluon": {"hyperparameters": {"ENS_WEIGHTED": {}}},
-            },
-            "ENS_WEIGHTED",
-        ),
-        (
-            {
-                "autoGluon": {
-                    "hyperparameters": {"RF": [{}, {"ag_args": {"model_type": "XT"}}]}
-                }
-            },
+            "random_forest",
+            {"RF": [{}, {"ag_args": {"model_type": "XT"}}]},
             r"RF.*ag_args\.model_type",
         ),
         (
-            {
-                "autoGluon": {
-                    "hyperparameters": {
-                        "RF": {"ag_args": {"problem_types": ["binary"]}}
-                    }
-                }
-            },
+            "random_forest",
+            {"RF": {"ag_args": {"problem_types": ["binary"]}}},
             "RF.*regression",
         ),
         (
-            {
-                "autoGluon": {
-                    "hyperparameters": {"RF": {"ag_args": {"valid_base": False}}}
-                }
-            },
-            "RF.*base model",
+            "random_forest",
+            {"RF": {"ag_args": {"problem_types": "regression"}}},
+            "RF.*regression",
         ),
+        ("random_forest", {"RF": {"ag_args": {"valid_base": False}}}, "RF.*base model"),
     ],
 )
-def test_rejects_invalid_configuration(settings: dict, message: str) -> None:
+def test_rejects_invalid_configuration(
+    final_predictor: str, hyperparameters: dict, message: str
+) -> None:
     """Require base regressors suitable for the selected predictor mode."""
     with pytest.raises(ValueError, match=message):
-        PKHParameters(**BASE_PARAMETERS, **settings)
+        PKHParameters(
+            **BASE_PARAMETERS,
+            finalPredictor=final_predictor,
+            autoGluon={"hyperparameters": hyperparameters},
+        )
 
 
 def test_missing_backend_fails_preflight() -> None:

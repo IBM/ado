@@ -154,6 +154,13 @@ def validate_target_output(
 ) -> ObservedProperty:
     """Resolve a qualified or unambiguous bare target and check result column names.
 
+    Args:
+        target_output: The qualified identifier or bare name of the target.
+        discovery_space: The space that defines the experiment and feature columns.
+
+    Returns:
+        The observed property matching the target identifier.
+
     Raises:
         ValueError: The space must have one experiment and one matching target.
             Feature and target names must be distinct and must leave

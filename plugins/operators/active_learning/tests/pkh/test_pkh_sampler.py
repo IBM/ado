@@ -99,6 +99,24 @@ def test_one_label_pilot_draws_a_second_candidate_before_herding() -> None:
     assert different_seed != first
 
 
+def test_oversized_pilot_selects_each_candidate_once() -> None:
+    """Exhaust the pool when the pilot exceeds the candidate count."""
+    state = PKHState(
+        np.arange(3).reshape(-1, 1),
+        initial_measured_indices=[],
+        initial_labels=[],
+        params=PKHParameters(
+            targetOutput="response", numberEntities=3, pilotSize=5, seed=0
+        ),
+    )
+    for _ in range(3):
+        chosen = state.select_next()
+        assert chosen is not None
+        state.record_measurement(chosen, float(chosen))
+    assert state.measured_set == {0, 1, 2}
+    assert state.select_next() is None
+
+
 @pytest.mark.parametrize(
     ("domain", "expected"),
     [
@@ -145,8 +163,10 @@ async def test_live_target_changes_the_next_selection(
         ]
     )
     target = space.measurementSpace.observedProperties[0]
-    for (x, y), value in [((0, 0), 1), ((0, 3), 5), ((2, 3), 9)]:
-        entity = space.entitySpace.entity_for_point({"x": x, "y": y})
+    for (x_coordinate, y_coordinate), value in [((0, 0), 1), ((0, 3), 5), ((2, 3), 9)]:
+        entity = space.entitySpace.entity_for_point(
+            {"x": x_coordinate, "y": y_coordinate}
+        )
         record_pkh_measurement(space, entity, "prior-walk", target, value)
 
     sampler = PKHSampleSelector(

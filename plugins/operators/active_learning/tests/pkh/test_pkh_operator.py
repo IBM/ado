@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable
 from typing import Literal
 
+import numpy as np
 import pytest
 from active_learning.pkh import operator
 from active_learning.pkh.data import (
@@ -16,39 +17,19 @@ from active_learning.pkh.data import (
     validate_target_output,
 )
 from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.sampler import PKHState
 
 from ado.core.datacontainer.resource import DataContainerResource
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.operation import OperationOutput
 from ado.core.operation.resource import (
     OperationExitStateEnum,
-    OperationResource,
     OperationResourceStatus,
 )
 from ado.schema.domain import PropertyDomain
 from ado.schema.entity import Entity
 from ado.schema.observed_property import ObservedProperty
 from ado.schema.property import ConstitutiveProperty
-
-
-@pytest.fixture
-def child_walk(categorical_space: DiscoverySpace) -> OperationOutput:
-    """Create the RandomWalk output associated with the categorical space."""
-    return OperationOutput(
-        operation=OperationResource(
-            operationType="explore",
-            operatorIdentifier="random_walk",
-            config={
-                "inputs": {"discoverySpace": categorical_space.reference},
-                "operation": {
-                    "module": {
-                        "operatorName": "random_walk",
-                        "operationType": "explore",
-                    },
-                },
-            },
-        )
-    )
 
 
 @pytest.mark.parametrize(
@@ -136,19 +117,21 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         [DiscoverySpace, Entity, str, ObservedProperty, int], None
     ],
 ) -> None:
-    """Publish each nearest-neighbor prediction for the entity it belongs to."""
+    """Publish aligned predictions, predictor labels, and the forest discrepancy."""
+    coordinates = [0, 1, 2, 3, 100, 101, 102]
+    observations = {0: 10, 2: 10, 100: 90, 102: 90}
     space = make_pkh_space(
         [
             ConstitutiveProperty(
                 identifier="x",
-                propertyDomain=PropertyDomain(values=[0, 1, 2, 100, 101, 102]),
+                propertyDomain=PropertyDomain(values=coordinates),
             )
         ]
     )
     target = validate_target_output("self", space)
     point = space.entitySpace.entity_for_point
     sampled = {}
-    for coordinate, value in {0: 10, 2: 10, 100: 90, 102: 90}.items():
+    for coordinate, value in observations.items():
         entity = point({"x": coordinate})
         record_pkh_measurement(space, entity, "pkh-walk", target, value)
         sampled[entity.identifier] = value
@@ -159,14 +142,34 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         finalPredictor="autogluon",
         autoGluon={"hyperparameters": {"KNN": {"n_neighbors": 1}}},
     )
-    dataset, _ = operator._complete_dataset(space, parameters, target, sampled)
+    dataset, mmd_squared = operator._complete_dataset(
+        space, parameters, target, sampled
+    )
+    state = PKHState(
+        np.array(coordinates).reshape(-1, 1),
+        initial_measured_indices=[
+            coordinates.index(coordinate) for coordinate in observations
+        ],
+        initial_labels=list(observations.values()),
+        params=parameters,
+    )
+    state.fit_forest_and_histograms()
+    assert mmd_squared == pytest.approx(state.mmd_squared())
+    assert dataset.config.metadata.labels == {
+        "predictor": "KNeighbors_FULL",
+        "predictorTrainingRows": "4",
+    }
     table = (
         dataset.config.tabularData["predictions"]
         .dataframe()
         .set_index("entityIdentifier")
     )
     assert table.loc[table.is_predicted, "self"].to_dict() == pytest.approx(
-        {point({"x": 1}).identifier: 10, point({"x": 101}).identifier: 90}
+        {
+            point({"x": 1}).identifier: 10,
+            point({"x": 3}).identifier: 10,
+            point({"x": 101}).identifier: 90,
+        }
     )
 
 

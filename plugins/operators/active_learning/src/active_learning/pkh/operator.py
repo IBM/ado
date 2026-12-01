@@ -191,6 +191,7 @@ def _output_after_sampling(
         "Predictive Kernel Herding (PKH) active learning characterization operator."
     ),
     version=PKH_VERSION,
+    requires_ray=True,
 )
 def pkh(
     discoverySpace: DiscoverySpace,

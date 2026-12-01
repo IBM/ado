@@ -245,6 +245,11 @@ def show_trace_for_resources(
 
 
 def register_show_trace_command(app: typer.Typer) -> None:
+    """Register the 'trace' subcommand onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="trace",
         help=SHOW_TRACE_FOR_RESOURCES_HELP,

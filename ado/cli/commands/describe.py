@@ -184,6 +184,11 @@ def describe_resource(
 
 
 def register_describe_command(app: typer.Typer) -> None:
+    """Register the 'describe' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="describe",
         help=DESCRIBE_RESOURCE_HELP,

@@ -151,6 +151,11 @@ def list_contexts(
 
 
 def register_context_command(app: typer.Typer) -> None:
+    """Register the 'context' and 'ctx' commands onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="context",
         help=MANAGE_CONTEXTS_HELP,
@@ -168,6 +173,11 @@ def register_context_command(app: typer.Typer) -> None:
 
 
 def register_contexts_command(app: typer.Typer) -> None:
+    """Register the 'contexts' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="contexts",
         help=LIST_CONTEXTS_HELP,

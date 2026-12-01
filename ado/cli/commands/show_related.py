@@ -161,6 +161,11 @@ def show_related_for_resources(
 
 
 def register_show_related_command(app: typer.Typer) -> None:
+    """Register the 'related' subcommand onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="related",
         help=SHOW_RELATED_FOR_RESOURCES_HELP,

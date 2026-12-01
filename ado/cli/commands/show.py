@@ -34,6 +34,11 @@ register_show_trace_command(show_command)
 
 
 def register_show_command(app: typer.Typer) -> None:
+    """Register the 'show' command group onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.add_typer(
         show_command,
         name="show",

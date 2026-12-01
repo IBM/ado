@@ -635,6 +635,11 @@ def get_resource(
 
 
 def register_get_command(app: typer.Typer) -> None:
+    """Register the 'get' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="get",
         help=GET_RESOURCE_HELP,

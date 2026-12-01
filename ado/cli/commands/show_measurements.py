@@ -298,6 +298,11 @@ def show_measurements_for_resources(
 
 
 def register_show_measurements_command(app: typer.Typer) -> None:
+    """Register the 'measurements' subcommand onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="measurements",
         help=SHOW_MEASUREMENTS_FOR_RESOURCES_HELP,

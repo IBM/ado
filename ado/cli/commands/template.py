@@ -208,6 +208,11 @@ def template_resource(
 
 
 def register_template_command(app: typer.Typer) -> None:
+    """Register the 'template' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="template",
         help=TEMPLATE_RESOURCE_HELP,

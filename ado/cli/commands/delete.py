@@ -289,6 +289,11 @@ def delete_resource(
 
 
 def register_delete_command(app: typer.Typer) -> None:
+    """Register the 'delete' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="delete",
         help=DELETE_RESOURCE_HELP,

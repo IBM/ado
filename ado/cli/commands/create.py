@@ -327,6 +327,11 @@ def create_resource(
 
 
 def register_create_command(app: typer.Typer) -> None:
+    """Register the 'create' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="create",
         help=CREATE_RESOURCE_HELP,

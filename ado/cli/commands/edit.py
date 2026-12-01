@@ -186,6 +186,11 @@ def edit_resource(
 
 
 def register_edit_command(app: typer.Typer) -> None:
+    """Register the 'edit' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="edit",
         help=EDIT_RESOURCE_HELP,

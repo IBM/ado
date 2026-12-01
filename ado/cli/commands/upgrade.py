@@ -91,6 +91,11 @@ def upgrade_resource(
 
 
 def register_upgrade_command(app: typer.Typer) -> None:
+    """Register the 'upgrade' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="upgrade",
         help=UPGRADE_RESOURCE_HELP,

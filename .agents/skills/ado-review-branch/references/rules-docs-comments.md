@@ -1,22 +1,13 @@
 # Rules: documentation and comments
 
-Applies to every changed file: `docstrings`, `docstring-params`,
-`process-comments`, and `docstring-accuracy` to Python files; `docs-accuracy` to
-documentation, skills, and YAML files; `comments` to all of them.
-`docs-missing` applies to the branch as a whole.
+Applies to every changed file: `docstrings`, `process-comments`, and
+`docstring-accuracy` to Python files; `docs-accuracy` to documentation,
+skills, and YAML files; `comments` to all of them. `docs-missing` applies to
+the branch as a whole.
 
 - `docstrings` (`script`, `docs`) — a touched function has no docstring
   ([General Conventions](../../../../AGENTS.md#general-conventions)). Verify:
   read the function at the reported line. Fix: add a Google-style docstring.
-- `docstring-params` (`script`, `docs`) — a touched function whose docstring has
-  an Args, Returns, Yields, or Raises section disagrees with the code: a
-  parameter missing from or extra in Args, no Args section for a function with
-  parameters, a returned or yielded value without a Returns or Yields section, a
-  Returns section for a function that returns nothing, or an explicit `raise`
-  without a Raises section
-  ([Writing Documentation and Comments](../../../../AGENTS.md#writing-documentation-and-comments)).
-  The script skips functions named `test_*`; read their docstrings yourself.
-  Verify: read the function body. Fix: update the docstring.
 - `process-comments` (`script`, `docs`) — an added line narrates the
   development process, such as "written before implementation" or "expected to
   fail"
@@ -24,8 +15,9 @@ documentation, skills, and YAML files; `comments` to all of them.
   Verify: read the line. Fix: remove it.
 - `docstring-accuracy` (`judged`, `docs`) — for every changed function or
   method, the docstring still describes what it does, even if the docstring is
-  not in the diff. The script covers parameters, returns, and raises; this rule
-  covers changed behaviour, defaults, and side effects such as caching
+  not in the diff. The `pydoclint` pre-commit hook covers parameters, returns,
+  and raises; this rule covers changed behaviour, defaults, and side effects
+  such as caching
   ([Writing Documentation and Comments](../../../../AGENTS.md#writing-documentation-and-comments)).
   Verify: read the function body and compare it with the docstring. Fix: update
   the docstring.

@@ -173,6 +173,7 @@ namely:
 
 - [Ruff format](https://ibm.github.io/ado/latest/developer-guide/developing/#code-style)
 - [Ruff check](https://ibm.github.io/ado/latest/developer-guide/developing/#linting-code-with-ruff)
+- [Pydoclint](https://ibm.github.io/ado/latest/developer-guide/developing/#linting-docstrings-with-pydoclint)
 - [uv](https://ibm.github.io/ado/latest/developer-guide/developing/#verifying-lockfile-integrity)
 - [Copywrite](https://ibm.github.io/ado/latest/developer-guide/developing/#copyright-and-license-headers)
 - [Markdownlint-cli2](https://ibm.github.io/ado/latest/developer-guide/developing/#linting-markdown-with-markdownlint-cli2)
@@ -185,6 +186,7 @@ following commands:
 ```commandline
 ruff format --check . --exclude website
 ruff check --exclude website
+pydoclint .
 uv lock --check
 copywrite headers --plan
 markdownlint-cli2 "**/*.md" "#.venv" "#.tox"

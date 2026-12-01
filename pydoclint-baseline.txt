@@ -1,0 +1,620 @@
+.agents/skills/ado-review-branch/scripts/check_guidelines.py
+    DOC103: Function `run_git`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [*arguments: str]. Arguments in the docstring but not in the function signature: [arguments: ].
+--------------------
+ado/api/dependencies/validation.py
+    DOC503: Function `_raise_http_for_experiment_lookup_error` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['HTTPException']. Raised exceptions in the body: ['HTTPException', 'error'].
+    DOC502: Function `validated_experiment_id` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/api/rest.py
+    DOC301: Class `AdoRESTApi`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/api/routers/v0/actuators/experiments/experiments.py
+    DOC111: Function `list_actuator_experiments`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `get_actuator_experiment_by_id`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+ado/api/state/actuators.py
+    DOC111: Method `ActuatorDictionaryActor.get_actuator_actor`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+ado/api/state/queue.py
+    DOC301: Class `QueueMonitorActor`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC001: Function/method `get_measurement_request_by_id`: Potential formatting errors in docstring. Error message: Expected a colon in 'fastapi.HTTPException\n        If the experiment does not exist or the request ID cannot be\n        found.'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/cli/commands/context.py
+    DOC101: Function `manage_contexts`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `manage_contexts`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [context_name: Annotated[str | None, typer.Argument(help='Optional name of the context to activate. Leave blank to print the current context.', show_default=False)], ctx: typer.Context].
+    DOC501: Function `manage_contexts` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `manage_contexts` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+    DOC101: Function `list_contexts`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `list_contexts`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, output_format: Annotated[AdoGetSupportedOutputFormats, typer.Option('--output', '-o', help="Output format. Use 'name' to display only context names.", show_default=False)]].
+--------------------
+ado/cli/commands/create.py
+    DOC101: Function `create_resource`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `create_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, dry_run: Annotated[bool, typer.Option('--dry-run', help='Validate the resource configuration file without creating the associated resource.')], new_sample_store: Annotated[bool, typer.Option('--new-sample-store', help='Request and use a new, empty sample store. Available only for space and sample store. Ignored if --with or --use-latest are used.')], resource_configuration: Annotated[pathlib.Path | None, typer.Option('--file', '-f', help='\n            Resource configuration details as YAML.\n\n            If creating a sample store and using --new-sample-store, this is optional.\n            ', show_default=False, file_okay=True, dir_okay=False, readable=True, resolve_path=True)], resource_type: Annotated[AdoCreateSupportedResourceTypes, typer.Argument(help='The kind of the resource to create.', show_default=False, parser=enum_choice_with_plural_parser(AdoCreateSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoCreateSupportedResourceTypes))}]", callback=resource_type_callback)], set_values: Annotated[list[str] | None, typer.Option('--set', show_default=False, help='\n            Override fields in the resource configuration. Can be used multiple times.\n\n\n            Requires using JSONPath syntax.\n            See https://github.com/h2non/jsonpath-ng?tab=readme-ov-file#jsonpath-syntax\n            for more detailed information.\n            ')], use_default_sample_store: Annotated[bool, typer.Option('--use-default-sample-store', rich_help_panel=CREATE_SPACE_PANEL_NAME, help='Request and use the default sample store. Available only for spaces. Ignored if --with, --use-latest, or --new-sample-store are used. Alias for --set sampleStoreIdentifier=default.')], use_latest: Annotated[list[str] | None, typer.Option(show_default=False, parser=resource_kind_with_input_parser(CoreResourceKinds), metavar=f"[INPUT:][{'|'.join((m.value for m in CoreResourceKinds))}]", help='\n            Reuse the latest identifier of a resource kind. Can be used multiple times.\n\n            Supported kinds depend on the resource being created:\n\n            - space: samplestore.\n\n            - operation: space, datacontainer, and actuatorconfiguration.\n\n            For operations, use INPUT:KIND to set the operation input named INPUT,\n            e.g. reference:space.')], with_resources: Annotated[list[str] | None, typer.Option('--with', help='Specify additional resources to use or create via KIND=VALUE\n            pairs, or INPUT:KIND=VALUE for named operation inputs, where VALUE\n            is a resource ID or a resource configuration file.\n\n            Supports creating spaces with sample stores and operations with\n            spaces, data containers, and actuator configurations.\n\n            For operations, use INPUT:KIND=VALUE to set the operation input\n            named INPUT, e.g. reference:space=space-abc.')]].
+    DOC501: Function `create_resource` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `create_resource` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+    DOC502: Function `parse_use_latest_options` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/cli/commands/delete.py
+    DOC101: Function `delete_resource`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `delete_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, delete_local_db: Annotated[bool | None, typer.Option(help='\n            Explicitly delete or keep the sqlite database file when deleting a\n            local context.\n\n            If not explicitly set, the user will be prompted for an option.\n            ', show_default=False, rich_help_panel=CONTEXT_ONLY_PANEL_NAME)], force: Annotated[bool, typer.Option('--force', help='\n            Force the deletion of a resource.\n\n            Only supported when deleting sample stores that contain data or\n            when deleting operations while other operations are executing.\n            ', show_default=False)], resource_ids: Annotated[list[str], typer.Argument(..., help='The id(s) of the resource(s) to delete. Multiple IDs can be provided.', show_default=False)], resource_type: Annotated[AdoDeleteSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to delete.', show_default=False, parser=enum_choice_with_plural_parser(AdoDeleteSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoDeleteSupportedResourceTypes))}]")]].
+    DOC501: Function `delete_resource` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `delete_resource` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/describe.py
+    DOC101: Function `describe_resource`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `describe_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, resource_configuration: Annotated[pathlib.Path | None, typer.Option('--file', '-f', help='Resource configuration details as YAML. Supported only for spaces.', show_default=False, file_okay=True, dir_okay=False, readable=True, resolve_path=True)], resource_id: Annotated[str | None, typer.Argument(..., help='The id of the resource to describe.', show_default=False)], resource_type: Annotated[AdoDescribeSupportedResourceTypes, typer.Argument(help='The kind of the resource to describe.', show_default=False, parser=enum_choice_with_plural_parser(AdoDescribeSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoDescribeSupportedResourceTypes))}]")], use_latest: Annotated[bool, typer.Option('--use-latest', help='Describe the resource using the latest identifier created. Not supported for experiments. Ignored if a resource identifier is also specified.', show_default=False)]].
+    DOC501: Function `describe_resource` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `describe_resource` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/edit.py
+    DOC101: Function `edit_resource`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `edit_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, editor: Annotated[AdoEditSupportedEditors, typer.Option('--editor', envvar='ADO_EDITOR', help='The editor to use to edit metadata in interactive mode. Ignored when --patch or --patch-file is specified.')], patch: Annotated[str | None, typer.Option('-p', '--patch', help='YAML/JSON to merge into metadata (strategic merge). Non-interactive mode; --editor is ignored if specified.', show_default=False)], patch_file: Annotated[pathlib.Path | None, typer.Option('--patch-file', help='File with YAML/JSON to merge into metadata. Non-interactive mode; --editor is ignored if specified.', file_okay=True, dir_okay=False, exists=True, readable=True, resolve_path=True, show_default=False)], resource_ids: Annotated[list[str], typer.Argument(..., help='The id(s) of the resource(s) to edit metadata of. Multiple IDs can be provided.', show_default=False)], resource_type: Annotated[AdoEditSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to edit metadata of.', show_default=False, parser=enum_choice_with_plural_parser(AdoEditSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoEditSupportedResourceTypes))}]")]].
+    DOC501: Function `edit_resource` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `edit_resource` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/get.py
+    DOC101: Function `get_resource`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `get_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, exclude_default: Annotated[bool, typer.Option(help='Exclude/Include fields using default values in the output.', rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS)], exclude_fields: Annotated[list[str] | None, typer.Option('--exclude-field', help='\n            Exclude fields from the output using JSONPath expressions.\n            Only supported when the output type is yaml, json, config.\n\n            *NOTE*: depending on the exclusions requested, this command might output\n            models that are not valid if passed as input to ado create commands.\n            ', rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS, show_default=False)], exclude_none: Annotated[bool, typer.Option(help='Exclude/Include fields that have a null/None value in the output.', rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS)], exclude_unset: Annotated[bool, typer.Option(help='Exclude/Include fields that have not been set in the output.', rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS)], filters: Annotated[list[str] | None, typer.Option('--filter', '-q', help='\n            Filter results by values contained in the resources. Will return all resources that match\n            the input. Can be specified multiple times to ensure all filters are matched.\n\n            Inputs must be specified in the form of key=value, where key is a path in the resource\n            and value is a JSON document.\n\n            Please refer to the documentation provided for more information and examples:\n            https://ibm.github.io/ado/latest/cli-reference/#searching-and-filtering\n            ', show_default=False)], include_properties: Annotated[list[str] | None, typer.Option('--include-properties', '-p', help='Include discovery-space properties. Specify constitutive, parameterized, optional, all, or one or more property identifiers.', rich_help_panel=DISCOVERY_SPACE_ONLY_OPTIONS, show_default=False)], labels: Annotated[list[str] | None, typer.Option('--label', '-l', help="\n            Filter results by labels contained in the resources' metadata.\n            Can be specified multiple times.\n\n            Labels need to be specified in the form of key=value.\n            ", show_default=False)], matching_point: Annotated[pathlib.Path | None, typer.Option(help='\n            Provide a point configuration to match a space. Only for spaces.\n\n            If set, disregards --filter and --label.\n            ', file_okay=True, dir_okay=False, exists=True, show_default=False, rich_help_panel=DISCOVERY_SPACE_ONLY_OPTIONS)], matching_space: Annotated[pathlib.Path | None, typer.Option(help='\n            Provide a space YAML file as a reference to find matching spaces. Only for spaces.\n\n            A space matches if it shares at least one experiment with the reference\n            and its entity space overlaps with or is hierarchically related to the reference.\n\n            If set, disregards --filter and --label, and uses the table output format\n            (or csv if requested).\n            ', file_okay=True, dir_okay=False, exists=True, show_default=False, rich_help_panel=DISCOVERY_SPACE_ONLY_OPTIONS)], matching_space_id: Annotated[str | None, typer.Option(help='\n            Provide an existing space ID as a reference to find matching spaces. Only for spaces.\n            Takes precedence over --matching-space.\n\n            A space matches if it shares at least one experiment with the reference\n            and its entity space overlaps with or is hierarchically related to the reference.\n\n            If set, disregards --filter and --label, and uses the table output format\n            (or csv if requested).\n            ', show_default=False, rich_help_panel=DISCOVERY_SPACE_ONLY_OPTIONS)], minimize_output: Annotated[bool, typer.Option('--minimize-output', help='\n            Make an attempt to minimize the output produced.\n            This might entail applying transformations on the model, changing it from the original.\n\n            Ignored when the output type is table or raw.\n            If set, implies --exclude-default --exclude-unset --exclude-none.\n            ', rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS)], no_trunc: Annotated[bool, typer.Option('--no-trunc', help='\n            Prevent truncation of table content. When enabled, columns will be sized to fit all content\n            without truncation. Only applies to default (table) output format.\n            ', rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS)], output_file: Annotated[pathlib.Path | None, typer.Option('--output-file', help='Write output to the specified file instead of stdout.', file_okay=True, dir_okay=False, writable=True, resolve_path=True, show_default=False, rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS)], output_format: Annotated[AdoGetSupportedOutputFormats, typer.Option('--output', '-o', rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS, help="Output information in a different format. The 'json', 'raw', and 'yaml' formats will output the entire resource. The 'name' format outputs only resource identifiers (similar to kubectl get -o name). The 'csv' format outputs the same data as the table, as CSV. The 'stats' format is deprecated, use --stats instead. Not all formats may be supported by all resources.")], related_to: Annotated[str | None, typer.Option('--related-to', help='\n            Filter results to resources related to the given source resource,\n            including through multi-hop relationships.\n            Specify as kind=id (e.g. samplestore=store-123).\n            Incompatible with specifying a direct resource_id argument or --use-latest.\n            ', show_default=False)], resource_id: Annotated[str | None, typer.Argument(help='The id of the resource to get. If unspecified, the command will return all resources of the specified type (unless --use-latest is used).', show_default=False)], resource_type: Annotated[AdoGetSupportedResourceTypes, typer.Argument(help='The kind of the resource(s) to get.', show_default=False, parser=enum_choice_with_plural_parser(AdoGetSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoGetSupportedResourceTypes))}]")], show_deprecated: Annotated[bool, typer.Option('--show-deprecated', help='Show deprecated experiments. Ignored unless --details is provided.', rich_help_panel=ACTUATORS_ONLY_OPTIONS)], show_details: Annotated[bool, typer.Option('--details', help='Add DESCRIPTION and LABELS columns to table and csv output.', show_default=True)], show_stats: Annotated[bool, typer.Option('--stats', help='Add statistics to table, csv, yaml and json output: for operations (TOTAL_MEASUREMENTS, SUCCESSFUL_MEASUREMENTS, FAILED_MEASUREMENTS, SAMPLED_ENTITIES), for discovery spaces (EXPERIMENTS, OPERATIONS, EXPLORE_OPS, SAMPLED_ENTITIES), for sample stores (ENTITIES, RESULTS, EXPERIMENTS), and for data containers (TABLES, LOCATIONS, KEY_VALUES, DATA_BYTES). SAMPLED_ENTITIES counts entities with at least one measurement, whether successful, failed, or both. In yaml and json output the statistics are placed under metadata.stats with lowercase keys (e.g. total_measurements).', show_default=False)], use_latest: Annotated[bool, typer.Option('--use-latest', help='Get the latest identifier of the selected resource type. Ignored if a resource identifier is also specified.', show_default=False)]].
+    DOC501: Function `get_resource` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `get_resource` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/show_measurements.py
+    DOC101: Function `show_measurements_for_resources`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `show_measurements_for_resources`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [aggregation_method: Annotated[PropertyAggregationMethodEnum | None, typer.Option('--aggregate', help='Aggregate the results in case of multiple values. By default, no aggregation will be applied.', show_default=False, rich_help_panel=SPACE_PANEL_NAME)], ctx: typer.Context, entity_type: Annotated[AdoShowMeasurementsSupportedEntityTypes | None, typer.Option('--include', help='The type of entities to include. Only supported for spaces.', rich_help_panel=SPACE_PANEL_NAME)], from_experiment: Annotated[list[str] | None, typer.Option('--from-experiment', help='Filter measurements to those produced by any of these experiments (OR semantics). Can be repeated. Each value accepts an experiment identifier string or a path to an ExperimentReference YAML file.', show_default=False)], no_trunc: Annotated[bool, typer.Option('--no-trunc', help='\n            Prevent truncation of table content. When enabled, columns will be sized to fit all content\n            without truncation. Only applies to console output format.\n            ')], output_file: Annotated[pathlib.Path | None, typer.Option('--output-file', help='Write output to the specified file instead of stdout.', file_okay=True, dir_okay=False, writable=True, resolve_path=True, show_default=False)], output_format: Annotated[AdoShowMeasurementsSupportedOutputFormats, typer.Option('--output', '-o', help='The format in which to output the measurements.')], properties: Annotated[list[str] | None, typer.Option('--property', show_default=False, help='Return only certain property values. Can be used multiple times.')], property_format: Annotated[AdoShowMeasurementsSupportedPropertyFormats, typer.Option(help='The naming format to be used when displaying measured properties.')], resource_configuration: Annotated[pathlib.Path | None, typer.Option('--file', '-f', help='Resource configuration details as YAML.', show_default=False, file_okay=True, dir_okay=False, readable=True, resolve_path=True)], resource_id: Annotated[str | None, typer.Argument(..., help='The id of the resource to show measurements for.', show_default=False)], resource_type: Annotated[AdoShowMeasurementsSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to show measurements for.', show_default=False, parser=enum_choice_with_plural_parser(AdoShowMeasurementsSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoShowMeasurementsSupportedResourceTypes))}]")], use_latest: Annotated[bool, typer.Option('--use-latest', help='Show measurements for the latest identifier of the selected resource type. Ignored if a resource identifier is also specified.', show_default=False)]].
+    DOC501: Function `show_measurements_for_resources` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_measurements_for_resources` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/show_related.py
+    DOC101: Function `show_related_for_resources`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `show_related_for_resources`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, max_hops: Annotated[int | None, typer.Option('--max-hops', help=f'Maximum number of relationship hops to follow from the start resource (1-{_MAX_HIERARCHY_HOPS}). Defaults to the full graph depth.', show_default=False, min=1, max=_MAX_HIERARCHY_HOPS)], resource_id: Annotated[str | None, typer.Argument(help='The id of the resource to show related resources for.', show_default=False)], resource_type: Annotated[AdoShowRelatedSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to show related resources for.', show_default=False, parser=enum_choice_with_plural_parser(AdoShowRelatedSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoShowRelatedSupportedResourceTypes))}]")], use_latest: Annotated[bool, typer.Option('--use-latest', help='Show related resources for the latest identifier of the selected resource type. Ignored if a resource identifier is also specified.', show_default=False)]].
+    DOC501: Function `show_related_for_resources` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_related_for_resources` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/show_stats.py
+    DOC101: Function `show_stats_for_resources`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `show_stats_for_resources`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, filters: Annotated[list[str] | None, typer.Option('--filter', '-q', help='\n            Filter results by values contained in the resources. Will return all resources that match\n            the input. Can be specified multiple times to ensure all filters are matched.\n\n            Inputs must be specified in the form of key=value, where key is a path in the resource\n            and value is a JSON document.\n\n            Please refer to the documentation provided for more information and examples:\n            https://ibm.github.io/ado/latest/cli-reference/#searching-and-filtering\n            ', show_default=False)], ids: Annotated[list[str] | None, typer.Argument(..., help='The ids of the resources to show statistics for.', show_default=False)], labels: Annotated[list[str] | None, typer.Option('--label', '-l', help="\n            Filter results by labels contained in the resources' metadata.\n            Can be specified multiple times.\n\n            Labels need to be specified in the form of key=value.\n            ", show_default=False)], output_file: Annotated[pathlib.Path | None, typer.Option('--output-file', help='Write output to the specified file instead of stdout.', file_okay=True, dir_okay=False, writable=True, resolve_path=True, show_default=False)], output_format: Annotated[AdoShowStatsSupportedOutputFormats, typer.Option('--output', '-o', help='The format in which to output the statistics. Options: table (rich console table), md-table (markdown table), csv (CSV format), json (JSON), yaml (YAML).')], render_output: Annotated[bool, typer.Option('--render', help='Render the output in the console. Only supported for markdown table output.')], resource_type: Annotated[AdoShowStatsSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to show full statistics for.', show_default=False, parser=enum_choice_with_plural_parser(AdoShowStatsSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoShowStatsSupportedResourceTypes))}]")], show_details: Annotated[bool, typer.Option('--details', help='Output additional information on each object, such as names and descriptions.', show_default=True)], use_latest: Annotated[bool, typer.Option('--use-latest', help='Show stats for the latest identifier of the selected resource type. Ignored if resource identifiers are also specified.', show_default=False)]].
+    DOC501: Function `show_stats_for_resources` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_stats_for_resources` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/show_trace.py
+    DOC101: Function `show_trace_for_resources`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `show_trace_for_resources`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, filters: Annotated[list[str] | None, typer.Option('--filter', '-q', help='Filter using YAML field names from the data model. Can be used multiple times for AND logic. Only request-level filters are supported. Available fields: requestIndex, requestid, status, timestamp, metadata (use dot notation for nested fields, e.g., metadata.key=value), experimentReference.', show_default=False)], hide_fields: Annotated[list[str] | None, typer.Option('--hide', show_default=False, help='\n            Hide columns (fields) from the output. Can be used multiple times.\n\n            Different resource types might support different fields.\n            ')], no_trunc: Annotated[bool, typer.Option('--no-trunc', help='\n            Prevent truncation of table content. When enabled, columns will be sized to fit all content\n            without truncation. Only applies to console output format.\n            ')], output_file: Annotated[pathlib.Path | None, typer.Option('--output-file', help='Write output to the specified file instead of stdout.', file_okay=True, dir_okay=False, writable=True, resolve_path=True, show_default=False)], output_format: Annotated[AdoShowTraceSupportedOutputFormats, typer.Option('--output', '-o', help='The format in which to output the trace.')], resource_id: Annotated[str | None, typer.Argument(..., help='The id of the resource to show the measurement trace for.', show_default=False)], resource_type: Annotated[AdoShowTraceSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to show the measurement trace for.', show_default=False, parser=enum_choice_with_plural_parser(AdoShowTraceSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoShowTraceSupportedResourceTypes))}]")], unroll_entities: Annotated[bool, typer.Option('--unroll-entities', help='Show result-level view with unrolled entities instead of request-level view.', show_default=False)], use_latest: Annotated[bool, typer.Option('--use-latest', help='Show the measurement trace for the latest identifier of the selected resource type. Ignored if a resource identifier is also specified.', show_default=False)]].
+    DOC501: Function `show_trace_for_resources` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_trace_for_resources` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/commands/template.py
+    DOC101: Function `template_resource`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `template_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuator_identifier: Annotated[str | None, typer.Option(help='\n            Identifier of the actuator to template a configuration for.\n            If unset, a generic actuatorconfiguration will be output.\n\n            Disregarded when resource type is not actuatorconfiguration.\n            ', rich_help_panel=TEMPLATE_ACTUATORCONFIGURATION_PANEL_NAME, show_default=False)], ctx: typer.Context, from_experiments: Annotated[list[str] | None, typer.Option('--from-experiment', '-e', help='\n            Identifier of the experiments to template a space for.\n            Can be specified multiple times.\n            If unset, a generic actuatorconfiguration will be output.\n\n            If an actuator id is required to uniquely identify an experiment,\n            include it in the resource id as actuator_id.experiment_id.\n\n            Disregarded when resource type is not space.\n            ', rich_help_panel=TEMPLATE_SPACE_PANEL_NAME, show_default=False)], include_schema: Annotated[bool, typer.Option('--include-schema', help='Output the JSON schema of the requested model in addition to the template.')], operator_name: Annotated[str | None, typer.Option(help='\n            Name of the operator to use in the operation. If unset, a generic operation will be output.\n\n            Disregarded when resource type is not operation.\n            ', rich_help_panel=TEMPLATE_OPERATION_PANEL_NAME, show_default=False)], operator_type: Annotated[ado.core.operation.config.DiscoveryOperationEnum | None, typer.Option(help='\n            Type of the operator to use in the operation.\n            If unset, an attempt will be made to find the operator by name.\n\n            Disregarded when resource type is not operation.\n            ', rich_help_panel=TEMPLATE_OPERATION_PANEL_NAME, show_default=False)], output_file: Annotated[pathlib.Path | None, typer.Option('--output-file', help='Write output to the specified file instead of stdout.', show_default=False, writable=True)], parameters_only_schema: Annotated[bool, typer.Option(help='\n            When set (default) and using --include-schema, the schema output will be\n            that of the operator parameters, not of the operation.\n\n            Disregarded when resource type is not operation.\n             ', rich_help_panel=TEMPLATE_OPERATION_PANEL_NAME)], resource_type: Annotated[AdoTemplateSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to template.', show_default=False, parser=enum_choice_with_plural_parser(AdoTemplateSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoTemplateSupportedResourceTypes))}]")], template_local_context: Annotated[bool, typer.Option('--local-context', help='Reference a local in the context.', rich_help_panel=TEMPLATE_CONTEXT_PANEL_NAME)]].
+--------------------
+ado/cli/commands/upgrade.py
+    DOC101: Function `upgrade_resource`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `upgrade_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ctx: typer.Context, resource_type: Annotated[AdoUpgradeSupportedResourceTypes, typer.Argument(..., help='The kind of the resource to upgrade.', show_default=False, parser=enum_choice_with_plural_parser(AdoUpgradeSupportedResourceTypes), metavar=f"[{'|'.join((m.value for m in AdoUpgradeSupportedResourceTypes))}]")], upgrade_entities_and_results: Annotated[bool, typer.Option('--upgrade-entities-and-results', help='Also upgrade stored entities and measurement results in each sample store. Only applies to the samplestore resource type. This can take a long time for large stores.')]].
+--------------------
+ado/cli/core/cli.py
+    DOC501: Function `_handle_remote_dispatch` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_handle_remote_dispatch` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/core/config.py
+    DOC111: Method `AdoConfiguration.project_context_path_for_context`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Method `AdoConfiguration.local_db_path_for_context`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC001: Function/method `project_context_model_for_context`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/cli/models/remote_submission.py
+    DOC601: Class `RemoteSubmissionFlagSpec`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `RemoteSubmissionFlagSpec`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [model_config: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC601: Class `RemoteSubmissionFlagMatch`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `RemoteSubmissionFlagMatch`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [model_config: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+--------------------
+ado/cli/resources/actuator_configuration/delete.py
+    DOC503: Function `delete_actuator_configuration` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DeleteFromDatabaseError', 'ResourceDoesNotExistError', 'ResourceHasChildrenError']. Raised exceptions in the body: ['Exception', 'ResourceDoesNotExistError', 'ResourceHasChildrenError'].
+--------------------
+ado/cli/resources/data_container/delete.py
+    DOC503: Function `delete_data_container` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DeleteFromDatabaseError', 'ResourceDoesNotExistError', 'ResourceHasChildrenError']. Raised exceptions in the body: ['Exception', 'ResourceDoesNotExistError', 'ResourceHasChildrenError'].
+--------------------
+ado/cli/resources/data_container/show_stats.py
+    DOC501: Function `show_datacontainer_stats` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_datacontainer_stats` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/resources/discovery_space/delete.py
+    DOC503: Function `delete_discovery_space` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DeleteFromDatabaseError', 'ResourceDoesNotExistError', 'ResourceHasChildrenError']. Raised exceptions in the body: ['Exception', 'ResourceDoesNotExistError', 'ResourceHasChildrenError'].
+--------------------
+ado/cli/resources/discovery_space/show_stats.py
+    DOC501: Function `show_discovery_space_stats` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_discovery_space_stats` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/resources/operation/create.py
+    DOC503: Function `create_operation` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['typer.Exit']. Raised exceptions in the body: ['BaseException', 'ValueError', 'typer.Exit'].
+--------------------
+ado/cli/resources/operation/delete.py
+    DOC503: Function `delete_operation` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DeleteFromDatabaseError', 'NotSupportedOnSQLiteError', 'ResourceDoesNotExistError', 'ResourceHasChildrenError', 'RunningOperationsPreventingDeletionError']. Raised exceptions in the body: ['Exception', 'ResourceDoesNotExistError', 'ResourceHasChildrenError'].
+--------------------
+ado/cli/resources/operation/show_measurements.py
+    DOC501: Function `show_operation_measurements` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_operation_measurements` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NoRelatedResourcesError', 'ResourceDoesNotExistError'].
+--------------------
+ado/cli/resources/operation/show_stats.py
+    DOC501: Function `show_operation_stats` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_operation_stats` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/resources/sample_store/delete.py
+    DOC503: Function `delete_sample_store` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DeleteFromDatabaseError', 'NonEmptySampleStorePreventingDeletionError', 'ResourceDoesNotExistError', 'ResourceHasChildrenError']. Raised exceptions in the body: ['Exception', 'ResourceDoesNotExistError', 'ResourceHasChildrenError'].
+--------------------
+ado/cli/resources/sample_store/show_measurements.py
+    DOC501: Function `show_sample_store_measurements` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_sample_store_measurements` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ResourceDoesNotExistError'].
+--------------------
+ado/cli/resources/sample_store/show_stats.py
+    DOC501: Function `show_samplestore_stats` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `show_samplestore_stats` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/cli/utils/generic/common.py
+    DOC111: Function `get_effective_resource_id`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+ado/cli/utils/input/parsers.py
+    DOC111: Function `parse_key_value_pairs`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC501: Function `parse_key_value_pairs` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `parse_key_value_pairs` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC111: Function `resource_shorthands_to_full_names`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+ado/cli/utils/output/dataframes.py
+    DOC501: Function `df_to_output` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `df_to_output` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/cli/utils/queries/parser.py
+    DOC001: Function/method `prepare_query_filters_for_db`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/cli/utils/remote/dispatch.py
+    DOC201: Function `_find_port_forward_tool` does not have a return section in docstring
+    DOC501: Function `_port_forward_context` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_port_forward_context` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
+    DOC502: Function `_copy_files_and_rewrite_args` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Function `_rewrite_with_value` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['FileNotFoundError', 'ValueError']. Raised exceptions in the body: ['FileNotFoundError'].
+    DOC501: Function `_build_source_wheels` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_build_source_wheels` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['FileNotFoundError', 'RuntimeError'].
+    DOC503: Function `dispatch` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['FileNotFoundError', 'NotImplementedError', 'RuntimeError', 'ValueError']. Raised exceptions in the body: ['NotImplementedError'].
+--------------------
+ado/cli/utils/resources/handlers.py
+    DOC503: Function `handle_ado_get` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ValueError']. Raised exceptions in the body: ['NotImplementedError'].
+    DOC101: Function `_handle_name_format`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_handle_name_format`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [dataframe: 'pd.DataFrame | None', parameters: 'AdoGetCommandParameters', resource_type: 'CoreResourceKinds | None', resources: 'list[ADOResource] | ADOResource | None'].
+    DOC503: Function `_handle_name_format` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ValueError']. Raised exceptions in the body: ['ResourceDoesNotExistError', 'ValueError', 'typer.Exit'].
+    DOC503: Function `apply_patch_to_resources` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ResourcesDoNotExistError', 'typer.Exit']. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+ado/core/discoveryspace/config.py
+    DOC001: Function/method `validate_entity_space_against_measurement_space`: Potential formatting errors in docstring. Error message: Expected a colon in '(e.g., actuator is not installed).'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/core/discoveryspace/group_samplers.py
+    DOC301: Class `SequentialGroupSampleSelector`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC201: Method `SequentialGroupSampleSelector.entityGroupIterator` does not have a return section in docstring
+    DOC301: Class `RandomGroupSampleSelector`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC201: Method `RandomGroupSampleSelector.entityGroupIterator` does not have a return section in docstring
+    DOC301: Class `ExplicitEntitySpaceGroupedGridSampleGenerator`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC201: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.entityGroupIterator` does not have a return section in docstring
+    DOC501: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.entityGroupIterator` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.entityGroupIterator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/core/discoveryspace/space.py
+    DOC201: Method `DiscoverySpace.from_configuration` does not have a return section in docstring
+    DOC201: Method `DiscoverySpace.from_stored_configuration` does not have a return section in docstring
+    DOC111: Method `DiscoverySpace.from_operation_id`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC502: Method `DiscoverySpace.from_operation_id` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC301: Class `DiscoverySpace`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC201: Method `DiscoverySpace.sampledEntities` does not have a return section in docstring
+    DOC201: Method `DiscoverySpace.matchingEntities` does not have a return section in docstring
+    DOC201: Method `DiscoverySpace.measuredEntitiesTable` does not have a return section in docstring
+    DOC501: Method `DiscoverySpace.measuredEntitiesTable` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `DiscoverySpace.measuredEntitiesTable` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC201: Method `DiscoverySpace.matchingEntitiesTable` does not have a return section in docstring
+    DOC501: Method `DiscoverySpace.matchingEntitiesTable` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `DiscoverySpace.matchingEntitiesTable` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC001: Function/method `storedEntitiesWithConstitutivePropertyValues`: Potential formatting errors in docstring. Error message: Expected a colon in 'and more than one entity is found in the source that has exactly those constitutive properties.'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `entity_for_point`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raise ValueError if the point is not in the discovery space'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC503: Method `DiscoverySpace.operation_context` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['RuntimeError']. Raised exceptions in the body: ['Exception', 'RuntimeError'].
+--------------------
+ado/core/discoveryspace/stats.py
+    DOC501: Function `lightweight_space_statistics` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `lightweight_space_statistics` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['KeyError', 'TypeError'].
+    DOC501: Function `space_statistics_for_spaces` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `space_statistics_for_spaces` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError'].
+--------------------
+ado/core/metadata.py
+    DOC601: Class `PackageProvenance`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+    DOC603: Class `PackageProvenance`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [model_config: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
+--------------------
+ado/core/operation/config.py
+    DOC503: Function `get_actuator_configurations` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ResourceDoesNotExistError', 'ValueError']. Raised exceptions in the body: ['ValueError'].
+    DOC502: Function `validate_actuator_configuration_ids_against_space_ids` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `DiscoveryOperationConfiguration.validate_and_downcast_parameters` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Method `DiscoveryOperationResourceConfiguration.requires_ray` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['TypeError', 'ValueError']. Raised exceptions in the body: ['TypeError'].
+    DOC001: Function/method `get_actuatorconfigurations`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError if there is more than one ActuatorConfigurationResource references the same actuator'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/core/operation/inputs.py
+    DOC502: Function `references_for_operator_inputs` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Function `_resolve_one_reference` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ResourceDoesNotExistError', 'ValueError']. Raised exceptions in the body: ['ValueError'].
+    DOC502: Function `verify_inputs_exist_in_metastore` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Function `metastore_for_operation_inputs` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Function `resource_references_to_operation_inputs` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/core/samplestore/base.py
+    DOC001: Function/method `experimentCatalogFromReference`: Potential formatting errors in docstring. Error message: Expected a colon in 'A reference is required as the class method may need identifier/parameters/storageLocation'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC502: Method `SampleStore.from_identifier` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `SampleStore.from_space_identifier` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `SampleStore.from_operation_identifier` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `ActiveSampleStore.operation_measurement_statistics` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/core/samplestore/csv.py
+    DOC201: Method `CSVSampleStore.from_csv` does not have a return section in docstring
+    DOC301: Class `CSVSampleStore`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC001: Function/method `_entity_from_csv_entry`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raise a KeyError if there is no entry in row related to a property in propertyNames'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/core/samplestore/orm/measurements_filtering.py
+    DOC301: Class `MeasurementFilterBuilder`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC502: Method `MeasurementFilterBuilder.build_result_filter` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/core/samplestore/sql.py
+    DOC501: Method `SQLSampleStore.experimentCatalog` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `SQLSampleStore.experimentCatalog` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemError'].
+    DOC502: Method `SQLSampleStore.refresh` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC501: Method `SQLSampleStore.operation_entity_statistics` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `SQLSampleStore.operation_entity_statistics` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemError'].
+    DOC503: Method `SQLSampleStore.operation_measurement_statistics` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ValueError']. Raised exceptions in the body: ['SystemError', 'ValueError'].
+    DOC501: Method `SQLSampleStore.measurement_requests_for_operation` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `SQLSampleStore.measurement_requests_for_operation` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemError'].
+    DOC501: Method `SQLSampleStore.measurement_results_for_operation` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `SQLSampleStore.measurement_results_for_operation` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemError'].
+    DOC501: Method `SQLSampleStore.entity_identifiers_in_operations` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `SQLSampleStore.entity_identifiers_in_operations` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemError'].
+--------------------
+ado/metastore/base.py
+    DOC001: Function/method `getResource`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raises a SystemError if the backend is not active'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `getResources`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raises a SystemError if the backend is not active'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `getResourcesOfKind`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raise a ValueError if the kind is not ADOResource subclass'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC502: Method `ResourceStore.has_resources_with_identifiers` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC001: Function/method `updateResource`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError if resource is not already stored.'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC502: Method `ResourceStore.update_resources` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `ResourceStore.get_resources_by_relationship` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/metastore/sql/statements.py
+    DOC111: Function `simulate_json_contains_on_sqlite`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC502: Function `simulate_json_contains_on_sqlite` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC111: Function `check_field_in_sqlite_json_document`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC502: Function `check_field_in_sqlite_json_document` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/metastore/sql/utils.py
+    DOC501: Function `engine_for_sql_store` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `engine_for_sql_store` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/metastore/sqlstore.py
+    DOC301: Class `SQLResourceStore`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC101: Method `SQLResourceStore.getResources`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `SQLResourceStore.getResources`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [ignore_plugin_validation: bool].
+    DOC111: Method `SQLResourceStore.getResourceIdentifiersOfKind`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Method `SQLResourceStore.getResourcesOfKind`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC502: Method `SQLResourceStore.getResourcesOfKind` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC111: Method `SQLResourceStore.getRelatedSubjectResourceIdentifiers`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC502: Method `SQLResourceStore.getRelatedSubjectResourceIdentifiers` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC111: Method `SQLResourceStore.getRelatedObjectResourceIdentifiers`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC502: Method `SQLResourceStore.getRelatedObjectResourceIdentifiers` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Method `SQLResourceStore.update_resources` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Method `SQLResourceStore.get_resources_by_relationship` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ValueError', 'ValueError', 'ValueError']. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/modules/actuators/base.py
+    DOC301: Class `ActuatorBase`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC101: Method `ActuatorBase.submit`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `ActuatorBase.submit`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entities: list[Entity], experimentReference: ExperimentReference, requestIndex: int, requesterid: str].
+    DOC502: Method `ActuatorBase.submit` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC001: Function/method `catalog`: Potential formatting errors in docstring. Error message: Expected a colon in 'If cls.catalog_requires_actuator_configuration() returns REQUIRED this method should raise a ValueError if the'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC101: Method `ActuatorBase.default_parameters`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `ActuatorBase.default_parameters`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [is_template: bool].
+--------------------
+ado/modules/actuators/catalog.py
+    DOC301: Class `ExperimentCatalog`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC503: Method `ExperimentCatalog.experimentForReference` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['AmbiguousExperimentIdentifierError', 'DeprecatedExperimentError', 'ExperimentVersionMismatchError', 'UnknownExperimentError']. Raised exceptions in the body: ['ExperimentVersionMismatchError', 'UnknownExperimentError', 'self._ambiguous_experiment_identifier_error'].
+--------------------
+ado/modules/actuators/custom_experiments.py
+    DOC001: Function/method `_infer_domain_and_property`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `derive_required_properties_from_signature`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `get_parameterization`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC502: Function `derive_optional_properties_and_parameterization` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC104: Function `custom_experiment`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Function `custom_experiment`: Argument names match, but type hints in these args do not match: output_property_identifiers, required_properties, optional_properties, parameterization, metadata, use_ray, ray_options, version
+    DOC301: Class `CustomExperiments`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/modules/actuators/executor_supervisor.py
+    DOC301: Class `ExperimentExecutorSupervisor`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/modules/actuators/measurement_queue.py
+    DOC301: Class `MeasurementQueue`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/modules/actuators/registry.py
+    DOC301: Class `ActuatorRegistry`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC001: Function/method `experimentForReference`: Potential formatting errors in docstring. Error message: Expected a colon in 'retrieved'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC111: Method `ActuatorRegistry.actuators_containing_experiment_with_base_identifier`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC101: Method `ActuatorRegistry.checkMeasurementSpaceSupported`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `ActuatorRegistry.checkMeasurementSpaceSupported`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [measurement_space: MeasurementSpace].
+--------------------
+ado/modules/actuators/replay.py
+    DOC201: Function `replay` does not have a return section in docstring
+--------------------
+ado/modules/actuators/standard.py
+    DOC101: Function `_ray_fn_runner`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_ray_fn_runner`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [fn: Callable[..., dict[str, Any]], kwargs: dict[str, Any]].
+    DOC101: Function `_enqueue_completed`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_enqueue_completed`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuator_actor: ActorHandle['StandardActuator'] | None].
+    DOC501: Function `_enqueue_completed` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_enqueue_completed` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception'].
+    DOC301: Class `StandardActuator`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC502: Method `StandardActuator._get_request_executor` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Method `StandardActuator._resolve_fn_and_experiment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DeprecatedExperimentError', 'KeyError', 'UnknownExperimentError']. Raised exceptions in the body: ['KeyError'].
+--------------------
+ado/modules/module.py
+    DOC501: Function `load_module` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `load_module` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC501: Function `load_module_class_or_function` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `load_module_class_or_function` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/modules/operators/_cleanup.py
+    DOC301: Class `ResourceCleaner`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/modules/operators/_explore_orchestration.py
+    DOC503: Function `orchestrate_explore_operation` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['OperationException', 'ResourceDoesNotExistError', 'ValueError', 'pydantic.ValidationError', 'ray.exceptions.ActorDiedError']. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/modules/operators/_general_orchestration.py
+    DOC503: Function `orchestrate_general_operation` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['OperationException', 'ResourceDoesNotExistError', 'ValueError', 'pydantic.ValidationError']. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/modules/operators/_orchestrate_core.py
+    DOC503: Function `_run_operation_harness` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['OperationException']. Raised exceptions in the body: ['InterruptedOperationError', 'OperationException'].
+--------------------
+ado/modules/operators/base.py
+    DOC502: Function `validate_operator_registration` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Function `measure_or_replay` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['KeyError', 'MeasurementError']. Raised exceptions in the body: ['MeasurementError', 'ray.exceptions.RayTaskError'].
+--------------------
+ado/modules/operators/collections.py
+    DOC502: Function `explore_operation` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Function `resolve_operator_reference` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['OperatorVersionMismatchError', 'ValueError']. Raised exceptions in the body: ['OperatorVersionMismatchError'].
+--------------------
+ado/modules/operators/console_output.py
+    DOC111: Method `RichConsoleQueue.put`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Method `RichConsoleQueue.get`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `rich_console_spinner_from_message`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `rich_console_progress_bar_from_message`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `rich_console_progress_bar_update_from_message`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `rich_console_spinner_update_from_message`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `output_operation_results`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `render_progress_indicators`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `run_operation_live_updates`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+ado/modules/operators/discovery_space_manager.py
+    DOC301: Class `DiscoverySpaceManager`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/modules/operators/orchestrate.py
+    DOC503: Function `orchestrate` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['OperationException', 'TypeError', 'ValueError', 'pydantic.ValidationError', 'ray.exceptions.ActorDiedError']. Raised exceptions in the body: ['BaseException', 'KeyboardInterrupt', 'OperationException', 'ResourceDoesNotExistError', 'ValueError', 'pydantic.ValidationError', 'ray.exceptions.ActorDiedError'].
+--------------------
+ado/modules/operators/setup.py
+    DOC001: Function/method `setup_actuators`: Potential formatting errors in docstring. Error message: Expected a colon in 'ray.exceptions.ActorDiedError if any actuator'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/schema/constraint.py
+    DOC502: Function `_require_single_operand_field` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Function `_comparison_operand_discriminator` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Function `_require_single_predicate_form` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Function `_predicate_discriminator` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/schema/domain.py
+    DOC501: Method `PropertyDomain.overlaps` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `PropertyDomain.overlaps` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+ado/schema/entity.py
+    DOC001: Function/method `virtualObservedPropertiesFromIdentifier`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raises ValueError if identifier is not a virtual property identifier'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC103: Method `Entity.experimentSeries`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [aggregationMethod: PropertyAggregationMethodEnum | None]. Arguments in the docstring but not in the function signature: [aggregate: ].
+    DOC201: Method `Entity.experimentSeries` does not have a return section in docstring
+--------------------
+ado/schema/entityspace.py
+    DOC502: Method `EntitySpaceRepresentation.representationFromConfiguration` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC301: Class `EntitySpaceRepresentation`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC101: Method `EntitySpaceRepresentation.isPointCompatibleWithSpace`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `EntitySpaceRepresentation.isPointCompatibleWithSpace`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [point: dict[str, typing.Any]].
+    DOC101: Method `EntitySpaceRepresentation.isEntityCompatibleWithSpace`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `EntitySpaceRepresentation.isEntityCompatibleWithSpace`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entity: Entity].
+    DOC001: Function/method `entity_for_point`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raise ValueError if the point is not in the space'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `dimension_values`: Potential formatting errors in docstring. Error message: No specification for "Exceptions": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/schema/experiment.py
+    DOC502: Method `Experiment.validate_constraints` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC101: Method `Experiment.__eq__`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `Experiment.__eq__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [other: object].
+    DOC001: Function/method `virtualObservedPropertyFromIdentifier`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raises ValueError if identifier is not a virtual property identifier'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `valueForOptionalProperty`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError, If property_identifier is not the id of any optionalProperty'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC201: Method `Experiment.propertyValuesFromEntity` does not have a return section in docstring
+    DOC501: Method `Experiment.propertyValuesFromEntity` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `Experiment.propertyValuesFromEntity` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC001: Function/method `valueForOptionalProperty`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError, If property_identifier is not the id of any optionalProperty'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/schema/measurementspace.py
+    DOC301: Class `MeasurementSpace`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/schema/request.py
+    DOC101: Method `MeasurementRequest.measurement_for_entity`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `MeasurementRequest.measurement_for_entity`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entity_identifier: str].
+    DOC201: Method `MeasurementRequest.measurement_for_entity` does not have a return section in docstring
+--------------------
+ado/schema/result.py
+    DOC502: Method `IntermediateMeasurementResult.series_representation` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/schema/virtual_property.py
+    DOC001: Function/method `aggregate`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC001: Function/method `aggregate_from_observed_properties`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+ado/utilities/async_task_runner.py
+    DOC301: Class `AsyncTaskRunner`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+ado/utilities/pandas.py
+    DOC111: Function `reorder_dataframe_columns`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC111: Function `filter_dataframe_columns`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+ado/utilities/pydantic.py
+    DOC502: Function `semver_major` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+--------------------
+ado/utilities/ray_env/ordered_pip.py
+    DOC201: Method `OrderedPipPlugin.validate` does not have a return section in docstring
+--------------------
+ado/utilities/rich.py
+    DOC301: Class `ConsoleWidthRenderable`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC201: Method `ConsoleWidthRenderable.__rich_console__` does not have a return section in docstring
+    DOC403: Method `ConsoleWidthRenderable.__rich_console__` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
+    DOC301: Class `RstrippedRenderable`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC201: Method `RstrippedRenderable.__rich_console__` does not have a return section in docstring
+    DOC403: Method `RstrippedRenderable.__rich_console__` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
+--------------------
+examples/trim/custom_experiments/trim_custom_experiments/experiments.py
+    DOC111: Function `calculate_pressure_gas`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/actuators.py
+    DOC201: Function `dynamic_name_function` does not have a return section in docstring
+    DOC301: Class `FinetuneContext`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC503: Method `SFTTrainer._cli_args_for_measurement` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['InternalInconsistencyError', 'InvalidEntityError', 'NotImplementedError']. Raised exceptions in the body: ['InternalInconsistencyError', 'NotImplementedError'].
+    DOC501: Method `SFTTrainer._evaluate_one_entity` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `SFTTrainer._evaluate_one_entity` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['InternalInconsistencyError', 'InvalidEntityError', 'NotImplementedError'].
+    DOC101: Method `SFTTrainer.submit`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `SFTTrainer.submit`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entities: list[Entity], experimentReference: ExperimentReference, requestIndex: int, requesterid: str].
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/experiments/common.py
+    DOC104: Function `generate_parameterisable_finetune_experiment`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Function `generate_parameterisable_finetune_experiment`: Argument names match, but type hints in these args do not match: description, method, exp_name, exp_identifier, version, actuator_identifier, override_propertydomains, required_property_names, default_params, hardcoded_parameters, fms_hf_tuning_versions, properties
+    DOC501: Function `generate_parameterisable_finetune_experiment` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `generate_parameterisable_finetune_experiment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/ray_env/utils.py
+    DOC501: Function `get_ray_environment` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `get_ray_environment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/scripts/check_metrics_stability.py
+    DOC501: Function `perform_stability_analysis` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `perform_stability_analysis` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/scripts/download_hf_weights.py
+    DOC101: Function `main`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `main`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [hf_home: Annotated[pathlib.Path, typer.Option('--hf_home', '-o', file_okay=False, dir_okay=True, help='The path to use as the HuggingFace cache home')], path_to_models: Annotated[pathlib.Path, typer.Option('--input', '-i', exists=True, file_okay=True, dir_okay=False, help='Path to YAML file containing the models dictionary')]].
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/callbacks/metrics_callbacks.py
+    DOC301: Class `ResourceMetricsCallbacks`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/callbacks/metrics_tracker.py
+    DOC301: Class `ResourceTracker`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/finetune.py
+    DOC501: Function `get_tokens_per_sample_in_dataset` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `get_tokens_per_sample_in_dataset` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/scripts/wrapper_sfttrainer.py
+    DOC001: Function/method `get_cuda_device_indices`: Potential formatting errors in docstring. Error message: Expected a colon in 'variable. It represents the devices that should be made visible to the'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC301: Class `ResourceTrackerCallback`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/tuning_versions/__init__.py
+    DOC502: Function `semver_cmp` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC501: Function `_select_compatible_version` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_select_compatible_version` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
+--------------------
+plugins/actuators/vllm_performance/ado_actuators/vllm_performance/actuator.py
+    DOC301: Class `VLLMPerformanceTest`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC001: Function/method `submit`: Potential formatting errors in docstring. Error message: Expected a colon in 'MissingConfigurationForExperimentError'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+--------------------
+plugins/actuators/vllm_performance/ado_actuators/vllm_performance/env_manager.py
+    DOC301: Class `EnvironmentManager`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+plugins/actuators/vllm_performance/ado_actuators/vllm_performance/experiment_executor.py
+    DOC101: Function `_connect_to_vllm_server`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_connect_to_vllm_server`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [port: int].
+    DOC501: Function `_connect_to_vllm_server` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_connect_to_vllm_server` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['K8sConnectionError'].
+--------------------
+plugins/actuators/vllm_performance/ado_actuators/vllm_performance/k8s/manage_components.py
+    DOC301: Class `ComponentsManager`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+plugins/custom_experiments/autoconf/autoconf/utils/autoconf_build/ml_classifier.py
+    DOC503: Function `build_model` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['DatasetDownloadError', 'FileExistsError']. Raised exceptions in the body: ['FileExistsError'].
+--------------------
+plugins/custom_experiments/cplex_mip/cplex_mip_experiments/solve_mip.py
+    DOC201: Function `_make_progress_callback` does not have a return section in docstring
+    DOC101: Function `_run_single_seed`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `_run_single_seed`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [cut_passes: int, n_threads: int, rins_frequency: int].
+    DOC501: Function `_run_single_seed` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `_run_single_seed` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['cplex.exceptions.CplexSolverError'].
+    DOC501: Function `solve_mip` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `solve_mip` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+plugins/operators/ray_tune/ado_ray_tune/operator.py
+    DOC111: Function `process_metric`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+    DOC001: Function/method `tune_trainable`: Potential formatting errors in docstring. Error message: Expected a colon in 'The actuator should handle this via an InvalidMeasurementResult'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC501: Function `tune` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `tune` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception'].
+--------------------
+plugins/operators/ray_tune/ado_ray_tune/stoppers.py
+    DOC001: Function/method `flatten_stoppers`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError if the passed object is not a Stopper instance'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC501: Method `RepeatedSampleStopper.set_config` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `RepeatedSampleStopper.set_config` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC501: Method `BayesianMetricDifferenceStopper.set_config` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `BayesianMetricDifferenceStopper.set_config` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+plugins/operators/trim/src/trim/missing_target.py
+    DOC104: Function `record_unmeasured_entity`: Arguments are the same in the docstring and the function signature, but are in a different order.
+    DOC105: Function `record_unmeasured_entity`: Argument names match, but type hints in these args do not match: entity_identifier, missing_target_measurements, total_unmeasured, target_output, additional_info, logger
+--------------------
+plugins/operators/trim/src/trim/operator.py
+    DOC501: Function `trim` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `trim` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError', 'ValueError'].
+--------------------
+plugins/operators/trim/src/trim/samplers/no_priors_sampler.py
+    DOC201: Method `NoPriorsSampleSelector.remoteEntityIterator` does not have a return section in docstring
+    DOC403: Method `NoPriorsSampleSelector.remoteEntityIterator` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
+    DOC501: Method `NoPriorsSampleSelector.remoteEntityIterator` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `NoPriorsSampleSelector.remoteEntityIterator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+    DOC201: Method `NoPriorsSampleSelector.entityIterator` does not have a return section in docstring
+    DOC403: Method `NoPriorsSampleSelector.entityIterator` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
+    DOC501: Method `NoPriorsSampleSelector.entityIterator` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Method `NoPriorsSampleSelector.entityIterator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
+--------------------
+plugins/operators/trim/src/trim/samplers/no_priors_utils.py
+    DOC502: Function `_select_least_dense_index` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC501: Function `get_sampling_indices_multi_dimensional` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `get_sampling_indices_multi_dimensional` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError', 'ValueError'].
+    DOC502: Function `order_df_for_sampling_with_no_priors` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Function `get_df_all_entities_no_measurements` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC101: Function `validate_points_in_space`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `validate_points_in_space`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [points: list[dict], space: DiscoverySpace].
+    DOC501: Function `df_to_points` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `df_to_points` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['KeyError'].
+    DOC501: Function `make_points_from_df` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `make_points_from_df` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['KeyError'].
+--------------------
+plugins/operators/trim/src/trim/utils/order.py
+    DOC111: Function `order_df_for_sampling_with_no_priors`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
+--------------------
+tests/actuators/test_standard_actuator.py
+    DOC301: Class `_CustomActuator`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+tests/fixtures/core/space.py
+    DOC301: Class `_StubSpace`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------
+tests/fixtures/ml_multi_cloud/fixtures.py
+    DOC102: Function `backdate_resource`: Docstring contains more arguments than in function signature.
+    DOC103: Function `backdate_resource`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [valid_ado_project_context: ProjectContext]. Arguments in the docstring but not in the function signature: [created: , identifier: , kind: ].
+    DOC201: Function `backdate_resource` does not have a return section in docstring
+--------------------
+tests/fixtures/modules/actuators.py
+    DOC301: Class `TestActuator`: __init__() should not have a docstring; please combine it with the docstring of the class
+    DOC201: Method `TestActuator.submit` does not have a return section in docstring
+    DOC201: Function `test_actuator_catalog` does not have a return section in docstring
+    DOC403: Function `test_actuator_catalog` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
+--------------------
+tests/fixtures/shared_mysql_instance.py
+    DOC501: Function `get_or_start_shared_instance` has raise statements, but the docstring does not have a "Raises" section
+    DOC503: Function `get_or_start_shared_instance` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['BaseException'].
+    DOC101: Function `mysql_test_instance`: Docstring contains fewer arguments than in function signature.
+    DOC103: Function `mysql_test_instance`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [mysql_test_password: str, mysql_test_port: int, request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory].
+--------------------
+tests/metastore/test_shared_mysql_instance.py
+    DOC201: Function `failing_starter` does not have a return section in docstring
+--------------------
+tests/operators/test_discovery_space_manager.py
+    DOC301: Class `_ErrorCapturingSubscriber`: __init__() should not have a docstring; please combine it with the docstring of the class
+--------------------

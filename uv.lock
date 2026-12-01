@@ -113,6 +113,7 @@ dev = [
     { name = "pip" },
     { name = "pre-commit" },
     { name = "pydevd" },
+    { name = "pydoclint" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
@@ -181,6 +182,7 @@ dev = [
     { name = "pip", specifier = ">=25.1.1" },
     { name = "pre-commit", specifier = ">=4.2.0" },
     { name = "pydevd", specifier = ">=3.3.0" },
+    { name = "pydoclint", specifier = ">=0.12.0" },
     { name = "pytest", specifier = ">=8.3.5" },
     { name = "pytest-asyncio", specifier = ">=1.0.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
@@ -1995,6 +1997,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e0/4d/f332313098c1de1b2d2ff91cf2674415cc7cddab2ca1b01ae29774bd5fdf/docstring_parser-0.18.0.tar.gz", hash = "sha256:292510982205c12b1248696f44959db3cdd1740237a968ea1e2e7a900eeb2015", size = 29341, upload-time = "2026-04-14T04:09:19.867Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a7/5f/ed01f9a3cdffbd5a008556fc7b2a08ddb1cc6ace7effa7340604b1d16699/docstring_parser-0.18.0-py3-none-any.whl", hash = "sha256:b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b", size = 22484, upload-time = "2026-04-14T04:09:18.638Z" },
+]
+
+[[package]]
+name = "docstring-parser-fork"
+version = "0.0.16"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/04/ce/48b17c6c24d0af112f73721a90fac245450e548b82b53169260720f60d07/docstring_parser_fork-0.0.16.tar.gz", hash = "sha256:9ecf861ceab8b87d1297a71001c15a1956ad02e87434ee6473643a5988094f7c", size = 36360, upload-time = "2026-07-03T07:27:46.668Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c1/69/427c34e61827818942b48ececd7c892b8f58ba4ce4cfc89ba9fd8dbe8a8d/docstring_parser_fork-0.0.16-py3-none-any.whl", hash = "sha256:c024c97af582d6acf85a14f0b332b3a2ab08626648d251c25e47191f33064386", size = 25253, upload-time = "2026-07-03T07:27:45.591Z" },
 ]
 
 [[package]]
@@ -6481,6 +6492,19 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/3c/af/9b0cec9c4ec69e171caac91b9ff2fe9fafdf55a039d0ed8b5232f06cf489/pydevd-3.5.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:d28b93e1837f5e2f3409bf9907c8a2fa1340cdde9e2f07dadc48dba0fd2db7e0", size = 5073422, upload-time = "2026-04-02T10:23:16.857Z" },
     { url = "https://files.pythonhosted.org/packages/64/2a/a797224291f494fd6d7b0e061aa1d0ceeb71c9544fd3dcbd54581600ebe3/pydevd-3.5.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:0729925ac1cebf5de00bdebfdb21e9b433734b0f6f3f0f4ba69a1abe250578dc", size = 5215172, upload-time = "2026-04-02T10:31:11.475Z" },
     { url = "https://files.pythonhosted.org/packages/eb/44/a00295055127b7b8a597318409a51e3db6dac48fbd26160589d2739ebe3e/pydevd-3.5.0-cp313-cp313-win_amd64.whl", hash = "sha256:bb5c289254fd5abf87c30da57ce275655e251fef68a99aec6579c360b1407dc9", size = 2298263, upload-time = "2026-04-02T10:22:35.107Z" },
+]
+
+[[package]]
+name = "pydoclint"
+version = "0.12.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "docstring-parser-fork" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9b/f7/ae03ad83f47dfee8a468544e4b77b254940299b15f9710e00450a5034729/pydoclint-0.12.0.tar.gz", hash = "sha256:ac061ae24381547e41d5a45044a1f88c87a54541b67ec959bd5160c69256482c", size = 255216, upload-time = "2026-10-28T06:48:34.428Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6e/45/9aea4898fcfbb3ed973eb23f6b83c677bb8bcecb59e9681fae6da82bb3be/pydoclint-0.12.0-py3-none-any.whl", hash = "sha256:28f5763a865cb19b54883dfe68b05b01d2c2fc2e8d59dcf424cc345bc976a689", size = 99545, upload-time = "2026-10-28T06:48:33.34Z" },
 ]
 
 [[package]]

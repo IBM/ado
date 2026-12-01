@@ -259,14 +259,14 @@ class AdoConfiguration(pydantic.BaseModel):
         """
         This function takes in a context name and returns the corresponding project context model.
 
-        Parameters:
-        context_name (str): The name of the context.
+        Args:
+            context_name: The name of the context.
 
         Returns:
-        ado.metastore.project.ProjectContext: The project context model for the given context.
+            The project context model for the given context.
 
         Raises:
-        ValueError: If no context file exists for the given context name.
+            ValueError: If no context file exists for the given context name.
         """
         path = self.project_context_path_for_context(context_name)
         if not path or not path.is_file():

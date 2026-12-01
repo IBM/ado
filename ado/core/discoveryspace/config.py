@@ -469,13 +469,12 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
         configuration and uses MeasurementSpace.checkEntitySpaceCompatible to validate
         compatibility.
 
-        Raises:
-            ValueError: If validation fails. The error message will describe the
-                incompatibility between the entity space and measurement space, or
-                if experiments cannot be resolved (e.g., experiments from sample store
-                catalogs are not available in dry-run mode).
-            UnknownExperimentError: If experiments cannot be resolved
-            (e.g., actuator is not installed).
+        A ValueError is raised if validation fails. The error message describes the
+        incompatibility between the entity space and measurement space, or
+        if experiments cannot be resolved (e.g., experiments from sample store
+        catalogs are not available in dry-run mode).
+        An UnknownExperimentError is raised if experiments cannot be resolved
+        (e.g., actuator is not installed).
         """
 
         from ado.schema.entityspace import EntitySpaceRepresentation

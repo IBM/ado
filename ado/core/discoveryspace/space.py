@@ -868,15 +868,18 @@ class DiscoverySpace:
         All entities returned will be strict members of this receivers entity space i.e. they will not have constitutive
         properties that are not in the discoveryspace's entity space.
 
+        Args:
+            values: The constitutive property values the returned entities must have.
+            mode: The matching mode. Only "strict" is supported.
+
+        Returns:
+            The entities in the space and sample store that have the given values.
+
         Raises:
-            If there is a ExplicitEntitySpace then the following exceptions may be raised:
-
-            ValueError: if any properties in constitutivePropertyValues are not part of the EntitySpace
-
-            InconsistencyError: if values for all constitutive properties in the EntitySpace are given
-            and more than one entity is found in the source that has exactly those constitutive properties.
-            In an ExplicitSpace each point can only have one entity associated with it so there should be only
-            one entity in the store that matches it
+            ValueError: If there is a ExplicitEntitySpace and any properties in values are not part of the EntitySpace.
+            SpaceInconsistencyError: If more than one entity with the same identifier is found in the source.
+                In an ExplicitSpace each point can only have one entity associated with it so there should be only
+                one entity in the store that matches it.
         """
 
         # If an entity-space is defined check that the request properties are actually in the space
@@ -927,8 +930,12 @@ class DiscoverySpace:
         Parameters:
             point: A point in the discovery space as a dictionary of "constitutive property identifier":"value" pairs
 
-        Exceptions:
-            Raise ValueError if the point is not in the discovery space
+        Returns:
+            The Entity for the point.
+
+        Raises:
+            ValueError: If the point is not in the discovery space.
+            SpaceInconsistencyError: If more than one entity in the sample store matches the point.
         """
 
         property_identifiers = {

@@ -921,10 +921,8 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
             A list of ActuatorConfigurationResource instance. The list will be empty if
             there are no actuatorConfigurationIdentifiers.
 
-
-        Raises:
-            ValueError if there is more than one ActuatorConfigurationResource references the same actuator
-            ResourceDoesNotExistError if any actuator configuration identifier cannot be found in the project
+        A ValueError is raised if there is more than one ActuatorConfigurationResource referencing the same actuator.
+        A ResourceDoesNotExistError is raised if any actuator configuration identifier cannot be found in the project.
         """
 
         if not self.actuatorConfigurationIdentifiers:

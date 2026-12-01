@@ -192,19 +192,21 @@ class VLLMPerformanceTest(ActuatorBase):
         The result of running the experiment is expected to be returned asynchronously via the stateUpdateQueue
         as a MeasurementRequest instance
 
-        :param entities: A list of Entity instances representing the entities to be measured
-        :param experimentReference: An ExperimentReference defining the experiment to run on the entities.
-               Expected to come from the actuators catalog.
-        :param requesterid: Unique identifier of the requester of this measurement
-        :param requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
+        A DeprecatedExperimentError is raised if the experimentReference points to an experiment that is deprecated.
+
+        Args:
+            entities: A list of Entity instances representing the entities to be measured
+            experimentReference: An ExperimentReference defining the experiment to run on the entities.
+                Expected to come from the actuators catalog.
+            requesterid: Unique identifier of the requester of this measurement
+            requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
 
         Returns:
             A list with the ids of the experiments it submitted.
             NOTE: An actuator may not submit all entities in one batch.
 
         Raises:
-            DeprecatedExperimentError: if the experimentReference points to an experiment that is deprecated.
-            MissingConfigurationForExperimentError
+            MissingConfigurationForExperimentError: If the experiment requires an actuator configuration that is not present.
         """
 
         # The following steps MUST be done

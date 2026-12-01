@@ -406,10 +406,16 @@ class CSVSampleStore(PassiveSampleStore):
     def _entity_from_csv_entry(self, row: "pd.Series") -> Entity:
         """Creates an entity from pandas Series (constitutive properties only)
 
-        :param row: A Series
+        A KeyError is raised if there is no entry in row related to a property in propertyNames.
+
+        Args:
+            row: A Series
+
+        Returns:
+            The entity described by row.
 
         Raises:
-            Raise a KeyError if there is no entry in row related to a property in propertyNames
+            pydantic.ValidationError: If an entity cannot be created from the values in row.
         """
 
         entity_id = row[self.sourceDescription.identifierColumn]

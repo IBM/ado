@@ -661,8 +661,8 @@ class Experiment(pydantic.BaseModel):
         If the base property identifier matches a TargetProperty then a VirtualObservedProperty is created
         for each ObservedProperty that has that TargetProperty
 
-        Exceptions:
-            Raises ValueError if identifier is not a virtual property identifier
+        Args:
+            identifier: A virtual property identifier
 
         Returns:
             None if the receiver has no observed or target properties that match the base property ident.
@@ -671,6 +671,8 @@ class Experiment(pydantic.BaseModel):
             If the base property identifier matches a TargetProperty then a VirtualObservedProperty is created
             for each ObservedProperty that has that TargetProperty.
 
+        Raises:
+            ValueError: If identifier is not a virtual property identifier
         """
 
         if not VirtualObservedProperty.isVirtualPropertyIdentifier(identifier):
@@ -787,8 +789,15 @@ class Experiment(pydantic.BaseModel):
     ) -> ConstitutivePropertyValue:
         """Returns the parameterized value of the optional property property_identifier
 
+        Args:
+            property_identifier: The identifier of the optional property
+
+        Returns:
+            The parameterized value of the optional property
+
         Raises:
-            ValueError, If property_identifier is not the id of any optionalProperty"""
+            ValueError: If property_identifier is not the id of any optionalProperty
+        """
 
         values = [
             v
@@ -1187,8 +1196,15 @@ class ParameterizedExperiment(Experiment):
     ) -> ConstitutivePropertyValue:
         """Returns the parameterized value of the optional property property_identifier
 
+        Args:
+            property_identifier: The identifier of the optional property
+
+        Returns:
+            The parameterized value of the optional property
+
         Raises:
-            ValueError, If property_identifier is not the id of any optionalProperty"""
+            ValueError: If property_identifier is not the id of any optionalProperty
+        """
 
         try:
             retval = self.mapping[property_identifier]

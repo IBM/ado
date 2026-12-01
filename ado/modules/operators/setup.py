@@ -64,14 +64,19 @@ def setup_actuators(
     """
     Creates all the actuators required by discovery_space
 
-    Params:
-        discovery_space: The discovery space to create the actuators for
+    A ray.exceptions.ActorDiedError is raised if any actuator raised an exception in init.
+
+    Args:
         actuator_configuration_identifiers: A set of (optional) identifiers of configurations for actuators in the discoveryspace
-        queue: the measurement queue
+        discovery_space: The discovery space to create the actuators for
+        measurement_queue: the measurement queue
+
+    Returns:
+        A dictionary mapping actuator identifiers to the created actuators
 
     Raises:
-        ray.exceptions.ActorDiedError if any actuator
-        raised an exception in init
+        ValueError: If the measurement space is not supported by the known actuators
+        pydantic.ValidationError: If the default parameters of a required actuator are not valid
     """
 
     import ray

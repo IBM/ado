@@ -144,25 +144,28 @@ class ResourceStore(abc.ABC):
     ) -> ADOResource | None:
         """Returns the resource object with the given identifier
 
-        NOTE:
+        Implementations raise a SystemError if the backend is not active
+        and a ValueError if there is a problem retrieving the resource.
 
-         Parameters:
+        Args:
             identifier: A string. Identifier of a resource object
+            kind: The kind of the resource
+            raise_error_if_no_resource: If True, an error is raised when there is no
+                resource stored with the given identifier
             ignore_plugin_validation: When True (default), skip plugin registry
                 validation on nested operation and actuator configuration fields.
 
         Returns:
             A resource instance corresponding to the identifier
             or None if there is no resource stored with the given identifier
-
-        Exceptions:
-            Raises a SystemError if the backend is not active
-            Raises ValueError if there is a problem retrieving the resource
         """
 
     @abc.abstractmethod
     def getResources(self, identifiers: list[str]) -> dict[str, ADOResource]:
         """Returns a list of resource objects with the given identifiers
+
+        Implementations raise a SystemError if the backend is not active
+        and a ValueError if there is a problem retrieving an existing resource.
 
         Parameters:
             identifiers: A list. A set of identifier of resource objects
@@ -171,10 +174,6 @@ class ResourceStore(abc.ABC):
             A dictionary whose keys are identifiers and values are the resource objects.
             If there are no resources with any of the identifiers an empty dict is returned
             If there is no resource with the given identifier it will not be in the dict
-
-        Exceptions:
-            Raises a SystemError if the backend is not active
-            Raises ValueError if there is a problem retrieving an existing resource
         """
 
     @abc.abstractmethod
@@ -211,7 +210,11 @@ class ResourceStore(abc.ABC):
     ) -> dict[str, ADOResource]:
         """Returns all resource objects of a given kind
 
-        Parameter:
+        Implementations raise a ValueError if the kind is not ADOResource subclass,
+        or if ignore_validation_errors is False and a resource fails validation,
+        and a SystemError if the backend is not active.
+
+        Args:
             kind: A string. A resource object type as defined by CoreResourceKinds
             version: A version of the kind. If None all versions of the resource kind are returned
             field_selectors: A list of dictionaries of key/value selectors to filter the resources by.
@@ -220,11 +223,7 @@ class ResourceStore(abc.ABC):
 
         Returns:
             A dictionary whose keys are identifiers and values are the resource objects of the requested kind
-
-        Exceptions:
-            Raise a ValueError if the kind is not ADOResource subclass
-            Raises ValueError if ignore_validation_errors is False and a resource fails validation
-            Raises a SystemError if the backend is not active"""
+        """
 
     @abc.abstractmethod
     def getRelatedSubjectResourceIdentifiers(
@@ -303,9 +302,10 @@ class ResourceStore(abc.ABC):
     def updateResource(self, resource: ADOResource) -> None:
         """Replaces any data stored against "resource.identifier" with resource
 
-        Raises:
-            ValueError if resource is not already stored.
+        Implementations raise a ValueError if resource is not already stored.
 
+        Args:
+            resource: The resource whose stored data is replaced.
         """
 
     @abc.abstractmethod

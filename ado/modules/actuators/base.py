@@ -83,7 +83,11 @@ class ActuatorBase(abc.ABC):
     ) -> ado.modules.actuators.catalog.ExperimentCatalog:
         """Returns the Actuators ExperimentCatalog
 
-        Keyword Parameters:
+        If cls.catalog_requires_actuator_configuration() returns REQUIRED this method should raise a ValueError if the
+        keyword parameter actuator_configuration is not present; or if its value is not the correct model; or if
+        the model does not contain the required information
+
+        Args:
             actuator_configuration:
                 If supplied the value of this parameter should be an instance of the Actuators configuration model
 
@@ -91,10 +95,8 @@ class ActuatorBase(abc.ABC):
 
                 You can determine if an Actuator subclass requires this parameter using the cls.catalog_requires_actuator_configuration method
 
-        Exceptions:
-            If cls.catalog_requires_actuator_configuration() returns REQUIRED this method should raise a ValueError if the
-            keyword parameter actuator_configuration is not present; or if its value is not the correct model; or if
-            the model does not contain the required information
+        Returns:
+            The ExperimentCatalog of the actuator
         """
 
     @classmethod

@@ -407,8 +407,10 @@ class Entity(pydantic.BaseModel):
         If the base property identifier matches a TargetProperty then a VirtualObservedProperty is created
         for each ObservedProperty that has that TargetProperty
 
-        Exceptions:
-            Raises ValueError if identifier is not a virtual property identifier
+        A ValueError is raised if identifier is not a virtual property identifier.
+
+        Args:
+            identifier: A virtual property identifier
 
         Returns:
             None if the receiver has no observed or target properties that match the base property ident.

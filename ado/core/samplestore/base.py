@@ -43,12 +43,17 @@ class SampleStore(abc.ABC):
         cls,
         reference: ado.core.samplestore.config.SampleStoreReference | None,
     ) -> ado.modules.actuators.catalog.ExperimentCatalog:  # pragma: nocover
-        """ "
-        Returns a catalog of the external experiments defined by a SampleStore
-        Parameters:
-            reference: An SampleStoreReference defining the SampleStore to access
-            A reference is required as the class method may need identifier/parameters/storageLocation
-            to access the information
+        """
+        Returns a catalog of the external experiments defined by a SampleStore.
+
+        A reference is required as the class method may need identifier/parameters/storageLocation
+        to access the information.
+
+        Args:
+            reference: An SampleStoreReference defining the SampleStore to access.
+
+        Returns:
+            A catalog of the external experiments defined by the SampleStore.
         """
 
     @abc.abstractmethod

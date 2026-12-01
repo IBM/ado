@@ -113,8 +113,8 @@ def get_cuda_device_indices(cuda_visible_devices: str) -> list[int]:
 
     Args:
         cuda_visible_devices: The value of the CUDA_VISIBLE_DEVICES environment
-        variable. It represents the devices that should be made visible to the
-        current process.
+            variable. It represents the devices that should be made visible to the
+            current process.
 
     Returns:
         a list of integers representing the device indices that should be made visible to

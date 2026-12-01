@@ -114,9 +114,8 @@ class QueueMonitorActor:
                 The requested measurement request.
 
         Raises:
-            fastapi.HTTPException
-                If the experiment does not exist or the request ID cannot be
-                found.
+            HTTPException: If the experiment does not exist or the
+                request ID cannot be found.
         """
         if (
             experiment_reference not in self.requests_memory_storage

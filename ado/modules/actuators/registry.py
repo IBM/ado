@@ -485,7 +485,7 @@ class ActuatorRegistry:
             DeprecatedExperimentError: When ``resolve=True`` and the experiment
                 is deprecated.
             UnexpectedCatalogRetrievalError: If the actuators catalog cannot be
-            retrieved
+                retrieved
         """
 
         log = logging.getLogger("registry")

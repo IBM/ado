@@ -73,7 +73,7 @@ def flatten_stoppers(stop: Stopper | None) -> list[Stopper]:
         The leaf stoppers in configuration order.
 
     Raises:
-        ValueError if the passed object is not a Stopper instance
+        ValueError: If the passed object is not a Stopper instance
     """
     if stop is None:
         return []

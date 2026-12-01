@@ -1,7 +1,7 @@
 [project]
 name = "titration_custom_experiments"
 description = "Simulate the pH of a strong acid titrated with a strong base"
-dependencies = ["ado-core>=2.0.0", "numpy"]
+dependencies = ["ado-core>=2.4.0", "numpy"]
 dynamic = ["version"]
 
 [project.entry-points."ado.custom_experiments"]

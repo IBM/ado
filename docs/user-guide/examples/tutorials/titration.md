@@ -5,20 +5,18 @@
 !!! question "New to `ado`?"
 
     This walkthrough uses the same concepts as
-    [Your first ado experiment](tutorials/density-example.md): **custom
-    experiments**, **discovery spaces**, and **operations**. If you want an
-    overview first, read the [Concepts](../../concepts/core-concepts.md) page.
+    [Your first ado experiment](density-example.md): **custom experiments**,
+    **discovery spaces**, and **operations**. If you want an overview first,
+    read the [Concepts](../../../concepts/core-concepts.md) page.
 
 How much base does it take to neutralise a sample of acid? In a titration, you
 add base to the acid in small steps and read the pH after each step. The pH
 stays low, then rises sharply when the base has neutralised the acid. This
 point is the **equivalence point**.
 
-This walkthrough uses a simulated titration. The particularity of this example
-is that the pH changes by about ten units within a few millilitres of the
-equivalence point and changes little elsewhere. Such abrupt changes, very common
-in real-world environments, represent challenging structures to learn for
-predictive models.
+This walkthrough uses a simulated titration. The pH changes by about ten units
+within a few millilitres of the equivalence point and changes little elsewhere.
+Predictive models find such sharp transitions hard to learn.
 
 We will:
 
@@ -30,7 +28,7 @@ We will:
 
 !!! warning "Prerequisites"
 
-    - `ado-core` 2.0.0 or later (`pip install 'ado-core>=2.0.0'`)
+    - `ado-core` 2.4.0 or later (`pip install 'ado-core>=2.4.0'`)
     - The example package cloned from GitHub (the wheel is not published to
       PyPI)
 
@@ -52,12 +50,11 @@ We will:
 
 !!! example "TL;DR"
 
-    After you install the package, save the YAML from Step 2 as
-    `titration_point.yaml`. Then run:
+    After you install the package, run:
 
     <!-- markdownlint-disable MD013 -->
     ```bash
-    run_experiment titration_point.yaml
+    run_experiment examples/titration/example_yamls/point_titration.yaml
     ado create space -f examples/titration/example_yamls/space_titration.yaml --new-sample-store
     ado template operation --operator-name random_walk --output-file titration_walk.yaml
     ado create operation -f titration_walk.yaml --use-latest space --set operation.parameters.numberEntities=20
@@ -72,11 +69,13 @@ A **custom experiment** is a Python function that `ado` can call. The
 acid at 25 °C while you add a strong base to it. It takes three inputs and
 returns one output, `ph`.
 
-| Input | Meaning | Unit |
-| :--- | :--- | :--- |
-| `acid_concentration` | Concentration of the acid sample | mol/L |
-| `base_concentration` | Concentration of the base | mol/L |
-| `titrant_volume` | Volume of base added to the sample | mL |
+| Input | Meaning | Unit | Valid range |
+| :--- | :--- | :--- | :--- |
+| `acid_concentration` | Concentration of the acid sample | mol/L | 0.001 to below 1 |
+| `base_concentration` | Concentration of the base | mol/L | 0.001 to below 1 |
+| `titrant_volume` | Volume of base added to the sample | mL | 0 to below 100 |
+
+`ado` rejects inputs outside these ranges.
 
 Check that `ado` can see the experiment:
 
@@ -110,6 +109,9 @@ $$
 c = \frac{c_{\mathrm{acid}} V_s - c_{\mathrm{base}} V}{V_s + V}.
 $$
 
+$c$ is positive before the equivalence point. After it, base is in excess and
+$c$ is negative.
+
 Using the ion product of water $K_w = 10^{-14}$, the experiment calculates the
 hydrogen ion concentration and pH as follows.
 
@@ -129,24 +131,25 @@ reading.
 
 ## Step 2 — Measure pH around equivalence
 
-For a 0.1 mol/L acid and a 0.2 mol/L base, 12.5 mL of titrant neutralises
-the acid. Save this configuration as `titration_point.yaml`. It measures
-the pH at 12 mL, just before the equivalence point.
+A 0.1 mol/L acid reaches equivalence with a 0.2 mol/L base at
+$V_{\mathrm{eq}} = 0.1 \times 25 / 0.2 = 12.5$ mL. The file
+`examples/titration/example_yamls/point_titration.yaml` measures the pH at
+12 mL, just before the equivalence point:
+
+<!-- prettier-ignore-start -->
 
 ```yaml
-entity:
-  acid_concentration: 0.1
-  base_concentration: 0.2
-  titrant_volume: 12.0
-experiments:
-  - actuatorIdentifier: custom_experiments
-    experimentIdentifier: titrate_strong_acid
+{%
+    include "../../../../examples/titration/example_yamls/point_titration.yaml"
+%}
 ```
+
+<!-- prettier-ignore-end -->
 
 Run it:
 
 ```bash
-run_experiment titration_point.yaml
+run_experiment examples/titration/example_yamls/point_titration.yaml
 ```
 
 The result includes the `ph` reading. The output here is shortened:
@@ -167,8 +170,15 @@ Result:
 
 <!-- markdownlint-enable MD013 -->
 
-Change `titrant_volume` to `12.5`, then to `13.0`, and rerun the command
-after each change. The readings below are rounded to two decimal places.
+To try other volumes, copy the file:
+
+```bash
+cp examples/titration/example_yamls/point_titration.yaml titration_point.yaml
+```
+
+Change `titrant_volume` in `titration_point.yaml` to `12.5`, then to `13.0`,
+and run `run_experiment titration_point.yaml` after each change. The readings
+below are rounded to two decimal places.
 
 | Titrant volume (mL) | Position | Simulated pH | pH without noise |
 | ---: | :--- | ---: | ---: |
@@ -179,7 +189,8 @@ after each change. The readings below are rounded to two decimal places.
 !!! tip
 
     `run_experiment` is a quick test tool. `ado` does not store its results.
-    See [Running experiments on single entities](../advanced/run-experiment.md)
+    See
+    [Running experiments on single entities](../../advanced/run-experiment.md)
     for details.
 
 ## Step 3 — Define a discovery space
@@ -195,10 +206,18 @@ grid:
 <!-- prettier-ignore-start -->
 
 ```yaml
-{% include "../../../examples/titration/example_yamls/space_titration.yaml" %}
+{%
+    include "../../../../examples/titration/example_yamls/space_titration.yaml"
+%}
 ```
 
 <!-- prettier-ignore-end -->
+
+`values` lists the allowed values of a property. `domainRange` with an
+`interval` gives evenly spaced values from the first bound up to, but not
+including, the second, so `[0, 61]` gives 0 to 60 mL. See
+[Discovery spaces](../../../resources/discovery-spaces.md) for all domain
+types.
 
 The grid has 10 × 3 × 61 = **1,830 entities**. Each acid–base pair has 61
 volumes. The measurement space has one experiment, `titrate_strong_acid`.
@@ -209,7 +228,9 @@ volumes. The measurement space has one experiment, `titrate_strong_acid`.
 | `base_concentration` | 0.1, 0.2, and 0.4 mol/L | 3 |
 | `titrant_volume` | 0 to 60 mL in steps of 1 | 61 |
 
-Create the space with an empty sample store:
+A [**sample store**](../../../resources/sample-stores.md) holds the
+measurements of a space. Create the space together with a new, empty sample
+store:
 
 ```bash
 ado create space \
@@ -230,8 +251,8 @@ To check the space, run `ado describe space --use-latest`. The output includes
 
 An **operation** applies an **operator** to a discovery space. The operator
 chooses which entities to measure. The `random_walk` operator chooses them in
-random order. See the [Random Walk guide](../operators/random-walk.md) for its
-options.
+random order. See the [Random Walk guide](../../operators/random-walk.md) for
+its options.
 
 Create a configuration from the built-in template:
 
@@ -239,6 +260,21 @@ Create a configuration from the built-in template:
 ado template operation --operator-name random_walk \
   --output-file titration_walk.yaml
 ```
+
+The template includes these parameters:
+
+```yaml
+operation:
+  parameters:
+    numberEntities: 1
+    samplerConfig:
+      mode: random
+      samplerType: generator
+```
+
+`samplerType: generator` creates entities from the entity space. A `selector`
+would choose only from entities already in the sample store, which is empty
+here. `numberEntities` sets how many entities to measure.
 
 Run the operation on the space that you created. Set the budget to 20
 entities:
@@ -287,7 +323,9 @@ readings in your run are different:
     Most readings are either below 2 or above 11. Without meter noise, the pH
     is between 3 and 11 for only 17 of the 1,830 entities (0.9%). The volume
     of each of these entities equals an equivalence volume. A random sample of
-    20 entities contains none of them in about 83% of draws.
+    20 entities contains none of them in about 83% of draws. A model trained on
+    such a sample sees almost nothing of the steep part of the curve, which is
+    what makes this space hard to learn.
 
 ## Summary
 
@@ -314,7 +352,7 @@ readings in your run are different:
     Use the TRIM operator to sample a space with a stopping rule, and train a
     model that predicts the unmeasured entities.
 
-    [Quickly building a predictive model :octicons-arrow-right-24:](trim.md)
+    [Quickly building a predictive model :octicons-arrow-right-24:](../trim.md)
 
 - :octicons-rocket-24:{ .lg .middle } **Search with an optimizer**
 
@@ -323,7 +361,7 @@ readings in your run are different:
     Use `ray_tune` to look for the best point in a space instead of sampling
     it at random.
 
-    [Search a space with an optimizer :octicons-arrow-right-24:](best-configuration-search.md)
+    [Search a space with an optimizer :octicons-arrow-right-24:](../best-configuration-search.md)
 
 </div>
 

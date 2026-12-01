@@ -22,6 +22,7 @@ from ado.utilities.run_experiment import app
 
 _DENSITY_POINT = "examples/density_example/point.yaml"
 _OPT_FUNCTIONS_POINT = "examples/optimization_test_functions/point.yaml"
+_TITRATION_POINT = "examples/titration/example_yamls/point_titration.yaml"
 
 
 def _isolate_custom_experiment_registry(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -79,7 +80,7 @@ def _write_point_file(
 
 @pytest.mark.parametrize(
     "point_file",
-    [_DENSITY_POINT, _OPT_FUNCTIONS_POINT],
+    [_DENSITY_POINT, _OPT_FUNCTIONS_POINT, _TITRATION_POINT],
 )
 def test_run_experiment_point_yaml_succeeds(point_file: str) -> None:
     """run_experiment <point.yaml> must exit 0 and report a valid measurement."""

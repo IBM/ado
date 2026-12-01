@@ -24,8 +24,16 @@ from ado.utilities.output import pydantic_model_as_yaml
 from tests.conftest import requires_sqlite_3_38
 
 
-def test_create_discovery_space_dry_run_success(tmp_path: pathlib.Path) -> None:
-    space_configuration_file = "examples/optimization_test_functions/space.yaml"
+@pytest.mark.parametrize(
+    "space_configuration_file",
+    [
+        "examples/optimization_test_functions/space.yaml",
+        "examples/titration/example_yamls/space_titration.yaml",
+    ],
+)
+def test_create_discovery_space_dry_run_success(
+    tmp_path: pathlib.Path, space_configuration_file: str
+) -> None:
     runner = CliRunner()
     result = runner.invoke(
         ado,

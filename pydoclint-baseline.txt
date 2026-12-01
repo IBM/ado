@@ -225,6 +225,7 @@ ado/core/operation/config.py
     DOC503: Function `get_actuator_configurations` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ResourceDoesNotExistError', 'ValueError']. Raised exceptions in the body: ['ValueError'].
     DOC502: Function `validate_actuator_configuration_ids_against_space_ids` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC502: Method `DiscoveryOperationConfiguration.validate_and_downcast_parameters` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC503: Method `DiscoveryOperationResourceConfiguration.requires_ray` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['TypeError', 'ValueError']. Raised exceptions in the body: ['TypeError'].
     DOC001: Function/method `get_actuatorconfigurations`: Potential formatting errors in docstring. Error message: Expected a colon in 'ValueError if there is more than one ActuatorConfigurationResource references the same actuator'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
 ado/core/operation/inputs.py
@@ -232,6 +233,7 @@ ado/core/operation/inputs.py
     DOC503: Function `_resolve_one_reference` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['ResourceDoesNotExistError', 'ValueError']. Raised exceptions in the body: ['ValueError'].
     DOC502: Function `verify_inputs_exist_in_metastore` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC502: Function `metastore_for_operation_inputs` has a "Raises" section in the docstring, but there are not "raise" statements in the body
+    DOC502: Function `resource_references_to_operation_inputs` has a "Raises" section in the docstring, but there are not "raise" statements in the body
 --------------------
 ado/core/samplestore/base.py
     DOC001: Function/method `experimentCatalogFromReference`: Potential formatting errors in docstring. Error message: Expected a colon in 'A reference is required as the class method may need identifier/parameters/storageLocation'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
@@ -313,7 +315,7 @@ ado/modules/actuators/custom_experiments.py
     DOC001: Function/method `_infer_domain_and_property`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
     DOC001: Function/method `derive_required_properties_from_signature`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
     DOC001: Function/method `get_parameterization`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
-    DOC001: Function/method `derive_optional_properties_and_parameterization`: Potential formatting errors in docstring. Error message: No specification for "Parameters": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
+    DOC502: Function `derive_optional_properties_and_parameterization` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC104: Function `custom_experiment`: Arguments are the same in the docstring and the function signature, but are in a different order.
     DOC105: Function `custom_experiment`: Argument names match, but type hints in these args do not match: output_property_identifiers, required_properties, optional_properties, parameterization, metadata, use_ray, ray_options, version
     DOC301: Class `CustomExperiments`: __init__() should not have a docstring; please combine it with the docstring of the class
@@ -385,6 +387,9 @@ ado/modules/operators/console_output.py
 ado/modules/operators/discovery_space_manager.py
     DOC301: Class `DiscoverySpaceManager`: __init__() should not have a docstring; please combine it with the docstring of the class
 --------------------
+ado/modules/operators/orchestrate.py
+    DOC503: Function `orchestrate` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: ['OperationException', 'TypeError', 'ValueError', 'pydantic.ValidationError', 'ray.exceptions.ActorDiedError']. Raised exceptions in the body: ['BaseException', 'KeyboardInterrupt', 'OperationException', 'ResourceDoesNotExistError', 'ValueError', 'pydantic.ValidationError', 'ray.exceptions.ActorDiedError'].
+--------------------
 ado/modules/operators/setup.py
     DOC001: Function/method `setup_actuators`: Potential formatting errors in docstring. Error message: Expected a colon in 'ray.exceptions.ActorDiedError if any actuator'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
@@ -414,6 +419,7 @@ ado/schema/entityspace.py
     DOC001: Function/method `dimension_values`: Potential formatting errors in docstring. Error message: No specification for "Exceptions": "" (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
 ado/schema/experiment.py
+    DOC502: Method `Experiment.validate_constraints` has a "Raises" section in the docstring, but there are not "raise" statements in the body
     DOC101: Method `Experiment.__eq__`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `Experiment.__eq__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [other: object].
     DOC001: Function/method `virtualObservedPropertyFromIdentifier`: Potential formatting errors in docstring. Error message: Expected a colon in 'Raises ValueError if identifier is not a virtual property identifier'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
@@ -458,9 +464,6 @@ ado/utilities/rich.py
     DOC301: Class `RstrippedRenderable`: __init__() should not have a docstring; please combine it with the docstring of the class
     DOC201: Method `RstrippedRenderable.__rich_console__` does not have a return section in docstring
     DOC403: Method `RstrippedRenderable.__rich_console__` has a "Yields" section in the docstring, but there are no "yield" statements, or the return annotation is not a Generator/Iterator/Iterable. (Or it could be because the function lacks a return annotation.)
---------------------
-examples/trim/custom_experiments/build/lib/trim_custom_experiments/experiments.py
-    DOC111: Function `calculate_pressure_gas`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list
 --------------------
 examples/trim/custom_experiments/trim_custom_experiments/experiments.py
     DOC111: Function `calculate_pressure_gas`: The option `--arg-type-hints-in-docstring` is `False` but there are type hints in the docstring arg list

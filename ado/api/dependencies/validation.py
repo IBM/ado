@@ -29,6 +29,7 @@ def _raise_http_for_experiment_lookup_error(
 
     Raises:
         HTTPException: Mapped from registry or catalog lookup errors.
+        error: The original exception, when it has no HTTP mapping.
     """
     if isinstance(error, UnknownExperimentError):
         raise HTTPException(

@@ -273,9 +273,7 @@ def handle_ado_get(
         resources: Pre-fetched resources (for custom filtering)
 
     Raises:
-        ValueError: If an identifier column (either "IDENTIFIER" or the value of
-            parameters.no_trunc if it's a list with a single element) is not found
-            in the provided dataframe when using NAME output format.
+        NotImplementedError: If the requested output format is not supported.
     """
     match parameters.output_format:
         case AdoGetSupportedOutputFormats.NAME:
@@ -319,6 +317,10 @@ def _handle_name_format(
         ValueError: If an identifier column (either "IDENTIFIER" or the value of
             parameters.no_trunc if it's a list with a single element) is not found
             in the provided dataframe.
+        typer.Exit: With code 1 if no dataframe or resources are provided and
+            ``resource_type`` is None.
+        ResourceDoesNotExistError: If ``parameters.resource_id`` does not exist
+            in the metastore.
     """
 
     # If dataframe provided, extract identifier column
@@ -796,7 +798,6 @@ def apply_patch_to_resources(
             ``metadata_patch``.
 
     Raises:
-        ResourcesDoNotExistError: If any ID in ``resource_ids`` is not found.
         typer.Exit: With code 1 if the patch YAML is invalid or any resulting
             metadata fails validation.
     """

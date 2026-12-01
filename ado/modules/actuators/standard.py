@@ -365,6 +365,10 @@ class StandardActuator(ActuatorBase):
     ) -> tuple[Callable[..., dict[str, Any]], Experiment | ParameterizedExperiment]:
         """Look up the experiment object and its implementation callable.
 
+        The experiment is resolved from the catalog, which raises
+        ``UnknownExperimentError`` if it is not found and
+        ``DeprecatedExperimentError`` if it is deprecated.
+
         Args:
             request: The MeasurementRequest whose ``experimentReference`` is resolved.
 
@@ -373,8 +377,6 @@ class StandardActuator(ActuatorBase):
             experiment based on the catalog (Experiment or ParameterizedExperiment)
 
         Raises:
-            UnknownExperimentError: If the experiment is not found in the catalog.
-            DeprecatedExperimentError: If the experiment is deprecated.
             KeyError: If no implementation exists for the experiment identifier.
         """
         experiment: Experiment | None = (

@@ -641,6 +641,9 @@ class SFTTrainer(ActuatorBase):
     ) -> "finetune.FineTuneArgs":
         """Returns the arguments for the remote task that executes the actuator
 
+        An ``InvalidEntityError`` is raised if the entity should never be
+        evaluated (i.e. `is_valid=0`).
+
         Args:
             space:
                 The entity configuration to measure
@@ -657,8 +660,6 @@ class SFTTrainer(ActuatorBase):
             An instance of finetune.FineTuneArgs
 
         Raises:
-            InvalidEntityError:
-                If the entity should never be evaluated (i.e. `is_valid=0`)
             InternalInconsistencyError:
                 If there's some unexpected exception - this likely means there's a bug in this code
             NotImplementedError:

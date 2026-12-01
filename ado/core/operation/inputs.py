@@ -369,6 +369,9 @@ def _resolve_one_reference(
 ) -> OperatorInputResourceKind:
     """Resolve a single named resource reference to a rich operator-input object.
 
+    The resolver for the reference kind raises ``ResourceDoesNotExistError`` if
+    the identifier does not exist in the project's metastore.
+
     Args:
         name: Input name, used in error messages.
         reference: The reference to resolve. Its ``kind`` must be set.
@@ -379,8 +382,6 @@ def _resolve_one_reference(
 
     Raises:
         ValueError: If ``reference.kind`` is not set or has no resolver.
-        ResourceDoesNotExistError: If the identifier does not exist in the
-            project's metastore.
     """
     if reference.kind is None:
         raise ValueError(f"Input '{name}' has no kind set")

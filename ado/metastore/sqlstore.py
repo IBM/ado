@@ -1876,11 +1876,9 @@ class SQLResourceStore(ResourceStore):
 
         Raises:
             ValueError: If ``relationship`` is not ``'child'``, ``'parent'``
-                or ``'both'``.
-            ValueError: If ``include_start_resources=True`` is used together
-                with ``identifiers_only=True``.
-            ValueError: If ``include_start_resources=True`` is used with
-                ``identifier=None``.
+                or ``'both'``; if ``max_hops`` is less than 1; or if
+                ``include_start_resources=True`` is used together with
+                ``identifiers_only=True`` or with ``identifier=None``.
         """
         # ------------------------------------------------------------------
         # 0. Validate parameters eagerly

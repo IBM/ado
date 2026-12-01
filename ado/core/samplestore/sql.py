@@ -1650,6 +1650,7 @@ class SQLSampleStore(ActiveSampleStore):
 
         Raises:
             ValueError: If ``operation_ids`` is an empty set.
+            SystemError: If the statistics query fails.
         """
         if operation_ids is not None and len(operation_ids) == 0:
             raise ValueError("operation_ids must be a non-empty set or None")

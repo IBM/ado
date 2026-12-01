@@ -265,7 +265,6 @@ def _rewrite_with_value(kv: str, working_dir: Path, seen: set[str]) -> str:
 
     Raises:
         FileNotFoundError: If the value looks like a path but does not exist.
-        ValueError: If the file's basename collides with another already-copied file.
     """
     if "=" not in kv:
         # Malformed --with value — pass through unchanged and let ado validate it
@@ -698,10 +697,6 @@ def dispatch(
     Raises:
         NotImplementedError: If ``executionType`` is ``JobExecutionType`` (KubeRay - not yet
             implemented).
-        RuntimeError: On port-forward startup failures or wheel build errors.
-        ValueError: If two file arguments share the same basename.
-        FileNotFoundError: If a ``--with`` value looks like a path but does not exist,
-            or if an ``additionalFiles`` entry does not exist.
     """
     if isinstance(remote_context.executionType, JobExecutionType):
         raise NotImplementedError(

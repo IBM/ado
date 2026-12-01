@@ -686,6 +686,8 @@ def resolve_operator_reference(ref: OperatorReference) -> OperatorReference:
     - If the reference specifies a version: check this version exists
     - If the reference does not specify a version: set it to the version in the catalog
 
+    A ``ValueError`` is raised if the operator is not registered.
+
     Args:
         ref: Operator reference to resolve.
 
@@ -694,7 +696,6 @@ def resolve_operator_reference(ref: OperatorReference) -> OperatorReference:
         Note: This will be a different object if the input ref.operatorVersion is None
 
     Raises:
-        ValueError: If the operator is not registered.
         OperatorVersionMismatchError: If ``ref.operatorVersion`` is set and does not
             match the registry.
     """

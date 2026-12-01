@@ -1046,6 +1046,8 @@ class DiscoverySpace:
 
         Raises:
             RuntimeError: If the discovery space has no metadata store.
+            Exception: Any exception raised in the ``with`` block is re-raised
+                after the operation is marked FINISHED/FAIL.
         """
         if self._metadataStore is None:
             raise RuntimeError(

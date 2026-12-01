@@ -541,7 +541,7 @@ class DiscoverySpace:
         Returns:
             A list of (source, constraint) pairs. The source is "entitySpace" for
             constraints from the space configuration, and the string form of the
-            experiment for constraints declared by an experiment.
+            experiment reference for constraints declared by an experiment.
         """
 
         constraints = []
@@ -551,11 +551,12 @@ class DiscoverySpace:
                 for constraint in self.entitySpace.constraints
             )
         for (
-            experiment,
+            experiment_reference,
             experiment_constraints,
         ) in self.measurementSpace.experiment_constraints.items():
             constraints.extend(
-                (experiment, constraint) for constraint in experiment_constraints
+                (str(experiment_reference), constraint)
+                for constraint in experiment_constraints
             )
         return constraints
 

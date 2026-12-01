@@ -23,14 +23,14 @@ predictive models.
 We will:
 
 1. Inspect the `titrate_strong_acid` custom experiment
-2. Measure the pH at one point on each side of the equivalence point
+2. Measure the pH before, at, and after the equivalence point
 3. Create a **discovery space** of 1,830 titration conditions
 4. Run an **operation** that measures 20 of them
 5. Read the measurements
 
 !!! warning "Prerequisites"
 
-    - `ado-core` installed (`pip install ado-core`)
+    - `ado-core` 2.0.0 or later (`pip install 'ado-core>=2.0.0'`)
     - The example package cloned from GitHub (the wheel is not published to
       PyPI)
 
@@ -103,34 +103,35 @@ Outputs:
 
 ### The titration equations
 
-After you add $V$ mL of base to the $V_s = 25$ mL sample, the excess acid
-concentration is
+Let $V_s = 25$ mL be the acid sample volume and $V$ be the added base
+volume. The excess acid concentration $c$ is
 
 $$
 c = \frac{c_{\mathrm{acid}} V_s - c_{\mathrm{base}} V}{V_s + V}.
 $$
 
-With the ion product of water $K_w = 10^{-14}$, the experiment calculates the
-hydrogen ion concentration and the pH:
+Using the ion product of water $K_w = 10^{-14}$, the experiment calculates the
+hydrogen ion concentration and pH as follows.
 
 $$
-[\mathrm{H}^+] = \frac{c + \sqrt{c^2 + 4K_w}}{2}, \qquad
-\mathrm{pH} = -\log_{10}[\mathrm{H}^+].
+\begin{aligned}
+[\mathrm{H}^+] &= \frac{c + \sqrt{c^2 + 4 K_w}}{2}, \\
+\mathrm{pH} &= -\log_{10}[\mathrm{H}^+].
+\end{aligned}
 $$
 
-The equivalence point is at $V_{\mathrm{eq}} = c_{\mathrm{acid}} V_s /
-c_{\mathrm{base}}$.
+The equivalence volume is
+$V_{\mathrm{eq}} = c_{\mathrm{acid}} V_s / c_{\mathrm{base}}$.
 
 The simulated pH meter adds Gaussian noise with a standard deviation of 0.05
 pH units. The inputs seed the noise, so the same inputs always give the same
 reading.
 
-## Step 2 — Test on a single point
+## Step 2 — Measure pH around equivalence
 
-Test the experiment on one point before you use it in a campaign. For a
-0.1 mol/L acid and a 0.2 mol/L base, the equivalence point is at 12.5 mL.
-Save this configuration as `titration_point.yaml`. It measures the pH at
-12 mL, just before the equivalence point.
+For a 0.1 mol/L acid and a 0.2 mol/L base, 12.5 mL of titrant neutralises
+the acid. Save this configuration as `titration_point.yaml`. It measures
+the pH at 12 mL, just before the equivalence point.
 
 ```yaml
 entity:
@@ -166,11 +167,14 @@ Result:
 
 <!-- markdownlint-enable MD013 -->
 
-Change `titrant_volume` to `13.0` and run the command again. The `ph` is now
-11.389963. Half a millilitre after the equivalence point, the sample is basic.
+Change `titrant_volume` to `12.5`, then to `13.0`, and rerun the command
+after each change. The readings below are rounded to two decimal places.
 
-The readings include meter noise. Without noise, the equations give 2.57 and
-11.42.
+| Titrant volume (mL) | Position | Simulated pH | pH without noise |
+| ---: | :--- | ---: | ---: |
+| 12.0 | Before equivalence | 2.56 | 2.57 |
+| 12.5 | At equivalence | 7.03 | 7.00 |
+| 13.0 | After equivalence | 11.39 | 11.42 |
 
 !!! tip
 
@@ -290,7 +294,7 @@ readings in your run are different:
 | Step | What you did | `ado` concept |
 | :--- | :--- | :--- |
 | 1 | Inspected the titration experiment | Custom experiment |
-| 2 | Measured the pH at 12 mL and 13 mL | `run_experiment` |
+| 2 | Measured the pH before, at, and after equivalence | `run_experiment` |
 | 3 | Created a discovery space of 1,830 entities | Discovery space |
 | 4 | Measured 20 entities with `random_walk` | Operation / operator |
 | 5 | Read the measured pH values | `ado show measurements` |

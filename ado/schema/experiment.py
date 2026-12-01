@@ -151,11 +151,6 @@ class Experiment(pydantic.BaseModel):
 
         Returns:
             This experiment.
-
-        Raises:
-            ValueError: If two constraints share a name, or a constraint references
-                a property that is not a required constitutive property or an
-                optional property of the experiment.
         """
 
         check_constraints_against_properties(

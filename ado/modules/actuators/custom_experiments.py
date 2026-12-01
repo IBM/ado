@@ -95,14 +95,17 @@ def _infer_domain_and_property(
     default: Any,  # noqa: ANN401
 ) -> ConstitutiveProperty:
     """This function infers the domain of a parameter from its type and default value.
-    Parameters:
-    - identifier: The name of the parameter
-    - annotation: The type of the parameter. Must be a valid python type
-    - default: The default value of the parameter
+
+    Args:
+        identifier: The name of the parameter
+        annotation: The type of the parameter. Must be a valid python type
+        default: The default value of the parameter
+
     Returns:
-    - A ConstitutiveProperty instance with the inferred domain
-    Exceptions:
-    - ValueError: If the parameter is not supported i.e. the domain cannot be inferred
+        A ConstitutiveProperty instance with the inferred domain
+
+    Raises:
+        ValueError: If the parameter is not supported i.e. the domain cannot be inferred
     """
     import logging
 
@@ -148,11 +151,12 @@ def derive_required_properties_from_signature(
 
     The required properties are the positional parameters of the function that are not in optional_property_identifiers.
 
-    Parameters:
-    - func: The function to derive the required properties from
-    - optional_property_identifiers: The identifiers of the optional properties
+    Args:
+        func: The function to derive the required properties from
+        optional_property_identifiers: The identifiers of the optional properties
+
     Returns:
-    - A list of ConstitutiveProperty instances
+        A list of ConstitutiveProperty instances
     """
 
     func_signature = inspect.signature(func)
@@ -182,13 +186,16 @@ def get_parameterization(
 
     The parameterization of a property is the default value of the corresponding parameter in func_signature
 
-    Parameters:
-    - properties: The properties to derive the parameterization for
-    - func_signature: The function signature to derive the parameterization from
+    Args:
+        properties: The properties to derive the parameterization for
+        func_signature: The function signature to derive the parameterization from
+
     Returns:
-    - A dictionary of property identifiers and their default values
-    Exceptions:
-    - ValueError: If a parameterization cannot be derived for a property"""
+        A dictionary of property identifiers and their default values
+
+    Raises:
+        ValueError: If a parameterization cannot be derived for a property
+    """
     param_map = {p.name: p for p in func_signature.parameters.values()}
     results = {}
     missing = []
@@ -221,10 +228,6 @@ def derive_optional_properties_and_parameterization(
     Returns:
         A tuple of the optional properties and a dictionary of property
         identifiers to their default values.
-
-    Raises:
-        ValueError: If a parameterization or a domain cannot be derived for an
-            optional property.
     """
     optional_properties = []
     required_parameter_names = {

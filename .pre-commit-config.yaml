@@ -27,10 +27,12 @@ repos:
     rev: v0.17.6
     hooks:
       - id: ruff-check
-        args:
-          - --exclude
-          - plugins/actuators/vllm_performance/ado_actuators/vllm_performance/vllm_performance_test
       - id: ruff-format
+  - repo: https://github.com/jsh9/pydoclint
+    rev: 0.12.0
+    hooks:
+      - id: pydoclint
+        args: ["--config=pyproject.toml", "--quiet"]
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0
     hooks:

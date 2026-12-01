@@ -87,7 +87,6 @@ GROUP_FILES: dict[str, Callable[[str], bool]] = {
 }
 RULE_FILES: dict[str, Callable[[str], bool]] = {
     "docstrings": is_python,
-    "docstring-params": is_python,
     "process-comments": is_python,
     "docstring-accuracy": is_python,
     "docs-accuracy": is_documentation_like,

@@ -4,233 +4,197 @@
 
 !!! abstract "Characterization Operator"
 
-    The `pkh` (**Predictive Kernel Herding**) operator selects entities from a
-    finite discovery space within a fixed budget. It fits a surrogate model and
-    predicts the target value for the remaining entities.
+    `pkh` (**Predictive Kernel Herding**) spends a fixed measurement budget on
+    the entities that best represent a finite discovery space. It returns one
+    table that covers every entity: the measured value where it ran the
+    experiment and a model prediction everywhere else.
 
 !!! tip
 
-    For a step-by-step walkthrough on an example problem, see the
-    [Surrogate Modeling with PKH Tutorial](../examples/pkh.md).
+    To see PKH at work from start to finish, follow the tutorial
+    [Build a surrogate model with PKH](../examples/pkh.md).
 
-## Overview
+## When to use PKH
 
-### What does the PKH operator do?
+Use PKH when each measurement is expensive, the discovery space is a finite
+grid, and you need a value for every entity from a budget that you set in
+advance. PKH measures one entity at a time, and each choice uses every
+measurement made so far, including those already in the sample store when the
+operation starts.
 
-The **PKH** (Predictive Kernel Herding) operator is a *characterize* operator
-that selects an informative sample from a finite discovery space within a fixed
-measurement budget. If any entities remain unmeasured, PKH uses AutoGluon to
-train a surrogate model on the measurements and predict the remaining values.
-
-PKH operates in three main steps:
-
-1. **Gathers an initial pilot sample** (or reuses existing measurements) to fit
-   the first Random Forest model.
-2. **Iteratively selects points** using *kernel herding*. The selection score
-   favors unmeasured entities in leaves that are underrepresented in the
-   sample compared with the full pool.
-3. **Completes the results table** by predicting any missing target values.
-
-### When should you use the PKH operator?
-
-Use the PKH operator when you want to:
-
-- **Build a surrogate model** for an expensive experiment across a finite grid.
-- **Select a representative sample** within a strictly fixed measurement
-  budget.
-- **Reuse existing measurements** from prior experiments to guide new sample
-  selection.
-- **Obtain predictions** for every unmeasured entity in your parameter space.
-
-### Key Requirements and Constraints
-
-- **Finite discovery space:** Give each input property a nonempty, finite
-  domain. The grid needs at least one input property and all candidates must
-  fit in memory. Numeric coordinates must fit the sampling forest's
-  single-precision (`float32`) range. Store binary values as individual
-  coordinates.
-- **Single experiment:** The measurement space must contain exactly one
-  experiment (which may produce multiple output properties).
-- **Numeric target:** Specify a single numeric output property in
-  `targetOutput`. Each sampled entity must return a finite numeric value for
-  this property.
-
-### Comparison with Other Operators
-
-| Operator | Type | Budget | Sampling / Strategy | Primary Deliverable |
+| Operator | Type | Budget | How it chooses | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| **`pkh`** | `characterize` | Fixed entity budget | Match the pool in forest leaf space | Table of measured and predicted target values |
-| **[`trim`](trim.md)** | `characterize` | Adaptive up to a point limit | Stop when holdout scores stabilize or the run reaches its budget | Surrogate model and predictions |
+| **`pkh`** | `characterize` | Fixed number of new entities | Matches the sample to the whole space under a similarity learned from the measurements | Table of measured and predicted values |
+| **[`trim`](trim.md)** | `characterize` | Adaptive up to a point limit | Stops when holdout scores stabilize or the run reaches its budget | Surrogate model and predictions |
 | **[`random_walk`](random-walk.md)** | `explore` | Fixed count or all entities | Sequential or random order (Sobol or CLHS with a custom sampler) | Measurements for the sampled entities |
-| **[`ray_tune`](ray-tune.md)** | `explore` | Sample or time budget, with optional early stopping | Optimize a target metric | Best observed configuration and stop reason |
+| **[`ray_tune`](ray-tune.md)** | `explore` | Sample or time budget, with optional early stopping | Optimizes a target metric | Best observed configuration and stop reason |
 
-## Quick Start
+### Requirements
 
-This example uses a current checkout of `ado` and a discovery space with at
-least 20 entities and a numeric `pressure` output. The
-[tutorial](../examples/pkh.md) shows how to create that space.
+- **A finite grid.** Give each input property a nonempty, finite domain, and
+  define at least one input property. PKH keeps every candidate in memory.
+  Numeric coordinates must fit the single-precision (`float32`) range of the
+  sampling forest, and binary values must be individual coordinates.
+- **One experiment.** The measurement space contains exactly one experiment,
+  which can return several outputs.
+- **A numeric target.** `targetOutput` names one numeric output, and every
+  measured entity must return a finite value for it.
+- **For predictions,** Python 3.11–3.13 and at least four measured targets.
+  PKH checks both before it starts measuring.
 
-**1. Install the core and plugin** from the repository root:
+## Run PKH
 
-```bash
-pip install -e . -e plugins/operators/active_learning
-```
+These steps model `pressure` in an existing discovery space, such as the one
+that the
+[tutorial creates](../examples/pkh.md#step-1-create-the-discovery-space).
 
-!!! tip
+1. Install `ado` and the plugin from the root of an `ado` checkout:
 
-    On Python 3.11–3.13, the base installation includes AutoGluon for both
-    final predictors. If you want AutoGluon to consider CatBoost, LightGBM, and
-    XGBoost as well, install the extra with
+    ```bash
+    pip install -e . -e plugins/operators/active_learning
+    ```
+
+    On Python 3.11–3.13, this installs AutoGluon for the final predictor. To
+    let AutoGluon also use CatBoost, LightGBM, and XGBoost, install the
+    `autogluon` extra with
     `pip install -e "plugins/operators/active_learning[autogluon]"`.
 
-    For remote Ray runs, install the plugin and any required model backends
-    in the job's Python environment. PKH checks the predictor dependencies
-    when the run needs predictions.
-    [Remote package installation](../advanced/remote-execution.md#installing-python-packages-on-a-remote-ray-cluster)
+2. Save this operation as `operation_pkh.yaml`. Only `targetOutput` and
+   `numberEntities` are required:
 
-**2. Save this configuration** as `operation_pkh.yaml`.
+    ```yaml
+    inputs:
+      discoverySpace:
+        identifier: <your-space-identifier>
+        kind: discoveryspace
+    operation:
+      module:
+        operationType: characterize
+        operatorName: pkh
+      parameters:
+        targetOutput: pressure   # property to model
+        numberEntities: 20       # new entities to measure, pilot included
+    ```
 
-Set `targetOutput` and `numberEntities`. PKH supplies defaults for the other
-parameters.
+3. Run the operation on the latest space in your active context:
 
-```yaml
-inputs:
-  discoverySpace:
-    identifier: <your-space-identifier>
-    kind: discoveryspace
-operation:
-  module:
-    operationType: characterize
-    operatorName: pkh
-  parameters:
-    targetOutput: pressure   # property to model
-    numberEntities: 20       # new entities, including the pilot
-```
+    ```bash
+    ado create operation -f operation_pkh.yaml --use-latest space
+    ```
 
-**3. Run PKH** on the most recently created space in your active context.
-`--use-latest space` fills in the space identifier in the configuration.
+    `--use-latest space` replaces the placeholder identifier. When the
+    operation finishes, use the printed identifier to
+    [read the results](#read-the-results).
 
-```bash
-ado create operation -f operation_pkh.yaml --use-latest space
-```
+!!! note "Remote Ray clusters"
 
-When the run finishes, use the printed PKH operation identifier to
-[retrieve the results table](#working-with-pkh-output).
+    Install the plugin, and the backend of any model family that you
+    configure, in the Python environment of the Ray job. See
+    [Installing Python packages on a remote Ray cluster](../advanced/remote-execution.md#installing-python-packages-on-a-remote-ray-cluster).
 
----
+## How PKH chooses entities
 
-## How PKH Works
+### 1. Start from what is already measured
 
-PKH uses target measurements to learn which entities resemble each other. It
-then selects entities that represent this learned structure. A **label** is the
-measured target value for one entity.
+When the operation starts, PKH reads the target values already in the sample
+store. A **label** is the measured target value of one entity. If fewer than
+`pilotSize` entities have a label, PKH adds unmeasured entities chosen
+uniformly at random, without replacement and using `seed`, until `pilotSize`
+entities have one. These random choices form the **pilot**. When the store
+already holds `pilotSize` labels, herding starts at once.
 
-### 1. The Pilot Sample (Bootstrap Phase)
+The sampling forest needs at least two labels. When the pilot leaves a single
+label, PKH draws one more entity at random.
 
-A **pilot sample** (or *pilot*) is an initial set of entities measured at random
-to train the first Random Forest before active learning begins.
+### 2. Learn which entities behave alike
 
-When an operation starts, PKH checks the sample store for existing target
-measurements:
+PKH trains a Random Forest regressor on the labels. Each tree divides the grid
+into regions called **leaves**, and each entity falls into one leaf per tree.
+Two entities are similar when they fall into the same leaf in many trees: their
+similarity is the fraction of trees in which they share a leaf. The trees learn
+from the labels, so the similarity follows how the target varies across the
+grid.
 
-- **If existing measurements $\ge$ `pilotSize`:** PKH reuses these measurements
-  and begins kernel herding immediately without drawing random pilot points.
-- **If existing measurements $<$ `pilotSize`:** PKH selects additional
-  unmeasured entities uniformly at random without replacement, using `seed`,
-  until it reaches `pilotSize`.
+### 3. Measure where the sample is thin
 
-PKH requires at least two labelled entities to fit the first forest. If the
-pilot ends with one label, PKH selects one more unmeasured entity uniformly at
-random.
+For each leaf, PKH compares the share of all candidates that fall into it with
+the share of the labelled sample. Each unmeasured entity scores the difference
+for the leaves it falls into, averaged over the trees, and PKH measures the
+entity with the highest score. The seed breaks ties.
 
-### 2. Kernel Herding and MMD Minimization
+In this example, one tree has two leaves, the pool has ten entities, and five
+of them have labels:
 
-Kernel herding selects a sample to approximate a target distribution. PKH uses
-a uniform target distribution $\mathbb{P}$ over the $N$ candidate entities.
-The selected sample contains $S$ entities,
-$\mathcal{S} = \{\mathbf{x}_1, \dots, \mathbf{x}_S\}$.
-
-The **Maximum Mean Discrepancy (MMD)** measures the difference between the mean
-feature representations of the sample and the pool:
-
-$$
-\text{MMD}^2(\mathbb{P}, \mathcal{S}) = \left\| \mu_{\mathbb{P}} - \frac{1}{S}
-\sum_{s=1}^S \Phi(\mathbf{x}_s) \right\|^2
-$$
-
-where:
-
-- $\Phi(\mathbf{x})$ is the feature representation of entity $\mathbf{x}$.
-- $\mu_{\mathbb{P}} = \frac{1}{N} \sum_{i=1}^N \Phi(\mathbf{x}_i)$ is the mean
-  feature vector across all $N$ entities in the space.
-
-### 3. Predictive Kernel Herding
-
-PKH learns its kernel from the leaf partitions of a Random Forest regressor.
-A leaf is the final node that an entity reaches in a decision tree. Entities
-that reach the same leaves have similar representations. The measured target
-values influence these partitions through forest training.
-
-For an ensemble of $T$ decision trees, each entity $\mathbf{x}$ maps to a
-concatenated one-hot leaf vector:
-
-$$
-\Phi(\mathbf{x}) = \frac{1}{\sqrt{T}} \left[
-\mathbf{e}_{\ell_1(\mathbf{x})}^\top, \, \mathbf{e}_{\ell_2(\mathbf{x})}^\top,
-\, \dots, \, \mathbf{e}_{\ell_T(\mathbf{x})}^\top \right]^\top
-$$
-
-$\ell_t(\mathbf{x})$ identifies the leaf that entity $\mathbf{x}$ reaches in
-tree $t$. The vector $\mathbf{e}_{\ell}$ has one at position $\ell$ and zero
-elsewhere.
-
-At step $S + 1$, PKH selects the unmeasured entity with the highest inner
-product against the discrepancy between the pool and sample means:
-
-$$
-\mathbf{x}_{S+1} = \arg\max_{\mathbf{x} \in \mathcal{X}_{\text{unmeasured}}}
-\left\langle \mu_{\mathbb{P}} - \frac{1}{S} \sum_{s=1}^S \Phi(\mathbf{x}_s), \,
-\Phi(\mathbf{x}) \right\rangle
-$$
-
-$\mathcal{X}_{\text{unmeasured}}$ contains the remaining unmeasured entities.
-
-For example, consider one tree with two leaves. The pool contains ten entities,
-and five entities have target measurements:
-
-| Leaf | Pool count | Measured count | Pool fraction − sample fraction |
+| Leaf | Pool count | Labelled count | Pool share − sample share |
 | :--- | :--- | :--- | :--- |
 | Left | 6 | 2 | `0.6 − 0.4 = 0.2` |
 | Right | 4 | 3 | `0.4 − 0.6 = −0.2` |
 
-PKH selects an unmeasured entity in the left leaf because its score is higher.
-With several trees, PKH averages each entity's leaf score across the trees.
-The seed controls tie-breaking between candidates with equal scores.
+PKH measures an entity from the left leaf, which the sample under-represents.
+Repeating this greedy choice is **kernel herding**. It drives the sample toward
+the whole space under the learned similarity, and the maximum mean discrepancy
+(MMD) measures the remaining gap.
 
-### 4. Multi-Epoch Refinement and Stopping
+??? info "The math behind the score"
 
-PKH refits the forest after every `epochLength` new measurements. Between
-refits, it keeps the leaf partitions and updates the sample counts.
+    PKH targets a uniform distribution $\mathbb{P}$ over the $N$ candidates.
+    For a forest of $T$ trees, entity $\mathbf{x}$ maps to the concatenated
+    one-hot leaf vector
 
-Sampling ends when the operation selects `numberEntities` new entities or
-exhausts the unmeasured pool. PKH includes existing target measurements in the
-pilot and training set.
+    $$
+    \Phi(\mathbf{x}) = \frac{1}{\sqrt{T}} \left[
+    \mathbf{e}_{\ell_1(\mathbf{x})}^\top, \, \dots, \,
+    \mathbf{e}_{\ell_T(\mathbf{x})}^\top \right]^\top,
+    $$
 
-If any entities remain unmeasured, PKH fits the final predictor on the measured
-targets and fills in the missing values. Otherwise, the table is already
-complete.
+    where $\ell_t(\mathbf{x})$ is the leaf that $\mathbf{x}$ reaches in tree
+    $t$, and $\mathbf{e}_\ell$ has a one at position $\ell$ and zeros
+    elsewhere. The inner product
+    $\langle \Phi(\mathbf{x}), \Phi(\mathbf{x}') \rangle$ is the fraction of
+    trees in which $\mathbf{x}$ and $\mathbf{x}'$ share a leaf.
 
-For the method and its evaluation on LLM serving workloads, see
+    For a labelled sample
+    $\mathcal{S} = \{\mathbf{x}_1, \dots, \mathbf{x}_S\}$, the MMD is
+
+    $$
+    \text{MMD}^2(\mathbb{P}, \mathcal{S}) = \left\| \mu_{\mathbb{P}} -
+    \frac{1}{S} \sum_{s=1}^{S} \Phi(\mathbf{x}_s) \right\|^2,
+    \qquad
+    \mu_{\mathbb{P}} = \frac{1}{N} \sum_{i=1}^{N} \Phi(\mathbf{x}_i).
+    $$
+
+    PKH measures next the unmeasured entity
+
+    $$
+    \mathbf{x}_{S+1} = \arg\max_{\mathbf{x} \in \mathcal{X}_{\text{unmeasured}}}
+    \left\langle \mu_{\mathbb{P}} - \frac{1}{S} \sum_{s=1}^{S}
+    \Phi(\mathbf{x}_s), \, \Phi(\mathbf{x}) \right\rangle.
+    $$
+
+    Expanding this inner product gives the score above: the pool share minus
+    the sample share of each leaf that $\mathbf{x}$ reaches, averaged over the
+    trees.
+
+### 4. Refit as labels arrive
+
+After each measurement, PKH adds the new label to the leaf counts of the
+current forest. Every `epochLength` new measurements, it refits the forest on
+all labels, which updates the similarity. Selection ends after `numberEntities`
+new measurements, or earlier when every entity has a label.
+
+### 5. Complete the table
+
+If some entities still have no label, PKH fits the final predictor on all
+labels and predicts their targets. When every entity has a label, the table
+holds measurements only.
+
+The method and its evaluation on LLM serving workloads are described in
 [Sampling Where It Matters: Predicting LLM Serving Performance](https://research.ibm.com/publications/sampling-where-it-matters-predicting-llm-serving-performance)
 (EuroMLSys 2026).
 
----
+## Configure PKH
 
-## Configuration Parameters
-
-### Example Configuration
-
-This example configures PKH for the ideal-gas tutorial.
+The tutorial's configuration sets every sampling parameter explicitly:
 
 <!-- prettier-ignore-start -->
 
@@ -241,8 +205,6 @@ This example configures PKH for the ideal-gas tutorial.
 ```
 <!-- prettier-ignore-end -->
 
-### Parameters at a Glance
-
 | Parameter | Type | Default | Required |
 | :--- | :--- | :--- | :--- |
 | [`targetOutput`](#targetoutput) | `str` | — | Yes |
@@ -250,141 +212,163 @@ This example configures PKH for the ideal-gas tutorial.
 | [`pilotSize`](#pilotsize) | `int` | `5` | No |
 | [`epochLength`](#epochlength) | `int` | `10` | No |
 | [`seed`](#seed) | `int \| None` | `42` | No |
-| [`nEstimators`](#nestimators) | `int` | `100` | No |
-| [`minSamplesLeaf`](#minsamplesleaf) | `int` | `2` | No |
-| [`maxFeatures`](#maxfeatures) | `float \| int \| "sqrt" \| "log2" \| None` | `"sqrt"` | No |
-| [`criterion`](#criterion) | `str` | `"squared_error"` | No |
-| [`nJobs`](#njobs) | `int` | `1` | No |
+| [`nEstimators`](#sampling-forest) | `int` | `100` | No |
+| [`minSamplesLeaf`](#sampling-forest) | `int` | `2` | No |
+| [`maxFeatures`](#sampling-forest) | `float \| int \| "sqrt" \| "log2" \| None` | `"sqrt"` | No |
+| [`criterion`](#sampling-forest) | `str` | `"squared_error"` | No |
+| [`nJobs`](#sampling-forest) | `int` | `1` | No |
 | [`finalPredictor`](#finalpredictor) | `"random_forest"`, `"autogluon"` | `"random_forest"` | No |
-| [`autoGluon`](#autogluon) | object | See below | No |
+| [`autoGluon`](#autogluon) | object | AutoGluon defaults | No |
 
----
+The counts `numberEntities`, `pilotSize`, `epochLength`, `nEstimators`, and
+`minSamplesLeaf` are positive integers.
 
-Counts (`numberEntities`, `pilotSize`, `epochLength`, `nEstimators`, and
-`minSamplesLeaf`) must be positive integers.
-
-### Core Parameters
+### Budget and target
 
 #### `targetOutput`
 
-Select the numeric target property to model, such as `pressure`. Use its bare
-name or fully qualified observed-property identifier. For an experiment with
-several outputs, choose one as the target. The results table uses its bare name.
-Choose distinct names for the target and input properties. PKH reserves
-`entityIdentifier` and `is_predicted` for the results table.
+The numeric property to model, such as `pressure`, given as its bare name or
+as its qualified observed-property identifier. Use the qualified identifier
+when several outputs share a bare name. The results table names the target
+column after the bare name, so the target and the input properties need
+distinct names. PKH reserves `entityIdentifier` and `is_predicted` for the
+results table.
 
 #### `numberEntities`
 
-This budget counts new entities, including those PKH measures during the pilot.
-For example, ten previously labelled entities and a budget of twenty give PKH
-up to thirty entities for training.
+The number of new entities to measure, pilot included. Existing labels add to
+it: ten existing labels and a budget of twenty give the final predictor up to
+thirty labels. Set it at or below the pool size. When fewer unmeasured entities
+remain, PKH measures them all and stops.
 
-Set the budget at or below the total pool size. If fewer unmeasured entities
-remain, PKH measures those entities and stops.
+PKH measures through a child `random_walk` operation that runs the space's
+experiment on one entity at a time. Each selected entity must produce a finite
+`targetOutput` value before PKH selects the next one.
 
-PKH selects one entity at a time and uses `random_walk` to run the space's
-experiment. The child walk must produce a finite `targetOutput` measurement
-for each selected entity. PKH uses that measurement to select the next entity.
+### Sampling
 
 #### `pilotSize`
 
-`pilotSize` sets the initial labelled-entity count. Existing labels count toward
-the threshold. PKH samples any shortfall uniformly without replacement.
-Keep it below `numberEntities` when starting from an empty store to reserve
-budget for herding.
+The number of labels to reach with random draws before herding starts.
+Existing labels count toward it. When starting from an empty sample store,
+keep it below `numberEntities` so that part of the budget goes to herding.
 
 #### `epochLength`
 
-`epochLength` sets the number of new measurements between forest refits.
-Smaller values update the kernel more often and require more training.
+The number of new measurements between forest refits. Smaller values update
+the similarity more often and train more forests.
 
 #### `seed`
 
-An integer from `0` to `2³² − 1`, or `None`. Reproducibility assumes the same
-candidate pool and prior measurements.
+An integer from `0` to `2³² − 1`, or `None`. The seed controls the pilot draw,
+the forests, tie-breaking, and the final predictor. Runs with the same seed,
+candidate pool, labels, and package versions select the same entities.
 
-### Random Forest Parameters
+### Sampling forest
 
-`nEstimators`, `minSamplesLeaf`, `maxFeatures`, and `criterion` configure the
-sampling forest, so they affect which entities PKH selects for measurement.
+These parameters shape the forest that defines the similarity, so they change
+which entities PKH measures.
 
-#### `nEstimators`
+| Parameter | Meaning |
+| :--- | :--- |
+| `nEstimators` | Number of trees. The similarity takes values in steps of `1/nEstimators`. |
+| `minSamplesLeaf` | Minimum number of labelled entities in each leaf. |
+| `maxFeatures` | Features considered at each split: a positive count, a fraction in `(0, 1]`, `"sqrt"`, `"log2"`, or `None` for all features. The tutorial uses `1.0`. |
+| `criterion` | Split rule: `"squared_error"`, `"absolute_error"`, or `"poisson"`. Poisson requires nonnegative labels with a positive sum. |
+| `nJobs` | Parallel jobs for the sampling forest and the final predictor. `-1` uses all processors. |
 
-`nEstimators` sets the number of trees in the sampling forest.
-
-#### `minSamplesLeaf`
-
-Each leaf must contain at least this number of training samples.
-
-#### `maxFeatures`
-
-`maxFeatures` controls the features considered per split. It accepts a positive
-integer count, a fraction in `(0, 1]`, `"sqrt"`, `"log2"`, or `None` for all
-features. The example uses `1.0` explicitly.
-
-#### `criterion`
-
-`criterion` selects the regression split rule. It accepts `"squared_error"`,
-`"absolute_error"`, or `"poisson"`. Poisson requires nonnegative labels with
-a positive sum.
-
-#### `nJobs`
-
-`nJobs` sets a nonzero parallel job count for both sampling and final
-prediction. Set it to `-1` to use all available processors.
-
-### Final Predictor Parameters
+### Final predictor
 
 #### `finalPredictor`
 
-By default, `random_forest` uses AutoGluon to fit a Random Forest. To compare
-models, choose `autogluon`. PKH selects the model with the lowest validation
-root mean squared error (RMSE) from the available models, including the
-weighted ensemble when it fits. Ties favor a base model over an ensemble,
-then use the model name. PKH requests a full-data fit for the chosen model’s
-base regressors and records the model used for prediction in the dataset
-label `config.metadata.labels.predictor`. Some families, such as `DUMMY`, can
-retain the original training split or a single training fold. When the regressors
-report their training row counts, the dataset label
-`config.metadata.labels.predictorTrainingRows` records the smallest count among
-the regressors used for prediction. PKH logs a warning if that count is below the
-number of measured targets.
+- `random_forest` (default) fits an AutoGluon Random Forest.
+- `autogluon` fits the models of the selected preset, or the families in
+  `autoGluon.hyperparameters`, and a weighted ensemble when one can be fitted.
+  It keeps the model with the lowest validation root mean squared error
+  (RMSE). Ties favor a base model over the ensemble, then the model name.
 
-If any entities still need predictions after sampling, either mode requires
-Python 3.11–3.13 and at least four entities with finite target measurements.
-If every entity has a measurement, PKH returns the table directly.
+Both modes refit the chosen model on all labels before they predict. Model
+selection scores each model on a validation split of the labels, so with few
+labels the comparison is noisy. In the tutorial's 20-label run, the default
+Random Forest predicted the remaining pressures more accurately than the
+`medium_quality` preset.
 
 #### `autoGluon`
 
-Both final predictor modes accept these AutoGluon settings.
+Settings for the final predictor in both modes:
 
 - `presets`: `"medium_quality"` (default), `"good_quality"`, `"high_quality"`,
   or `"best_quality"`.
-- `timeLimit`: Positive time limit for the initial fit, in seconds (default
-  `60`). AutoGluon’s full-data refit runs separately.
-- `hyperparameters`: Model settings passed to `TabularPredictor.fit`
-  (default `None`). Explicit model families are `CAT`, `DUMMY`, `GBM`, `KNN`,
-  `LR`, `RF`, `XGB`, and `XT`. For `random_forest`, use only `RF`. With
-  `autogluon` and the default `None`, the selected preset supplies the
-  candidate models. PKH sets `allow_const_label: true` on `CAT` models unless
-  you set it. An explicit `KNN` model uses numeric features by default and
-  needs enough training rows for `n_neighbors`. Use the preset's default
-  validation settings for bagged KNN.
+- `timeLimit`: time limit in seconds for the initial fit (default `60`). The
+  refit on all labels runs after it.
+- `hyperparameters`: model settings by family, passed to `TabularPredictor.fit`
+  (default `None`). The families are `CAT`, `DUMMY`, `GBM`, `KNN`, `LR`, `RF`,
+  `XGB`, and `XT`. `CAT`, `GBM`, and `XGB` need the `autogluon` extra. With
+  `random_forest`, use only `RF`. With `autogluon` and `None`, the preset
+  chooses the models.
 
-## Working with PKH Output
+A small training split can hold a single target value, so PKH sets
+`allow_const_label: true` on `CAT` models unless you set it. An explicit `KNN`
+model uses numeric features by default and needs at least `n_neighbors`
+training rows after the validation split. With a bagged preset, keep the
+preset's validation settings for `KNN`.
 
-PKH returns one row per entity in the `predictions` table of a `DataContainer`
-linked to the operation. The `is_predicted` column is `True` for a model
-estimate and `False` for a measurement. The tutorial shows how to
-[export the table](../examples/pkh.md#read-the-predictions) to
-`pkh-results.json`.
+=== "Tune the Random Forest"
 
-The stored table preserves integer measurements and distinguishes numeric and
-text coordinates such as `1` and `"1"`. Binary coordinates use ADO's
-`BLOB_VALUE_TYPE` tag and a base64-encoded `value`. When a column mixes
-large integers with floating-point predictions, pandas can round the integers
-during type inference. To keep their exact values, load the columns with
-`dtype=object`.
+    ```yaml
+    parameters:
+      targetOutput: pressure
+      numberEntities: 20
+      autoGluon:
+        hyperparameters:
+          RF:
+            n_estimators: 500
+    ```
+
+=== "Select among model families"
+
+    ```yaml
+    parameters:
+      targetOutput: pressure
+      numberEntities: 20
+      finalPredictor: autogluon
+      autoGluon:
+        presets: good_quality
+        timeLimit: 120
+        hyperparameters:
+          RF: {}
+          XT: {}
+          LR: {}
+    ```
+
+## Read the results
+
+Besides its discovery space, a PKH operation links to the child `random_walk`
+operation that ran the measurements and to a `DataContainer` that holds the
+completed table. List them with:
+
+```bash
+ado show related operation <PKH operation identifier> --max-hops 1
+```
+
+### The predictions table
+
+The `predictions` table of the `DataContainer` has one row per entity and
+these columns:
+
+- one column per input property, with the entity's coordinates
+- `entityIdentifier`, the entity's identifier in the sample store
+- the target, under its bare name, with the measured or predicted value
+- `is_predicted`, `False` for a measurement and `True` for a prediction
+
+The tutorial shows how to
+[export the table](../examples/pkh.md#export-the-predictions) to
+`pkh-results.json`. The stored table keeps integer measurements exact and
+distinguishes numeric and text coordinates such as `1` and `"1"`. Binary
+coordinates use ADO's `BLOB_VALUE_TYPE` tag and a base64-encoded `value`. When
+a column mixes large integers with floating-point predictions, pandas can
+round the integers during type inference. To keep their exact values, load the
+columns with `dtype=object`:
 
 ```python
 from pathlib import Path
@@ -400,49 +384,55 @@ columns = resource.config.tabularData["predictions"].data
 table = pd.DataFrame(columns, dtype=object)
 ```
 
-### MMD Statistic
+When PKH predicts, two labels on the `DataContainer` describe the predictor:
 
-The [MMD²](#2-kernel-herding-and-mmd-minimization) measures discrepancy in the
-forest leaf space. A lower value means a closer match under that kernel.
-Zero means that the sample and pool have identical mean embeddings.
+- `config.metadata.labels.predictor` names the AutoGluon model that made the
+  predictions, such as `RandomForest_FULL`.
+- `config.metadata.labels.predictorTrainingRows` records the smallest number
+  of training rows among the regressors in that model, when they report it.
+  Some families, such as `DUMMY`, keep the original training split or a single
+  training fold. PKH logs a warning when this number is below the number of
+  labels.
 
-When at least two entities have target measurements, the PKH operation records
-the final value in `metadata.pkhMmdSquared`. Read it with
-`ado get operation <PKH operation identifier> -o yaml`.
+### The MMD² diagnostic
+
+When at least two entities have labels, the PKH operation records the final
+[MMD²](#3-measure-where-the-sample-is-thin) in `metadata.pkhMmdSquared`.
+`ado create operation` prints it when the run ends, and
+`ado get operation <PKH operation identifier> -o yaml` shows it later. Lower
+values mean a closer match between the sample and the whole space, and zero
+means that both have the same mean leaf profile.
 
 !!! note
 
-    PKH records only the final value. Each forest refit changes the kernel, so
-    values from different epochs use different representations and are not
-    comparable.
+    PKH records only the final value. Each forest refit changes the similarity,
+    so values computed with different forests are not comparable.
 
-### Inspecting Runs from the CLI
+### The measurements
 
-`ado show related operation <PKH operation identifier> --max-hops 1` lists the
-related `random_walk` operation. The first command below exports its measured
-target values as CSV, and the second shows counts of successful and failed
-requests.
+The `random_walk` operation from `ado show related` holds the measurements.
+Export its measured targets as CSV, and count its successful and failed
+measurement requests:
 
 ```bash
-RANDOM_WALK_OPERATION_IDENTIFIER="<related random_walk identifier>"
-ado show measurements operation "$RANDOM_WALK_OPERATION_IDENTIFIER" -o csv
-ado show stats operation "$RANDOM_WALK_OPERATION_IDENTIFIER"
+ado show measurements operation <random_walk identifier> -o csv
+ado show stats operation <random_walk identifier>
 ```
-
----
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
+| Message or symptom | Cause | Fix |
 | :--- | :--- | :--- |
-| `targetOutput '...' must identify exactly one observed property` | The target is missing or ambiguous. | Use a unique target name or its qualified observed-property identifier. |
-| `random_forest accepts only RF hyperparameters.` | The configuration specifies another model family. | Use only `RF` in `autoGluon.hyperparameters`, or choose `finalPredictor: autogluon` to compare families. |
-| PKH cannot load a requested AutoGluon model family | The model family requires an additional library. | Install the package named in the error in the environment that runs PKH. |
-| The discovery space has zero or multiple experiments | PKH requires exactly one experiment in the measurement space. | Select one experiment. It can return several outputs. |
-| A selected entity has a missing or invalid target value | PKH needs a finite value for the selected target. | Inspect the measurement results for the related `random_walk` operation. |
-| Validation error on an unknown parameter | The configuration uses a name outside the PKH parameter list. | Check the name against [Parameters at a glance](#parameters-at-a-glance). |
-
----
+| `PKH requires at least 4 target labels for AutoGluon and can reach at most …` | Existing labels plus `numberEntities` leave fewer than four labels for the final predictor. | Increase `numberEntities`, or measure every entity so that no prediction is needed. |
+| `PKH requires a finite domain for constitutive property '…'` | An input property is continuous or unbounded. | Give the property explicit values, or a range with an interval. |
+| `PKH prediction could not load …` | The run needs predictions, and Python is 3.14 or the backend of a configured model family is missing. | Run PKH on Python 3.11–3.13 with `ado-active-learning[autogluon]` installed. |
+| `targetOutput '…' must identify exactly one observed property` | The target is missing or ambiguous. | Use a unique target name or its qualified observed-property identifier. |
+| `PKH requires exactly 1 experiment` | The measurement space has zero or several experiments. | Use a space with one experiment. It can return several outputs. |
+| `random_forest accepts only RF hyperparameters.` | `autoGluon.hyperparameters` names another family. | Use only `RF`, or set `finalPredictor: autogluon` to compare families. |
+| `Unsupported AutoGluon model families for PKH regression` | A family outside PKH's list. | Use one of the families that the message lists. |
+| `Missing finite target measurement` | A selected entity returned no finite value for the target. | Inspect the measurements of the related `random_walk` operation. |
+| `Non-finite predictions` | The final predictor returned infinite or undefined values, for example for targets beyond the `float32` range. | Rescale the target, or choose another model family. |
+| Validation error on an unknown parameter | The configuration uses a name outside the PKH parameters. | Compare the name with the [parameter table](#configure-pkh). |
 
 ## What's next
 
@@ -452,13 +442,13 @@ ado show stats operation "$RANDOM_WALK_OPERATION_IDENTIFIER"
 
 <div class="grid cards" markdown>
 
-- :octicons-rocket-24:{ .lg .middle } **Try the PKH Tutorial**
+- :octicons-rocket-24:{ .lg .middle } **Try the PKH tutorial**
 
     ---
 
-    Compare a predicted pressure from the results table with the ideal gas law.
+    Measure 20 of 1,215 gas conditions, predict the rest, and check the predictions against the ideal gas law.
 
-    [PKH tutorial :octicons-arrow-right-24:](../examples/pkh.md)
+    [Build a surrogate model with PKH :octicons-arrow-right-24:](../examples/pkh.md)
 
 - :octicons-workflow-24:{ .lg .middle } **Also try TRIM**
 

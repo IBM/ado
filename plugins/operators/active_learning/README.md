@@ -1,32 +1,44 @@
 # ADO Active Learning Operators
 
-The `pkh` (Predictive Kernel Herding) operator selects entities from a finite
-ADO discovery space within a fixed budget. It fits a surrogate model and
-predicts the remaining target values.
+Operators that decide which entities of a finite ADO discovery space are worth
+measuring when each experiment is expensive.
 
-The discovery space must define exactly one experiment. It can return several
-outputs. `targetOutput` selects the numeric output to model, and PKH reuses its
-existing measurements.
+## PKH: Predictive Kernel Herding
 
-PKH compares the fraction of the sample in each Random Forest leaf with the
-fraction of the full pool in that leaf. It favors entities in leaves where the
-sample fraction is smaller.
+The `pkh` characterize operator measures a fixed budget of entities and returns
+a complete table for the space: measured values where it ran the experiment and
+predictions everywhere else. It chooses entities in four steps:
+
+1. **Start from what is known.** Target values already in the sample store
+   count toward a small random pilot.
+2. **Learn similarity.** A Random Forest trained on the measurements groups
+   the entities into leaves. Entities that share leaves in many trees are
+   similar.
+3. **Measure where the sample is thin.** PKH measures the entity from the
+   leaves that the sample covers least compared with the whole space, waits for
+   its value, and refits the forest every few measurements.
+4. **Complete the table.** A final AutoGluon model trained on all measurements
+   predicts the remaining entities.
+
+The discovery space needs a finite grid and exactly one experiment, and
+`targetOutput` selects the numeric output to model.
 
 ## Installation
 
-Use a current `ado` checkout. Install the core and plugin from its root:
+From the root of an `ado` checkout:
 
 ```bash
 pip install -e . -e plugins/operators/active_learning
 ```
 
-On Python 3.11–3.13, the base install includes AutoGluon for both
-`random_forest` and `autogluon`. To include CatBoost, LightGBM, and XGBoost
-in AutoGluon model selection, install the extra:
+On Python 3.11–3.13, this installs AutoGluon for the final predictor. To add
+CatBoost, LightGBM, and XGBoost to model selection, install the extra:
 
 ```bash
 pip install -e "plugins/operators/active_learning[autogluon]"
 ```
 
-See the [configuration guide](../../../docs/user-guide/operators/pkh.md)
-and [ideal-gas tutorial](../../../docs/user-guide/examples/pkh.md).
+## Learn more
+
+- [PKH operator guide](../../../docs/user-guide/operators/pkh.md)
+- [Tutorial: build a surrogate model with PKH](../../../docs/user-guide/examples/pkh.md)

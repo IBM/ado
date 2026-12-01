@@ -1,19 +1,20 @@
 <!-- markdownlint-disable code-block-style -->
 
-# Build a Surrogate Model with PKH
+# Build a surrogate model with PKH
 
-In this tutorial, Predictive Kernel Herding (PKH) selects 20 of the 1,215 gas
-conditions from the [TRIM tutorial](trim.md). PKH trains a **surrogate model**
-on the measured pressures and predicts the pressure for the remaining conditions.
-You will check one prediction against the ideal gas law, $P = nRT/V$.
+Calculating the pressure of all 1,215 gas conditions from the
+[TRIM tutorial](trim.md) takes 1,215 experiments. In this tutorial, Predictive
+Kernel Herding (PKH) measures 20 of them and predicts the other 1,195 with a
+**surrogate model**, a model trained on the measurements. You then check the
+predictions against the ideal gas law, $P = nRT/V$, and measure 20 more
+conditions to see the predictions improve.
 
 ## Prerequisites
 
-Use Python 3.11–3.13 and a current `ado` source checkout.
-Activate your Python environment. Run the commands from the repository root.
-See [Getting Started](../getting-started.md#installing) for setup.
-
-Install the core, PKH plugin, and example experiment from the same checkout:
+Use Python 3.11–3.13 and a current `ado` source checkout, and run the commands
+from the repository root. See [Getting Started](../getting-started.md#installing)
+to set up `ado`. Install `ado`, the PKH plugin, and the example experiment from
+the same checkout:
 
 ```bash
 pip install -e . \
@@ -21,10 +22,9 @@ pip install -e . \
   -e examples/trim/custom_experiments/
 ```
 
-PKH requires a discovery space with exactly one experiment. That experiment can
-return several outputs. `targetOutput` selects the numeric output to model.
 A **context** selects the database where `ado` stores resources and
-measurements. Check your active context and the installed plugins:
+measurements. Check the active context, the installed operators, and the
+example experiment:
 
 ```bash
 ado context
@@ -32,17 +32,16 @@ ado get operators
 ado describe experiment calculate_pressure_ideal_gas
 ```
 
-Check that `pkh` appears as a `characterize` operator.
-The experiment description should list `pressure` as its output.
-See the [context guide](../../cli-reference/index.md#ado-context) to select
-another database.
+`pkh` appears as a `characterize` operator, and the experiment lists `pressure`
+as its output. See the [context guide](../../cli-reference/index.md#ado-context)
+to select another database.
 
-## Step 1: Create the Discovery Space
+## Step 1: Create the discovery space
 
-A **discovery space** defines the candidate conditions and the experiment to
-run. Each **entity** is one combination of temperature, volume, and amount of
-gas. The **target** is the property to model: pressure. A **label** is its
-measured value for one entity.
+A **discovery space** defines the candidate conditions and the experiment that
+measures them. Each **entity** is one combination of temperature, volume, and
+amount of gas. The **target** is the property to model, here pressure, and a
+**label** is the measured target value of one entity.
 
 Create the space with an empty sample store for its measurements:
 
@@ -51,15 +50,15 @@ ado create space \
   -f examples/trim/example_yamls/space_pressure.yaml --new-sample-store
 ```
 
-The command prints the new space identifier. Your identifiers will differ from
-the ones in this example:
+The command prints the identifier of the new space. Your identifiers will
+differ from the ones in this tutorial:
 
 ```text
-Success! Created space with identifier: space-ab6c24-a57faa
+Success! Created space with identifier: space-e57c29-dd07b1
 ```
 
-The configuration defines this grid. Each range includes its lower bound and
-excludes its upper bound:
+The space defines this grid. Each range includes its lower bound and excludes
+its upper bound:
 
 | Property | Range | Step | Number of values |
 | :--- | :--- | :--- | :--- |
@@ -67,12 +66,12 @@ excludes its upper bound:
 | `volume` | 1 to 10 m³ | 1 | 9 |
 | `mol` | 0.1 to 1 mol | 0.1 | 9 |
 
-The grid contains 15 × 9 × 9 = **1,215 entities**. When PKH selects an
-entity, the `calculate_pressure_ideal_gas` experiment calculates its pressure.
+The grid contains 15 × 9 × 9 = **1,215 entities**. When PKH selects an entity,
+the `calculate_pressure_ideal_gas` experiment calculates its pressure.
 
 ## Step 2: Run PKH
 
-Use the operation configuration at
+The operation configuration is in
 `plugins/operators/active_learning/examples/ideal_gas/operation_pkh.yaml`:
 
 <!-- prettier-ignore-start -->
@@ -84,15 +83,13 @@ Use the operation configuration at
 ```
 <!-- prettier-ignore-end -->
 
-The **pilot** is the initial sample of entities that PKH measures at random to
-train the first Random Forest before active learning begins.
-These four settings control the run:
+These settings shape the run:
 
 | Parameter | Value | Meaning |
 | :--- | :--- | :--- |
-| `targetOutput` | `pressure` | The measured property that guides selection and model training |
-| `numberEntities` | `20` | Maximum new entities to measure, including the pilot |
-| `pilotSize` | `5` | Labels needed before herding starts |
+| `targetOutput` | `pressure` | The property that guides selection and that the final model predicts |
+| `numberEntities` | `20` | New entities to measure, pilot included |
+| `pilotSize` | `5` | Labels drawn at random before herding starts |
 | `epochLength` | `5` | New measurements between forest refits |
 
 Start the operation:
@@ -103,50 +100,38 @@ ado create operation \
   --use-latest space
 ```
 
-`--use-latest space` uses the space you just created in the active context.
-It replaces the example's `inputs.discoverySpace` identifier.
-The command prints the operation resource and ends with the PKH operation
-identifier:
+`--use-latest space` runs the operation on the space that you just created, in
+place of the identifier in the file. The run takes about a minute. It prints
+the operation, including its `pkhMmdSquared` metadata, and ends with the PKH
+operation identifier:
 
 <!-- markdownlint-disable MD013 -->
 
 ```text
-Success! Created operation with identifier operation-pkh@0.1.0-423031d3 and it finished successfully.
+Success! Created operation with identifier operation-pkh@0.1.0-336e48f0 and it finished successfully.
 ```
 
 <!-- markdownlint-enable MD013 -->
 
 ### What happens during the run
 
-1. **Pilot:** PKH measures five entities chosen uniformly at random.
-   Change `pilotSize` to adjust this.
-2. **Learn:** PKH fits a Random Forest to these measurements.
-   Each tree groups conditions into regions called leaves.
-3. **Select:** PKH chooses one entity from leaves that need more representation.
-   It waits for the target label, then updates the measured leaf counts.
-4. **Refit and repeat:** After every five new measurements, PKH refits the
-   forest. Selection continues until it measures 20 entities or exhausts the
-   pool.
-5. **Predict:** PKH fits the final model and predicts pressure for the other
-   1,195 entities.
+1. **Pilot:** PKH measures five entities chosen at random.
+2. **Learn:** PKH fits a Random Forest to the five pressures. Each tree groups
+   the gas conditions into regions called leaves.
+3. **Select:** PKH measures one entity from the leaves that the sample covers
+   least, compared with the whole grid. It waits for that pressure, then
+   updates the leaf counts.
+4. **Refit:** After every five new measurements, PKH refits the forest.
+   Selection continues until 20 entities have pressures.
+5. **Predict:** PKH fits the final model on the 20 pressures and predicts the
+   other 1,195.
 
-PKH needs a finite pressure measurement from each selected entity before it
-can select the next one.
+This selection is **herding**: PKH keeps the sample's leaf proportions close to
+those of the whole grid. The
+[operator guide](../operators/pkh.md#how-pkh-chooses-entities) explains the
+score with a small example.
 
-The selection step is **herding**: PKH tries to match the sample's leaf
-proportions to those of the whole space.
-The [algorithm guide](../operators/pkh.md#how-pkh-works) shows a small example
-and the equations.
-
-Existing target measurements count toward `pilotSize`. The budget counts new
-measurements. This tutorial starts with an empty store, so PKH collects all 20.
-
-!!! tip "Choose the final predictor"
-
-    With the default `finalPredictor: random_forest`, AutoGluon fits a Random
-    Forest. Set `finalPredictor: autogluon` to let AutoGluon compare models.
-
-## Step 3: Inspect the Results
+## Step 3: Inspect the results
 
 ### Check the measurements
 
@@ -154,42 +139,51 @@ measurements. This tutorial starts with an empty store, so PKH collects all 20.
 ado show measurements space --use-latest --property pressure
 ```
 
-The table shows the identifier and pressure of each of the 20 measured
+The table lists the identifier and pressure of each of the 20 measured
 entities. The row order can vary. This run starts with:
 
 ```text
-INFO:   Using space space-ab6c24-a57faa.
+INFO:   Using space space-e57c29-dd07b1.
 ┌───────┬──────────────────────────────────┬────────────────────┐
 │ INDEX │ identifier                       │ pressure           │
 ├───────┼──────────────────────────────────┼────────────────────┤
-│ 0     │ mol.0.5-temperature.282-volume.5 │ 234.4678458276     │
-│ 1     │ mol.0.3-temperature.278-volume.1 │ 693.4261823412     │
-│ 2     │ mol.0.4-temperature.292-volume.2 │ 485.5646168912     │
+│ 0     │ mol.0.1-temperature.296-volume.3 │ 82.03603116426667  │
+│ 1     │ mol.0.4-temperature.274-volume.8 │ 113.9081378666     │
+│ 2     │ mol.0.4-temperature.276-volume.2 │ 458.9583365136     │
 ```
 
-These are experiment results that `ado` stores in the sample store.
+### Export the predictions
 
-### Read the predictions
-
-PKH saves the `predictions` table in a `DataContainer` linked to the operation.
-Find it using the PKH operation identifier printed in Step 2.
+PKH saves the completed table in a `DataContainer` linked to the operation.
+List the operation's related resources, using your PKH operation identifier:
 
 ```bash
-OPERATION_IDENTIFIER="<your PKH operation identifier>"
-ado show related operation "$OPERATION_IDENTIFIER" --max-hops 1
+ado show related operation operation-pkh@0.1.0-336e48f0 --max-hops 1
 ```
 
-Copy the `datacontainer-…` identifier from the output and export the resource
-to JSON for the calculation below.
+The output lists the data container, the space, and the child `random_walk`
+operation that ran the experiments:
+
+```text
+datacontainer
+  - datacontainer-fb20fced
+discoveryspace
+  - space-e57c29-dd07b1
+operation
+  - random_walk@2.1.0-ad4593
+```
+
+Export the data container to JSON:
 
 ```bash
-ado get datacontainer "<datacontainer-id>" -o json > pkh-results.json
+ado get datacontainer datacontainer-fb20fced -o json > pkh-results.json
 ```
 
-### Compare a prediction with the ideal gas law
+### Compare the predictions with the ideal gas law
 
-The table contains 20 measured pressures and 1,195 predictions. Select a row
-where `is_predicted` is true and calculate $P = nRT/V$ for that gas condition.
+The table holds 20 measured and 1,195 predicted pressures. Compute the exact
+pressure of each predicted condition and the median relative error of the
+predictions:
 
 ```python
 from pathlib import Path
@@ -200,33 +194,48 @@ resource = DataContainerResource.model_validate_json(
     Path("pkh-results.json").read_text()
 )
 table = resource.config.tabularData["predictions"].dataframe()
-row = table.loc[table["is_predicted"]].iloc[0]
-
-ideal_pressure = row["mol"] * 8.314462618 * row["temperature"] / row["volume"]
-print(f"Model estimate: {row['pressure']:.1f} Pa")
-print(f"Ideal gas law:  {ideal_pressure:.1f} Pa")
+predicted = table[table["is_predicted"]]
+R = 8.314462618  # gas constant in J/(mol·K)
+ideal = predicted["mol"] * R * predicted["temperature"] / predicted["volume"]
+median = ((predicted["pressure"] - ideal).abs() / ideal).median()
+print(f"{len(predicted)} predictions, median relative error {median:.0%}")
 ```
 
-### Check the sampling diagnostic
+Your numbers can differ slightly with platform and package versions:
 
-PKH also reports **MMD²**. It measures how closely the measured entities match
-the whole space in the forest's leaf representation. A lower value means a
-closer match. Use the ideal-gas comparison above to check prediction accuracy.
+```text
+1195 predictions, median relative error 22%
+```
 
-Read `metadata.pkhMmdSquared` on the PKH operation.
+Twenty measurements cover 1.6% of the grid. The model follows the trend of the
+ideal gas law, and more measurements tighten its predictions.
+
+## Step 4: Measure 20 more entities
+
+Run the same command again:
 
 ```bash
-ado get operation "$OPERATION_IDENTIFIER" -o yaml
+ado create operation \
+  -f plugins/operators/active_learning/examples/ideal_gas/operation_pkh.yaml \
+  --use-latest space
 ```
 
-PKH records only the final value, because each forest refit changes the kernel.
-See the [MMD reference](../operators/pkh.md#mmd-statistic) for details.
+PKH finds the 20 pressures from the first run in the sample store. They exceed
+`pilotSize`, so herding starts at once, and the budget of 20 goes to new
+entities. Export the new operation's data container as in Step 3, then run the
+comparison again. With 40 measurements, the median error drops by about half:
 
-## Next Steps
+```text
+1175 predictions, median relative error 10%
+```
 
-- Try a different `numberEntities`, `pilotSize`, or `epochLength`.
-  Compare the predictions with the ideal gas law for several conditions.
-- Use the [configuration guide](../operators/pkh.md#configuration-parameters)
-  to adapt PKH to another finite discovery space.
-- Try [TRIM](trim.md) to stop sampling when holdout scores stabilize or the run
-  reaches its budget.
+## Next steps
+
+- Change `numberEntities`, `pilotSize`, or `epochLength`, and compare the
+  median error.
+- Read [how PKH chooses entities](../operators/pkh.md#how-pkh-chooses-entities),
+  including the math behind the selection score.
+- Adapt PKH to your own finite space with the
+  [configuration reference](../operators/pkh.md#configure-pkh).
+- Try [TRIM](trim.md), which stops sampling when holdout scores stabilize or
+  the run reaches its budget.

@@ -314,7 +314,11 @@ class MeasurementSpace:
             Experiments without constraints are omitted.
         """
 
-        return {e.reference: e.constraints for e in self._experiments if e.constraints}
+        return {
+            experiment.reference: experiment.constraints
+            for experiment in self._experiments
+            if experiment.constraints
+        }
 
     @property
     def supported_experiments(self) -> list[Experiment]:

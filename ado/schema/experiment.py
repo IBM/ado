@@ -160,8 +160,14 @@ class Experiment(pydantic.BaseModel):
 
         check_constraints_against_properties(
             self.constraints,
-            [p.identifier for p in self.requiredConstitutiveProperties]
-            + [p.identifier for p in self.optionalProperties],
+            [
+                constitutive_property.identifier
+                for constitutive_property in self.requiredConstitutiveProperties
+            ]
+            + [
+                optional_property.identifier
+                for optional_property in self.optionalProperties
+            ],
         )
         return self
 

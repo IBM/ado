@@ -8,6 +8,13 @@ from typing import Any
 import pytest
 
 from ado.modules.actuators.registry import ActuatorRegistry
+from ado.schema.constraint import (
+    Comparison,
+    ComparisonOperator,
+    PropertyConstraint,
+    PropertyOperand,
+    SingleValueOperand,
+)
 from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.experiment import Experiment, ParameterizedExperiment
 from ado.schema.property import (
@@ -166,26 +173,30 @@ def constrained_parameterizable_experiment(
     test_opt2 to be non-negative when test_req1 is X.
     """
 
-    return Experiment.model_validate(
-        {
-            **mock_parameterizable_experiment.model_dump(),
-            "identifier": "test_constrained_experiment",
-            "constraints": [
-                {
-                    "name": "x_needs_non_negative_opt2",
-                    "when": {
-                        "left": {"propertyIdentifier": "test_req1"},
-                        "operator": "eq",
-                        "right": {"value": "X"},
-                    },
-                    "require": {
-                        "left": {"propertyIdentifier": "test_opt2"},
-                        "operator": "ge",
-                        "right": {"value": 0},
-                    },
-                }
-            ],
-        }
+    base = mock_parameterizable_experiment
+    return Experiment(
+        actuatorIdentifier=base.actuatorIdentifier,
+        identifier="test_constrained_experiment",
+        metadata=dict(base.metadata),
+        targetProperties=list(base.targetProperties),
+        requiredProperties=base.requiredProperties,
+        optionalProperties=base.optionalProperties,
+        defaultParameterization=base.defaultParameterization,
+        constraints=(
+            PropertyConstraint(
+                name="x_needs_non_negative_opt2",
+                when=Comparison(
+                    left=PropertyOperand(propertyIdentifier="test_req1"),
+                    operator=ComparisonOperator.eq,
+                    right=SingleValueOperand(value="X"),
+                ),
+                require=Comparison(
+                    left=PropertyOperand(propertyIdentifier="test_opt2"),
+                    operator=ComparisonOperator.ge,
+                    right=SingleValueOperand(value=0),
+                ),
+            ),
+        ),
     )
 
 

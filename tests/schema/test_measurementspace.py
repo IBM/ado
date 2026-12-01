@@ -134,6 +134,53 @@ def test_measurement_space_with_parameterized_experiments_ser_dser(
     )
 
 
+def test_measurement_space_experiment_constraints(
+    constrained_parameterizable_experiment: Experiment,
+    experiment: Experiment,
+) -> None:
+    """Test experiment_constraints maps each experiment reference to its constraints."""
+    ms = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[constrained_parameterizable_experiment, experiment]
+        )
+    )
+
+    assert ms.experiment_constraints == {
+        constrained_parameterizable_experiment.reference: (
+            constrained_parameterizable_experiment.constraints
+        )
+    }
+
+
+def test_measurement_space_keeps_constraints_for_each_major_version(
+    constrained_parameterizable_experiment: Experiment,
+) -> None:
+    """Test two major versions of one experiment each keep their constraints."""
+    dumped = constrained_parameterizable_experiment.model_dump()
+    version_one = Experiment.model_validate({**dumped, "version": "1.0.0"})
+    other_constraint = constrained_parameterizable_experiment.constraints[0].model_copy(
+        update={"name": "y_needs_non_negative_opt2"}
+    )
+    version_two = Experiment.model_validate(
+        {
+            **dumped,
+            "version": "2.0.0",
+            "constraints": [other_constraint.model_dump()],
+        }
+    )
+
+    ms = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[version_one, version_two]
+        )
+    )
+
+    assert ms.experiment_constraints == {
+        version_one.reference: version_one.constraints,
+        version_two.reference: version_two.constraints,
+    }
+
+
 def test_measurement_space_from_parameterized_references(
     parameterizable_experiments: list[Experiment],
     parameterized_references: list[ExperimentReference],

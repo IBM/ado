@@ -19,6 +19,18 @@ def test_titration_noise_is_independent_of_numeric_input_types(
     assert integer_reading["ph"] == float_reading["ph"]
 
 
+def test_titration_noise_is_seeded_by_configuration() -> None:
+    """Check repeatable meter noise around pH 7 at equivalence."""
+    residuals: list[float] = []
+    for concentration in np.linspace(0.02, 0.2, 128):
+        configuration = (concentration, concentration, 25.0)
+        reading = titrate_strong_acid(*configuration)["ph"]
+        assert titrate_strong_acid(*configuration)["ph"] == reading
+        residuals.append(reading - 7.0)
+
+    assert np.std(residuals, ddof=1) == pytest.approx(0.05, abs=0.015)
+
+
 @pytest.mark.parametrize(
     ("volume_ml", "expected_ph"), [(0.0, 1.0), (25.0, 7.0), (50.0, 12.52)]
 )

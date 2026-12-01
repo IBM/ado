@@ -8,6 +8,13 @@ from typing import Any
 import pytest
 
 from ado.modules.actuators.registry import ActuatorRegistry
+from ado.schema.constraint import (
+    Comparison,
+    ComparisonOperator,
+    PropertyConstraint,
+    PropertyOperand,
+    SingleValueOperand,
+)
 from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.experiment import Experiment, ParameterizedExperiment
 from ado.schema.property import (
@@ -153,6 +160,43 @@ def mock_parameterizable_experiment(
         defaultParameterization=tuple(defaultParameterization),
         targetProperties=[AbstractPropertyDescriptor(identifier="measurable_one")],
         metadata={"description": "A mock experiment for testing"},
+    )
+
+
+@pytest.fixture(scope="module")
+def constrained_parameterizable_experiment(
+    mock_parameterizable_experiment: Experiment,
+) -> Experiment:
+    """mock_parameterizable_experiment renamed test_constrained_experiment, with a constraint.
+
+    The constraint references a required and an optional property: it requires
+    test_opt2 to be non-negative when test_req1 is X.
+    """
+
+    base = mock_parameterizable_experiment
+    return Experiment(
+        actuatorIdentifier=base.actuatorIdentifier,
+        identifier="test_constrained_experiment",
+        metadata=dict(base.metadata),
+        targetProperties=list(base.targetProperties),
+        requiredProperties=base.requiredProperties,
+        optionalProperties=base.optionalProperties,
+        defaultParameterization=base.defaultParameterization,
+        constraints=(
+            PropertyConstraint(
+                name="x_needs_non_negative_opt2",
+                when=Comparison(
+                    left=PropertyOperand(propertyIdentifier="test_req1"),
+                    operator=ComparisonOperator.eq,
+                    right=SingleValueOperand(value="X"),
+                ),
+                require=Comparison(
+                    left=PropertyOperand(propertyIdentifier="test_opt2"),
+                    operator=ComparisonOperator.ge,
+                    right=SingleValueOperand(value=0),
+                ),
+            ),
+        ),
     )
 
 

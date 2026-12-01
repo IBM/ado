@@ -203,23 +203,6 @@ def get_parameterization(
     return results
 
 
-def _parameter_name_for_property(
-    prop: ConstitutiveProperty | ObservedProperty,
-) -> str:
-    """Return the name of the function parameter that receives a property's value.
-
-    Args:
-        prop: A required or optional property of a custom experiment.
-
-    Returns:
-        The target property identifier for an ObservedProperty, otherwise the
-        property identifier.
-    """
-    if isinstance(prop, ObservedProperty):
-        return prop.targetProperty.identifier
-    return prop.identifier
-
-
 def derive_optional_properties_and_parameterization(
     func: Callable,
     required_properties: list[ConstitutiveProperty | ObservedProperty],
@@ -245,7 +228,12 @@ def derive_optional_properties_and_parameterization(
     """
     optional_properties = []
     required_parameter_names = {
-        _parameter_name_for_property(prop) for prop in required_properties
+        (
+            prop.targetProperty.identifier
+            if isinstance(prop, ObservedProperty)
+            else prop.identifier
+        )
+        for prop in required_properties
     }
     for param in inspect.signature(func).parameters.values():
         if param.name in required_parameter_names:
@@ -343,9 +331,14 @@ def check_parameters_valid(
 
     properties_by_parameter_name: dict[str, list[str]] = {}
     for prop in experiment_properties:
-        properties_by_parameter_name.setdefault(
-            _parameter_name_for_property(prop), []
-        ).append(prop.identifier)
+        parameter_name = (
+            prop.targetProperty.identifier
+            if isinstance(prop, ObservedProperty)
+            else prop.identifier
+        )
+        properties_by_parameter_name.setdefault(parameter_name, []).append(
+            prop.identifier
+        )
     colliding_properties = {
         parameter_name: property_identifiers
         for parameter_name, property_identifiers in properties_by_parameter_name.items()

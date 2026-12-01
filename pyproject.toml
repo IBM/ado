@@ -87,6 +87,7 @@ dev = [
   "pip>=25.1.1",
   "pre-commit>=4.2.0",
   "pydevd>=3.3.0",
+  "pydoclint>=0.12.0",
   "pytest>=8.3.5",
   "pytest-asyncio>=1.0.0",
   "pytest-cov>=7.0.0",
@@ -145,6 +146,15 @@ packages = ["ado"]
 
 [tool.hatch.build.targets.wheel.force-include]
 ".agents/skills" = "ado/.agents/skills"
+
+[tool.pydoclint]
+style = "google"
+exclude = '\.git|\.tox|\.venv'
+# Types are taken from the signature, not repeated in docstrings.
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-yield-types = false
+baseline = "pydoclint-baseline.txt"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

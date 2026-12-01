@@ -133,6 +133,10 @@ These guidelines apply to all code development in the ado codebase.
 - Run the command as-is and read its full output. Do not pipe it through
   `tail`, `head`, `grep`, or similar: truncating the output hides failing hooks
   and the pipe masks the command's exit status.
+- `pydoclint` checks that Google-style docstrings match the code. Violations
+  that predate its adoption are recorded in `pydoclint-baseline.txt`; fix new
+  violations rather than adding them to the baseline. When you fix baselined
+  violations, the hook shrinks the baseline file: commit that change.
 
 ### Writing Documentation and Comments
 

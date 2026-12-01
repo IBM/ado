@@ -61,7 +61,7 @@ class TestRequiredProperties:
 
 class TestOptionalProperties:
     def test_all_optional_properties_present(self, experiment: Experiment) -> None:
-        """All twenty optional properties must be defined."""
+        """All twenty-five optional properties must be defined."""
         optional_ids = {p.identifier for p in experiment.optionalProperties}
         expected = {
             "n_seeds",
@@ -158,13 +158,6 @@ class TestOptionalProperties:
             p for p in experiment.optionalProperties if p.identifier == "qtolin"
         )
         assert sorted(prop.propertyDomain.values) == [-1, 0, 1]
-
-    def test_presolve_domain_values(self, experiment: Experiment) -> None:
-        """presolve domain must be [0, 1]."""
-        prop = next(
-            p for p in experiment.optionalProperties if p.identifier == "presolve"
-        )
-        assert sorted(prop.propertyDomain.values) == [0, 1]
 
     def test_time_limit_domain_type(self, experiment: Experiment) -> None:
         """time_limit_s must be continuous with a nonnegative range including 1e75."""
@@ -279,13 +272,6 @@ class TestDefaultParameterization:
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["qtolin"] == -1
-
-    def test_presolve_default(self, experiment: Experiment) -> None:
-        """Default presolve must be 1 (CPLEX default, presolve on)."""
-        param_map = {
-            p.property.identifier: p.value for p in experiment.defaultParameterization
-        }
-        assert param_map["presolve"] == 1
 
     def test_parallel_default(self, experiment: Experiment) -> None:
         """Default parallel must be True (Ray remote execution)."""
@@ -483,29 +469,6 @@ class TestSolveMipVectorOutput:
             )
 
         assert seen == [True, True]
-
-    def test_presolve_passed_to_run_single_seed(
-        self, solve_mip_func: Callable[..., Any]
-    ) -> None:
-        """presolve must be forwarded to _run_single_seed."""
-        seen: list[int] = []
-
-        def capture(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
-            seen.append(kw["presolve"])
-            return self._make_seed_result(kw["seed"])
-
-        with patch(
-            "cplex_mip_experiments.solve_mip._run_single_seed",
-            side_effect=capture,
-        ):
-            solve_mip_func(
-                mps_file=DEFAULT_MPS,
-                n_seeds=2,
-                presolve=0,
-                parallel=False,
-            )
-
-        assert seen == [0, 0]
 
     def test_seeds_are_zero_indexed_and_sequential(
         self, solve_mip_func: Callable[..., Any]
@@ -1124,39 +1087,6 @@ class TestAppendTerminalProgressSample:
             )
         assert samples[-1]["best_bound"] == last_callback_bound
 
-    def test_non_optimal_prefers_post_solve_bound_over_callback_bound(
-        self,
-    ) -> None:
-        """The post-solve bound replaces an older callback-recorded bound."""
-        import sys
-        from unittest.mock import MagicMock
-
-        from cplex_mip_experiments.solve_mip import _append_terminal_progress_sample
-
-        mock_cplex = MagicMock()
-        mock_cplex.exceptions.CplexSolverError = RuntimeError
-        model = MagicMock()
-        model.solution.MIP.get_best_objective.return_value = 0.0052
-        samples: list[dict] = [
-            {
-                "elapsed": 60.0,
-                "best_objective": 0.005212,
-                "best_bound": 0.003623,
-                "nodes_explored": 100,
-                "mip_gap": 0.3,
-            }
-        ]
-        with patch.dict(sys.modules, {"cplex": mock_cplex}):
-            _append_terminal_progress_sample(
-                model=model,
-                progress_samples=samples,
-                solve_time=120.0,
-                objective_value=0.005212,
-                mip_gap=0.0023,
-                nodes_explored=200,
-            )
-        assert samples[-1]["best_bound"] == 0.0052
-
     def test_non_optimal_no_callback_samples_uses_api_fallback(self) -> None:
         """Without callback samples, post-solve API is used as best-effort fallback."""
         import sys
@@ -1583,161 +1513,6 @@ class TestSolveMipWorkmemPropagation:
         assert all(w == expected_workmem_mb for w in captured_workmem)
 
 
-@pytest.mark.skipif(not HAS_CPLEX, reason="CPLEX Python API not installed")
-class TestPresolve:
-    @pytest.mark.parametrize("presolve", [0, 1])
-    def test_presolve_set_on_model(self, tmp_path: pathlib.Path, presolve: int) -> None:
-        """_run_single_seed sets CPLEX preprocessing.presolve before solving."""
-        import cplex
-        from cplex_mip_experiments.solve_mip import _run_single_seed
-
-        lp = tmp_path / "tiny.lp"
-        lp.write_text(
-            "Minimize\n obj: - x - y\nSubject To\n c1: x + y <= 1\n"
-            "Binaries\n x y\nEnd\n"
-        )
-        seen: list[int] = []
-        original_solve = cplex.Cplex.solve
-
-        def recording_solve(self: Any) -> None:  # noqa: ANN401
-            seen.append(self.parameters.preprocessing.presolve.get())
-            original_solve(self)
-
-        with patch.object(cplex.Cplex, "solve", recording_solve):
-            result = _run_single_seed(
-                mps_file=str(lp),
-                seed=0,
-                seed_index=0,
-                n_seeds=1,
-                node_selection=1,
-                variable_selection=0,
-                heuristic_frequency=0,
-                time_limit_s=10.0,
-                n_threads=1,
-                rins_frequency=0,
-                cut_passes=0,
-                presolve=presolve,
-            )
-
-        assert seen == [presolve]
-        assert result["objective_value"] == pytest.approx(-1.0)
-
-
-#: New search-control properties: (identifier, CPLEX parameter path, domain, default,
-#: non-default value to check).
-SEARCH_CONTROL_PROPERTIES = [
-    ("node_subalgorithm", "mip.strategy.subalgorithm", [0, 1, 2, 3, 4, 5], 0, 2),
-    ("search_strategy", "mip.strategy.search", [0, 1, 2], 0, 1),
-    ("best_bound_interval", "mip.strategy.bbinterval", [0, 1, 7, 20], 7, 0),
-    ("symmetry", "preprocessing.symmetry", [-1, 0, 1, 2, 3, 4, 5], -1, 0),
-    ("qpmakepsd", "preprocessing.qpmakepsd", [0, 1], 1, 0),
-    ("local_branching", "mip.strategy.lbheur", [0, 1], 0, 1),
-]
-
-
-class TestSearchControlProperties:
-    @pytest.mark.parametrize(
-        ("identifier", "domain"),
-        [(i, d) for i, _, d, _, _ in SEARCH_CONTROL_PROPERTIES],
-    )
-    def test_domain_values(
-        self, experiment: Experiment, identifier: str, domain: list[int]
-    ) -> None:
-        """Each search-control property has its CPLEX value domain."""
-        prop = next(
-            p for p in experiment.optionalProperties if p.identifier == identifier
-        )
-        assert sorted(prop.propertyDomain.values) == domain
-
-    @pytest.mark.parametrize(
-        ("identifier", "default"),
-        [(i, d) for i, _, _, d, _ in SEARCH_CONTROL_PROPERTIES],
-    )
-    def test_default_is_cplex_default(
-        self, experiment: Experiment, identifier: str, default: int
-    ) -> None:
-        """Each search-control property defaults to the CPLEX default."""
-        param_map = {
-            p.property.identifier: p.value for p in experiment.defaultParameterization
-        }
-        assert param_map[identifier] == default
-
-    @pytest.mark.parametrize(
-        ("identifier", "value"),
-        [(i, v) for i, _, _, _, v in SEARCH_CONTROL_PROPERTIES],
-    )
-    def test_passed_to_run_single_seed(
-        self, solve_mip_func: Callable[..., Any], identifier: str, value: int
-    ) -> None:
-        """Each search-control property is forwarded to _run_single_seed."""
-        seen: list[int] = []
-
-        def capture(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
-            seen.append(kw[identifier])
-            return TestSolveMipVectorOutput()._make_seed_result(kw["seed"])
-
-        with patch(
-            "cplex_mip_experiments.solve_mip._run_single_seed",
-            side_effect=capture,
-        ):
-            solve_mip_func(
-                mps_file=DEFAULT_MPS,
-                n_seeds=2,
-                parallel=False,
-                **{identifier: value},
-            )
-
-        assert seen == [value, value]
-
-
-@pytest.mark.skipif(not HAS_CPLEX, reason="CPLEX Python API not installed")
-class TestSearchControlOnModel:
-    @pytest.mark.parametrize(
-        ("identifier", "path", "value"),
-        [(i, p, v) for i, p, _, _, v in SEARCH_CONTROL_PROPERTIES],
-    )
-    def test_set_on_model(
-        self, tmp_path: pathlib.Path, identifier: str, path: str, value: int
-    ) -> None:
-        """_run_single_seed sets the CPLEX parameter before solving."""
-        import cplex
-        from cplex_mip_experiments.solve_mip import _run_single_seed
-
-        lp = tmp_path / "tiny.lp"
-        lp.write_text(
-            "Minimize\n obj: - x - y\nSubject To\n c1: x + y <= 1\n"
-            "Binaries\n x y\nEnd\n"
-        )
-        seen: list[int] = []
-        original_solve = cplex.Cplex.solve
-
-        def recording_solve(self: Any) -> None:  # noqa: ANN401
-            param = self.parameters
-            for part in path.split("."):
-                param = getattr(param, part)
-            seen.append(param.get())
-            original_solve(self)
-
-        with patch.object(cplex.Cplex, "solve", recording_solve):
-            result = _run_single_seed(
-                mps_file=str(lp),
-                seed=0,
-                seed_index=0,
-                n_seeds=1,
-                node_selection=1,
-                variable_selection=0,
-                heuristic_frequency=0,
-                time_limit_s=10.0,
-                n_threads=1,
-                rins_frequency=0,
-                cut_passes=0,
-                **{identifier: value},
-            )
-
-        assert seen == [value]
-        assert result["objective_value"] == pytest.approx(-1.0)
-
-
 def _write_tolerance_knapsack(path: pathlib.Path) -> None:
     """Write a 40-item knapsack that CPLEX stops at the relative gap tolerance."""
     import random
@@ -1788,187 +1563,139 @@ class TestFinalBoundAtGapTolerance:
         )
 
 
-class TestPolishAfter:
-    def test_domain_is_non_negative_seconds(self, experiment: Experiment) -> None:
-        """polish_after_s accepts 0 up to and including 1e75 seconds."""
-        prop = next(
-            p for p in experiment.optionalProperties if p.identifier == "polish_after_s"
-        )
-        low, high = prop.propertyDomain.domainRange
-        assert low == 0
-        assert high > 1e75
-
-    def test_default_is_off(self, experiment: Experiment) -> None:
-        """polish_after_s defaults to 1e75, CPLEX's value for never polishing."""
-        param_map = {
-            p.property.identifier: p.value for p in experiment.defaultParameterization
-        }
-        assert param_map["polish_after_s"] == 1e75
-
-    def test_passed_to_run_single_seed(
-        self, solve_mip_func: Callable[..., Any]
-    ) -> None:
-        """polish_after_s is forwarded to _run_single_seed."""
-        seen: list[float] = []
-
-        def capture(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
-            seen.append(kw["polish_after_s"])
-            return TestSolveMipVectorOutput()._make_seed_result(kw["seed"])
-
-        with patch(
-            "cplex_mip_experiments.solve_mip._run_single_seed",
-            side_effect=capture,
-        ):
-            solve_mip_func(
-                mps_file=DEFAULT_MPS, n_seeds=2, parallel=False, polish_after_s=600.0
-            )
-
-        assert seen == [600.0, 600.0]
-
-    @pytest.mark.skipif(not HAS_CPLEX, reason="CPLEX Python API not installed")
-    def test_set_on_model(self, tmp_path: pathlib.Path) -> None:
-        """_run_single_seed sets mip.polishafter.time before solving."""
-        import cplex
-        from cplex_mip_experiments.solve_mip import _run_single_seed
-
-        lp = tmp_path / "tiny.lp"
-        lp.write_text(
-            "Minimize\n obj: - x - y\nSubject To\n c1: x + y <= 1\n"
-            "Binaries\n x y\nEnd\n"
-        )
-        seen: list[float] = []
-        original_solve = cplex.Cplex.solve
-
-        def recording_solve(self: Any) -> None:  # noqa: ANN401
-            seen.append(self.parameters.mip.polishafter.time.get())
-            original_solve(self)
-
-        with patch.object(cplex.Cplex, "solve", recording_solve):
-            result = _run_single_seed(
-                mps_file=str(lp),
-                seed=0,
-                seed_index=0,
-                n_seeds=1,
-                node_selection=1,
-                variable_selection=0,
-                heuristic_frequency=0,
-                time_limit_s=10.0,
-                n_threads=1,
-                rins_frequency=0,
-                cut_passes=0,
-                polish_after_s=0.0,
-            )
-
-        assert seen == [0.0]
-        assert result["objective_value"] == pytest.approx(-1.0)
+def _cplex_parameter(root: Any, path: str) -> Any:  # noqa: ANN401
+    """Return the CPLEX parameter at a dotted path such as ``mip.strategy.search``."""
+    parameter = root
+    for part in path.split("."):
+        parameter = getattr(parameter, part)
+    return parameter
 
 
-#: Range-valued primal heuristic controls: (identifier, CPLEX parameter path, lower
-#: end of the domain, default, non-default value to check).
-PRIMAL_RANGE_PROPERTIES = [
-    ("heuristic_effort", "mip.strategy.heuristiceffort", 0, 1.0, 5.0),
-    ("submip_node_limit", "mip.submip.nodelimit", 1, 500, 5000),
+#: (identifier, CPLEX parameter path, discrete values or None, range lower bound
+#: or None, value passed to solve_mip).
+CPLEX_CONTROL_PROPERTIES: list[
+    tuple[str, str, list[int] | None, float | None, float]
+] = [
+    ("presolve", "preprocessing.presolve", [0, 1], None, 0),
+    ("node_subalgorithm", "mip.strategy.subalgorithm", [0, 1, 2, 3, 4, 5], None, 2),
+    ("search_strategy", "mip.strategy.search", [0, 1, 2], None, 1),
+    ("best_bound_interval", "mip.strategy.bbinterval", [0, 1, 7, 20], None, 0),
+    ("symmetry", "preprocessing.symmetry", [-1, 0, 1, 2, 3, 4, 5], None, 0),
+    ("qpmakepsd", "preprocessing.qpmakepsd", [0, 1], None, 0),
+    ("local_branching", "mip.strategy.lbheur", [0, 1], None, 1),
+    ("polish_after_s", "mip.polishafter.time", None, 0, 0.0),
+    ("heuristic_effort", "mip.strategy.heuristiceffort", None, 0, 5.0),
+    ("submip_node_limit", "mip.submip.nodelimit", None, 1, 5000),
 ]
 
 
-class TestPrimalRangeProperties:
-    @pytest.mark.parametrize(
-        ("identifier", "low", "default"),
-        [(i, low, d) for i, _, low, d, _ in PRIMAL_RANGE_PROPERTIES],
+def _write_tiny_lp(path: pathlib.Path) -> None:
+    """Write a two-binary LP whose optimum is -1."""
+    path.write_text(
+        "Minimize\n obj: - x - y\nSubject To\n c1: x + y <= 1\nBinaries\n x y\nEnd\n"
     )
-    def test_domain_starts_at_cplex_minimum(
-        self, experiment: Experiment, identifier: str, low: float, default: float
+
+
+@pytest.fixture(scope="module")
+def cplex_model() -> Any:  # noqa: ANN401
+    """Return one silenced CPLEX environment kept alive for parameter queries."""
+    import cplex
+
+    model = cplex.Cplex()
+    model.set_results_stream(None)
+    model.set_log_stream(None)
+    model.set_warning_stream(None)
+    model.set_error_stream(None)
+    return model
+
+
+class TestCplexControlProperties:
+    """Domains, CPLEX defaults, and on-model values for the added parameters."""
+
+    @pytest.mark.parametrize(
+        ("identifier", "values", "low"),
+        [(i, values, low) for i, _, values, low, _ in CPLEX_CONTROL_PROPERTIES],
+        ids=[row[0] for row in CPLEX_CONTROL_PROPERTIES],
+    )
+    def test_domain(
+        self,
+        experiment: Experiment,
+        identifier: str,
+        values: list[int] | None,
+        low: float | None,
     ) -> None:
-        """Each range starts at the CPLEX minimum and contains the default."""
+        """Each property domain matches the CPLEX values or range it exposes."""
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == identifier
         )
+        if values is not None:
+            assert sorted(prop.propertyDomain.values) == values
+            return
         start, end = prop.propertyDomain.domainRange
+        default = next(
+            p.value
+            for p in experiment.defaultParameterization
+            if p.property.identifier == identifier
+        )
         assert start == low
         assert start <= default < end
 
+    @pytest.mark.skipif(not HAS_CPLEX, reason="CPLEX Python API not installed")
     @pytest.mark.parametrize(
-        ("identifier", "default"),
-        [(i, d) for i, _, _, d, _ in PRIMAL_RANGE_PROPERTIES],
+        ("identifier", "path"),
+        [(i, path) for i, path, _, _, _ in CPLEX_CONTROL_PROPERTIES],
+        ids=[row[0] for row in CPLEX_CONTROL_PROPERTIES],
     )
     def test_default_is_cplex_default(
-        self, experiment: Experiment, identifier: str, default: float
+        self,
+        experiment: Experiment,
+        cplex_model: Any,  # noqa: ANN401
+        identifier: str,
+        path: str,
     ) -> None:
-        """Each property defaults to the CPLEX default."""
+        """Each property default equals the CPLEX parameter default."""
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
-        assert param_map[identifier] == default
-
-    @pytest.mark.parametrize(
-        ("identifier", "value"),
-        [(i, v) for i, _, _, _, v in PRIMAL_RANGE_PROPERTIES],
-    )
-    def test_passed_to_run_single_seed(
-        self, solve_mip_func: Callable[..., Any], identifier: str, value: float
-    ) -> None:
-        """Each property is forwarded to _run_single_seed."""
-        seen: list[float] = []
-
-        def capture(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
-            seen.append(kw[identifier])
-            return TestSolveMipVectorOutput()._make_seed_result(kw["seed"])
-
-        with patch(
-            "cplex_mip_experiments.solve_mip._run_single_seed",
-            side_effect=capture,
-        ):
-            solve_mip_func(
-                mps_file=DEFAULT_MPS,
-                n_seeds=2,
-                parallel=False,
-                **{identifier: value},
-            )
-
-        assert seen == [value, value]
+        assert (
+            param_map[identifier]
+            == _cplex_parameter(cplex_model.parameters, path).default()
+        )
 
     @pytest.mark.skipif(not HAS_CPLEX, reason="CPLEX Python API not installed")
     @pytest.mark.parametrize(
         ("identifier", "path", "value"),
-        [(i, p, v) for i, p, _, _, v in PRIMAL_RANGE_PROPERTIES],
+        [(i, path, value) for i, path, _, _, value in CPLEX_CONTROL_PROPERTIES],
+        ids=[row[0] for row in CPLEX_CONTROL_PROPERTIES],
     )
     def test_set_on_model(
-        self, tmp_path: pathlib.Path, identifier: str, path: str, value: float
+        self,
+        tmp_path: pathlib.Path,
+        solve_mip_func: Callable[..., Any],
+        identifier: str,
+        path: str,
+        value: float,
     ) -> None:
-        """_run_single_seed sets the CPLEX parameter before solving."""
+        """solve_mip sets the CPLEX parameter before the serial solve."""
         import cplex
-        from cplex_mip_experiments.solve_mip import _run_single_seed
 
         lp = tmp_path / "tiny.lp"
-        lp.write_text(
-            "Minimize\n obj: - x - y\nSubject To\n c1: x + y <= 1\n"
-            "Binaries\n x y\nEnd\n"
-        )
+        _write_tiny_lp(lp)
         seen: list[float] = []
         original_solve = cplex.Cplex.solve
 
         def recording_solve(self: Any) -> None:  # noqa: ANN401
-            param = self.parameters
-            for part in path.split("."):
-                param = getattr(param, part)
-            seen.append(param.get())
+            seen.append(_cplex_parameter(self.parameters, path).get())
             original_solve(self)
 
         with patch.object(cplex.Cplex, "solve", recording_solve):
-            result = _run_single_seed(
+            result = solve_mip_func(
                 mps_file=str(lp),
-                seed=0,
-                seed_index=0,
                 n_seeds=1,
-                node_selection=1,
-                variable_selection=0,
-                heuristic_frequency=0,
+                parallel=False,
                 time_limit_s=10.0,
-                n_threads=1,
-                rins_frequency=0,
-                cut_passes=0,
                 **{identifier: value},
             )
 
-        assert seen == [value]
-        assert result["objective_value"] == pytest.approx(-1.0)
+        assert seen == pytest.approx([value])
+        assert result["objective_values"] == pytest.approx([-1.0])

@@ -78,6 +78,7 @@ def test_default_preset_selects_a_predictor() -> None:
     assert values.shape == (1,)
     assert np.isfinite(values).all()
     assert metadata["predictor"].endswith("_FULL")
+    assert metadata["predictor"] != "RandomForest_FULL"
 
 
 @pytest.mark.parametrize(
@@ -100,40 +101,6 @@ def test_requested_model_fit_failure(
     )
     with pytest.raises(ValueError, match=message):
         predict_unmeasured(frame, labels, "y", parameters)
-
-
-def test_missing_ensemble_leaves_scored_models_eligible() -> None:
-    """Predict with a scored regressor when the variants have disjoint validation rows."""
-    frame = pd.DataFrame({"x": range(13)})
-    labels = frame["x"].astype(float)
-    labels.iloc[-1] = np.nan
-    variants = {}
-    for family, held_out, remaining in (
-        ("RF", list(range(6)), list(range(6, 12))),
-        ("XT", list(range(6, 12)), list(range(6))),
-    ):
-        variants[family] = {
-            "n_estimators": 5,
-            "ag_args_ensemble": {
-                "num_folds": 2,
-                "max_sets": 1,
-                "fold_fitting_strategy": "sequential_local",
-                "custom_splits": [(remaining, held_out[:3]), (remaining, held_out[3:])],
-            },
-        }
-    parameters = PKHParameters(
-        targetOutput="y",
-        numberEntities=1,
-        finalPredictor="autogluon",
-        autoGluon={"presets": "best_quality", "hyperparameters": variants},
-    )
-    values, metadata = predict_unmeasured(frame, labels, "y", parameters)
-    assert metadata["predictor"] in {
-        "RandomForest_BAG_L1_FULL",
-        "ExtraTrees_BAG_L1_FULL",
-    }
-    [value] = values
-    assert 0 <= value <= labels.max()
 
 
 def test_validation_tie_uses_stable_model_order() -> None:

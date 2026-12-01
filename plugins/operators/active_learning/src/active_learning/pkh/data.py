@@ -1,7 +1,7 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
-"""Entity pool, feature and label helpers shared by the PKH sampler and operator."""
+"""Candidate pool, feature, and label helpers for PKH."""
 
 import contextlib
 import json

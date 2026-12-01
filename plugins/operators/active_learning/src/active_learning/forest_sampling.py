@@ -22,7 +22,16 @@ if TYPE_CHECKING:
 
 
 class ForestSamplingState(ABC):
-    """Track sampled candidates and the forest leaves they occupy."""
+    """Track sampled candidates and the forest leaves they occupy.
+
+    Args:
+        features: Feature matrix with one row per candidate.
+        initial_measured_indices: Row indices of candidates with prior measurements.
+        initial_labels: Prior measured values in the same order as the indices.
+        pilot_size: Labelled candidates to reach with random draws, counting prior
+            measurements, before forest-based selection.
+        seed: Random seed for candidate selection.
+    """
 
     def __init__(
         self,
@@ -33,32 +42,25 @@ class ForestSamplingState(ABC):
         pilot_size: int,
         seed: int | None,
     ) -> None:
-        """Initialize the candidate pool and its prior measurements."""
         self.features = features
         self.n_candidates = features.shape[0]
         self.measured_indices = list(initial_measured_indices)
         self.measured_labels = list(initial_labels)
-        self.measured_set = set(initial_measured_indices)
+        self._is_measured = np.zeros(self.n_candidates, dtype=bool)
+        self._is_measured[self.measured_indices] = True
         self._rng = np.random.default_rng(seed)
         self._pilot_size = pilot_size
         self.forest: RandomForestRegressor | None = None
         self._leaf_assignments: np.ndarray | None = None
         self._sample_leaf_counts: np.ndarray | None = None
 
-    def _unmeasured_indices(self) -> np.ndarray:
-        """Return unmeasured indices in candidate order."""
-        return np.fromiter(
-            (i for i in range(self.n_candidates) if i not in self.measured_set),
-            dtype=np.intp,
-        )
-
     @cached_property
     def _pilot_indices(self) -> Iterator[int]:
         """Draw the missing pilot indices once, when selection first needs them."""
-        remaining = min(self._pilot_size, self.n_candidates) - len(self.measured_set)
+        remaining = min(self._pilot_size, self.n_candidates) - self._is_measured.sum()
         if remaining <= 0:
             return iter(())
-        unmeasured = self._unmeasured_indices()
+        unmeasured = np.flatnonzero(~self._is_measured)
         indices = self._rng.choice(unmeasured, size=remaining, replace=False)
         return iter(indices.tolist())
 
@@ -66,7 +68,7 @@ class ForestSamplingState(ABC):
         """Draw from the pilot, then select from the remaining candidates."""
         if (index := next(self._pilot_indices, None)) is not None:
             return index
-        unmeasured = self._unmeasured_indices()
+        unmeasured = np.flatnonzero(~self._is_measured)
         return self._select_after_pilot(unmeasured) if unmeasured.size else None
 
     @abstractmethod
@@ -75,11 +77,11 @@ class ForestSamplingState(ABC):
 
     def record_measurement(self, index: int, label: float) -> None:
         """Record a new target value and update its leaf count in each fitted tree."""
-        if index in self.measured_set:
+        if self._is_measured[index]:
             return
+        self._is_measured[index] = True
         self.measured_indices.append(index)
         self.measured_labels.append(label)
-        self.measured_set.add(index)
         if self._sample_leaf_counts is not None:
             leaves = self._leaf_assignments[index]
             self._sample_leaf_counts[np.arange(len(leaves)), leaves] += 1

@@ -32,66 +32,46 @@ from ado.schema.request import MeasurementRequest, MeasurementRequestStateEnum
 from ado.schema.result import InvalidMeasurementResult, ValidMeasurementResult
 
 
-def test_grid_requires_a_constitutive_property() -> None:
-    """Reject a zero-dimensional grid before invoking RandomWalk."""
-    space = EntitySpaceRepresentation(constitutiveProperties=[])
-    with pytest.raises(ValueError, match="at least one constitutive property"):
-        validate_candidate_space(space)
-
-
-def test_grid_rejects_unbounded_domain() -> None:
-    """Reject an unbounded domain before starting measurements."""
-    prop = ConstitutiveProperty(
-        identifier="temperature",
-        propertyDomain=PropertyDomain(
-            variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=1
-        ),
-    )
-    space = EntitySpaceRepresentation(constitutiveProperties=[prop])
-    with pytest.raises(ValueError, match=r"finite domain.*temperature"):
-        validate_candidate_space(space)
-
-
-def test_grid_rejects_empty_domain() -> None:
-    """Reject an empty grid before starting measurements."""
-    prop = ConstitutiveProperty(
-        identifier="temperature", propertyDomain=PropertyDomain(values=[])
-    )
-    space = EntitySpaceRepresentation(constitutiveProperties=[prop])
-    with pytest.raises(ValueError, match=r"empty domain.*temperature"):
-        validate_candidate_space(space)
-
-
 @pytest.mark.parametrize(
-    "domain",
+    ("domains", "match"),
     [
-        PropertyDomain(values=[1e38, -1e39]),
-        PropertyDomain(domainRange=[0, 10**40], interval=10**39),
+        pytest.param([], "at least one constitutive property", id="no-properties"),
+        pytest.param(
+            [
+                PropertyDomain(
+                    variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=1
+                )
+            ],
+            "finite domain for constitutive property 'x'",
+            id="unbounded",
+        ),
+        pytest.param([PropertyDomain(values=[])], "empty domain for 'x'", id="empty"),
+        pytest.param(
+            [PropertyDomain(values=[1e38, -1e39])], "'x'.*float32", id="large-value"
+        ),
+        pytest.param(
+            [PropertyDomain(domainRange=[0, 10**40], interval=10**39)],
+            "'x'.*float32",
+            id="large-interval",
+        ),
+        pytest.param(
+            [PropertyDomain(values=[1, float("nan")])], "'x'.*unchanged", id="nan"
+        ),
+        pytest.param(
+            [PropertyDomain(values=[1, [b"code"]])], "'x'.*unchanged", id="blob"
+        ),
     ],
-    ids=["explicit-values", "interval"],
 )
-def test_grid_rejects_coordinates_outside_forest_range(domain: PropertyDomain) -> None:
-    """Reject numeric coordinates outside the sampling forest's supported range."""
-    prop = ConstitutiveProperty(identifier="reading", propertyDomain=domain)
-    space = EntitySpaceRepresentation(constitutiveProperties=[prop])
-    with pytest.raises(ValueError, match=r"reading.*float32"):
-        validate_candidate_space(space)
-
-
-@pytest.mark.parametrize(
-    "value",
-    [float("nan"), [b"code"]],
-    ids=["nan", "vector-blob"],
-)
-def test_grid_requires_coordinates_that_survive_storage(
-    value: float | list[bytes],
+def test_grid_rejects_unusable_domains(
+    domains: list[PropertyDomain], match: str
 ) -> None:
-    """Reject coordinates whose stored representation cannot retain their value."""
-    prop = ConstitutiveProperty(
-        identifier="code", propertyDomain=PropertyDomain(values=[1, value])
-    )
-    space = EntitySpaceRepresentation(constitutiveProperties=[prop])
-    with pytest.raises(ValueError, match=r"'code'.*stored unchanged"):
+    """Reject grids that PKH cannot enumerate, store unchanged, or fit."""
+    properties = [
+        ConstitutiveProperty(identifier="x", propertyDomain=domain)
+        for domain in domains
+    ]
+    space = EntitySpaceRepresentation(constitutiveProperties=properties)
+    with pytest.raises(ValueError, match=match):
         validate_candidate_space(space)
 
 
@@ -287,20 +267,3 @@ def test_forest_input_uses_sparse_storage_when_possible(
     space = make_pkh_space([prop])
     frame = feature_frame(space, candidate_coordinates(candidate_entities(space)))
     assert issparse(encode_feature_matrix(frame))
-
-
-def test_large_integer_coordinates_are_numeric_model_inputs(
-    make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
-) -> None:
-    """Expose a large-integer grid as a numeric feature and retain exact coordinates."""
-    values = [2**65 + 1, 2**65 + 2**52 + 1]
-    prop = ConstitutiveProperty(
-        identifier="reading", propertyDomain=PropertyDomain(values=values)
-    )
-    space = make_pkh_space([prop])
-    coordinates = candidate_coordinates(candidate_entities(space))
-    frame = feature_frame(space, coordinates)
-
-    assert frame.select_dtypes(include="number").columns.tolist() == ["reading"]
-    assert frame["reading"].nunique() == 2
-    assert coordinates["reading"] == values

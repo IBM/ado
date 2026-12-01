@@ -55,7 +55,7 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
     for _ in range(2):
         chosen = state.select_next()
         assert chosen is not None
-        assert chosen not in state.measured_set
+        assert chosen not in state.measured_indices
         assert state.forest is None
         state.record_measurement(chosen, labels[chosen])
 
@@ -73,8 +73,10 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
         assert chosen is not None
         assert scores[chosen] == pytest.approx(scores.max())
         sample_kernel = kernel[np.ix_(measured, measured)]
-        mmd = kernel.mean() - 2 * kernel[measured].mean() + sample_kernel.mean()
-        assert state.mmd_squared() == pytest.approx(mmd)
+        expected_mmd_squared = (
+            kernel.mean() - 2 * kernel[measured].mean() + sample_kernel.mean()
+        )
+        assert state.mmd_squared() == pytest.approx(expected_mmd_squared)
         state.record_measurement(chosen, labels[chosen])
     assert forests[0] is forests[1]
     assert forests[1] is not forests[2]
@@ -102,18 +104,18 @@ def test_one_label_pilot_draws_a_second_candidate_before_herding() -> None:
 def test_oversized_pilot_selects_each_candidate_once() -> None:
     """Exhaust the pool when the pilot exceeds the candidate count."""
     state = PKHState(
-        np.arange(3).reshape(-1, 1),
+        np.arange(10).reshape(-1, 1),
         initial_measured_indices=[],
         initial_labels=[],
         params=PKHParameters(
-            targetOutput="response", numberEntities=3, pilotSize=5, seed=0
+            targetOutput="response", numberEntities=10, pilotSize=12, seed=0
         ),
     )
-    for _ in range(3):
+    for _ in range(10):
         chosen = state.select_next()
         assert chosen is not None
         state.record_measurement(chosen, float(chosen))
-    assert state.measured_set == {0, 1, 2}
+    assert sorted(state.measured_indices) == list(range(10))
     assert state.select_next() is None
 
 

@@ -25,13 +25,13 @@ extra:
       link: https://github.com/ibm/ado
     - icon: fontawesome/solid/globe
       link: https://www.ibm.com/
-# MathJax is needed to render the LaTeX used in some pages
-extra_javascript:
-  - javascripts/mathjax.js
-  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 extra_css:
   - https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap
   - https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap
+extra_javascript:
+  - javascripts/mathjax.js
+  - path: https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js
+    defer: true
 theme:
   name: material
   language: en
@@ -127,7 +127,6 @@ markdown_extensions:
   # Strikethrough: https://facelessuser.github.io/pymdown-extensions/extensions/tilde/
   pymdownx.tilde: {}
   pymdownx.progressbar: {}
-  # Math: https://squidfunk.github.io/mkdocs-material/reference/math/
   pymdownx.arithmatex:
     generic: true
   toc:

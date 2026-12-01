@@ -1,25 +1,23 @@
-/**
- * Copyright IBM Corporation 2025, 2026
- * SPDX-License-Identifier: MIT
- */
+// Copyright IBM Corporation 2025, 2026
+// SPDX-License-Identifier: MIT
 
 window.MathJax = {
-  tex: {
-    inlineMath: [["\\(", "\\)"]],
-    displayMath: [["\\[", "\\]"]],
-    processEscapes: true,
-    processEnvironments: true,
-  },
   options: {
     ignoreHtmlClass: ".*|",
     processHtmlClass: "arithmatex",
   },
+  startup: {
+    typeset: false,
+    ready() {
+      MathJax.startup.defaultReady();
+      MathJax.startup.promise.then(() => {
+        document$.subscribe(() => {
+          MathJax.startup.output.clearCache();
+          MathJax.typesetClear();
+          MathJax.texReset();
+          MathJax.typesetPromise();
+        });
+      });
+    },
+  },
 };
-
-// Re-typeset after each page load.
-document$.subscribe(() => {
-  MathJax.startup.output.clearCache();
-  MathJax.typesetClear();
-  MathJax.texReset();
-  MathJax.typesetPromise();
-});

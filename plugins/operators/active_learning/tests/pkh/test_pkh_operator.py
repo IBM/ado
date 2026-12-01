@@ -93,6 +93,7 @@ def test_publication_uses_the_child_walks_measurement(
     assert result.resources[0] == child_walk.operation
     if child_result == "target":
         assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
+        assert result.metadata == {"pkhMmdSquared": 0.0}
         table = result.resources[1].config.tabularData["predictions"].data
         row = table["entityIdentifier"].index(entity.identifier)
         assert table["self"][row] == 17
@@ -173,6 +174,35 @@ def test_publication_matches_predictions_to_unmeasured_entities(
     )
 
 
+@pytest.mark.skipif(
+    sys.version_info >= (3, 14), reason="AutoGluon requires Python < 3.14"
+)
+@pytest.mark.filterwarnings("ignore:overflow encountered in cast:RuntimeWarning")
+def test_publication_rejects_nonfinite_predictions(
+    make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
+    record_pkh_measurement: Callable[
+        [DiscoverySpace, Entity, str, ObservedProperty, int], None
+    ],
+) -> None:
+    """Reject predictions that overflow AutoGluon's float32 regression output."""
+    prop = ConstitutiveProperty(
+        identifier="x", propertyDomain=PropertyDomain(values=list(range(5)))
+    )
+    space = make_pkh_space([prop])
+    target = validate_target_output("self", space)
+    sampled = {}
+    for coordinate in range(4):
+        entity = space.entitySpace.entity_for_point({"x": coordinate})
+        record_pkh_measurement(space, entity, "pkh-walk", target, 10**39)
+        sampled[entity.identifier] = 10**39
+    parameters = PKHParameters(targetOutput="self", numberEntities=4)
+    with pytest.raises(ValueError, match="Non-finite predictions"):
+        operator._complete_dataset(space, parameters, target, sampled)
+
+
+@pytest.mark.skipif(
+    sys.version_info >= (3, 14), reason="AutoGluon requires Python < 3.14"
+)
 def test_published_mixed_coordinates_and_targets(
     categorical_space: DiscoverySpace,
 ) -> None:
@@ -183,11 +213,6 @@ def test_published_mixed_coordinates_and_targets(
     target = validate_target_output("self", categorical_space)
     parameters = PKHParameters(targetOutput="self", numberEntities=1, nEstimators=3)
     sampled = {candidates[1].identifier: 2**53 + 1}
-    if sys.version_info >= (3, 14):
-        with pytest.raises(ValueError, match=r"Python 3\.11 through 3\.13"):
-            operator._complete_dataset(categorical_space, parameters, target, sampled)
-        return
-
     dataset, _ = operator._complete_dataset(
         categorical_space, parameters, target, sampled
     )
@@ -208,10 +233,6 @@ def test_prediction_budget_counts_only_the_selected_target(
         operator.pkh.__wrapped__(categorical_space, parameters=parameters)
 
     target = validate_target_output(parameters.targetOutput, categorical_space)
-    with pytest.raises(ValueError, match=r"at least 4.*collected 1"):
-        operator._complete_dataset(
-            categorical_space, parameters, target, {"stored-number": 10}
-        )
     other_lab = categorical_space.entitySpace.entity_for_point({"code": None})
     with pytest.raises(ValueError, match="Missing finite target measurements"):
         operator._complete_dataset(

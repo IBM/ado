@@ -35,34 +35,12 @@ from ado.core.operation.resource import (
     OperationResourceStatus,
 )
 from ado.modules.operators.collections import characterize_operation, explore
-from ado.schema.entityspace import EntitySpaceRepresentation
 from ado.schema.observed_property import ObservedProperty
 
 logger = logging.getLogger(__name__)
 
-PKH_VERSION = "0.1.0"
 # AutoGluon's default holdout leaves only one training row with three labels.
 _MIN_AUTOGLUON_LABELS = 4
-
-
-def _validate_prediction(
-    parameters: PKHParameters,
-    label_count: int,
-    entity_space: EntitySpaceRepresentation,
-    *,
-    before_sampling: bool = False,
-) -> None:
-    """Check the available labels and libraries before fitting the predictor."""
-    if label_count < _MIN_AUTOGLUON_LABELS:
-        available = "can reach at most" if before_sampling else "collected"
-        raise ValueError(
-            f"PKH requires at least {_MIN_AUTOGLUON_LABELS} target labels "
-            f"for AutoGluon and {available} {label_count}."
-        )
-    parameters.validate_autogluon_installation()
-    from active_learning.pkh.autogluon import validate_knn_prediction
-
-    validate_knn_prediction(parameters, label_count, entity_space)
 
 
 def _complete_dataset(
@@ -71,7 +49,10 @@ def _complete_dataset(
     target: ObservedProperty,
     sampled_labels: dict[str, int | float | None],
 ) -> tuple[DataContainerResource, float | None]:
-    """Combine finite observations with predictions for the remaining candidates."""
+    """Complete the table with predictions and return it with the sample's MMD².
+
+    The MMD² is None when fewer than two candidates have labels.
+    """
     entities = candidate_entities(discovery_space)
     labels = measured_labels(discovery_space, target, entities)
     if missing := [
@@ -104,7 +85,6 @@ def _complete_dataset(
                 f"{len(sampled_labels)} of {parameters.numberEntities} "
                 "new entities while unmeasured candidates remain."
             )
-        _validate_prediction(parameters, len(labels), discovery_space.entitySpace)
         from active_learning.pkh.autogluon import predict_unmeasured
 
         frame = feature_frame(discovery_space, coordinates)
@@ -146,9 +126,9 @@ def _output_after_sampling(
     parameters: PKHParameters,
     target: ObservedProperty,
 ) -> OperationOutput:
-    """Return the measurement operation and publish its completed dataset on success.
+    """Return the child operation, with the completed dataset and MMD² on success.
 
-    If publication fails, return the measurement operation with a failed exit status.
+    Otherwise the output carries the failed status of the walk or of publication.
     """
     result = OperationOutput(resources=[walk.operation], exitStatus=walk.exitStatus)
     if walk.exitStatus.exit_state != OperationExitStateEnum.SUCCESS:
@@ -168,10 +148,7 @@ def _output_after_sampling(
         result.exitStatus = OperationResourceStatus(
             event=OperationResourceEventEnum.FINISHED,
             exit_state=OperationExitStateEnum.ERROR,
-            message=(
-                "PKH measured the entities but could not publish the "
-                f"completed dataset: {error}"
-            ),
+            message=f"PKH could not publish the completed dataset: {error}",
         )
         return result
     result.resources.append(dataset)
@@ -187,7 +164,7 @@ def _output_after_sampling(
     description=(
         "Predictive Kernel Herding (PKH) active learning characterization operator."
     ),
-    version=PKH_VERSION,
+    version="0.1.0",
     requires_ray=True,
 )
 def pkh(
@@ -197,7 +174,7 @@ def pkh(
     parameters: PKHParameters,
 ) -> OperationOutput:
     """Measure entities with PKH and return the completed table for the finite space."""
-    # RandomWalk loads operator plugins during registration.
+    # Import lazily to avoid a circular import during plugin loading.
     from ado.modules.operators.randomwalk import (
         CustomSamplerConfiguration,
         RandomWalkParameters,
@@ -206,13 +183,19 @@ def pkh(
 
     target = validate_target_output(parameters.targetOutput, discoverySpace)
     pool_size = validate_candidate_space(discoverySpace.entitySpace)
-    if parameters.numberEntities < pool_size:
-        prior = measured_labels(discoverySpace, target)
-        attainable = len(prior) + parameters.numberEntities
-        if attainable < pool_size:
-            _validate_prediction(
-                parameters, attainable, discoverySpace.entitySpace, before_sampling=True
+    attainable = parameters.numberEntities
+    if attainable < pool_size:
+        attainable += len(measured_labels(discoverySpace, target))
+    if attainable < pool_size:
+        if attainable < _MIN_AUTOGLUON_LABELS:
+            raise ValueError(
+                f"PKH requires at least {_MIN_AUTOGLUON_LABELS} target labels "
+                f"for AutoGluon and can reach at most {attainable}."
             )
+        parameters.validate_autogluon_installation()
+        from active_learning.pkh.autogluon import validate_knn_prediction
+
+        validate_knn_prediction(parameters, attainable, discoverySpace.entitySpace)
     random_walk = explore.operators["random_walk"].function
     if random_walk is None:
         raise RuntimeError("The random_walk operator is not available.")

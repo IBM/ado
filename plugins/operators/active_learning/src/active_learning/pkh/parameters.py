@@ -3,15 +3,12 @@
 
 """PKH sampling and prediction configuration."""
 
-from __future__ import annotations
-
 import importlib
-import sys
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
-    AliasChoices,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     PositiveInt,
@@ -19,47 +16,19 @@ from pydantic import (
 )
 
 from ado.core.operation.config import GenericOperatorParameters
+from ado.utilities.pydantic import Defaultable
 
-ModelSettings = dict[str, Any] | Annotated[list[dict[str, Any]], Field(min_length=1)]
+ModelSettings = Annotated[
+    list[dict[str, Any]],
+    BeforeValidator(
+        lambda value: value if isinstance(value, list) else [value],
+        json_schema_input_type=dict[str, Any] | list[dict[str, Any]],
+    ),
+    Field(min_length=1),
+]
 
-# AutoGluon 1.6.3 regressors for PKH's numeric and categorical features.
-# Keep family names available for configuration validation on Python 3.14.
-_TREE_EXTRA = "ado-active-learning[autogluon]"
-_MODEL_BACKENDS = {
-    ("DUMMY", "KNN", "LR", "RF", "XT"): ("autogluon.tabular", "ado-active-learning"),
-    ("GBM", "GBM_PREP"): ("lightgbm", _TREE_EXTRA),
-    ("CAT",): ("catboost", _TREE_EXTRA),
-    ("XGB",): ("xgboost", _TREE_EXTRA),
-    ("FASTAI",): ("fastai.tabular.all", "autogluon.tabular[fastai]"),
-    ("NN_TORCH", "TABM"): ("torch", "torch"),
-    ("REALMLP",): ("pytabkit", "autogluon.tabular[realmlp]"),
-    ("EBM",): ("interpret.glassbox", "autogluon.tabular[interpret]"),
-    # The 1.6.3 greedy-tree adapter passes an unsupported sklearn argument.
-    ("IM_RULEFIT", "IM_FIGS", "IM_HSTREE"): (
-        "imodels",
-        "autogluon.tabular[imodels]",
-    ),
-    ("AG_TEXT_NN", "AG_AUTOMM", "FT_TRANSFORMER"): (
-        "autogluon.multimodal",
-        "autogluon.multimodal",
-    ),
-    ("TABDPT", "TABDPT-TURBO"): ("tabdpt", "autogluon.tabular[tabdpt]"),
-    ("TABICL",): ("tabicl", "autogluon.tabular[tabicl]"),
-    ("REALTABPFN-V2", "REALTABPFN-V2.5", "TABPFN-2.6", "TABPFN-3"): (
-        "tabpfn",
-        "autogluon.tabular[tabpfn]",
-    ),
-    ("TABPFNMIX",): (
-        "autogluon.tabular.models.tabpfnmix._internal.tabpfnmix_regressor",
-        "autogluon.tabular[tabpfnmix]",
-    ),
-    ("MITRA",): (
-        "autogluon.tabular.models.mitra.sklearn_interface",
-        "autogluon.tabular[mitra]",
-    ),
-    ("NORI",): ("synthefy_nori", "autogluon.tabular[nori]"),
-}
-_BASE_REGRESSORS = frozenset(family for group in _MODEL_BACKENDS for family in group)
+_MODEL_BACKENDS = {"CAT": "catboost", "GBM": "lightgbm", "XGB": "xgboost"}
+_BASE_REGRESSORS = {"DUMMY", "KNN", "LR", "RF", "XT", *_MODEL_BACKENDS}
 
 
 class ActiveLearningAutoGluonParameters(BaseModel):
@@ -73,11 +42,7 @@ class ActiveLearningAutoGluonParameters(BaseModel):
     ] = "medium_quality"
     timeLimit: Annotated[
         PositiveInt,
-        Field(
-            validation_alias=AliasChoices("timeLimit", "time_limit"),
-            serialization_alias="time_limit",
-            description="Time limit in seconds for the initial validation fit.",
-        ),
+        Field(description="Time limit in seconds for the initial validation fit."),
     ] = 60
     hyperparameters: Annotated[
         dict[str, ModelSettings] | None,
@@ -148,14 +113,17 @@ class PKHParameters(GenericOperatorParameters):
         ),
     ] = "random_forest"
     autoGluon: Annotated[
-        ActiveLearningAutoGluonParameters | None,
-        Field(description="AutoGluon fit options for completing the prediction table."),
-    ] = None
+        Defaultable[ActiveLearningAutoGluonParameters],
+        Field(
+            default_factory=ActiveLearningAutoGluonParameters,
+            description="AutoGluon fit options for completing the prediction table.",
+        ),
+    ]
 
     @model_validator(mode="after")
-    def validate_predictor_configuration(self) -> PKHParameters:
+    def validate_predictor_configuration(self) -> Self:
         """Require applicable regression variants for the selected predictor mode."""
-        configured = self.autoGluon and self.autoGluon.hyperparameters
+        configured = self.autoGluon.hyperparameters
         if not configured:
             return self
         if self.finalPredictor == "random_forest" and configured.keys() != {"RF"}:
@@ -163,10 +131,11 @@ class PKHParameters(GenericOperatorParameters):
         if invalid := configured.keys() - _BASE_REGRESSORS:
             raise ValueError(
                 "Unsupported AutoGluon model families for PKH regression: "
-                f"{sorted(invalid)}."
+                f"{', '.join(sorted(invalid))}. Choose from "
+                f"{', '.join(sorted(_BASE_REGRESSORS))}."
             )
         for family, variants in configured.items():
-            for variant in variants if isinstance(variants, list) else [variants]:
+            for variant in variants:
                 model_args = variant.get("ag_args", {})
                 if not isinstance(model_args, dict):
                     raise ValueError(f"{family} ag_args must be a mapping.")
@@ -187,44 +156,34 @@ class PKHParameters(GenericOperatorParameters):
 
     def prediction_hyperparameters(self) -> dict[str, ModelSettings] | None:
         """Return explicit model settings, or None to use the preset's models."""
-        configured = self.autoGluon and self.autoGluon.hyperparameters
+        configured = self.autoGluon.hyperparameters
         if self.finalPredictor == "autogluon" and configured is None:
             return None
-        models = dict(configured or {"RF": {}})
+        models = dict(configured or {"RF": [{}]})
         if "CAT" in models:
             # In a small training split all target values can be equal.
-            cat = models["CAT"]
-            defaults = {"allow_const_label": True}
-            models["CAT"] = (
-                [defaults | variant for variant in cat]
-                if isinstance(cat, list)
-                else defaults | cat
-            )
+            models["CAT"] = [
+                {"allow_const_label": True} | variant for variant in models["CAT"]
+            ]
         return models
 
     def validate_autogluon_installation(self) -> None:
-        """Check that the requested prediction backends can load before sampling."""
-        if sys.version_info >= (3, 14):
-            raise ValueError(
-                "PKH's AutoGluon predictor requires Python 3.11 through 3.13."
-            )
+        """Import the backend of each configured model family and AutoGluon."""
         families = self.prediction_hyperparameters() or {}
-        required = {"autogluon.tabular": "ado-active-learning"}
-        required.update(
-            backend
-            for group, backend in _MODEL_BACKENDS.items()
-            if families.keys() & group
-        )
-        for module, package in required.items():
+        backends = [
+            _MODEL_BACKENDS[name] for name in families if name in _MODEL_BACKENDS
+        ]
+        for module in [*backends, "autogluon.tabular"]:
             try:
                 importlib.import_module(module)
-            except (ImportError, OSError, ValueError) as exc:
+            except (ImportError, OSError, ValueError) as error:
                 raise ValueError(
-                    f"PKH prediction could not load {module}. Install '{package}' "
-                    f"and its native dependencies: {exc}"
-                ) from exc
+                    f"PKH prediction could not load {module}. Install "
+                    "'ado-active-learning[autogluon]' on Python 3.11 through 3.13: "
+                    f"{error}"
+                ) from error
 
     @classmethod
-    def example_configuration(cls) -> PKHParameters:
+    def example_configuration(cls) -> Self:
         """Return a minimal example for operator discovery."""
         return cls(targetOutput="objective", numberEntities=20)

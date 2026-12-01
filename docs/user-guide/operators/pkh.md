@@ -256,7 +256,7 @@ This example configures PKH for the ideal-gas tutorial.
 | [`criterion`](#criterion) | `str` | `"squared_error"` | No |
 | [`nJobs`](#njobs) | `int` | `1` | No |
 | [`finalPredictor`](#finalpredictor) | `"random_forest"`, `"autogluon"` | `"random_forest"` | No |
-| [`autoGluon`](#autogluon) | object | `None` | No |
+| [`autoGluon`](#autogluon) | object | See below | No |
 
 ---
 
@@ -363,25 +363,28 @@ Both final predictor modes accept these AutoGluon settings.
 - `timeLimit`: Positive time limit for the initial fit, in seconds (default
   `60`). AutoGluon’s full-data refit runs separately.
 - `hyperparameters`: Model settings passed to `TabularPredictor.fit`
-  (default `None`). The outer model keys identify the families. Each variant
-  must support regression as a base model. For `random_forest`, use only
-  `RF`. An explicit `KNN` model uses numeric features by default and needs
-  enough training rows for `n_neighbors`. Use the preset's default
+  (default `None`). Explicit model families are `CAT`, `DUMMY`, `GBM`, `KNN`,
+  `LR`, `RF`, `XGB`, and `XT`. For `random_forest`, use only `RF`. With
+  `autogluon` and the default `None`, the selected preset supplies the
+  candidate models. PKH sets `allow_const_label: true` on `CAT` models unless
+  you set it. An explicit `KNN` model uses numeric features by default and
+  needs enough training rows for `n_neighbors`. Use the preset's default
   validation settings for bagged KNN.
 
 ## Working with PKH Output
 
 PKH returns one row per entity in the `predictions` table of a `DataContainer`
 linked to the operation. The `is_predicted` column is `True` for a model
-estimate and `False` for a measurement.
+estimate and `False` for a measurement. The tutorial shows how to
+[export the table](../examples/pkh.md#read-the-predictions) to
+`pkh-results.json`.
 
 The stored table preserves integer measurements and distinguishes numeric and
 text coordinates such as `1` and `"1"`. Binary coordinates use ADO's
 `BLOB_VALUE_TYPE` tag and a base64-encoded `value`. When a column mixes
 large integers with floating-point predictions, pandas can round the integers
-during type inference. To keep their exact values, export the resource to
-`pkh-results.json` and load the columns with `dtype=object`.
-[Export instructions](../examples/pkh.md#read-the-predictions)
+during type inference. To keep their exact values, load the columns with
+`dtype=object`.
 
 ```python
 from pathlib import Path
@@ -397,19 +400,6 @@ columns = resource.config.tabularData["predictions"].data
 table = pd.DataFrame(columns, dtype=object)
 ```
 
-### Accessing Full Space Predictions
-
-Because the related `random_walk` can be the most recent operation, use the
-PKH operation identifier printed by `ado create operation` to find the table.
-Then copy the `datacontainer-…` identifier from the output of the first command
-into the second.
-
-```bash
-OPERATION_IDENTIFIER="<your PKH operation identifier>"
-ado show related operation "$OPERATION_IDENTIFIER" --max-hops 1
-ado describe datacontainer "<related datacontainer identifier>"
-```
-
 ### MMD Statistic
 
 The [MMD²](#2-kernel-herding-and-mmd-minimization) measures discrepancy in the
@@ -417,12 +407,8 @@ forest leaf space. A lower value means a closer match under that kernel.
 Zero means that the sample and pool have identical mean embeddings.
 
 When at least two entities have target measurements, the PKH operation records
-the final value in `metadata.pkhMmdSquared`. To read it, use the same operation
-identifier.
-
-```bash
-ado get operation "$OPERATION_IDENTIFIER" -o yaml
-```
+the final value in `metadata.pkhMmdSquared`. Read it with
+`ado get operation <PKH operation identifier> -o yaml`.
 
 !!! note
 
@@ -432,10 +418,10 @@ ado get operation "$OPERATION_IDENTIFIER" -o yaml
 
 ### Inspecting Runs from the CLI
 
-To inspect the measurements, copy the related `random_walk` operation identifier
-from the same `ado show related` output. The first command below exports the
-measured target values as CSV, and the second shows counts of successful and
-failed requests.
+`ado show related operation <PKH operation identifier> --max-hops 1` lists the
+related `random_walk` operation. The first command below exports its measured
+target values as CSV, and the second shows counts of successful and failed
+requests.
 
 ```bash
 RANDOM_WALK_OPERATION_IDENTIFIER="<related random_walk identifier>"

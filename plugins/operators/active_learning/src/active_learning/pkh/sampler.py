@@ -34,7 +34,14 @@ logger = logging.getLogger(__name__)
 
 
 class PKHState(ForestSamplingState):
-    """Core mathematical state and greedy MMD leaf-histogram selection for PKH."""
+    """Core mathematical state and greedy MMD leaf-histogram selection for PKH.
+
+    Args:
+        features: Feature matrix with one row per candidate.
+        initial_measured_indices: Row indices of candidates with prior measurements.
+        initial_labels: Prior measured values in the same order as the indices.
+        params: PKH sampling and forest configuration.
+    """
 
     def __init__(
         self,
@@ -44,7 +51,6 @@ class PKHState(ForestSamplingState):
         initial_labels: list[float],
         params: PKHParameters,
     ) -> None:
-        """Initialize sampling from the finite pool and any prior measurements."""
         super().__init__(
             features,
             initial_measured_indices,
@@ -103,8 +109,10 @@ class PKHState(ForestSamplingState):
     def _select_after_pilot(self, unmeasured: np.ndarray) -> int:
         """Select the candidate with the largest mean leaf discrepancy.
 
+        First refit the forest when none exists or ``epochLength`` measurements
+        have arrived since the last refit. Break ties with the seeded generator.
         With fewer than two measured labels, draw uniformly from the unmeasured
-        candidates. The draw uses the configured seed when supplied.
+        candidates instead.
         """
         new_measurements = len(self.measured_indices) - self._measured_at_last_refit
         if self.forest is None or new_measurements >= self.params.epochLength:
@@ -116,9 +124,9 @@ class PKHState(ForestSamplingState):
         scores = np.zeros(len(unmeasured), dtype=float)
 
         # Accumulate one tree at a time to bound temporary storage on large grids.
-        for tree_idx in range(self.params.nEstimators):
-            candidate_leaves = self._leaf_assignments[unmeasured, tree_idx]
-            scores += discrepancy[tree_idx, candidate_leaves]
+        for tree_index in range(self.params.nEstimators):
+            candidate_leaves = self._leaf_assignments[unmeasured, tree_index]
+            scores += discrepancy[tree_index, candidate_leaves]
 
         scores /= self.params.nEstimators
 
@@ -129,10 +137,13 @@ class PKHState(ForestSamplingState):
 
 
 class PKHSampleSelector(BaseSampler):
-    """ADO sample selector implementing Predictive Kernel Herding."""
+    """ADO sample selector implementing Predictive Kernel Herding.
+
+    Args:
+        params: PKH configuration for the sampling run.
+    """
 
     def __init__(self, params: PKHParameters) -> None:
-        """Initialize the PKH sample selector."""
         self.params = params
 
     @classmethod
@@ -150,7 +161,7 @@ class PKHSampleSelector(BaseSampler):
 
     @classmethod
     def parameters_model(cls) -> type[PKHParameters]:
-        """Return the parameter model RandomWalk validates for this sampler."""
+        """Return the PKH parameter model."""
         return PKHParameters
 
     def entityIterator(
@@ -172,7 +183,6 @@ class PKHSampleSelector(BaseSampler):
         if batchsize != 1:
             raise ValueError(f"PKHSampleSelector requires batchsize=1, got {batchsize}")
 
-        # The RandomWalk actor supplies the same identifier on its measurement requests.
         walk = ray.get_runtime_context().current_actor
         operation_id = await walk.operationIdentifier.remote()
         return self._entity_stream(remoteDiscoverySpace, operation_id)

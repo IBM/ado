@@ -15,7 +15,7 @@ import pytest
 from active_learning.pkh.data import candidate_entities
 from active_learning.pkh.operator import pkh
 from active_learning.pkh.parameters import PKHParameters
-from typer.testing import CliRunner, Result
+from typer.testing import CliRunner
 
 from ado.cli.core.cli import app
 from ado.core.datacontainer.resource import DataContainerResource
@@ -26,31 +26,8 @@ from ado.core.operation.resource import (
     OperationResourceEventEnum,
 )
 from ado.schema.observed_property import ObservedPropertyValue
+from ado.schema.request import ReplayedMeasurement
 from ado.schema.result import ValidMeasurementResult
-
-
-def _run_example(tmp_path: Path, budget: int) -> Result:
-    """Run the PKH example on the eight-point ideal-gas space."""
-    example = Path(
-        "plugins/operators/active_learning/examples/ideal_gas/operation_pkh.yaml"
-    ).resolve()
-    space = Path("tests/resources/trim/space_minimal.yaml").resolve()
-    with chdir(tmp_path):
-        return CliRunner().invoke(
-            app,
-            [
-                "--override-ado-app-dir",
-                str(tmp_path),
-                "create",
-                "operation",
-                "-f",
-                str(example),
-                "--with",
-                f"space={space}",
-                "--set",
-                f"operation.parameters.numberEntities={budget}",
-            ],
-        )
 
 
 def _ado_output(tmp_path: Path, *arguments: str) -> str:
@@ -66,7 +43,26 @@ def _ado_output(tmp_path: Path, *arguments: str) -> str:
 def test_pkh_ideal_gas_example(tmp_path: Path) -> None:
     """PKH links its completed table and labels the rows measured by its walk."""
     budget = 8 if sys.version_info >= (3, 14) else 6
-    result = _run_example(tmp_path, budget=budget)
+    operation_file = Path(
+        "plugins/operators/active_learning/examples/ideal_gas/operation_pkh.yaml"
+    ).resolve()
+    space_file = Path("tests/resources/trim/space_minimal.yaml").resolve()
+    with chdir(tmp_path):
+        result = CliRunner().invoke(
+            app,
+            [
+                "--override-ado-app-dir",
+                str(tmp_path),
+                "create",
+                "operation",
+                "-f",
+                str(operation_file),
+                "--with",
+                f"space={space_file}",
+                "--set",
+                f"operation.parameters.numberEntities={budget}",
+            ],
+        )
     assert result.exit_code == 0, result.output
     assert "pkhMmdSquared:" in result.output
     [pkh_id] = set(re.findall(r"operation-pkh@[\w.]+-[a-f0-9]{8}", result.output))
@@ -129,7 +125,7 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
     make_robotic_lab_space: Callable[[list[float]], DiscoverySpace],
     concentrations: list[float],
 ) -> None:
-    """Fill the pool by measuring the target missing from the requested actuator."""
+    """Measure a target despite a stored sibling result, alone or filling the pool."""
     space = make_robotic_lab_space(concentrations)
     entity, *prior_entities = candidate_entities(space)
     sibling, target = space.measurementSpace.observedProperties
@@ -143,17 +139,25 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
     observations = [(entity, sibling, [0.25]), (entity, foreign_target, -1)]
     prior_value = 0.125
     observations.extend((prior, target, prior_value) for prior in prior_entities)
-    space.sample_store.addEntities([entity, *prior_entities])
-    space.sample_store.add_measurement_results(
-        [
-            ValidMeasurementResult(
-                entityIdentifier=observed_entity.identifier,
-                measurements=[ObservedPropertyValue(property=prop, value=value)],
-            )
-            for observed_entity, prop, value in observations
-        ],
-        skip_relationship_to_request=True,
-    )
+    results = [
+        ValidMeasurementResult(
+            entityIdentifier=observed_entity.identifier,
+            measurements=[ObservedPropertyValue(property=prop, value=value)],
+        )
+        for observed_entity, prop, value in observations
+    ]
+    store = space.sample_store
+    store.addEntities([entity, *prior_entities])
+    store.add_measurement_results(results, skip_relationship_to_request=True)
+    # Older stores also embed the results in the stored entity representation.
+    legacy_entity = entity.model_copy(update={"measurement_results": results[:1]})
+    table = store._metadata.tables[store._tablename]
+    with store.engine.begin() as connection:
+        connection.execute(
+            table.update()
+            .where(table.c.identifier == entity.identifier)
+            .values(representation=legacy_entity.model_dump_json())
+        )
 
     parameters = PKHParameters(
         targetOutput=target.targetProperty.identifier, numberEntities=1
@@ -162,13 +166,18 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
         result = pkh.__wrapped__(space, parameters=parameters)
 
     assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
-    assert result.metadata.get("pkhMmdSquared") == (0.0 if prior_entities else None)
+    assert result.metadata == ({"pkhMmdSquared": 0.0} if prior_entities else {})
     walk, dataset = result.resources
+    requests = space.measurement_requests_for_operation(walk.identifier)
+    assert isinstance(requests, list)
+    [request] = requests
+    assert not isinstance(request, ReplayedMeasurement)
+    assert request.measurements
     [measured_target] = [
         value.value
-        for result in space.measurement_results_for_operation(walk.identifier)
-        if isinstance(result, ValidMeasurementResult)
-        for value in result.measurements
+        for measurement in request.measurements
+        if isinstance(measurement, ValidMeasurementResult)
+        for value in measurement.measurements
         if value.property == target
     ]
     assert 0 <= measured_target < 1

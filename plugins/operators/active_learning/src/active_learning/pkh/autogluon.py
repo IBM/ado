@@ -18,10 +18,7 @@ from autogluon.tabular.configs.presets_configs import tabular_presets_dict
 from joblib import effective_n_jobs
 
 from active_learning.pkh.data import is_numeric_feature
-from active_learning.pkh.parameters import (
-    ActiveLearningAutoGluonParameters,
-    PKHParameters,
-)
+from active_learning.pkh.parameters import PKHParameters
 from ado.schema.entityspace import EntitySpaceRepresentation
 
 logger = logging.getLogger(__name__)
@@ -35,9 +32,7 @@ def validate_knn_prediction(
 ) -> None:
     """Check an explicit KNN's features and default validation budget."""
     settings = parameters.autoGluon
-    if settings is None or not settings.hyperparameters:
-        return
-    variants = settings.hyperparameters.get("KNN")
+    variants = (settings.hyperparameters or {}).get("KNN")
     if variants is None:
         return
 
@@ -55,7 +50,7 @@ def validate_knn_prediction(
         # AutoGluon's learner reserves at least two validation rows.
         available = label_count - max(2, holdout)
 
-    for variant in variants if isinstance(variants, list) else [variants]:
+    for variant in variants:
         if not has_numeric_feature and "valid_raw_types" not in (
             variant.get("ag_args_fit") or {}
         ):
@@ -121,17 +116,14 @@ def predict_unmeasured(
     measured = labels.notna()
     training = frame.loc[measured].copy()
     training[target_name] = labels.loc[measured]
-    settings = parameters.autoGluon or ActiveLearningAutoGluonParameters()
+    settings = parameters.autoGluon
     hyperparameters = parameters.prediction_hyperparameters()
     # Omitting hyperparameters lets the AutoGluon preset choose the candidate models.
     fit_options = {}
     expected_models = None
     if hyperparameters is not None:
         fit_options["hyperparameters"] = hyperparameters
-        expected_models = sum(
-            len(variants) if isinstance(variants, list) else 1
-            for variants in hyperparameters.values()
-        )
+        expected_models = sum(map(len, hyperparameters.values()))
     weighted = parameters.finalPredictor == "autogluon" and expected_models != 1
     cpus = effective_n_jobs(parameters.nJobs)
     with TemporaryDirectory(prefix="ado-pkh-") as directory:
@@ -172,14 +164,9 @@ def predict_unmeasured(
             )
         # AutoGluon reports all scores as higher-is-better. Break ties by stack
         # level and model name so elapsed time cannot change the predictions.
-        ranked = leaderboard.dropna(subset=["score_val"]).sort_values(
+        model = leaderboard.sort_values(
             ["score_val", "stack_level", "model"], ascending=[False, True, True]
-        )
-        if ranked.empty:
-            raise ValueError(
-                "AutoGluon returned no validation scores for PKH prediction."
-            )
-        model = ranked.iloc[0]["model"]
+        ).iloc[0]["model"]
         refits = predictor.refit_full(
             model=model, num_cpus=cpus, set_best_to_refit_full=False
         )

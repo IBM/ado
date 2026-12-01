@@ -14,7 +14,7 @@ BASE_PARAMETERS = {"targetOutput": "y", "numberEntities": 4}
 @pytest.mark.parametrize(
     ("variants", "expected"),
     [
-        ({"depth": 2}, {"depth": 2, "allow_const_label": True}),
+        ({"depth": 2}, [{"depth": 2, "allow_const_label": True}]),
         (
             [{"allow_const_label": False}, {"depth": 2}],
             [{"allow_const_label": False}, {"depth": 2, "allow_const_label": True}],
@@ -22,7 +22,7 @@ BASE_PARAMETERS = {"targetOutput": "y", "numberEntities": 4}
     ],
 )
 def test_catboost_settings_survive_serialization(
-    variants: dict | list[dict], expected: dict | list[dict]
+    variants: dict | list[dict], expected: list[dict]
 ) -> None:
     """Supply the constant-target default and preserve an explicit override."""
     parameters = PKHParameters(
@@ -30,7 +30,7 @@ def test_catboost_settings_survive_serialization(
         finalPredictor="autogluon",
         autoGluon={"hyperparameters": {"CAT": variants}, "timeLimit": 15},
     )
-    restored = PKHParameters.model_validate(parameters.model_dump(by_alias=True))
+    restored = PKHParameters.model_validate(parameters.model_dump())
     assert restored == parameters
     assert restored.prediction_hyperparameters() == {"CAT": expected}
 
@@ -71,15 +71,13 @@ def test_rejects_invalid_configuration(
         )
 
 
+@pytest.mark.skipif(find_spec("catboost") is not None, reason="catboost is installed")
 def test_missing_backend_fails_preflight() -> None:
-    """A missing optional backend is reported before PKH starts measurements."""
-    pytest.importorskip("autogluon.tabular")
-    if find_spec("interpret") is not None:
-        pytest.skip("interpret is installed")
+    """Report a configured family's missing backend before PKH starts measuring."""
     parameters = PKHParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",
-        autoGluon={"hyperparameters": {"EBM": {}}},
+        autoGluon={"hyperparameters": {"CAT": {}}},
     )
-    with pytest.raises(ValueError, match="interpret"):
+    with pytest.raises(ValueError, match="could not load catboost"):
         parameters.validate_autogluon_installation()

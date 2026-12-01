@@ -687,6 +687,64 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
             return {"out": value}
 
 
+def test_custom_experiment_rejects_missing_constitutive_parameter() -> None:
+    """Decoration fails when a required constitutive property has no parameter."""
+    mass = ConstitutiveProperty(
+        identifier="mass",
+        propertyDomain=PropertyDomain(
+            variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE
+        ),
+    )
+    with pytest.raises(ValueError, match="must include the parameter names"):
+
+        @custom_experiments.custom_experiment(
+            output_property_identifiers=["out"],
+            required_properties=[mass],
+        )
+        def missing_constitutive_parameter(volume: float) -> dict[str, float]:
+            """Return the only parameter."""
+            return {"out": volume}
+
+
+def test_custom_experiment_rejects_missing_observed_parameter() -> None:
+    """Decoration fails when an observed input's target parameter is absent."""
+    density = ObservedProperty(
+        targetProperty=AbstractPropertyDescriptor(identifier="density"),
+        experimentReference=ExperimentReference(
+            experimentIdentifier="upstream_density",
+            actuatorIdentifier="custom_experiments",
+        ),
+    )
+    with pytest.raises(ValueError, match="must include the parameter names"):
+
+        @custom_experiments.custom_experiment(
+            output_property_identifiers=["out"],
+            required_properties=[density],
+        )
+        def missing_observed_parameter(volume: float) -> dict[str, float]:
+            """Return the only parameter."""
+            return {"out": volume}
+
+
+def test_custom_experiment_rejects_property_listed_twice() -> None:
+    """Decoration fails when the same required property is listed twice."""
+    mass = ConstitutiveProperty(
+        identifier="mass",
+        propertyDomain=PropertyDomain(
+            variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE
+        ),
+    )
+    with pytest.raises(ValueError, match="map to the same function parameter"):
+
+        @custom_experiments.custom_experiment(
+            output_property_identifiers=["out"],
+            required_properties=[mass, mass],
+        )
+        def property_listed_twice(mass: float) -> dict[str, float]:
+            """Return the constitutive input."""
+            return {"out": mass}
+
+
 def test_execute_passes_observed_value_to_target_parameter(
     observed_input_experiments: tuple[Callable[..., Any], Callable[..., Any]],
 ) -> None:

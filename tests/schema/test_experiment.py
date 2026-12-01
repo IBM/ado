@@ -461,6 +461,7 @@ def test_experiment_constraints_lifecycle(
         constrained_parameterizable_experiment.model_dump()
     )
     assert from_dump.model_dump() == constrained_parameterizable_experiment.model_dump()
+    assert from_dump.constraints == constrained_parameterizable_experiment.constraints
 
     from_yaml = Experiment.model_validate(
         yaml.load(
@@ -469,6 +470,7 @@ def test_experiment_constraints_lifecycle(
         )
     )
     assert from_yaml.model_dump() == constrained_parameterizable_experiment.model_dump()
+    assert from_yaml.constraints == constrained_parameterizable_experiment.constraints
 
 
 def test_parameterized_reference_keeps_experiment_constraints(
@@ -508,6 +510,7 @@ def test_parameterized_reference_keeps_experiment_constraints(
 def test_experiment_rejects_constraint_on_property_it_does_not_take(
     constrained_parameterizable_experiment: Experiment,
 ) -> None:
+    """Test a constraint on a property the experiment does not take is rejected."""
     experiment_without_optional_properties = (
         constrained_parameterizable_experiment.model_dump()
     )
@@ -521,6 +524,7 @@ def test_experiment_rejects_constraint_on_property_it_does_not_take(
 def test_experiment_rich_print_includes_constraints(
     constrained_parameterizable_experiment: Experiment,
 ) -> None:
+    """Test rendering an experiment includes its constraints."""
     from io import StringIO
 
     from rich.console import Console
@@ -974,9 +978,9 @@ def assert_field_is_readonly(
 def test_parameterized_experiment_fields_immutable(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Test we cannot change the values of requiredProperties, optionalProperties or defaultParameterization
+    """Test we cannot change requiredProperties, optionalProperties, defaultParameterization, or constraints.
 
-    Either by reassigning or modifying the container via a reference to the field
+    Either by reassigning or modifying the container via a reference to the field.
     """
 
     test_property_value = ConstitutivePropertyValue(
@@ -1033,6 +1037,15 @@ def test_parameterized_experiment_fields_immutable(
         # Suppress pycharm error as, if there is no bug, it can detect this is an error
         required_properties.append(test_property)  # type: ignore[assignment]
     assert len(mock_parameterizable_experiment.requiredProperties) == 3
+
+    # constraints
+
+    assert_field_is_readonly(
+        mock_parameterizable_experiment, field="constraints", value=()
+    )
+    constraints = mock_parameterizable_experiment.constraints
+    with pytest.raises(TypeError):
+        constraints[0] = None  # type: ignore[index]
 
 
 def test_cannot_set_parameterized_experiment_identifier_for_experiment(

@@ -52,7 +52,7 @@ class OperatorCollection(pydantic.BaseModel):
     """A registry of operators of a single discovery operation type.
 
     Operators are added via the decorator functions (e.g. ``characterize_operation``,
-    ``explore_operation``).  Each registered name maps to an
+    ``explore_operation``, ``summarize_operation``).  Each registered name maps to an
     :class:`~ado.core.operation.config.OperatorMetadata` instance that
     carries the function, version, description, configuration model,
     example configuration, and optional actor class.
@@ -107,6 +107,9 @@ compare = OperatorCollection(
 fuse = OperatorCollection(type=ado.core.operation.config.DiscoveryOperationEnum.FUSE)
 study = OperatorCollection(type=ado.core.operation.config.DiscoveryOperationEnum.STUDY)
 learn = OperatorCollection(type=ado.core.operation.config.DiscoveryOperationEnum.LEARN)
+summarize = OperatorCollection(
+    type=ado.core.operation.config.DiscoveryOperationEnum.SUMMARIZE
+)
 operationCollectionMap = {
     ado.core.operation.config.DiscoveryOperationEnum.CHARACTERIZE: characterize,
     ado.core.operation.config.DiscoveryOperationEnum.EXPLORE: explore,
@@ -116,6 +119,7 @@ operationCollectionMap = {
     ado.core.operation.config.DiscoveryOperationEnum.STUDY: study,
     ado.core.operation.config.DiscoveryOperationEnum.LEARN: learn,
     ado.core.operation.config.DiscoveryOperationEnum.FUSE: fuse,
+    ado.core.operation.config.DiscoveryOperationEnum.SUMMARIZE: summarize,
 }
 
 #
@@ -159,7 +163,7 @@ def _make_general_orchestration_wrapper(
         arguments = dict(bound.arguments)
 
         from ado.core.operation.inputs import (
-            OperatorInputType,
+            OperationInputResource,
             metastore_for_operation_inputs,
         )
         from ado.modules.operators._general_orchestration import (
@@ -176,9 +180,9 @@ def _make_general_orchestration_wrapper(
                 f"Operator {name!r} missing required resource input(s): {missing_input_identifiers!r}."
             )
 
-        inputs: dict[str, OperatorInputType] = {
+        inputs: dict[str, OperationInputResource] = {
             input_identifier: typing.cast(
-                "OperatorInputType", arguments.pop(input_identifier)
+                "OperationInputResource", arguments.pop(input_identifier)
             )
             for input_identifier in input_identifiers
         }
@@ -218,6 +222,7 @@ def _register_general_operator(
     example_configuration: GenericOperatorParameters,
     description: str | None,
     operator_function: Callable[P, OperationOutput],
+    requires_ray: bool = False,
 ) -> Callable[P, OperationOutput]:
     """Validate, wrap, and register a non-explore operator.
 
@@ -233,6 +238,8 @@ def _register_general_operator(
         example_configuration: Example parameter model instance for templating.
         description: Human-readable description shown in the registry.
         operator_function: Operator implementation.
+        requires_ray: When True, ``orchestrate`` initializes Ray before running
+            this operator.
 
     Returns:
         The registered wrapper.
@@ -262,6 +269,7 @@ def _register_general_operator(
         type=operation_type,
         provenance=PackageProvenance.from_module_name(operator_function.__module__),
         required_resource_inputs=tuple(required_resource_inputs),
+        requiresRay=requires_ray,
     )
     return typing.cast("Callable[P, OperationOutput]", wrapper)
 
@@ -272,6 +280,7 @@ def characterize_operation(
     configuration_model: type[GenericOperatorParameters],
     example_configuration: GenericOperatorParameters,
     description: str | None = None,
+    requires_ray: bool = False,
 ) -> Callable[[Callable[P, OperationOutput]], Callable[P, OperationOutput]]:
     """Decorator that registers a function as a characterize operation.
 
@@ -283,6 +292,8 @@ def characterize_operation(
         configuration_model: Pydantic model used to validate operation parameters.
         example_configuration: Example parameter model instance for templating.
         description: Human-readable description shown in the registry.
+        requires_ray: When True, ``orchestrate`` initializes Ray for this
+            operator. Defaults to False.
 
     Returns:
         A decorator that wraps and registers the decorated function under ``name``.
@@ -301,6 +312,7 @@ def characterize_operation(
             example_configuration=example_configuration,
             description=description,
             operator_function=operator_function,
+            requires_ray=requires_ray,
         )
 
     return _register
@@ -418,6 +430,7 @@ def explore_operation(
             "cls": cls,
             "provenance": PackageProvenance.from_module_name(cls.__module__),
             "required_resource_inputs": tuple(explore_resource_inputs),
+            "requiresRay": True,
         }
     )
     return cls
@@ -429,6 +442,7 @@ def modify_operation(
     configuration_model: type[GenericOperatorParameters],
     example_configuration: GenericOperatorParameters,
     description: str | None = None,
+    requires_ray: bool = False,
 ) -> Callable[[Callable[P, OperationOutput]], Callable[P, OperationOutput]]:
     """Decorator that registers a function as a modify operation.
 
@@ -438,6 +452,8 @@ def modify_operation(
         configuration_model: Pydantic model used to validate operation parameters.
         example_configuration: Example parameter model instance for templating.
         description: Human-readable description shown in the registry.
+        requires_ray: When True, ``orchestrate`` initializes Ray for this
+            operator. Defaults to False.
 
     Returns:
         A decorator that wraps and registers the decorated function under ``name``.
@@ -456,6 +472,7 @@ def modify_operation(
             example_configuration=example_configuration,
             description=description,
             operator_function=operator_function,
+            requires_ray=requires_ray,
         )
 
     return _register
@@ -467,6 +484,7 @@ def export_operation(
     configuration_model: type[GenericOperatorParameters],
     example_configuration: GenericOperatorParameters,
     description: str | None = None,
+    requires_ray: bool = False,
 ) -> Callable[[Callable[P, OperationOutput]], Callable[P, OperationOutput]]:
     """Decorator that registers a function as an export operation.
 
@@ -476,6 +494,8 @@ def export_operation(
         configuration_model: Pydantic model used to validate operation parameters.
         example_configuration: Example parameter model instance for templating.
         description: Human-readable description shown in the registry.
+        requires_ray: When True, ``orchestrate`` initializes Ray for this
+            operator. Defaults to False.
 
     Returns:
         A decorator that wraps and registers the decorated function under ``name``.
@@ -494,6 +514,7 @@ def export_operation(
             example_configuration=example_configuration,
             description=description,
             operator_function=operator_function,
+            requires_ray=requires_ray,
         )
 
     return _register
@@ -505,6 +526,7 @@ def compare_operation(
     configuration_model: type[GenericOperatorParameters],
     example_configuration: GenericOperatorParameters,
     description: str | None = None,
+    requires_ray: bool = False,
 ) -> Callable[[Callable[P, OperationOutput]], Callable[P, OperationOutput]]:
     """Decorator that registers a function as a compare operation.
 
@@ -517,6 +539,8 @@ def compare_operation(
         configuration_model: Pydantic model used to validate operation parameters.
         example_configuration: Example parameter model instance for templating.
         description: Human-readable description shown in the registry.
+        requires_ray: When True, ``orchestrate`` initializes Ray for this
+            operator. Defaults to False.
 
     Returns:
         A decorator that wraps and registers the decorated function under ``name``.
@@ -535,6 +559,7 @@ def compare_operation(
             example_configuration=example_configuration,
             description=description,
             operator_function=operator_function,
+            requires_ray=requires_ray,
         )
 
     return _register
@@ -546,6 +571,7 @@ def fuse_operation(
     configuration_model: type[GenericOperatorParameters],
     example_configuration: GenericOperatorParameters,
     description: str | None = None,
+    requires_ray: bool = False,
 ) -> Callable[[Callable[P, OperationOutput]], Callable[P, OperationOutput]]:
     """Decorator that registers a function as a fuse operation.
 
@@ -558,6 +584,8 @@ def fuse_operation(
         configuration_model: Pydantic model used to validate operation parameters.
         example_configuration: Example parameter model instance for templating.
         description: Human-readable description shown in the registry.
+        requires_ray: When True, ``orchestrate`` initializes Ray for this
+            operator. Defaults to False.
 
     Returns:
         A decorator that wraps and registers the decorated function under ``name``.
@@ -576,6 +604,54 @@ def fuse_operation(
             example_configuration=example_configuration,
             description=description,
             operator_function=operator_function,
+            requires_ray=requires_ray,
+        )
+
+    return _register
+
+
+def summarize_operation(
+    name: str,
+    version: str,
+    configuration_model: type[GenericOperatorParameters],
+    example_configuration: GenericOperatorParameters,
+    description: str | None = None,
+    requires_ray: bool = False,
+) -> Callable[[Callable[P, OperationOutput]], Callable[P, OperationOutput]]:
+    """Decorator that registers a function as a summarize operation.
+
+    A summarize operator takes at least one list of discovery-space or
+    data-container inputs, and may take additional scalar resource inputs
+    such as a baseline. Resource inputs are deduced from the decorated
+    function.
+
+    Args:
+        name: Canonical operator name used in the registry.
+        version: Version string included in the operator identifier.
+        configuration_model: Pydantic model used to validate operation parameters.
+        example_configuration: Example parameter model instance for templating.
+        description: Human-readable description shown in the registry.
+        requires_ray: When True, ``orchestrate`` initializes Ray for this
+            operator. Defaults to False.
+
+    Returns:
+        A decorator that wraps and registers the decorated function under ``name``.
+    """
+
+    def _register(
+        operator_function: Callable[P, OperationOutput],
+    ) -> Callable[P, OperationOutput]:
+        return _register_general_operator(
+            collection=summarize,
+            collection_label="summarize",
+            operation_type=DiscoveryOperationEnum.SUMMARIZE,
+            name=name,
+            version=version,
+            configuration_model=configuration_model,
+            example_configuration=example_configuration,
+            description=description,
+            operator_function=operator_function,
+            requires_ray=requires_ray,
         )
 
     return _register

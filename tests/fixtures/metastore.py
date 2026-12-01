@@ -2,13 +2,11 @@
 # SPDX-License-Identifier: MIT
 
 
-import os
 import pathlib
 from collections.abc import Callable, Generator
 
 import pytest
 import sqlalchemy
-import testcontainers.community.mysql as testcontainers_mysql
 import yaml
 
 try:
@@ -26,53 +24,20 @@ from ado.cli.core.cli import app as ado_app
 from ado.core import DiscoverySpaceResource
 from ado.core.resources import CoreResourceKinds
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.modules.module import ModuleConf, ModuleTypeEnum
 from ado.utilities.output import pydantic_model_as_yaml
+from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
 
 
 @pytest.fixture(
     params=[
         ModuleTypeEnum.ACTUATOR,
         ModuleTypeEnum.SAMPLE_STORE,
-        ModuleTypeEnum.OPERATION,
     ]
 )
 def module_config(request: pytest.FixtureRequest) -> ModuleConf:
     return ModuleConf(moduleType=request.param)
-
-
-@pytest.fixture(scope="session")
-def mysql_test_password() -> str:
-    return "a-possible-password-for-mysql"
-
-
-@pytest.fixture(scope="session")
-def mysql_test_port() -> int:
-    return 3306
-
-
-@pytest.fixture(scope="session")
-def mysql_test_instance(
-    mysql_test_password: str,
-    mysql_test_port: int,
-) -> testcontainers_mysql.MySqlContainer:
-
-    # AP 20/03/2024: Ryuk is not connecting locally and we
-    # don't really need it since we're using the context manager
-    # ref: https://github.com/testcontainers/testcontainers-python/pull/314
-    os.environ["TESTCONTAINERS_RYUK_DISABLED"] = "true"
-
-    # We need to use root as we need to create databases on-the-fly
-    with testcontainers_mysql.MySqlContainer(
-        image="mirror.gcr.io/mysql:8",
-        username="root",
-        root_password=mysql_test_password,
-        password=mysql_test_password,
-        port=mysql_test_port,
-        dialect="pymysql",
-    ) as mysql_instance:
-        yield mysql_instance
 
 
 @pytest.fixture
@@ -80,7 +45,7 @@ def valid_ado_mysql_context_yaml(
     random_identifier: Callable[[], str],
     mysql_test_password: str,
     mysql_test_port: int,
-    mysql_test_instance: testcontainers_mysql.MySqlContainer,
+    mysql_test_instance: MySqlConnectionDetails,
 ) -> str:
     random_id = random_identifier()
     db_name = f"pytest_{random_id}"
@@ -243,9 +208,11 @@ def ado_test_file_project_context(request: pytest.FixtureRequest) -> ProjectCont
 @pytest.fixture
 def resource_store(
     valid_ado_project_context: ProjectContext,
-) -> ado.metastore.sqlstore.SQLStore:
+) -> ado.metastore.sqlstore.SQLResourceStore:
 
-    return ado.metastore.sqlstore.SQLStore(project_context=valid_ado_project_context)
+    return ado.metastore.sqlstore.SQLResourceStore(
+        project_context=valid_ado_project_context
+    )
 
 
 @pytest.fixture(params=list(CoreResourceKinds))
@@ -255,8 +222,8 @@ def resource_type(request: pytest.FixtureRequest) -> CoreResourceKinds:
 
 @pytest.fixture
 def discovery_space_resource_and_store(
-    resource_store: SQLStore,
-) -> (DiscoverySpaceResource, SQLStore):
+    resource_store: SQLResourceStore,
+) -> (DiscoverySpaceResource, SQLResourceStore):
     """Returns a DiscoverySpace resource that can be used to test additions"""
 
     # Return an existing discovery space conf

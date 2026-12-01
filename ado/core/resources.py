@@ -159,7 +159,23 @@ def warn_deprecated_resource_model_in_use(
     deprecated_fields: str | list[str] | None = None,
     latest_format_documentation_url: str | None = None,
     include_entities_and_results_hint: bool = False,
+    auto_upgraded: bool = True,
 ) -> None:
+    """Prints a callout on stderr about a deprecated resource model.
+
+    Args:
+        affected_resource: The kind of resource using the deprecated model.
+        deprecated_from_ado_version: The ado version that deprecated the model.
+        removed_from_ado_version: The ado version that removes the fallback.
+        deprecated_fields: The deprecated field(s) found in the resource.
+        latest_format_documentation_url: Documentation describing the
+            latest format.
+        include_entities_and_results_hint: Whether to hint at upgrading
+            entities and results (samplestores only).
+        auto_upgraded: Whether the deprecated model is still being
+            auto-upgraded. When False, the callout states that the model is
+            rejected and omits the ``ado upgrade`` hint.
+    """
     from rich.console import Console
 
     # AP: some resources have a slightly different name in the CLI
@@ -193,6 +209,17 @@ def warn_deprecated_resource_model_in_use(
             f"as of ado [b cyan]{deprecated_from_ado_version}[/b cyan] "
             f"and the previous version is no longer supported."
         )
+
+    if not auto_upgraded:
+        Console(stderr=True).print(
+            f"[b yellow]WARN[/b yellow]:\t{warning_preamble}\n\t"
+            f"They are rejected when validated.\n"
+            f"[b magenta]HINT[/b magenta]:\t"
+            f"Update your {resource_name} YAML files to use the latest format{doc_url}.",
+            overflow="ignore",
+            crop=False,
+        )
+        return
 
     autoupgrade_notice = (
         "They are being temporarily auto-upgraded to the latest version."
@@ -231,28 +258,40 @@ class ADOResourcePropertyDescriptor(PropertyDescriptor):
         CoreResourceKinds,
         pydantic.Field(description="ADO resource kind"),
     ]
+    isList: Annotated[
+        bool,
+        pydantic.Field(
+            description=(
+                "True when the operator parameter is a list of this resource kind"
+            ),
+        ),
+    ] = False
 
     def __eq__(self, other: object) -> bool:
         """Return whether this descriptor equals another resource property descriptor.
 
-        Two resource property descriptors are equal when they share an identifier
-        and a kind. Comparison with any other type is left to that type.
+        Two resource property descriptors are equal when they share an identifier,
+        a kind, and list-ness. Comparison with any other type is left to that type.
 
         Args:
             other: Value to compare against.
 
         Returns:
             True when both are resource property descriptors with the same
-            identifier and kind. NotImplemented for any other type.
+            identifier, kind, and isList. NotImplemented for any other type.
         """
         if not isinstance(other, ADOResourcePropertyDescriptor):
             return NotImplemented
-        return self.identifier == other.identifier and self.kind == other.kind
+        return (
+            self.identifier == other.identifier
+            and self.kind == other.kind
+            and self.isList == other.isList
+        )
 
     def __hash__(self) -> int:
-        """Return a hash of the identifier and kind.
+        """Return a hash of the identifier, kind, and isList.
 
         Returns:
-            Hash of the identifier and kind.
+            Hash of the identifier, kind, and isList.
         """
-        return hash((self.identifier, self.kind))
+        return hash((self.identifier, self.kind, self.isList))

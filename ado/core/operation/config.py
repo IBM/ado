@@ -20,17 +20,13 @@ from ado.core.resources import (
     CoreResourceKinds,
 )
 from ado.metastore.project import ProjectContext
-from ado.modules.module import (
-    ModuleConf,
-    ModuleTypeEnum,
-    load_module_class_or_function,
-)
 from ado.schema.measurementspace import MeasurementSpaceConfiguration
+from ado.utilities.lists import as_list
 from ado.utilities.pydantic import StrictSemVerStr, ignore_plugin_validation
 
 if typing.TYPE_CHECKING:
     import ado.modules.operators.base
-    from ado.metastore.sqlstore import SQLStore
+    from ado.metastore.sqlstore import SQLResourceStore
 
 
 class DiscoveryOperationEnum(enum.Enum):
@@ -44,6 +40,7 @@ class DiscoveryOperationEnum(enum.Enum):
     QUERY = "query"
     EXPORT = "export"
     SCRIPT = "script"
+    SUMMARIZE = "summarize"
 
     @classmethod
     def _missing_(cls, value: object) -> "DiscoveryOperationEnum | None":
@@ -51,6 +48,69 @@ class DiscoveryOperationEnum(enum.Enum):
         if value == "search":
             return cls.EXPLORE
         return None
+
+
+# Keys of the legacy ``module`` format (``moduleName``/``moduleClass``).
+_LEGACY_MODULE_KEYS = (
+    "moduleName",
+    "moduleClass",
+    "modulePath",
+    "moduleType",
+    "moduleFunction",
+)
+
+# Legacy (``moduleName``, ``moduleClass``) pairs that are auto-upgraded, mapped
+# to the name of the explore operator that replaces them.
+_AUTO_UPGRADED_LEGACY_OPERATORS = {
+    ("ado.modules.operators.randomwalk", "RandomWalk"): "random_walk",
+    ("ado_ray_tune.operator", "RayTune"): "ray_tune",
+}
+
+
+def upgrade_legacy_operator_module(module: dict) -> dict | None:
+    """Converts a legacy ``moduleName``/``moduleClass`` module to an operator reference.
+
+    Only the built-in RandomWalk and RayTune operators are converted. A
+    ``moduleName`` starting with ``orchestrator.`` is treated as starting with
+    ``ado.``. The default values of the other legacy keys
+    (``moduleType: operation``, ``modulePath: .``, ``moduleFunction: None``)
+    are accepted.
+
+    Args:
+        module: The raw value of the operation ``module`` field.
+
+    Returns:
+        The equivalent ``operatorName``/``operationType`` mapping, or None if
+        ``module`` is not a legacy format that can be auto-upgraded.
+    """
+    module_name = module.get("moduleName")
+    if not isinstance(module_name, str):
+        return None
+    if module_name.startswith("orchestrator."):
+        module_name = "ado." + module_name[len("orchestrator.") :]
+
+    operator_name = _AUTO_UPGRADED_LEGACY_OPERATORS.get(
+        (module_name, module.get("moduleClass"))
+    )
+    default_values = {
+        "moduleType": "operation",
+        "modulePath": ".",
+        "moduleFunction": None,
+    }
+    only_default_values_besides_name_and_class = set(module) <= set(
+        _LEGACY_MODULE_KEYS
+    ) and all(
+        module[key] in (default, None)
+        for key, default in default_values.items()
+        if key in module
+    )
+    if operator_name is None or not only_default_values_besides_name_and_class:
+        return None
+
+    return {
+        "operatorName": operator_name,
+        "operationType": DiscoveryOperationEnum.EXPLORE.value,
+    }
 
 
 # Parameter name required by function operators created before multi-input
@@ -75,7 +135,7 @@ class GenericOperatorParameters(pydantic.BaseModel):
 
 def get_actuator_configurations(
     actuator_configuration_identifiers: list[str],
-    metastore: "SQLStore",
+    metastore: "SQLResourceStore",
 ) -> list[ActuatorConfiguration]:
     """Retrieves and validates actuator configurations from the metastore for use.
 
@@ -186,7 +246,7 @@ def validate_actuator_configuration_ids_against_space_ids(
     """
     import ado.metastore.sqlstore
 
-    sql = ado.metastore.sqlstore.SQLStore(project_context=project_context)
+    sql = ado.metastore.sqlstore.SQLResourceStore(project_context=project_context)
     space_configurations: list[DiscoverySpaceConfiguration] = [
         sql.getResource(
             identifier=identifier,
@@ -208,42 +268,6 @@ def validate_actuator_configuration_ids_against_space_ids(
         )
 
     return actuator_configurations
-
-
-class OperatorModuleConf(ModuleConf):
-    moduleType: Annotated[ModuleTypeEnum, pydantic.Field()] = ModuleTypeEnum.OPERATION
-
-    @classmethod
-    def _warn_legacy_module_name(cls, old_name: str, new_name: str) -> None:
-        from ado.core.resources import (
-            CoreResourceKinds,
-            warn_deprecated_resource_model_in_use,
-        )
-
-        warn_deprecated_resource_model_in_use(
-            affected_resource=CoreResourceKinds.OPERATION,
-            deprecated_from_ado_version="2.0.0",
-            removed_from_ado_version="3.0.0",
-            deprecated_fields="moduleName",
-            latest_format_documentation_url=(
-                "https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
-                "#renamed-python-import-package-orchestrator-ado"
-            ),
-        )
-
-    @property
-    def operationType(self) -> DiscoveryOperationEnum:
-        c: type[ado.modules.operators.base.DiscoveryOperationBase] = (
-            load_module_class_or_function(self)
-        )
-        return c.operator_metadata().type
-
-    @property
-    def operatorIdentifier(self) -> str:
-        c: type[ado.modules.operators.base.DiscoveryOperationBase] = (
-            load_module_class_or_function(self)
-        )
-        return c.operator_metadata().operatorIdentifier
 
 
 class OperatorMetadata(pydantic.BaseModel):
@@ -330,6 +354,16 @@ class OperatorMetadata(pydantic.BaseModel):
             ),
         ),
     ]
+    requiresRay: Annotated[
+        bool,
+        pydantic.Field(
+            description=(
+                "Whether running this operator requires a Ray cluster. Explore "
+                "operators always require Ray. Non-explore operators default to "
+                "False and may opt in when they use Ray APIs."
+            ),
+        ),
+    ] = False
 
     @property
     def operatorIdentifier(self) -> str:
@@ -495,11 +529,11 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     module: Annotated[
-        OperatorModuleConf | OperatorReference | ScriptOperatorConf,
+        OperatorReference | ScriptOperatorConf,
         pydantic.Field(
-            description="The module or function providing the discovery operation"
+            description="The registered operator or script providing the discovery operation"
         ),
-    ] = OperatorModuleConf()
+    ]
     parameters: Annotated[
         typing.Any,
         pydantic.Field(
@@ -508,49 +542,67 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
         ),
     ]
 
-    @pydantic.field_validator("module", mode="after")
+    @pydantic.field_validator("module", mode="before")
     @classmethod
-    def ensure_module_is_installed(
-        cls,
-        module: OperatorModuleConf | OperatorReference | ScriptOperatorConf,
-        info: pydantic.ValidationInfo,
-    ) -> OperatorModuleConf | OperatorReference | ScriptOperatorConf:
-        """Validates that the operator module is installed and accessible.
+    def upgrade_legacy_module_format(cls, module: object) -> object:
+        """Upgrades or rejects the legacy ``moduleName``/``moduleClass`` format.
+
+        The built-in RandomWalk and RayTune operators are upgraded to an
+        operator reference. Any other legacy module is rejected. A deprecation
+        callout is printed in both cases.
 
         Args:
-            module: The operator module or function configuration to validate.
-            info: Pydantic validation info for the current validation step.
+            module: The raw value of the ``module`` field.
 
         Returns:
-            The validated module configuration.
+            The upgraded operator reference if ``module`` is an upgradable
+            legacy module, otherwise the unmodified value.
 
         Raises:
-            ValueError: If the operator module is not installed or cannot be imported.
+            ValueError: If ``module`` uses the legacy format and cannot be
+                upgraded.
         """
-        if ignore_plugin_validation(info):
+        if not isinstance(module, dict):
             return module
 
-        if isinstance(module, OperatorReference | ScriptOperatorConf):
+        legacy_keys = [key for key in _LEGACY_MODULE_KEYS if key in module]
+        if not legacy_keys:
             return module
 
-        import importlib
+        from ado.core.resources import (
+            CoreResourceKinds,
+            warn_deprecated_resource_model_in_use,
+        )
 
-        try:
-            getattr(importlib.import_module(module.moduleName), module.moduleClass)
-        except ModuleNotFoundError as e:
-            raise ValueError(
-                f"Operator {module.moduleName}.{module.moduleClass} is not installed"
-            ) from e
+        upgraded_module = upgrade_legacy_operator_module(module)
+        warn_deprecated_resource_model_in_use(
+            affected_resource=CoreResourceKinds.OPERATION,
+            deprecated_from_ado_version="2.0.0",
+            removed_from_ado_version="3.0.0",
+            deprecated_fields=legacy_keys,
+            latest_format_documentation_url=(
+                "https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
+                "#removed-operation-module-fields-modulename-and-moduleclass"
+            ),
+            auto_upgraded=upgraded_module is not None,
+        )
+        if upgraded_module is not None:
+            return upgraded_module
 
-        return module
+        raise ValueError(
+            f"Operation 'module' fields {legacy_keys} are no longer supported. "
+            "Reference the operator with 'operatorName' and 'operationType' "
+            "(or a script with 'name')."
+        )
 
     @pydantic.model_validator(mode="after")
     def validate_and_downcast_parameters(self, info: pydantic.ValidationInfo) -> Self:
         """Validates and downcasts operation parameters.
 
-        For OperatorModuleConf modules, validates parameters using the operation's
-        validateOperationParameters method. For OperatorReference modules,
-        validates parameters against the configuration model if available.
+        For OperatorReference modules, resolves the reference (pinning its
+        ``operatorVersion``) and validates parameters against the operator's
+        configuration model. For ScriptOperatorConf modules, parameters are
+        reset to an empty dictionary.
 
         Args:
             info: Pydantic validation info for the current validation step.
@@ -564,16 +616,7 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
         if ignore_plugin_validation(info):
             return self
 
-        if isinstance(self.module, OperatorModuleConf):
-            # This is guaranteed to not raise an error thanks to ensure_module_is_installed
-            operator_class = getattr(
-                importlib.import_module(self.module.moduleName), self.module.moduleClass
-            )
-            operator_metadata = operator_class.operator_metadata()
-            self.parameters = operator_metadata.configuration_model.model_validate(
-                self.parameters
-            )
-        elif isinstance(self.module, ScriptOperatorConf):
+        if isinstance(self.module, ScriptOperatorConf):
             self.parameters = {}
         else:
             from ado.modules.operators.collections import (
@@ -605,12 +648,14 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
         list[str], pydantic.Field(default_factory=list)
     ]
     inputs: Annotated[
-        dict[str, ADOResourceReference],
+        dict[str, ADOResourceReference | list[ADOResourceReference]],
         pydantic.Field(
             default_factory=dict,
             description=(
                 "Details the resources in the metastore that will be passed as "
-                "values to the given operator parameters"
+                "values to the given operator parameters. A value is a single "
+                "resource reference, or a list of references when the operator "
+                "parameter is a list."
             ),
         ),
     ]
@@ -635,10 +680,11 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
             List of discoveryspace resource identifiers in insertion order.
         """
         return [
-            entry.identifier
+            reference.identifier
             for entry in self.inputs.values()
-            if entry.kind == CoreResourceKinds.DISCOVERYSPACE
-            or (entry.kind is None and entry.identifier.startswith("space-"))
+            for reference in as_list(entry)
+            if reference.kind == CoreResourceKinds.DISCOVERYSPACE
+            or (reference.kind is None and reference.identifier.startswith("space-"))
         ]
 
     @pydantic.model_validator(mode="before")
@@ -690,6 +736,36 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
                 data["inputs"] = {"discoverySpace": {"identifier": spaces[0]}}
         return data
 
+    def requires_ray(self) -> bool:
+        """Return whether Ray must be initialized before running this operation.
+
+        Registered :class:`OperatorReference` operators declare this via
+        :attr:`OperatorMetadata.requiresRay`. :class:`ScriptOperatorConf`
+        modules always require Ray.
+
+        Returns:
+            True when Ray should be initialized before running the operator.
+
+        Raises:
+            TypeError: If ``operation.module`` is not an
+                :class:`OperatorReference` or :class:`ScriptOperatorConf`.
+            ValueError: If the :class:`OperatorReference` operation type is
+                unknown or the operator is not registered.
+        """
+        module = self.operation.module
+        if isinstance(module, OperatorReference):
+            from ado.modules.operators.collections import (
+                operator_metadata_for_reference,
+            )
+
+            return operator_metadata_for_reference(module).requiresRay
+        if isinstance(module, ScriptOperatorConf):
+            return True
+        raise TypeError(
+            f"Unexpected operation.module type {type(module).__name__}: "
+            "expected OperatorReference or ScriptOperatorConf"
+        )
+
     def _validate_script_operator_inputs(self) -> None:
         """Check that a script operator has exactly one discoveryspace input.
 
@@ -697,8 +773,9 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
         :attr:`~ado.core.resources.CoreResourceKinds.DISCOVERYSPACE`.
 
         Raises:
-            ValueError: If ``inputs`` is empty, has more than one entry, or an
-                entry's kind is missing or is not a discoveryspace.
+            ValueError: If ``inputs`` is empty, has more than one entry, an
+                entry is a list, or an entry's kind is missing or is not a
+                discoveryspace.
         """
         if not self.inputs:
             raise ValueError(
@@ -711,6 +788,11 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
                 f"(the discovery space); found: {list(self.inputs)}."
             )
         for name, entry in self.inputs.items():
+            if isinstance(entry, list):
+                raise ValueError(
+                    f"Input '{name}' is a list; ScriptOperatorConf operations "
+                    "support exactly one discoveryspace input."
+                )
             if entry.kind is None:
                 raise ValueError(
                     f"Input '{name}' has no kind. ScriptOperatorConf "
@@ -728,12 +810,15 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
     def validate_inputs(self, info: pydantic.ValidationInfo) -> Self:
         """Validate and populate ``kind`` on all input entries.
 
-        For :class:`OperatorModuleConf` and :class:`OperatorReference`
-        operators, loads the operator's ``required_resource_inputs`` and:
+        For :class:`OperatorReference` operators, loads the operator's
+        ``required_resource_inputs`` and:
 
         * fills ``kind=None`` entries from the descriptor map,
         * checks every entry's (explicit or filled) kind matches the
-          descriptor's declared kind, and
+          descriptor's declared kind,
+        * coerces a single reference to a one-element list for ``isList``
+          parameters and rejects empty lists or lists for scalar parameters,
+          and
         * checks all required inputs are present (``inputs`` must be
           non-empty).
 
@@ -754,8 +839,10 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
 
         Raises:
             ValueError: If ``inputs`` is empty, an input name is undeclared, a
-                kind mismatches its binding, a required input is missing, or a
-                script input has a missing or wrong kind.
+                list is given for a scalar parameter, a list parameter is
+                empty, a kind mismatches its binding, a required input is
+                missing, or a script input is a list or has a missing or wrong
+                kind.
         """
         if ignore_plugin_validation(info):
             return self
@@ -766,28 +853,19 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
             self._validate_script_operator_inputs()
             return self
 
-        if isinstance(module, OperatorModuleConf):
-            import importlib
+        from ado.modules.operators.collections import (
+            operator_metadata_for_reference,
+        )
 
-            operator_class = getattr(
-                importlib.import_module(module.moduleName), module.moduleClass
-            )
-            operator_metadata = operator_class.operator_metadata()
-        else:
-            from ado.modules.operators.collections import (
-                operator_metadata_for_reference,
-            )
-
-            operator_metadata = operator_metadata_for_reference(module)
+        operator_metadata = operator_metadata_for_reference(module)
 
         # Empty when registration has not recorded resource inputs yet.
         # Existing operators use the name discoverySpace.
         required_resource_inputs = operator_metadata.required_resource_inputs or (
             _REQUIRED_INPUT_PROPERTY_FOR_ORIGINAL_FUNCTION_OPERATORS,
         )
-        input_map = {
-            descriptor.identifier: descriptor.kind
-            for descriptor in required_resource_inputs
+        descriptor_by_identifier = {
+            descriptor.identifier: descriptor for descriptor in required_resource_inputs
         }
 
         if not self.inputs:
@@ -799,20 +877,39 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
                 f"{required_names}."
             )
 
-        for name, entry in self.inputs.items():
-            expected_kind = input_map.get(name)
-            if expected_kind is None:
+        for name, entry in list(self.inputs.items()):
+            descriptor = descriptor_by_identifier.get(name)
+            if descriptor is None:
                 raise ValueError(
                     f"Input '{name}' is not declared in the operator's "
                     "required_resource_inputs."
                 )
-            if entry.kind is None:
-                entry.kind = expected_kind
-            elif entry.kind != expected_kind:
+
+            if isinstance(entry, list) and not descriptor.isList:
                 raise ValueError(
-                    f"Input '{name}' declares kind {entry.kind.value!r} but "
-                    f"the operator input expects {expected_kind.value!r}."
+                    f"Input '{name}' is a list but the operator "
+                    "parameter is a scalar resource."
                 )
+
+            references = as_list(entry)
+            if descriptor.isList:
+                if not references:
+                    raise ValueError(
+                        f"Input '{name}' is empty; list resource inputs "
+                        "must contain at least one reference."
+                    )
+                # Normalise a single reference to a one-element list
+                self.inputs[name] = references
+
+            for reference in references:
+                if reference.kind is None:
+                    reference.kind = descriptor.kind
+                elif reference.kind != descriptor.kind:
+                    raise ValueError(
+                        f"Input '{name}' declares kind "
+                        f"{reference.kind.value!r} but the operator input "
+                        f"expects {descriptor.kind.value!r}."
+                    )
 
         for descriptor in required_resource_inputs:
             if descriptor.identifier not in self.inputs:
@@ -849,7 +946,9 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
 
         return get_actuator_configurations(
             actuator_configuration_identifiers=self.actuatorConfigurationIdentifiers,
-            metastore=ado.metastore.sqlstore.SQLStore(project_context=project_context),
+            metastore=ado.metastore.sqlstore.SQLResourceStore(
+                project_context=project_context
+            ),
         )
 
     def validate_actuatorconfigurations(

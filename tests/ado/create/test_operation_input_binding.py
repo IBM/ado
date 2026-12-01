@@ -4,28 +4,31 @@
 """Tests for binding operation resource inputs from operator signatures."""
 
 import pathlib
-import uuid
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 
 import pytest
-from testcontainers.community.mysql import MySqlContainer
 from typer.testing import CliRunner
 
 from ado.cli.core.cli import app as ado
-from ado.cli.resources.operation.create import _operator_input_name_for_kind
+from ado.cli.resources.operation.create import (
+    _descriptor_for_kind,
+    _resource_inputs_for_module,
+)
+from ado.cli.resources.operation.template import _operation_inputs_template
 from ado.core.datacontainer.resource import DataContainerResource
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.config import (
-    DiscoveryOperationEnum,
     FunctionOperationInfo,
     GenericOperatorParameters,
-    OperatorMetadata,
 )
 from ado.core.operation.operation import OperationOutput
-from ado.core.resources import ADOResourcePropertyDescriptor, CoreResourceKinds
+from ado.core.resources import (
+    ADOResourcePropertyDescriptor,
+    CoreResourceKinds,
+)
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.modules.operators.collections import (
     characterize,
     characterize_operation,
@@ -34,6 +37,8 @@ from ado.modules.operators.collections import (
     fuse,
     fuse_operation,
 )
+from tests.ado.create.conftest import raw_operation, write_operation
+from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
 
 
 def _stub(
@@ -71,128 +76,54 @@ def _two_spaces(
     return _stub(left, right, operationInfo, parameters=parameters)
 
 
-@contextmanager
-def _temporary_operator(
-    collection_operators: dict,
-    decorator: Callable[..., Callable[..., OperationOutput]],
-    fn: Callable[..., OperationOutput],
-) -> Iterator[str]:
-    """Register *fn* under a unique name and remove it afterwards."""
-    name = f"test-op-{uuid.uuid4().hex[:8]}"
-    decorator(
-        name=name,
-        version="1.0.0",
-        configuration_model=GenericOperatorParameters,
-        example_configuration=GenericOperatorParameters(),
-        description="temporary test operator",
-    )(fn)
-    try:
-        yield name
-    finally:
-        collection_operators.pop(name, None)
-
-
-def _raw_operation(
-    name: str,
-    operation_type: str,
-    inputs: dict | None = None,
-) -> dict:
-    """Return a raw operation configuration for *name*."""
-    raw: dict = {
-        "operation": {
-            "module": {
-                "operatorName": name,
-                "operationType": operation_type,
-            },
-            "parameters": {},
-        }
-    }
-    if inputs is not None:
-        raw["inputs"] = inputs
-    return raw
-
-
-def _write_operation(
-    path: pathlib.Path,
-    name: str,
-    operation_type: str,
-    inputs_yaml: str = "",
-) -> None:
-    """Write an operation YAML that references *name*."""
-    path.write_text(
-        "operation:\n"
-        "  module:\n"
-        f"    operatorName: {name}\n"
-        f"    operationType: {operation_type}\n"
-        "  parameters: {}\n"
-        f"{inputs_yaml}"
+def _descriptor_for_raw(
+    raw: dict,
+    kind: CoreResourceKinds,
+    assigned_inputs: set[str] | None = None,
+) -> ADOResourcePropertyDescriptor:
+    """Resolve the unqualified input descriptor for *kind* on *raw*."""
+    module = raw.get("operation", {}).get("module", {})
+    operator_name, descriptors = _resource_inputs_for_module(module)
+    return _descriptor_for_kind(
+        operator_name,
+        descriptors,
+        kind,
+        dict(raw.get("inputs") or {}),
+        assigned_inputs or set(),
     )
 
 
-def _legacy_metadata(
-    required_resource_inputs: tuple[ADOResourcePropertyDescriptor, ...] = (),
-) -> OperatorMetadata:
-    """Return operator metadata for a class-style module configuration."""
-    return OperatorMetadata(
-        name="legacy-operator",
-        version="1.0.0",
-        configuration_model=GenericOperatorParameters,
-        example_configuration=GenericOperatorParameters(),
-        type=DiscoveryOperationEnum.CHARACTERIZE,
-        required_resource_inputs=required_resource_inputs,
-    )
-
-
-class _LegacyOperatorWithoutInputs:
-    """Class operator whose metadata has not recorded resource inputs."""
-
-    @classmethod
-    def operator_metadata(cls) -> OperatorMetadata:
-        """Return metadata with no recorded resource inputs."""
-        return _legacy_metadata()
-
-
-class _LegacyOperatorWithContainer:
-    """Class operator that records one data-container input."""
-
-    @classmethod
-    def operator_metadata(cls) -> OperatorMetadata:
-        """Return metadata with a measurements input."""
-        return _legacy_metadata(
-            (
-                ADOResourcePropertyDescriptor(
-                    identifier="measurements",
-                    kind=CoreResourceKinds.DATACONTAINER,
-                ),
-            )
-        )
-
-
-class TestOperatorInputNameForKind:
-    def test_single_match_returns_identifier(self) -> None:
-        """One input of the requested kind returns that parameter name."""
-        with _temporary_operator(
+class TestDescriptorForKind:
+    def test_single_match_returns_identifier(
+        self, temporary_operator: Callable[..., AbstractContextManager[str]]
+    ) -> None:
+        """One input of the requested kind returns that parameter's descriptor."""
+        with temporary_operator(
             characterize.operators, characterize_operation, _one_container
         ) as name:
-            raw = _raw_operation(name, "characterize")
+            raw = raw_operation(name, "characterize")
             assert (
-                _operator_input_name_for_kind(raw, CoreResourceKinds.DATACONTAINER)
+                _descriptor_for_raw(raw, CoreResourceKinds.DATACONTAINER).identifier
                 == "measurements"
             )
 
-    def test_multiple_unset_inputs_of_the_same_kind_raise(self) -> None:
+    def test_multiple_unset_inputs_of_the_same_kind_raise(
+        self, temporary_operator: Callable[..., AbstractContextManager[str]]
+    ) -> None:
         """Several unset inputs of one kind cannot be chosen automatically."""
-        with _temporary_operator(
+        with temporary_operator(
             compare.operators, compare_operation, _two_containers
         ) as name:
-            raw = _raw_operation(name, "compare")
+            raw = raw_operation(name, "compare")
             with pytest.raises(ValueError, match="multiple"):
-                _operator_input_name_for_kind(raw, CoreResourceKinds.DATACONTAINER)
+                _descriptor_for_raw(raw, CoreResourceKinds.DATACONTAINER)
 
-    def test_single_missing_input_is_chosen(self) -> None:
-        """When one input of the kind is unset, that name is returned."""
-        with _temporary_operator(fuse.operators, fuse_operation, _two_spaces) as name:
-            raw = _raw_operation(
+    def test_single_missing_input_is_chosen(
+        self, temporary_operator: Callable[..., AbstractContextManager[str]]
+    ) -> None:
+        """When one input of the kind is unset, its descriptor is returned."""
+        with temporary_operator(fuse.operators, fuse_operation, _two_spaces) as name:
+            raw = raw_operation(
                 name,
                 "fuse",
                 inputs={
@@ -203,52 +134,80 @@ class TestOperatorInputNameForKind:
                 },
             )
             assert (
-                _operator_input_name_for_kind(raw, CoreResourceKinds.DISCOVERYSPACE)
+                _descriptor_for_raw(raw, CoreResourceKinds.DISCOVERYSPACE).identifier
                 == "right"
             )
 
-    def test_legacy_module_without_recorded_inputs_uses_discovery_space(self) -> None:
-        """A class module with empty resource inputs binds discoverySpace."""
+    def test_unknown_legacy_module_is_rejected(self) -> None:
+        """A moduleName/moduleClass module is unsupported."""
         raw = {
             "operation": {
                 "module": {
-                    "moduleName": __name__,
-                    "moduleClass": "_LegacyOperatorWithoutInputs",
+                    "moduleName": "my_package.operators",
+                    "moduleClass": "MyOperator",
+                }
+            }
+        }
+        with pytest.raises(ValueError, match="no longer supported"):
+            _descriptor_for_raw(raw, CoreResourceKinds.DISCOVERYSPACE)
+
+    def test_legacy_random_walk_module_resolves_to_random_walk_inputs(self) -> None:
+        """A legacy RandomWalk moduleName/moduleClass module resolves like random_walk."""
+        raw = {
+            "operation": {
+                "module": {
+                    "moduleName": "ado.modules.operators.randomwalk",
+                    "moduleClass": "RandomWalk",
                 }
             }
         }
         assert (
-            _operator_input_name_for_kind(raw, CoreResourceKinds.DISCOVERYSPACE)
+            _descriptor_for_raw(raw, CoreResourceKinds.DISCOVERYSPACE).identifier
             == "discoverySpace"
         )
 
-    def test_legacy_module_uses_recorded_resource_inputs(self) -> None:
-        """A class module binds the name recorded on its metadata."""
-        raw = {
-            "operation": {
-                "module": {
-                    "moduleName": __name__,
-                    "moduleClass": "_LegacyOperatorWithContainer",
-                }
-            }
-        }
-        assert (
-            _operator_input_name_for_kind(raw, CoreResourceKinds.DATACONTAINER)
-            == "measurements"
-        )
+    def test_unrecognised_module_is_rejected(self) -> None:
+        """A module naming neither an operator nor a script cannot be resolved."""
+        with pytest.raises(ValueError, match="operatorName and operationType"):
+            _resource_inputs_for_module({"version": "1.0.0"})
 
     def test_script_module_uses_discovery_space(self) -> None:
         """A script module binds the discoverySpace input."""
         raw = {"operation": {"module": {"name": "my-script", "version": "0.1.0"}}}
         assert (
-            _operator_input_name_for_kind(raw, CoreResourceKinds.DISCOVERYSPACE)
+            _descriptor_for_raw(raw, CoreResourceKinds.DISCOVERYSPACE).identifier
             == "discoverySpace"
         )
 
 
+def test_operation_inputs_template_emits_list_placeholder() -> None:
+    """Templates emit a one-element list for isList resource inputs."""
+
+    class _Operator:
+        required_resource_inputs = (
+            ADOResourcePropertyDescriptor(
+                identifier="containers",
+                kind=CoreResourceKinds.DATACONTAINER,
+                isList=True,
+            ),
+            ADOResourcePropertyDescriptor(
+                identifier="baseline",
+                kind=CoreResourceKinds.DATACONTAINER,
+            ),
+        )
+
+    template = _operation_inputs_template(_Operator())
+    assert isinstance(template["containers"], list)
+    assert len(template["containers"]) == 1
+    assert template["containers"][0].kind == CoreResourceKinds.DATACONTAINER
+    assert template["baseline"].kind == CoreResourceKinds.DATACONTAINER
+    assert not isinstance(template["baseline"], list)
+
+
 def test_create_operation_dry_run_allows_multiple_discovery_spaces(
+    temporary_operator: Callable[..., AbstractContextManager[str]],
     tmp_path: pathlib.Path,
-    mysql_test_instance: MySqlContainer,
+    mysql_test_instance: MySqlConnectionDetails,
     valid_ado_project_context: ProjectContext,
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
@@ -260,8 +219,8 @@ def test_create_operation_dry_run_allows_multiple_discovery_spaces(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
     )
     operation_file = tmp_path / "operation.yaml"
-    with _temporary_operator(fuse.operators, fuse_operation, _two_spaces) as name:
-        _write_operation(
+    with temporary_operator(fuse.operators, fuse_operation, _two_spaces) as name:
+        write_operation(
             operation_file,
             name,
             "fuse",
@@ -293,8 +252,9 @@ def test_create_operation_dry_run_allows_multiple_discovery_spaces(
 
 
 def test_create_operation_dry_run_with_datacontainer(
+    temporary_operator: Callable[..., AbstractContextManager[str]],
     tmp_path: pathlib.Path,
-    mysql_test_instance: MySqlContainer,
+    mysql_test_instance: MySqlConnectionDetails,
     valid_ado_project_context: ProjectContext,
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
@@ -306,10 +266,10 @@ def test_create_operation_dry_run_with_datacontainer(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
     )
     operation_file = tmp_path / "operation.yaml"
-    with _temporary_operator(
+    with temporary_operator(
         characterize.operators, characterize_operation, _one_container
     ) as name:
-        _write_operation(operation_file, name, "characterize")
+        write_operation(operation_file, name, "characterize")
         result = runner.invoke(
             ado,
             [
@@ -329,13 +289,14 @@ def test_create_operation_dry_run_with_datacontainer(
 
 
 def test_create_operation_dry_run_use_latest_datacontainer(
+    temporary_operator: Callable[..., AbstractContextManager[str]],
     tmp_path: pathlib.Path,
-    mysql_test_instance: MySqlContainer,
+    mysql_test_instance: MySqlConnectionDetails,
     valid_ado_project_context: ProjectContext,
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     data_container_resource: DataContainerResource,
 ) -> None:
     """--use-latest datacontainer binds the operator's data-container parameter."""
@@ -345,10 +306,10 @@ def test_create_operation_dry_run_use_latest_datacontainer(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
     )
     operation_file = tmp_path / "operation.yaml"
-    with _temporary_operator(
+    with temporary_operator(
         characterize.operators, characterize_operation, _one_container
     ) as name:
-        _write_operation(operation_file, name, "characterize")
+        write_operation(operation_file, name, "characterize")
         result = runner.invoke(
             ado,
             [
@@ -370,7 +331,7 @@ def test_create_operation_dry_run_use_latest_datacontainer(
 
 def test_with_datacontainer_file_is_not_wrapped_as_generic_failure(
     tmp_path: pathlib.Path,
-    mysql_test_instance: MySqlContainer,
+    mysql_test_instance: MySqlConnectionDetails,
     valid_ado_project_context: ProjectContext,
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
@@ -384,7 +345,7 @@ def test_with_datacontainer_file_is_not_wrapped_as_generic_failure(
     container_file = tmp_path / "container.yaml"
     container_file.write_text("metadata: {}\n")
     operation_file = tmp_path / "operation.yaml"
-    _write_operation(operation_file, "random_walk", "explore")
+    write_operation(operation_file, "random_walk", "explore")
     result = runner.invoke(
         ado,
         [

@@ -81,7 +81,7 @@ def detect_anomalous_series(
 The first thing you need to do is decide what type of operator you
 are creating.
 The choices are
-[explore, characterize, modify, fuse, export, or compare](../user-guide/operators/working-with-operators.md).
+[explore, characterize, modify, fuse, export, compare, or summarize](../user-guide/operators/working-with-operators.md).
 You then import the decorator for this operator type from
 `ado.modules.operators.collections` and use it to decorate your
 operator function.
@@ -95,7 +95,33 @@ from ado.modules.operators.collections import compare_operation
 def my_comparison_operation():
 ```
 
-The decorator parameters are the same for all operator/operation types.
+#### Using Ray
+
+A local run starts a Ray cluster only for operators that require Ray.
+By default, this is only `explore` operators, which always require Ray.
+
+Non-explore operator types can configure this behaviour,
+i.e. turn on starting a Ray cluster locally, via the
+`requires_ray` (default `False`) parameter of their decorator.
+Set `requires_ray=True` if your operator uses Ray APIs or nests an explore
+operator.
+
+```python
+@characterize_operation(
+    name="my_operator",
+    description="Example operator that nests an explore operation",
+    configuration_model=MyOperatorOptions,
+    example_configuration=MyOperatorOptions(),
+    version="1.0.0",
+    requires_ray=True,
+)
+```
+
+> [!NOTE]
+>
+> An operation submitted to a Ray cluster (`ray job submit` or ado remote
+> execution) still connects to that cluster when `requires_ray` is false, so
+> `ray job stop` and job metadata keep working.
 
 ### Operator function parameters
 
@@ -150,6 +176,38 @@ def my_comparison(
     *,
     parameters: MyCompareOptions,
 ) -> OperationOutput: ...
+```
+
+If the operator is `summarize`, declare at least one parameter as a list of
+resources. Additional scalar resource parameters, such as a baseline, are
+allowed.
+
+```python
+from ado.modules.operators.collections import summarize_operation
+
+
+@summarize_operation(...)
+def compare_containers_to_baseline(
+    containers: list[DataContainerResource],
+    baseline: DataContainerResource,
+    operationInfo: FunctionOperationInfo | None = None,
+    *,
+    parameters: SummaryParams,
+) -> OperationOutput: ...
+```
+
+The matching operation YAML uses a list of references for the list parameter:
+
+```yaml
+inputs:
+  containers:
+    - identifier: datacontainer-aaa
+      kind: datacontainer
+    - identifier: datacontainer-bbb
+      kind: datacontainer
+  baseline:
+    identifier: datacontainer-baseline
+    kind: datacontainer
 ```
 
 Declare `operationInfo` after the resource parameters as
@@ -309,6 +367,8 @@ Certain operation types are expected to return outputs as follows:
   SampleStoreResource
 - compare: a new DataContainerResource
 - characterize: a new DataContainerResource
+- summarize: typically a new DataContainerResource. Other resources, such as
+  DiscoverySpaceResources, may also be returned
 
 ## How to update your operator input parameters
 
@@ -496,18 +556,21 @@ Operators can use other operators. For example your operator can create
 operations using other operators and consume the results. You access other
 operators via the relevant collection in
 `ado.modules.operators.collections`. For example to use the RandomWalk
-operator
+operator:
 
 ```python
 from ado.modules.operators.collections import characterize_operation, explore
 
-@characterize_operation(...)
+@characterize_operation(..., requires_ray=True)
 def my_characterization(...):
     ...
     #Note: The name of the function called (here random_walk() ) is the operator name
     random_walk_output = explore.random_walk(...Args...)
     ...
 ```
+
+Nesting an explore operator requires `requires_ray=True` on the outer operator
+so ado initializes Ray before that nested operation runs.
 
 > [!IMPORTANT]
 >

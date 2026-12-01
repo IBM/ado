@@ -3,7 +3,6 @@
 from collections.abc import Callable
 
 import pytest
-from testcontainers.community.mysql import MySqlContainer
 
 import ado.core.actuatorconfiguration.config
 import ado.core.actuatorconfiguration.resource
@@ -23,12 +22,13 @@ from ado.core.operation.resource import OperationResource
 from ado.core.samplestore.base import ActiveSampleStore
 from ado.core.samplestore.config import SampleStoreConfiguration
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
+from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
 
 
 @pytest.fixture
 def create_sample_store(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     valid_ado_project_context: ProjectContext,
 ) -> Callable[[SampleStoreConfiguration], ActiveSampleStore]:
     # Factory as fixture
@@ -57,7 +57,7 @@ def create_sample_store(
 
 @pytest.fixture
 def create_space(
-    mysql_test_instance: MySqlContainer,
+    mysql_test_instance: MySqlConnectionDetails,
     valid_ado_project_context: ProjectContext,
 ) -> Callable[
     [ado.core.discoveryspace.config.DiscoverySpaceConfiguration, str],
@@ -87,12 +87,14 @@ def create_space(
 
 @pytest.fixture
 def create_operation(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
+    random_walk_operation_configuration: DiscoveryOperationConfiguration,
 ) -> Callable[[DiscoverySpace], OperationResource]:
     """Factory fixture that creates an OperationResource linked to a DiscoverySpace.
 
     Args:
         sql_store: The SQL metastore to persist the operation in.
+        random_walk_operation_configuration: The operation configuration to use.
 
     Returns:
         A callable that accepts a DiscoverySpace and returns the persisted
@@ -103,7 +105,7 @@ def create_operation(
         operation = OperationResource(
             config=DiscoveryOperationResourceConfiguration(
                 spaces=[space.uri],
-                operation=DiscoveryOperationConfiguration(),
+                operation=random_walk_operation_configuration,
             ),
             operationType=DiscoveryOperationEnum.EXPLORE,
             operatorIdentifier="test-op",
@@ -119,7 +121,7 @@ def create_operation(
 
 @pytest.fixture
 def create_actuatorconfiguration(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> Callable[
     [ado.core.actuatorconfiguration.config.ActuatorConfiguration],
     ActuatorConfigurationResource,

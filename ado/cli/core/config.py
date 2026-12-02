@@ -62,11 +62,17 @@ class AdoConfiguration(pydantic.BaseModel):
         do_not_fail_on_available_contexts: bool = False,
         _override_config_dir: Path | None = None,
     ) -> "AdoConfiguration":
-        """
-        Loads the AdoConfiguration from the default file or returns
+        """Loads the AdoConfiguration from the default file or returns
         an instance with default values.
+
         Optionally allows creating an AdoConfiguration instance from
         a ProjectContext file.
+
+        Raises:
+            typer.Abort: If the provided config directory override does not exist
+                or is not a directory.
+            typer.Exit: If the project context is invalid or no default context
+                is set.
         """
         # We need to instantiate an AdoConfiguration, as we could already
         # have a valid one on disk which contains the active context.

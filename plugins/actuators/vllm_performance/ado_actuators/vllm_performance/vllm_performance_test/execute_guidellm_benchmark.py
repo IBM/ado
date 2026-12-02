@@ -78,9 +78,11 @@ def execute_guidellm_benchmark(
 
     :return: BenchmarkResult instance with performance metrics
 
-    :raises ValueError: If any numeric parameter is invalid or burstiness != 1.0
-    :raises GuideLLMBenchmarkError if the benchmark failed to execute after
-        benchmark_retries attempts
+    Raises:
+        ValueError: If any numeric parameter is invalid, burstiness != 1.0,
+            or base_url is not a valid URL.
+        GuideLLMBenchmarkError: If the benchmark failed to execute after
+            benchmark_retries attempts, or its results could not be parsed.
     """
 
     # GuideLLM does not support the burstiness parameter. For GuideLLM we only support `burstiness = 1`
@@ -249,6 +251,10 @@ def _parse_guidellm_results(output_path: Path) -> BenchmarkResult:
 
     :param output_path: Path to the GuideLLM output file
     :return: BenchmarkResult instance with parsed metrics
+
+    Raises:
+        FileNotFoundError: If the output file does not exist.
+        ValueError: If the output file is not a JSON file.
     """
 
     if not output_path.exists():

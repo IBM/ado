@@ -450,7 +450,11 @@ def build_model(
 
 
 def main() -> None:
-    """Main execution function."""
+    """Main execution function.
+
+    Raises:
+        SystemExit: With exit code 1 if the dataset cannot be downloaded or is invalid.
+    """
     logging.basicConfig(level=logging.INFO)
     args = parse_arguments()
 

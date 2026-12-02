@@ -1113,7 +1113,11 @@ class ParameterizedExperiment(Experiment):
         parameterization: list[ConstitutivePropertyValue],
         values: "pydantic.ValidationInfo",
     ) -> list[ConstitutivePropertyValue]:
-        """Validate the parameterization is not empty."""
+        """Validate the parameterization is not empty.
+
+        Raises:
+            ValueError: If custom parameterization is empty or optionalProperties is missing.
+        """
 
         # Check it's not empty - it is raise error as should use ParameterizedExperiment
         if not parameterization:

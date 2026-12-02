@@ -65,7 +65,11 @@ class ExperimentReference(pydantic.BaseModel):
     @pydantic.field_validator("experimentIdentifier")
     @classmethod
     def experiment_identifier_must_not_contain_at(cls, value: str) -> str:
-        """Reject version suffixes embedded in experimentIdentifier."""
+        """Reject version suffixes embedded in experimentIdentifier.
+
+        Raises:
+            ValueError: If experimentIdentifier contains '@'.
+        """
         if "@" in value:
             raise ValueError(
                 "experimentIdentifier must not contain '@'. "
@@ -252,7 +256,13 @@ def check_parameterization_validity(
     customParameterization: typing.Iterable[ConstitutivePropertyValue],
     defaultParameterization: list[ConstitutivePropertyValue] | None = None,
 ) -> None:
-    """Checks if values are a valid parameterization of properties"""
+    """Checks if values are a valid parameterization of properties.
+
+    Raises:
+        ValueError: If parameterizableProperties or customParameterization is None,
+            if parameterized properties are missing from optionalProperties, or if
+            duplicate properties are parameterized.
+    """
 
     if parameterizableProperties is None:
         raise ValueError(

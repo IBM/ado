@@ -97,6 +97,11 @@ def create_test_environment(
     :param timeout: timeout in seconds for deployment readiness
     :param deletion_timeout: timeout in seconds for Kubernetes to carry out the deployment deletion.
     :return:
+
+    Raises:
+        Exception: Any error from creating the deployment or service, or from
+            waiting for the deployment to become ready, re-raised after the
+            created resources are cleaned up.
     """
     if node_selector is None:
         node_selector = {}

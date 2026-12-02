@@ -187,7 +187,12 @@ def _build_table_output_dataframe(
     dataframe: "pd.DataFrame | None",
     resources: "list[ADOResource] | ADOResource | None",
 ) -> "pd.DataFrame":
-    """Build the DataFrame used by table-like get output formats."""
+    """Build the DataFrame used by table-like get output formats.
+
+    Raises:
+        ResourceDoesNotExistError: If the specified resource does not exist.
+        typer.Exit: If resource_type is None when dataframe and resources are None.
+    """
     if dataframe is not None:
         return dataframe
 
@@ -492,6 +497,9 @@ def _add_stats_columns(
 
     For any other resource type the handler prints an error message and exits
     with code 1.
+
+    Raises:
+        typer.Exit: If resource_type is not supported for statistics.
     """
     from ado.core import CoreResourceKinds
 
@@ -581,7 +589,11 @@ def _handle_raw_format(
     parameters: "AdoGetCommandParameters",
     resource_type: "CoreResourceKinds | None",
 ) -> None:
-    """Handle RAW output format - output raw dict representation."""
+    """Handle RAW output format - output raw dict representation.
+
+    Raises:
+        typer.Exit: If resource_id or resource_type is not provided.
+    """
     if not parameters.resource_id:
         console_print(
             f"{ERROR}Raw output mode is available only when specifying a resource_id",
@@ -614,7 +626,12 @@ def _handle_structured_formats(
     resource_type: "CoreResourceKinds | None",
     resources: "list[ADOResource] | ADOResource | None",
 ) -> None:
-    """Handle YAML, JSON, CONFIG formats."""
+    """Handle YAML, JSON, CONFIG formats.
+
+    Raises:
+        ResourceDoesNotExistError: If the specified resource does not exist.
+        typer.Exit: If format requirements are not met or resource_type is None.
+    """
     # Validate CONFIG format requirements
     if (
         parameters.output_format == AdoGetSupportedOutputFormats.CONFIG

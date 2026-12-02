@@ -1114,9 +1114,13 @@ class SQLResourceStore(ResourceStore):
         resource: ado.core.resources.ADOResource,
         relatedIdentifiers: list,
     ) -> None:
-        """For the relationship, the resource id is stored as object and the other ids as subjects
+        """For the relationship, the resource id is stored as object and the other ids as subjects.
 
-        This is because the others ids must already exist"""
+        This is because the others ids must already exist.
+
+        Raises:
+            ValueError: If any related resource identifier does not exist.
+        """
 
         # Test that the relatedIdentifiers exist before adding
         if relatedIdentifiers:

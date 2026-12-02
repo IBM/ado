@@ -133,7 +133,11 @@ class ExperimentCatalog(BaseCatalog):
         *,
         resolve: bool,
     ) -> Experiment | ParameterizedExperiment:
-        """Apply resolve-time checks and parameterization wrapping."""
+        """Apply resolve-time checks and parameterization wrapping.
+
+        Raises:
+            DeprecatedExperimentError: If resolve is True and the experiment is deprecated.
+        """
         if resolve and experiment.deprecated:
             raise DeprecatedExperimentError(
                 f"{experiment.actuatorIdentifier}.{experiment.identifier} is deprecated."

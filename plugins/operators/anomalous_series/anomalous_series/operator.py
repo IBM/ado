@@ -139,6 +139,11 @@ def detect_anomalous_series(
 
     The entities in the discovery space can be divided into groups based on a user supplied set of constitutive
     properties, other than the selected independent property.
+
+    Raises:
+        ValueError: If the entity filter mode is unsupported, if the groupby,
+            independent, test or failed-metric properties are missing from the
+            data.
     """
 
     def monotonically_increasing(samples: pd.Series) -> bool:

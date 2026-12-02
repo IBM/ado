@@ -185,11 +185,13 @@ class SampleStore(abc.ABC):
     def validate_parameters(
         parameters: dict,
     ) -> typing.Any:  # noqa: ANN401 # pragma: nocover
-        """
-        Validates the parameters to be passed to the class
+        """Validates the parameters to be passed to the class
         according to the concrete class's logic.
 
         The concrete class should return the parameters in the form their init should receive them
+
+        Raises:
+            NotImplementedError: If not implemented by the concrete subclass.
         """
         raise NotImplementedError(
             "Sample Stores must implement the validate_parameters method"
@@ -198,9 +200,11 @@ class SampleStore(abc.ABC):
     @staticmethod
     @abc.abstractmethod
     def storage_location_class() -> typing.Callable:  # pragma: nocover
-        """
-        Returns the ResourceLocation subclass to be used to instantiate the storageLocation parameter
-        of the sample store's init method
+        """Returns the ResourceLocation subclass to be used to instantiate the storageLocation parameter
+        of the sample store's init method.
+
+        Raises:
+            NotImplementedError: If not implemented by the concrete subclass.
         """
         raise NotImplementedError(
             "Sample Stores must implement the storage_location_class method"
@@ -780,7 +784,12 @@ class InternalExperimentDescription(ExperimentDescription):
 
     @pydantic.model_validator(mode="after")
     def infer_and_validate_property_maps(self) -> "InternalExperimentDescription":
-        """Infer property maps from experiment definition and validate"""
+        """Infer property maps from experiment definition and validate.
+
+        Raises:
+            ValueError: If observedPropertyMap or constitutivePropertyMap contains invalid
+                or missing property identifiers.
+        """
         from ado.modules.actuators.registry import ActuatorRegistry
         from ado.schema.reference import ExperimentReference
 
@@ -873,7 +882,11 @@ class InternalExperimentDescription(ExperimentDescription):
 def source_experiment_description_discriminator(
     desc: dict | ExternalExperimentDescription | InternalExperimentDescription,
 ) -> str:
-    """Discriminator function for SourceExperimentDescription union"""
+    """Discriminator function for SourceExperimentDescription union.
+
+    Raises:
+        ValueError: If the type of desc cannot be determined.
+    """
     if isinstance(desc, ExternalExperimentDescription):
         return "External"
     if isinstance(desc, InternalExperimentDescription):

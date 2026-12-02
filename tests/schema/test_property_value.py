@@ -55,6 +55,9 @@ def property_value(
     """Returns PropertyValue instance of different types.
 
     Note: Does not set the valueType field explicitly in order to test that it is detected correctly
+
+    Raises:
+        ValueError: If the fixture request parameter is not a recognized type.
     """
 
     prop = ConstitutiveProperty(identifier="cons_prop")

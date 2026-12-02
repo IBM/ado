@@ -161,6 +161,9 @@ class ComponentsManager:
         :param pvc_name: pvc name
         :param template: yaml template name
         :return:
+
+        Raises:
+            ApiException: If the Kubernetes API fails to create the PVC.
         """
         try:
             self.kube_client_V1.create_namespaced_persistent_volume_claim(
@@ -191,6 +194,10 @@ class ComponentsManager:
         Delete service for model
         :param k8s_name: kubernetes name
         :return: boolean
+
+        Raises:
+            ApiException: If the deletion fails, unless the service is not found
+                and ``suppress_not_found_error`` is set.
         """
         try:
             self.kube_client_V1.delete_namespaced_service(
@@ -207,6 +214,9 @@ class ComponentsManager:
         :param k8s_name: kubernetes name
         :param template service yaml template
         :return:
+
+        Raises:
+            ApiException: If the Kubernetes API fails to create the service.
         """
 
         # create service
@@ -244,6 +254,10 @@ class ComponentsManager:
         Delete service for model
         :param k8s_name: kubernetes name
         :return: boolean
+
+        Raises:
+            ApiException: If the deletion fails, unless the deployment is not
+                found and ``suppress_not_found_error`` is set.
         """
         try:
             self.kube_client.delete_namespaced_deployment(
@@ -269,6 +283,10 @@ class ComponentsManager:
         with ``grace_period_seconds=0``.
 
         :param k8s_name: kubernetes name of the deployment
+
+        Raises:
+            ApiException: If a Kubernetes API call fails with an error other
+                than Not Found.
         """
         # --- Service ---
         try:
@@ -416,6 +434,9 @@ class ComponentsManager:
         :param kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used
         :param enable_prefix_caching: flag to enable prefix caching in vLLM
         :return:
+
+        Raises:
+            ApiException: If the Kubernetes API fails to create the deployment.
         """
         if node_selector is None:
             node_selector = {}
@@ -522,6 +543,10 @@ class ComponentsManager:
         :param check_interval: wait interval
         :param timeout: timeout
         :return: None
+
+        Raises:
+            K8sDeploymentCreationTimeoutError: If the deployment is not ready
+                within ``timeout`` seconds.
         """
         n_checks = math.ceil(timeout / check_interval)
         for _ in range(n_checks):
@@ -545,8 +570,10 @@ class ComponentsManager:
         :param k8s_name: kubernetes name of the deployment
         :param check_interval: seconds between each poll
         :param timeout: maximum seconds to wait before raising
-        :raises K8sDeploymentDeletionTimeoutError: if the deployment is still
-            present after ``timeout`` seconds
+
+        Raises:
+            K8sDeploymentDeletionTimeoutError: If the deployment is still
+                present after ``timeout`` seconds.
         """
         deadline = time.monotonic() + timeout
         while True:

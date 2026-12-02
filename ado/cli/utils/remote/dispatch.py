@@ -229,7 +229,11 @@ def _copy_files_and_rewrite_args(
         flag_match: RemoteSubmissionFlagMatch,
         flag_spec: RemoteSubmissionFlagSpec,
     ) -> str:
-        """Rewrite a file flag value by copying file and returning basename."""
+        """Rewrite a file flag value by copying file and returning basename.
+
+        Raises:
+            ValueError: If the flag value is None.
+        """
         # This should never be None for flags with hasValue=True, but handle it
         if flag_match.value is None:
             raise ValueError(f"Flag {flag_match.name} has no value")

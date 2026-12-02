@@ -288,6 +288,9 @@ def main(
         \b
         # Show help
         python check_metrics_stability.py --help
+
+    Raises:
+        typer.Exit: If reading the CSV file fails or the specified column is not found.
     """
     # Read CSV file
     try:

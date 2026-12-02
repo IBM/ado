@@ -126,7 +126,11 @@ class EntitySpaceRepresentation:
 
     @property
     def size(self) -> int:
-        """Returns the number of points in the space if it is defined, otherwise raises an AttributeError"""
+        """Returns the number of points in the space if it is defined.
+
+        Raises:
+            AttributeError: If the entity space has non-countable dimensions.
+        """
 
         import functools
         import math

@@ -60,15 +60,13 @@ logger = logging.getLogger(__name__)
 
 
 def _is_threadpool_requested(values: dict[str, Any]) -> bool:
-    """
-    Determine whether threadpool-related functionality is requested.
+    """Determine whether threadpool-related functionality is requested.
 
     Threadpool is implied whenever renderer_num_workers is explicitly provided
     with an integer positive value. A value of 0 means "no threadpool".
 
-    :param values: experiment values dictionary
-    :return: True if threadpool-related functionality should be enabled
-    :raises ValueError: if renderer_num_workers is negative
+    Raises:
+        ValueError: If renderer_num_workers is negative.
     """
     renderer_workers = values.get("renderer_num_workers")
     if renderer_workers is None:
@@ -142,17 +140,18 @@ def _create_environment(
     check_interval: int = 5,
     timeout: int = 1200,
 ) -> tuple[str, str]:
-    """
-     Create environment
+    """Create environment.
 
-     Important: This function will block until env_manager.get_environment
-     returns an environment.
-     The env_manager will not return an environment until there is one free
-     to be used
+    Important: This function will block until env_manager.get_environment
+    returns an environment.
+    The env_manager will not return an environment until there is one free
+    to be used.
 
-     :param values: experiment values
-     :param actuator: actuator parameters
-     :param node_selector: node selector
+    Raises:
+        InvalidImageStructureError: If the image structure is invalid.
+        UnsupportedThreadpoolConfigurationError: If threadpool configuration is unsupported.
+        K8sEnvironmentCreationError: If environment creation fails.
+        Exception: If waiting for the environment times out or fails.
      :param request_id the request associated with this environment
      :param env_manager: environment manager
      :param check_interval: wait interval

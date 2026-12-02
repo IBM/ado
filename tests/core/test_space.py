@@ -580,7 +580,11 @@ def test_discovery_space_resource_has_ado_before_persist(
 
 
 def test_operation_context_failure_lifecycle(pfas_space: DiscoverySpace) -> None:
-    """operation_context records FINISHED/FAIL when the wrapped block raises."""
+    """operation_context records FINISHED/FAIL when the wrapped block raises.
+
+    Raises:
+        RuntimeError: To simulate an error during the operation context lifecycle.
+    """
     from ado.core.operation.resource import (
         OperationExitStateEnum,
         OperationResource,

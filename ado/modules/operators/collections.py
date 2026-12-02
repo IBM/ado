@@ -157,7 +157,11 @@ def _make_general_orchestration_wrapper(
 
     @functools.wraps(operator_function)
     def wrapper(*args: object, **kwargs: object) -> OperationOutput:
-        """Bind the operator call and run it through general orchestration."""
+        """Bind the operator call and run it through general orchestration.
+
+        Raises:
+            ValueError: If required resource inputs are missing from the arguments.
+        """
         bound = operator_signature.bind(*args, **kwargs)
         bound.apply_defaults()
         arguments = dict(bound.arguments)

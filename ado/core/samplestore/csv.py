@@ -175,8 +175,10 @@ class CSVSampleStore(PassiveSampleStore):
         cls,
         reference: ado.core.samplestore.config.SampleStoreReference = None,
     ) -> ExperimentCatalog:
-        """
-        :param reference: A SampleStoreReference instance
+        """Return the experiment catalog from a SampleStoreReference.
+
+        Raises:
+            ValueError: If reference.parameters is None.
         """
 
         if reference.parameters is None:
@@ -325,7 +327,11 @@ class CSVSampleStore(PassiveSampleStore):
         return self.storageLocation.model_copy()
 
     def _validate_required_columns(self) -> None:
-        """Validates that all required columns exist in the CSV file"""
+        """Validates that all required columns exist in the CSV file.
+
+        Raises:
+            ValueError: If required columns are missing from the CSV file.
+        """
         # Collect all required columns
         required_columns = set()
 

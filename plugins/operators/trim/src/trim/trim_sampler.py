@@ -200,6 +200,10 @@ class TrimSampleSelector(BaseSampler):
 
         Yields:
             A single-element list containing the next entity to measure.
+
+        Raises:
+            ValueError: If a TabularPredictor path does not match the expected
+                path derived from outputDirectory.
         """
         expected_paths = {
             "autoGluonArgs": self.params.outputDirectory,
@@ -825,22 +829,15 @@ class TrimSampleSelector(BaseSampler):
         - Determine sampling order using nearest-neighbor strategy.
         - Return ordered entities and the corresponding dataframe.
 
-        Parameters
-        ----------
-        discoverySpace : DiscoverySpace
-            The discovery space containing entities and measured data.
+        Args:
+            discoverySpace: The discovery space containing entities and measured data.
 
-        Returns
-        -------
-        tuple
-            (list_of_entities, df_ordered_to_sample)
+        Returns:
+            A tuple of (list_of_entities, df_ordered_to_sample).
 
-        Raises
-        ------
-        InsufficientDataError
-            If data is insufficient for modeling.
-        ValueError
-            If validation checks fail.
+        Raises:
+            InsufficientDataError: If data is insufficient for modeling.
+            ValueError: If validation checks fail.
         """
 
         source_df, target_df = self.get_source_and_target_with_injected_defaults(

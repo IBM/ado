@@ -32,7 +32,11 @@ class VLLMBenchmarkError(Exception):
 
 
 def resolve_custom_dataset_path(dataset: str) -> Path:
-    """Resolve a built-in or custom geospatial dataset path."""
+    """Resolve a built-in or custom geospatial dataset path.
+
+    Raises:
+        ValueError: If the resolved dataset path is not an existing file.
+    """
 
     if dataset in default_geospatial_datasets_filenames:
         dataset_filename = default_geospatial_datasets_filenames[dataset]
@@ -91,9 +95,10 @@ def execute_benchmark(
 
     :return: BenchmarkResult instance
 
-    :raises VLLMBenchmarkError if the benchmark failed to execute after
-        benchmark_retries attempts
-    :raises ValueError: If base_url is not a valid URL format
+    Raises:
+        VLLMBenchmarkError: If the benchmark fails to execute after
+            benchmark_retries attempts, or its result cannot be read.
+        ValueError: If base_url is not a valid URL format.
     """
 
     # Validate URL format using Pydantic
@@ -234,6 +239,9 @@ def execute_vllm_benchmark(
         Only used when dataset='prefix_repetition'.
 
     :return: BenchmarkResult instance
+
+    Raises:
+        ValueError: If dataset is neither "random" nor "prefix_repetition".
     """
 
     if dataset == "random":

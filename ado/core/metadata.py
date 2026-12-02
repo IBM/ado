@@ -171,7 +171,11 @@ class ProvenanceInfo(pydantic.BaseModel):
 
     @pydantic.model_validator(mode="after")
     def validate_provenance_field_values(self) -> Self:
-        """Ensure plugin map fields are dicts of PackageProvenance instances."""
+        """Ensure plugin map fields are dicts of PackageProvenance instances.
+
+        Raises:
+            ValueError: If a plugin map value is not a PackageProvenance instance.
+        """
         for field_name in type(self).model_fields:
             value = getattr(self, field_name)
             if not isinstance(value, dict):

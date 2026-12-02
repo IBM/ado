@@ -54,7 +54,11 @@ def return_immediately() -> int:
 
 @ray.remote
 def raise_before_return() -> None:
-    """Task that fails with an uncaught exception (ref becomes ready)."""
+    """Task that fails with an uncaught exception (ref becomes ready).
+
+    Raises:
+        RuntimeError: Always, to simulate an uncaught executor failure.
+    """
     raise RuntimeError("simulated uncaught executor failure")
 
 

@@ -23,7 +23,11 @@ class AdoStopperMixin:
         return bool(self.should_stop)
 
     def progress_message(self) -> str:
-        """Return a one-line INFO-level description of current stopping progress."""
+        """Return a one-line INFO-level description of current stopping progress.
+
+        Raises:
+            NotImplementedError: Always; subclasses must override this method.
+        """
         raise NotImplementedError
 
     def final_report(self) -> str | None:

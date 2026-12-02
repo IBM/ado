@@ -50,8 +50,10 @@ class AsyncTaskRunner:
 
     @staticmethod
     def get_instance() -> "AsyncTaskRunner":
-        """
-        Get an AsyncTaskRunner (singleton)
+        """Get an AsyncTaskRunner (singleton).
+
+        Raises:
+            ValueError: If the instance is None after creation.
         """
         if AsyncTaskRunner.__instance is None:
             # If the instance does not exist, create one
@@ -81,8 +83,10 @@ class AsyncTaskRunner:
             self.__io_loop.stop()
 
     def _runner(self) -> None:
-        """
-        Function to run in a thread
+        """Function to run in a thread.
+
+        Raises:
+            ValueError: If loop is None.
         """
         loop = self.__io_loop
 

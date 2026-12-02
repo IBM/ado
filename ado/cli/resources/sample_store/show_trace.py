@@ -30,6 +30,11 @@ def show_sample_store_trace(parameters: AdoShowTraceCommandParameters) -> None:
 
     Aggregates measurement requests from every operation into a single flat
     table.
+
+    Raises:
+        NoRelatedResourcesError: If no related discovery spaces or operations are found.
+        ResourceDoesNotExistError: If the sample store does not exist.
+        typer.Exit: If invalid fields to hide are passed or the store is not an SQLSampleStore.
     """
     hidable_fields = (
         RESULT_HIDABLE_FIELDS if parameters.unroll_entities else REQUEST_HIDABLE_FIELDS

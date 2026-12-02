@@ -72,8 +72,8 @@ class MeasurementSpace:
         selectedExperiments: list[ExperimentReference],
         experimentCatalogs: list[ExperimentCatalog] | None = None,
     ) -> "MeasurementSpace":
-        """
-        A class method to create a MeasurementSpace that uses the actuator registry to find the selected experiments.
+        """A class method to create a MeasurementSpace that uses the actuator registry to find the selected experiments.
+
         This is useful as it is easier to let user specify experiments in an abbreviated form and then
         leverage the registry.
 
@@ -89,6 +89,12 @@ class MeasurementSpace:
             catalog for each reference. Each reference must name a registered actuator;
             use this for replay-backed external catalogs (experiments stored under the
             ``replay`` actuator with no executing actuator plugin).
+
+        Raises:
+            ExperimentVersionMismatchError: If the requested experiment version does not match.
+            ado.modules.actuators.errors.UnexpectedCatalogRetrievalError: If retrieving the catalog fails.
+            ado.modules.actuators.errors.UnknownActuatorError: If the actuator is not registered.
+            ado.modules.actuators.errors.UnknownExperimentError: If the experiment is not found.
         """
 
         # Validate parameterization for the provided experiment references
@@ -550,12 +556,15 @@ class MeasurementSpace:
     def checkEntitySpaceCompatible(
         self, entitySpace: "EntitySpaceRepresentation", strict: bool = True
     ) -> bool:
-        """Checks if all required experiment inputs are in the entity space
+        """Checks if all required experiment inputs are in the entity space.
 
         If strict is True also checks that all entitySpace dimensions are required for at least one experiment
-        i.e. there are no redundant dimensions
+        i.e. there are no redundant dimensions.
 
-        raises a ValueError on first identified issue"""
+        Raises:
+            ValueError: On first identified incompatibility between entity space and measurement space.
+            Exception: If an unexpected error occurs during subdomain checks.
+        """
 
         retval = True
         for e in self.experiments:

@@ -1315,7 +1315,11 @@ class PropertyDomain(pydantic.BaseModel):
     def isSubDomain(self, otherDomain: "PropertyDomain") -> bool:
         """Checks if self is a subdomain of otherDomain.
 
-        If the two domains are identical this method returns True"""
+        If the two domains are identical this method returns True.
+
+        Raises:
+            ValueError: If otherDomain has an unknown variable type.
+        """
 
         if self is otherDomain:
             return True

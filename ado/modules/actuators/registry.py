@@ -359,14 +359,13 @@ class ActuatorRegistry:
         )
 
     def catalogForActuatorIdentifier(self, actuatorid: str) -> ExperimentCatalog:
-        """Returns the catalog for a given actuator via its identifier
+        """Returns the catalog for a given actuator via its identifier.
 
-        If the actuator has not been registered this method raises UnknownActuatorError
-
-        If an actuator catalog requires configuration and this has not been provided
-        then this method will raise a MissingActuatorConfigurationForCatalogError
-
-        Any other exception while retrieving the catalog will raise UnexpectedCatalogRetrievalError
+        Raises:
+            MissingActuatorConfigurationForCatalogError: If the actuator catalog requires
+                configuration and none has been provided.
+            UnexpectedCatalogRetrievalError: If an unexpected error occurs while retrieving
+                the catalog.
         """
 
         from ado.modules.actuators.base import (
@@ -433,9 +432,10 @@ class ActuatorRegistry:
         return catalog
 
     def actuatorForIdentifier(self, actuatorid: str) -> type[ActuatorBase]:
-        """Returns the actuator class corresponding to an identifier
+        """Returns the actuator class corresponding to an identifier.
 
-        If the actuator has not been registered this method raises UnknownActuatorError
+        Raises:
+            UnknownActuatorError: If the actuator has not been registered.
         """
 
         try:
@@ -644,12 +644,13 @@ class ActuatorRegistry:
         self,
         catalogExtension: ado.modules.actuators.catalog.ActuatorCatalogExtension,
     ) -> None:
-        """Updates the receivers catalogs with the experiments in catalogExtension
+        """Updates the receivers catalogs with the experiments in catalogExtension.
 
-        Its expected that catalogExtension will only contain experiments for a single actuator, but it is not enforced
+        It is expected that catalogExtension will only contain experiments for a single actuator, but it is not enforced.
 
-        If there is no matching actuator for an experiment(s) this method raises UnknownActuatorError
-        In this case no changes will be made to any catalogs"""
+        Raises:
+            UnknownActuatorError: If there is no matching actuator for an experiment.
+        """
 
         unknownActuators = []
         for experiment in catalogExtension.experiments:

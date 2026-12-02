@@ -18,11 +18,13 @@ from ado.cli.utils.resources.experiments import (
 
 
 def get_experiment(parameters: AdoGetCommandParameters) -> None:
-    """
-    List experiments and their actuators.
+    """List experiments and their actuators.
 
     Basic mode: Shows ACTUATOR ID, EXPERIMENT ID, and VERSION columns
     Details mode: Adds DESCRIPTION and DEPRECATED columns
+
+    Raises:
+        typer.Exit: If an unsupported output format is requested.
     """
 
     if not parameters.no_trunc:

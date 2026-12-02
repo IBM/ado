@@ -137,7 +137,11 @@ class RuntimeEnvironmentConfiguration(pydantic.BaseModel):
     @pydantic.field_validator("setupTimeoutSeconds")
     @classmethod
     def validate_setup_timeout_seconds(cls, value: int) -> int:
-        """Validate setup timeout matches Ray rules."""
+        """Validate setup timeout matches Ray rules.
+
+        Raises:
+            ValueError: If setupTimeoutSeconds is less than or equal to 0 and not -1.
+        """
         if value == -1:
             return value
         if value <= 0:

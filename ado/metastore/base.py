@@ -479,7 +479,11 @@ def sample_store_load(
     sample_store_resource_dict: dict,
     storage_location: SQLiteStoreConfiguration | SQLStoreConfiguration,
 ) -> SampleStoreResource:
-    """Adds storage location information to SQL sample stores"""
+    """Adds storage location information to SQL sample stores.
+
+    Raises:
+        ValueError: If the sample store resource structure is invalid or missing required keys.
+    """
     # Check for required keys in the nested structure
     key_chain = ["config", "specification", "module", "moduleClass"]
     current_dict = sample_store_resource_dict

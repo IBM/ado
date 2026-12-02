@@ -220,6 +220,9 @@ class DiscoveryOperationBase(metaclass=abc.ABCMeta):
                     example_configuration=MyOpParameters(),
                     type=DiscoveryOperationEnum.EXPLORE,
                 )
+
+        Raises:
+            NotImplementedError: If not implemented by the subclass.
         """
         raise NotImplementedError(f"{cls.__name__} must implement operator_metadata().")
 

@@ -97,6 +97,9 @@ class SQLSampleStore(ActiveSampleStore):
 
     Each source is specific to a DiscoverySpace i.e. has a specific measurement space.
     You cannot add entities that do not conform to this space
+
+    Raises:
+        ValueError: If storageLocation is None when the store is initialized.
     """
 
     @classmethod
@@ -160,6 +163,9 @@ class SQLSampleStore(ActiveSampleStore):
         Delegates to :meth:`experimentCatalog` on a live ``SQLSampleStore``
         instance so that the fix, caching, and future improvements are
         inherited automatically.
+
+        Raises:
+            ValueError: If reference has no identifier or storageLocation.
         """
         if reference.identifier is None:
             raise ValueError(
@@ -362,7 +368,6 @@ class SQLSampleStore(ActiveSampleStore):
         ),
         parameters: dict,
     ) -> None:
-
         import uuid
 
         if identifier is None:
@@ -945,11 +950,13 @@ class SQLSampleStore(ActiveSampleStore):
         return self._identifier
 
     def addEntities(self, entities: list[Entity]) -> None:
-        """
-        Add the entities to the sample store.
+        """Add the entities to the sample store.
 
         Entities that are added to the database are stripped of the observed property values.
         This does not affect the list that is passed to the function.
+
+        Raises:
+            SystemError: If inserting the entity batch fails.
         """
 
         for entity in entities:

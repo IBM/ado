@@ -47,7 +47,11 @@ def _ray_api_task_state_names() -> frozenset[str]:
 
 
 def _verify_supervisor_ray_states_supported() -> None:
-    """Fail fast if Ray's State API no longer exposes RUNNING or FAILED."""
+    """Fail fast if Ray's State API no longer exposes RUNNING or FAILED.
+
+    Raises:
+        RuntimeError: If Ray State API task states do not include required supervisor states.
+    """
     api_states = _ray_api_task_state_names()
     missing = _SUPERVISOR_RAY_STATE_NAMES - api_states
     if missing:

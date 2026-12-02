@@ -29,7 +29,11 @@ from ado.metastore.base import ResourcesDoNotExistError
 
 
 def create_document(parameters: AdoCreateCommandParameters) -> str | None:
-    """Create a document resource from a YAML configuration file."""
+    """Create a document resource from a YAML configuration file.
+
+    Raises:
+        typer.Exit: If the configuration is invalid or related resources do not exist.
+    """
     try:
         document_configuration = DocumentConfiguration.model_validate(
             yaml.load(

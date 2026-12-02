@@ -139,6 +139,9 @@ class ComponentsYaml:
         :param kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used
         :param enable_prefix_caching: flag to enable prefix caching in vLLM
         :return:
+
+        Raises:
+            ValueError: If the deployment yaml template cannot be read or parsed.
         """
         if node_selector is None:
             node_selector = {}
@@ -303,6 +306,9 @@ class ComponentsYaml:
         :param k8s_name: K8s unique name
         :param template: template for service yaml
         :return: service yaml
+
+        Raises:
+            ValueError: If the service yaml template cannot be read or parsed.
         """
         # read template
         if template is None:
@@ -336,6 +342,9 @@ class ComponentsYaml:
         :param pvc_name: name of the PVC claim
         :param template: template for pvc yaml
         :return: pvc yaml
+
+        Raises:
+            ValueError: If the pvc yaml template cannot be read or parsed.
         """
         # read template
         if template is None:

@@ -156,9 +156,10 @@ class Entity(pydantic.BaseModel):
     def identifier_from_property_values(
         cls, property_values: typing.Iterable[ConstitutivePropertyValue]
     ) -> str:
-        """Returns the identifier that would be generated for an entity with the given constitutive property values
+        """Returns the identifier that would be generated for an entity with the given constitutive property values.
 
-        Raise ValueError if all members of property_values do not refer to ConstitutiveProperties
+        Raises:
+            ValueError: If all members of property_values do not refer to ConstitutiveProperties.
         """
 
         if not all(
@@ -512,8 +513,10 @@ class Entity(pydantic.BaseModel):
     def add_measurement_result(
         self, result: typing.Union["ValidMeasurementResult"]
     ) -> None:
-        """
-        Adds a ValidMeasurementResult object to the entity.
+        """Adds a ValidMeasurementResult object to the entity.
+
+        Raises:
+            DuplicateMeasurementResultError: If a measurement result with the same UID already exists.
         """
         if any(
             result.uid == existing_result.uid

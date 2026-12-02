@@ -90,7 +90,13 @@ def _ado_lookup_cli_experiment(
     *,
     registry: ActuatorRegistry | None = None,
 ) -> Experiment:
-    """Parse CLI input, look up the experiment, and exit on lookup failure."""
+    """Parse CLI input, look up the experiment, and exit on lookup failure.
+
+    Raises:
+        NoActuatorWithExperimentError: If no actuator contains the experiment.
+        TooManyActuatorsWithExperimentError: If multiple actuators contain the experiment.
+        typer.Exit: If the resource ID is invalid or lookup fails.
+    """
     try:
         actuator_id, experiment_id, version = parse_cli_experiment_id(resource_id)
     except ValueError as error:

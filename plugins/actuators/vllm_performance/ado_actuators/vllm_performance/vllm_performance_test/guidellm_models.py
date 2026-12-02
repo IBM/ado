@@ -100,11 +100,13 @@ class GuideLLMOutput(pydantic.BaseModel):
     benchmarks: Annotated[list[Benchmark], pydantic.Field(default_factory=list)]
 
     def to_benchmark_result(self) -> BenchmarkResult:
-        """
-        Transform GuideLLM output to standardized BenchmarkResult format
+        """Transform GuideLLM output to standardized BenchmarkResult format.
 
-        :return: BenchmarkResult with mapped metrics
-        :raises ValueError: If no benchmarks are found in the output
+        Returns:
+            BenchmarkResult with mapped metrics.
+
+        Raises:
+            ValueError: If no benchmarks are found in the output.
         """
         if not self.benchmarks:
             raise ValueError("No benchmark results found in GuideLLM output")

@@ -165,6 +165,9 @@ def controlled_error(foo: int) -> dict[str, float]:
     - foo <= 10       → raises ValueError          (invalid measurement)
     - 10 < foo <= 20  → returns {}                 (missing targetOutput "bar")
     - foo > 20        → returns {"bar": foo}        (valid measurement)
+
+    Raises:
+        ValueError: If foo is less than or equal to 10.
     """
     if foo <= 10:
         raise ValueError("This is an error")

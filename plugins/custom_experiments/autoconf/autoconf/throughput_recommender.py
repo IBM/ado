@@ -109,7 +109,11 @@ def regressor_path(model_root: Path | None = None) -> Path:
 
 
 def candidate_combinations(max_nodes: int, gpus_per_node: int) -> list[tuple[int, int]]:
-    """Produce ordered, feasible (effective batch size, total GPUs) pairs."""
+    """Produce ordered, feasible (effective batch size, total GPUs) pairs.
+
+    Raises:
+        ValueError: If ``max_nodes`` or ``gpus_per_node`` is less than 1.
+    """
     if max_nodes < 1 or gpus_per_node < 1:
         raise ValueError("max_nodes and gpus_per_node must be positive integers")
 
@@ -136,7 +140,12 @@ def candidate_combinations(max_nodes: int, gpus_per_node: int) -> list[tuple[int
 
 
 def prepare_regression_data(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep successful, divisible measurements with positive throughput."""
+    """Keep successful, divisible measurements with positive throughput.
+
+    Raises:
+        ValueError: If required columns are missing or no valid positive
+            throughput measurements remain.
+    """
     missing = sorted({*REGRESSION_COLUMNS, "is_valid"}.difference(df.columns))
     if missing:
         raise ValueError(f"Regression dataset is missing required columns: {missing}")
@@ -176,6 +185,10 @@ def build_regressor(
     ``FileLock`` serializes concurrent callers so only the first builder
     trains; subsequent callers that arrive while training is in progress
     wait for the lock and then return the already-published destination.
+
+    Raises:
+        Exception: Any error raised while training or publishing the model is
+            re-raised after the staging directory is removed.
     """
     model_root.mkdir(parents=True, exist_ok=True)
     destination = regressor_path(model_root)
@@ -227,7 +240,11 @@ def load_regressor(
     model_version: str = THROUGHPUT_MODEL_VERSION,
     model_root: Path | None = None,
 ) -> tuple[TabularPredictor, frozenset[str]]:
-    """Load a cached regressor, training it on first use if needed."""
+    """Load a cached regressor, training it on first use if needed.
+
+    Raises:
+        ValueError: If ``model_version`` is not the supported throughput model version.
+    """
     if model_version != THROUGHPUT_MODEL_VERSION:
         raise ValueError(f"Unknown throughput model_version: {model_version}")
 
@@ -360,7 +377,11 @@ def throughput_recommender(
     gpus_per_node: int = 8,
     model_version: str = THROUGHPUT_MODEL_VERSION,
 ) -> dict[str, bool | int | float]:
-    """Run the ADO custom experiment using cached AutoConf predictors."""
+    """Run the ADO custom experiment using cached AutoConf predictors.
+
+    Raises:
+        ValueError: If ``model_version`` is not the supported throughput model version.
+    """
     if model_version != THROUGHPUT_MODEL_VERSION:
         raise ValueError(f"Unknown throughput model_version: {model_version}")
     classifier = load_model(MODEL_VERSION)

@@ -1235,7 +1235,11 @@ def launch_finetune(
 
 
 def generate_arguments_sft_trainer(args: FineTuneArgs) -> dict[str, typing.Any]:
-    """Generate arguments for tuning.sft_trainer.train_wrapper() from FineTuneArgs plus some HardcodedArgs"""
+    """Generate arguments for tuning.sft_trainer.train_wrapper() from FineTuneArgs plus some HardcodedArgs.
+
+    Raises:
+        ValueError: If peft_method is unknown.
+    """
     excluded = {
         "gradient_checkpointing_use_reentrant",
         "number_gpus",

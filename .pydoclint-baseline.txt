@@ -146,8 +146,6 @@ ado/cli/core/config.py
     DOC101: Method `AdoConfiguration.load`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `AdoConfiguration.load`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [_override_config_dir: Path | None, do_not_fail_on_available_contexts: bool, from_project_context: Path | None].
     DOC201: Method `AdoConfiguration.load` does not have a return section in docstring
-    DOC501: Method `AdoConfiguration.load` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `AdoConfiguration.load` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Abort', 'typer.Exit'].
 --------------------
 ado/cli/models/parameters.py
     DOC601: Class `OperationInputReference`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -179,27 +177,19 @@ ado/cli/resources/discovery_space/edit.py
 ado/cli/resources/discovery_space/show_trace.py
     DOC101: Function `show_discovery_space_trace`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `show_discovery_space_trace`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: AdoShowTraceCommandParameters].
-    DOC501: Function `show_discovery_space_trace` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `show_discovery_space_trace` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NoRelatedResourcesError', 'ResourceDoesNotExistError', 'typer.Exit'].
 --------------------
 ado/cli/resources/document/create.py
     DOC101: Function `create_document`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `create_document`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: AdoCreateCommandParameters].
     DOC201: Function `create_document` does not have a return section in docstring
-    DOC501: Function `create_document` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `create_document` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
 --------------------
 ado/cli/resources/document/delete.py
     DOC101: Function `delete_document`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `delete_document`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: AdoDeleteCommandParameters].
-    DOC501: Function `delete_document` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `delete_document` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception', 'ResourceDoesNotExistError', 'ResourceHasChildrenError'].
 --------------------
 ado/cli/resources/document/describe.py
     DOC101: Function `describe_document`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `describe_document`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: AdoDescribeCommandParameters].
-    DOC501: Function `describe_document` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `describe_document` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ResourceDoesNotExistError'].
 --------------------
 ado/cli/resources/document/edit.py
     DOC101: Function `edit_document`: Docstring contains fewer arguments than in function signature.
@@ -224,8 +214,6 @@ ado/cli/resources/experiment/describe.py
 ado/cli/resources/experiment/get.py
     DOC101: Function `get_experiment`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `get_experiment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: AdoGetCommandParameters].
-    DOC501: Function `get_experiment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `get_experiment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
 --------------------
 ado/cli/resources/operation/edit.py
     DOC101: Function `edit_operation`: Docstring contains fewer arguments than in function signature.
@@ -234,8 +222,6 @@ ado/cli/resources/operation/edit.py
 ado/cli/resources/operation/show_trace.py
     DOC101: Function `show_operation_trace`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `show_operation_trace`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: AdoShowTraceCommandParameters].
-    DOC501: Function `show_operation_trace` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `show_operation_trace` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NoRelatedResourcesError', 'ResourceDoesNotExistError', 'typer.Exit'].
 --------------------
 ado/cli/resources/operation/template.py
     DOC101: Function `_operation_inputs_template`: Docstring contains fewer arguments than in function signature.
@@ -249,8 +235,6 @@ ado/cli/resources/sample_store/edit.py
 ado/cli/resources/sample_store/show_trace.py
     DOC101: Function `show_sample_store_trace`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `show_sample_store_trace`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: AdoShowTraceCommandParameters].
-    DOC501: Function `show_sample_store_trace` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `show_sample_store_trace` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NoRelatedResourcesError', 'ResourceDoesNotExistError', 'typer.Exit'].
 --------------------
 ado/cli/resources/trace_common.py
     DOC601: Class `REQUEST_COLUMN`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -276,15 +260,11 @@ ado/cli/utils/remote/dispatch.py
     DOC101: Function `rewrite_file_value`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `rewrite_file_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [flag_match: RemoteSubmissionFlagMatch, flag_spec: RemoteSubmissionFlagSpec].
     DOC201: Function `rewrite_file_value` does not have a return section in docstring
-    DOC501: Function `rewrite_file_value` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `rewrite_file_value` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/cli/utils/resources/experiments.py
     DOC101: Function `_ado_lookup_cli_experiment`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_ado_lookup_cli_experiment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [registry: ActuatorRegistry | None, resource_id: str].
     DOC201: Function `_ado_lookup_cli_experiment` does not have a return section in docstring
-    DOC501: Function `_ado_lookup_cli_experiment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_ado_lookup_cli_experiment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NoActuatorWithExperimentError', 'TooManyActuatorsWithExperimentError', 'typer.Exit'].
 --------------------
 ado/cli/utils/resources/formatters.py
     DOC101: Function `format_discovery_space_properties`: Docstring contains fewer arguments than in function signature.
@@ -300,8 +280,6 @@ ado/cli/utils/resources/handlers.py
     DOC101: Function `_build_table_output_dataframe`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_build_table_output_dataframe`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [dataframe: 'pd.DataFrame | None', parameters: 'AdoGetCommandParameters', resource_type: 'CoreResourceKinds | None', resources: 'list[ADOResource] | ADOResource | None'].
     DOC201: Function `_build_table_output_dataframe` does not have a return section in docstring
-    DOC501: Function `_build_table_output_dataframe` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_build_table_output_dataframe` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ResourceDoesNotExistError', 'typer.Exit'].
     DOC101: Function `_handle_table_format`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_handle_table_format`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [dataframe: 'pd.DataFrame | None', parameters: 'AdoGetCommandParameters', resource_type: 'CoreResourceKinds | None', resources: 'list[ADOResource] | ADOResource | None'].
     DOC101: Function `_handle_csv_format`: Docstring contains fewer arguments than in function signature.
@@ -309,16 +287,10 @@ ado/cli/utils/resources/handlers.py
     DOC101: Function `_add_stats_columns`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_add_stats_columns`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base_df: 'pd.DataFrame', parameters: 'AdoGetCommandParameters', resource_type: 'CoreResourceKinds | None'].
     DOC201: Function `_add_stats_columns` does not have a return section in docstring
-    DOC501: Function `_add_stats_columns` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_add_stats_columns` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
     DOC101: Function `_handle_raw_format`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_handle_raw_format`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: 'AdoGetCommandParameters', resource_type: 'CoreResourceKinds | None'].
-    DOC501: Function `_handle_raw_format` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_handle_raw_format` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
     DOC101: Function `_handle_structured_formats`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_handle_structured_formats`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: 'AdoGetCommandParameters', resource_type: 'CoreResourceKinds | None', resources: 'list[ADOResource] | ADOResource | None'].
-    DOC501: Function `_handle_structured_formats` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_handle_structured_formats` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ResourceDoesNotExistError', 'typer.Exit'].
     DOC101: Function `strategic_merge_configuration_metadata`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `strategic_merge_configuration_metadata`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base: dict[str, typing.Any], patch: dict[str, typing.Any]].
     DOC201: Function `strategic_merge_configuration_metadata` does not have a return section in docstring
@@ -394,8 +366,6 @@ ado/core/discoveryspace/samplers.py
     DOC101: Method `ExplicitEntitySpaceGridSampleGenerator.entitySpaceIterator`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ExplicitEntitySpaceGridSampleGenerator.entitySpaceIterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [batchsize: int, entitySpace: EntitySpaceRepresentation].
     DOC201: Method `ExplicitEntitySpaceGridSampleGenerator.entitySpaceIterator` does not have a return section in docstring
-    DOC501: Method `ExplicitEntitySpaceGridSampleGenerator.entitySpaceIterator` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ExplicitEntitySpaceGridSampleGenerator.entitySpaceIterator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `ExplicitEntitySpaceGridSampleGenerator.remoteEntityIterator`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ExplicitEntitySpaceGridSampleGenerator.remoteEntityIterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [batchsize: int, remoteDiscoverySpace: DiscoverySpaceManager].
     DOC201: Method `ExplicitEntitySpaceGridSampleGenerator.remoteEntityIterator` does not have a return section in docstring
@@ -439,8 +409,6 @@ ado/core/metadata.py
     DOC103: Method `ProvenanceInfo.check_if_ado_provenance_should_be_populated`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [data: object, info: pydantic.ValidationInfo].
     DOC201: Method `ProvenanceInfo.check_if_ado_provenance_should_be_populated` does not have a return section in docstring
     DOC201: Method `ProvenanceInfo.validate_provenance_field_values` does not have a return section in docstring
-    DOC501: Method `ProvenanceInfo.validate_provenance_field_values` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ProvenanceInfo.validate_provenance_field_values` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/core/operation/config.py
     DOC101: Method `DiscoveryOperationEnum._missing_`: Docstring contains fewer arguments than in function signature.
@@ -491,8 +459,6 @@ ado/core/remotecontext/config.py
     DOC101: Method `RuntimeEnvironmentConfiguration.validate_setup_timeout_seconds`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `RuntimeEnvironmentConfiguration.validate_setup_timeout_seconds`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: int].
     DOC201: Method `RuntimeEnvironmentConfiguration.validate_setup_timeout_seconds` does not have a return section in docstring
-    DOC501: Method `RuntimeEnvironmentConfiguration.validate_setup_timeout_seconds` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `RuntimeEnvironmentConfiguration.validate_setup_timeout_seconds` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC601: Class `PackageConfiguration`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `PackageConfiguration`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [fromPyPI: Annotated[list[str], pydantic.Field(description='PyPI package names (or version-pinned specs) to install in the Ray job', default_factory=list)], fromSource: Annotated[list[str], pydantic.Field(description='Paths to in-tree plugin directories to build as wheels and send with the job. Paths are relative to the ado repository root.', default_factory=list)], model_config: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC601: Class `RemoteExecutionContext`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -518,11 +484,7 @@ ado/core/samplestore/base.py
     DOC101: Method `SampleStore.validate_parameters`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `SampleStore.validate_parameters`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameters: dict].
     DOC201: Method `SampleStore.validate_parameters` does not have a return section in docstring
-    DOC501: Method `SampleStore.validate_parameters` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `SampleStore.validate_parameters` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
     DOC201: Method `SampleStore.storage_location_class` does not have a return section in docstring
-    DOC501: Method `SampleStore.storage_location_class` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `SampleStore.storage_location_class` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
     DOC101: Method `ActiveSampleStore.addEntities`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ActiveSampleStore.addEntities`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entities: list[Entity]].
     DOC101: Method `ActiveSampleStore.entityWithIdentifier`: Docstring contains fewer arguments than in function signature.
@@ -549,13 +511,9 @@ ado/core/samplestore/base.py
     DOC601: Class `InternalExperimentDescription`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `InternalExperimentDescription`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [constitutivePropertyMap: Annotated[dict[str, str] | list[str] | None, pydantic.Field(description="Mapping of property names from the experiment to column names in the sample store. Use a dictionary (e.g., {'experiment_prop': 'store_column'}) when names differ, or a simple list (e.g., ['prop1', 'prop2']) when names are identical in both places.")], model_config: , observedPropertyMap: Annotated[dict[str, str] | list[str] | None, pydantic.Field(description="Mapping of property names from the experiment to column names in the sample store. Use a dictionary (e.g., {'experiment_prop': 'store_column'}) when names differ, or a simple list (e.g., ['prop1', 'prop2']) when names are identical in both places.")], propertyFormat: Annotated[Literal['target', 'observed'], pydantic.Field(description='Whether source names for observed properties map to experiment target property (default) or observed property identifiers.')]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC201: Method `InternalExperimentDescription.infer_and_validate_property_maps` does not have a return section in docstring
-    DOC501: Method `InternalExperimentDescription.infer_and_validate_property_maps` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `InternalExperimentDescription.infer_and_validate_property_maps` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `source_experiment_description_discriminator`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `source_experiment_description_discriminator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [desc: dict | ExternalExperimentDescription | InternalExperimentDescription].
     DOC201: Function `source_experiment_description_discriminator` does not have a return section in docstring
-    DOC501: Function `source_experiment_description_discriminator` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `source_experiment_description_discriminator` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/core/samplestore/config.py
     DOC601: Class `SampleStoreSpecification`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -572,29 +530,19 @@ ado/core/samplestore/csv.py
     DOC101: Method `CSVSampleStore.experimentCatalogFromReference`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `CSVSampleStore.experimentCatalogFromReference`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [reference: ado.core.samplestore.config.SampleStoreReference].
     DOC201: Method `CSVSampleStore.experimentCatalogFromReference` does not have a return section in docstring
-    DOC501: Method `CSVSampleStore.experimentCatalogFromReference` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `CSVSampleStore.experimentCatalogFromReference` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
-    DOC501: Method `CSVSampleStore._validate_required_columns` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `CSVSampleStore._validate_required_columns` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/core/samplestore/sql.py
     DOC201: Method `SQLSampleStore.__rich__` does not have a return section in docstring
     DOC101: Method `SQLSampleStore.experimentCatalogFromReference`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `SQLSampleStore.experimentCatalogFromReference`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [reference: ado.core.samplestore.config.SampleStoreReference].
     DOC201: Method `SQLSampleStore.experimentCatalogFromReference` does not have a return section in docstring
-    DOC501: Method `SQLSampleStore.experimentCatalogFromReference` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `SQLSampleStore.experimentCatalogFromReference` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `SQLSampleStore.__init__`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `SQLSampleStore.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [identifier: str | None, parameters: dict, storageLocation: ado.utilities.location.SQLStoreConfiguration | SQLiteStoreConfiguration].
-    DOC501: Method `SQLSampleStore.__init__` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `SQLSampleStore.__init__` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `SQLSampleStore.entities_in_operation`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `SQLSampleStore.entities_in_operation`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [operation_ids: str | set[str]].
     DOC201: Method `SQLSampleStore.entities_in_operation` does not have a return section in docstring
     DOC101: Method `SQLSampleStore.addEntities`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `SQLSampleStore.addEntities`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entities: list[Entity]].
-    DOC501: Method `SQLSampleStore.addEntities` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `SQLSampleStore.addEntities` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemError'].
     DOC101: Method `SQLSampleStore.addMeasurement`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `SQLSampleStore.addMeasurement`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [measurementRequest: ado.schema.request.MeasurementRequest].
     DOC101: Method `SQLSampleStore.entityWithIdentifier`: Docstring contains fewer arguments than in function signature.
@@ -626,8 +574,6 @@ ado/metastore/base.py
     DOC101: Function `sample_store_load`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `sample_store_load`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [sample_store_resource_dict: dict, storage_location: SQLiteStoreConfiguration | SQLStoreConfiguration].
     DOC201: Function `sample_store_load` does not have a return section in docstring
-    DOC501: Function `sample_store_load` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `sample_store_load` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/metastore/project.py
     DOC601: Class `ProjectContext`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -636,8 +582,6 @@ ado/metastore/project.py
 ado/metastore/sqlstore.py
     DOC101: Method `SQLResourceStore.addResourceWithRelationships`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `SQLResourceStore.addResourceWithRelationships`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [relatedIdentifiers: list, resource: ado.core.resources.ADOResource].
-    DOC501: Method `SQLResourceStore.addResourceWithRelationships` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `SQLResourceStore.addResourceWithRelationships` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/modules/actuators/base.py
     DOC201: Method `ActuatorBase.ready` does not have a return section in docstring
@@ -653,8 +597,6 @@ ado/modules/actuators/catalog.py
     DOC101: Method `ExperimentCatalog._check_and_parameterize_experiment`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ExperimentCatalog._check_and_parameterize_experiment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [experiment: Experiment, reference: ExperimentReference, resolve: bool].
     DOC201: Method `ExperimentCatalog._check_and_parameterize_experiment` does not have a return section in docstring
-    DOC501: Method `ExperimentCatalog._check_and_parameterize_experiment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ExperimentCatalog._check_and_parameterize_experiment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['DeprecatedExperimentError'].
 --------------------
 ado/modules/actuators/custom_experiments.py
     DOC601: Class `CustomExperimentsParameters`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -672,8 +614,6 @@ ado/modules/actuators/errors.py
 --------------------
 ado/modules/actuators/executor_supervisor.py
     DOC201: Function `_ray_api_task_state_names` does not have a return section in docstring
-    DOC501: Function `_verify_supervisor_ray_states_supported` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_verify_supervisor_ray_states_supported` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
     DOC601: Class `ExperimentExecutorState`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `ExperimentExecutorState`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [FAILED: , OTHER: , PENDING_NODE_ASSIGNMENT: , PENDING_OBJ_STORE_MEM_AVAIL: , RUNNING: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC601: Class `ExperimentExecutorSupervisorConfig`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -721,17 +661,11 @@ ado/modules/actuators/registry.py
     DOC101: Method `ActuatorRegistry.catalogForActuatorIdentifier`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ActuatorRegistry.catalogForActuatorIdentifier`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuatorid: str].
     DOC201: Method `ActuatorRegistry.catalogForActuatorIdentifier` does not have a return section in docstring
-    DOC501: Method `ActuatorRegistry.catalogForActuatorIdentifier` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ActuatorRegistry.catalogForActuatorIdentifier` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['MissingActuatorConfigurationForCatalogError', 'UnexpectedCatalogRetrievalError'].
     DOC101: Method `ActuatorRegistry.actuatorForIdentifier`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ActuatorRegistry.actuatorForIdentifier`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuatorid: str].
     DOC201: Method `ActuatorRegistry.actuatorForIdentifier` does not have a return section in docstring
-    DOC501: Method `ActuatorRegistry.actuatorForIdentifier` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ActuatorRegistry.actuatorForIdentifier` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['UnknownActuatorError'].
     DOC101: Method `ActuatorRegistry.updateCatalogs`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ActuatorRegistry.updateCatalogs`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [catalogExtension: ado.modules.actuators.catalog.ActuatorCatalogExtension].
-    DOC501: Method `ActuatorRegistry.updateCatalogs` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ActuatorRegistry.updateCatalogs` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['UnknownActuatorError'].
 --------------------
 ado/modules/actuators/replay.py
     DOC601: Class `Replay`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -762,8 +696,6 @@ ado/modules/operators/_cleanup.py
 ado/modules/operators/base.py
     DOC201: Method `DiscoveryOperationBase.operationIdentifier` does not have a return section in docstring
     DOC201: Method `DiscoveryOperationBase.operator_metadata` does not have a return section in docstring
-    DOC501: Method `DiscoveryOperationBase.operator_metadata` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `DiscoveryOperationBase.operator_metadata` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
     DOC101: Method `DiscoverySpaceSubscribingDiscoveryOperation.__init__`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `DiscoverySpaceSubscribingDiscoveryOperation.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuators: dict[str, 'ado.modules.actuators.base.ActuatorBase'], discovery_space_manager: 'DiscoverySpaceManagerActor', namespace: str | None, operationActorName: str].
     DOC101: Method `InterruptedOperationError.__init__`: Docstring contains fewer arguments than in function signature.
@@ -776,8 +708,6 @@ ado/modules/operators/collections.py
     DOC101: Function `wrapper`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `wrapper`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [**kwargs: object, *args: object].
     DOC201: Function `wrapper` does not have a return section in docstring
-    DOC501: Function `wrapper` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `wrapper` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/modules/operators/discovery_space_manager.py
     DOC101: Method `DiscoverySpaceManager.matchingEntitiesInSource`: Docstring contains fewer arguments than in function signature.
@@ -848,8 +778,6 @@ ado/schema/domain.py
     DOC101: Method `PropertyDomain.isSubDomain`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `PropertyDomain.isSubDomain`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [otherDomain: 'PropertyDomain'].
     DOC201: Method `PropertyDomain.isSubDomain` does not have a return section in docstring
-    DOC501: Method `PropertyDomain.isSubDomain` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `PropertyDomain.isSubDomain` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/schema/entity.py
     DOC601: Class `Entity`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -857,8 +785,6 @@ ado/schema/entity.py
     DOC101: Method `Entity.identifier_from_property_values`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `Entity.identifier_from_property_values`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [property_values: typing.Iterable[ConstitutivePropertyValue]].
     DOC201: Method `Entity.identifier_from_property_values` does not have a return section in docstring
-    DOC501: Method `Entity.identifier_from_property_values` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `Entity.identifier_from_property_values` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC201: Method `Entity.check_identifier` does not have a return section in docstring
     DOC201: Method `Entity.__rich__` does not have a return section in docstring
     DOC101: Method `Entity.observedPropertiesFromExperimentReference`: Docstring contains fewer arguments than in function signature.
@@ -887,8 +813,6 @@ ado/schema/entity.py
     DOC201: Method `Entity.valuesForObservedPropertyIdentifier` does not have a return section in docstring
     DOC101: Method `Entity.add_measurement_result`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `Entity.add_measurement_result`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [result: typing.Union['ValidMeasurementResult']].
-    DOC501: Method `Entity.add_measurement_result` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `Entity.add_measurement_result` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['DuplicateMeasurementResultError'].
     DOC101: Method `Entity.seriesRepresentation`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `Entity.seriesRepresentation`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [aggregationMethod: PropertyAggregationMethodEnum | None, constitutiveOnly: bool, experimentReferences: list[ExperimentReference] | None, virtualTargetPropertyIdentifiers: list[str] | None].
     DOC201: Method `Entity.seriesRepresentation` does not have a return section in docstring
@@ -903,8 +827,6 @@ ado/schema/entity.py
     DOC201: Function `CheckRequiredConstitutivePropertyValuesPresent` does not have a return section in docstring
 --------------------
 ado/schema/entityspace.py
-    DOC501: Method `EntitySpaceRepresentation.size` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `EntitySpaceRepresentation.size` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['AttributeError'].
     DOC201: Method `EntitySpaceRepresentation.__rich__` does not have a return section in docstring
     DOC101: Method `EntitySpaceRepresentation.propertyWithIdentifier`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `EntitySpaceRepresentation.propertyWithIdentifier`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [identifier: str].
@@ -964,8 +886,6 @@ ado/schema/experiment.py
     DOC101: Method `ParameterizedExperiment.validate_not_empty_parameterization`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ParameterizedExperiment.validate_not_empty_parameterization`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [parameterization: list[ConstitutivePropertyValue], values: 'pydantic.ValidationInfo'].
     DOC201: Method `ParameterizedExperiment.validate_not_empty_parameterization` does not have a return section in docstring
-    DOC501: Method `ParameterizedExperiment.validate_not_empty_parameterization` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ParameterizedExperiment.validate_not_empty_parameterization` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC601: Class `ExperimentInterfaceIssueKind`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `ExperimentInterfaceIssueKind`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [DOMAIN_NOT_COMPATIBLE: , EXTRA_REQUIRED_CONSTITUTIVE_IN_PROVIDED: , EXTRA_REQUIRED_OBSERVED_IN_PROVIDED: , MISSING_REQUIRED_CONSTITUTIVE_IN_PROVIDED: , MISSING_REQUIRED_OBSERVED_IN_PROVIDED: , OPTIONAL_DEFAULT_MISMATCH: , OPTIONAL_NOT_DECLARED_IN_PROVIDED: , OUTPUT_NOT_IN_PROVIDED: , PARAMETERIZED_OPTIONAL_NOT_IN_PROVIDED: , PARAMETERIZED_VALUE_OUT_OF_DOMAIN: ]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC601: Class `ExperimentInterfaceIssue`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1001,8 +921,6 @@ ado/schema/measurementspace.py
     DOC101: Method `MeasurementSpace.measurementSpaceFromSelection`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `MeasurementSpace.measurementSpaceFromSelection`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [experimentCatalogs: list[ExperimentCatalog] | None, selectedExperiments: list[ExperimentReference]].
     DOC201: Method `MeasurementSpace.measurementSpaceFromSelection` does not have a return section in docstring
-    DOC501: Method `MeasurementSpace.measurementSpaceFromSelection` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `MeasurementSpace.measurementSpaceFromSelection` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ExperimentVersionMismatchError', 'ado.modules.actuators.errors.UnexpectedCatalogRetrievalError', 'ado.modules.actuators.errors.UnknownActuatorError', 'ado.modules.actuators.errors.UnknownExperimentError'].
     DOC201: Method `MeasurementSpace.__rich__` does not have a return section in docstring
     DOC101: Function `parameterization_string`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `parameterization_string`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [e: Experiment | ParameterizedExperiment].
@@ -1017,8 +935,6 @@ ado/schema/measurementspace.py
     DOC101: Method `MeasurementSpace.checkEntitySpaceCompatible`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `MeasurementSpace.checkEntitySpaceCompatible`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entitySpace: 'EntitySpaceRepresentation', strict: bool].
     DOC201: Method `MeasurementSpace.checkEntitySpaceCompatible` does not have a return section in docstring
-    DOC501: Method `MeasurementSpace.checkEntitySpaceCompatible` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `MeasurementSpace.checkEntitySpaceCompatible` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception', 'ValueError'].
     DOC101: Method `MeasurementSpace.observedPropertiesForExperimentReference`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `MeasurementSpace.observedPropertiesForExperimentReference`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [experimentReference: ExperimentReference].
     DOC201: Method `MeasurementSpace.observedPropertiesForExperimentReference` does not have a return section in docstring
@@ -1063,12 +979,8 @@ ado/schema/reference.py
     DOC101: Method `ExperimentReference.experiment_identifier_must_not_contain_at`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ExperimentReference.experiment_identifier_must_not_contain_at`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [value: str].
     DOC201: Method `ExperimentReference.experiment_identifier_must_not_contain_at` does not have a return section in docstring
-    DOC501: Method `ExperimentReference.experiment_identifier_must_not_contain_at` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ExperimentReference.experiment_identifier_must_not_contain_at` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `check_parameterization_validity`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `check_parameterization_validity`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [customParameterization: typing.Iterable[ConstitutivePropertyValue], defaultParameterization: list[ConstitutivePropertyValue] | None, parameterizableProperties: list[ConstitutiveProperty]].
-    DOC501: Function `check_parameterization_validity` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `check_parameterization_validity` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/schema/request.py
     DOC201: Function `timestamp` does not have a return section in docstring
@@ -1107,10 +1019,6 @@ ado/schema/virtual_property.py
 --------------------
 ado/utilities/async_task_runner.py
     DOC201: Method `AsyncTaskRunner.get_instance` does not have a return section in docstring
-    DOC501: Method `AsyncTaskRunner.get_instance` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `AsyncTaskRunner.get_instance` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
-    DOC501: Method `AsyncTaskRunner._runner` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `AsyncTaskRunner._runner` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `AsyncTaskRunner.run`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `AsyncTaskRunner.run`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [coro: Coroutine].
     DOC201: Method `AsyncTaskRunner.run` does not have a return section in docstring
@@ -1139,8 +1047,6 @@ ado/utilities/location.py
     DOC601: Class `SQLStoreConfiguration`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `SQLStoreConfiguration`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [model_config: , path: Annotated[str | None, pydantic.Field(validate_default=True, description='The SQL database name. Will be automatically set based on database field.')], scheme: Annotated[str, pydantic.Field(description='The access scheme to the SQL database.')]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC201: Method `SQLStoreConfiguration.check_valid_dsn` does not have a return section in docstring
-    DOC501: Method `SQLStoreConfiguration.check_valid_dsn` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `SQLStoreConfiguration.check_valid_dsn` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 ado/utilities/logging.py
     DOC101: Function `uniform_color`: Docstring contains fewer arguments than in function signature.
@@ -1179,8 +1085,6 @@ examples/pfas-generative-models/custom_actuator_function/ado_actuators/pfas_cust
     DOC101: Function `acid_test`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `acid_test`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [entity: ado.schema.entity.Entity, experiment: ado.schema.experiment.Experiment, parameters: dict | None].
     DOC201: Function `acid_test` does not have a return section in docstring
-    DOC501: Function `acid_test` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `acid_test` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['KeyError'].
 --------------------
 examples/trim/custom_experiments/trim_custom_experiments/experiments.py
     DOC101: Function `calculate_pressure_ideal_gas`: Docstring contains fewer arguments than in function signature.
@@ -1189,8 +1093,6 @@ examples/trim/custom_experiments/trim_custom_experiments/experiments.py
     DOC101: Function `controlled_error`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `controlled_error`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [foo: int].
     DOC201: Function `controlled_error` does not have a return section in docstring
-    DOC501: Function `controlled_error` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `controlled_error` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/actuators/example_actuator/src/robotic_lab_actuator/actuator.py
     DOC601: Class `RoboticLabParameters`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1220,8 +1122,6 @@ plugins/actuators/sfttrainer/ado_actuators/sfttrainer/ray_env/utils.py
 plugins/actuators/sfttrainer/ado_actuators/sfttrainer/scripts/check_metrics_stability.py
     DOC101: Function `main`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `main`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [column: Annotated[str, typer.Option('--column', '-c', help='Name of the column to analyze for stability metrics. The column should contain JSON arrays of measurements.')], csv_file: Annotated[Path, typer.Argument(exists=True, file_okay=True, dir_okay=False, readable=True, resolve_path=True, callback=validate_csv_extension, help='Path to CSV file containing benchmark metrics with JSON-encoded measurement arrays.')]].
-    DOC501: Function `main` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `main` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['typer.Exit'].
 --------------------
 plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/callbacks/metrics_tracker.py
     DOC101: Function `aggregate_metrics`: Docstring contains fewer arguments than in function signature.
@@ -1237,20 +1137,14 @@ plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/fine
     DOC101: Function `generate_arguments_sft_trainer`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `generate_arguments_sft_trainer`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [args: FineTuneArgs].
     DOC201: Function `generate_arguments_sft_trainer` does not have a return section in docstring
-    DOC501: Function `generate_arguments_sft_trainer` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `generate_arguments_sft_trainer` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/actuators/sfttrainer/ado_actuators/sfttrainer/wrapper_fms_hf_tuning/scripts/wrapper_sfttrainer.py
     DOC201: Function `get_cuda_uuid_to_index` does not have a return section in docstring
-    DOC501: Function `main` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `main` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['BaseException', 'RuntimeError', 'ValueError', 'torch.cuda.OutOfMemoryError'].
 --------------------
 plugins/actuators/vllm_performance/ado_actuators/vllm_performance/actuator.py
     DOC101: Method `VLLMPerformanceTest.catalog`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `VLLMPerformanceTest.catalog`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuator_configuration: GenericActuatorParameters | None].
     DOC201: Method `VLLMPerformanceTest.catalog` does not have a return section in docstring
-    DOC501: Method `VLLMPerformanceTest.catalog` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `VLLMPerformanceTest.catalog` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/actuators/vllm_performance/ado_actuators/vllm_performance/env_manager.py
     DOC601: Class `EnvironmentState`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1265,8 +1159,6 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/env_manager.py
     DOC101: Method `EnvironmentManager.get_environment`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `EnvironmentManager.get_environment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [definition: str, model: str].
     DOC201: Method `EnvironmentManager.get_environment` does not have a return section in docstring
-    DOC501: Method `EnvironmentManager.get_environment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `EnvironmentManager.get_environment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['K8sEnvironmentCreationError'].
     DOC101: Method `EnvironmentManager.done_creating`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `EnvironmentManager.done_creating`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [identifier: str].
     DOC101: Method `EnvironmentManager.cleanup_failed_deployment`: Docstring contains fewer arguments than in function signature.
@@ -1282,16 +1174,12 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/experiment_exe
     DOC101: Function `_is_threadpool_requested`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_is_threadpool_requested`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [values: dict[str, Any]].
     DOC201: Function `_is_threadpool_requested` does not have a return section in docstring
-    DOC501: Function `_is_threadpool_requested` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_is_threadpool_requested` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `_build_entity_env`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_build_entity_env`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [values: dict[str, str]].
     DOC201: Function `_build_entity_env` does not have a return section in docstring
     DOC101: Function `_create_environment`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_create_environment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuator: VLLMPerformanceTestParameters, check_interval: int, env_manager: ActorHandle[EnvironmentManager], node_selector: dict[str, str], request_id: str, timeout: int, values: dict[str, str]].
     DOC201: Function `_create_environment` does not have a return section in docstring
-    DOC501: Function `_create_environment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_create_environment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception', 'InvalidImageStructureError', 'K8sEnvironmentCreationError', 'UnsupportedThreadpoolConfigurationError'].
     DOC101: Function `run_resource_and_workload_experiment`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `run_resource_and_workload_experiment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [actuator_parameters: VLLMPerformanceTestParameters, env_manager: ActorHandle, experiment: Experiment | ParameterizedExperiment, local_port: int, node_selector: dict[str, str], request: MeasurementRequest, state_update_queue: MeasurementQueue].
     DOC101: Function `run_workload_experiment`: Docstring contains fewer arguments than in function signature.
@@ -1300,8 +1188,6 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/experiment_exe
 plugins/actuators/vllm_performance/ado_actuators/vllm_performance/k8s/create_environment.py
     DOC101: Function `create_test_environment`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `create_test_environment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [check_interval: int, cpu_offload: int, deletion_timeout: int, deployment_template: str | None, dtype: VLLMDtype, enable_auto_tool_choice: bool, enable_prefix_caching: bool, enforce_eager: bool, gpu_memory_utilization: float, gpu_type: str, hf_token: str | None, image: str, image_pull_secret_name: str, in_cluster: bool, io_processor_plugin: str | None, k8s_name: str, kv_cache_dtype: str | None, language_model_only: bool, max_batch_tokens: int, max_model_len: int | None, max_num_seq: int, memory: str, model: str, n_cpus: int, n_gpus: int, namespace: str, node_selector: dict[str, str] | None, otlp_traces_endpoint: pydantic.AnyUrl | None, pvc_name: str, reasoning_parser: str | None, renderer_num_workers: int | None, service_template: str | None, skip_tokenizer_init: bool, timeout: int, tool_call_parser: str | None, verify_ssl: bool].
-    DOC501: Function `create_test_environment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `create_test_environment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception'].
 --------------------
 plugins/actuators/vllm_performance/ado_actuators/vllm_performance/k8s/manage_components.py
     DOC101: Method `ComponentsManager.check_pvc_exists`: Docstring contains fewer arguments than in function signature.
@@ -1309,45 +1195,29 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/k8s/manage_com
     DOC201: Method `ComponentsManager.check_pvc_exists` does not have a return section in docstring
     DOC101: Method `ComponentsManager.create_pvc`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.create_pvc`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [pvc_name: str, template: str | None].
-    DOC501: Method `ComponentsManager.create_pvc` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.create_pvc` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ApiException'].
     DOC101: Method `ComponentsManager.check_service_exists`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.check_service_exists`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str].
     DOC201: Method `ComponentsManager.check_service_exists` does not have a return section in docstring
     DOC101: Method `ComponentsManager.delete_service`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.delete_service`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str, suppress_not_found_error: bool].
-    DOC501: Method `ComponentsManager.delete_service` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.delete_service` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ApiException'].
     DOC101: Method `ComponentsManager.create_service`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.create_service`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str, template: str | None].
-    DOC501: Method `ComponentsManager.create_service` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.create_service` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ApiException'].
     DOC101: Method `ComponentsManager.check_deployment_exist`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.check_deployment_exist`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str].
     DOC201: Method `ComponentsManager.check_deployment_exist` does not have a return section in docstring
     DOC101: Method `ComponentsManager.delete_deployment`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.delete_deployment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str, suppress_not_found_error: bool].
-    DOC501: Method `ComponentsManager.delete_deployment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.delete_deployment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ApiException'].
     DOC101: Method `ComponentsManager.force_delete_environment`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.force_delete_environment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str].
-    DOC501: Method `ComponentsManager.force_delete_environment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.force_delete_environment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ApiException'].
     DOC101: Method `ComponentsManager.create_deployment`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.create_deployment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [claim_name: str | None, cpu_offload: int, dtype: VLLMDtype, enable_auto_tool_choice: bool, enable_prefix_caching: bool, enforce_eager: bool, gpu_memory_utilization: float, gpu_type: str, hf_token: str | None, image: str, image_pull_secret_name: str, io_processor_plugin: str | None, k8s_name: str, kv_cache_dtype: str | None, language_model_only: bool, max_batch_tokens: int, max_model_len: int | None, max_num_seq: int, memory: str, model: str, n_cpus: int, n_gpus: int, node_selector: dict[str, str] | None, otlp_traces_endpoint: pydantic.AnyUrl | None, reasoning_parser: str | None, renderer_num_workers: int | None, skip_tokenizer_init: bool, template: str | None, tool_call_parser: str | None].
-    DOC501: Method `ComponentsManager.create_deployment` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.create_deployment` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ApiException'].
     DOC101: Method `ComponentsManager._deployment_ready`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager._deployment_ready`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str].
     DOC201: Method `ComponentsManager._deployment_ready` does not have a return section in docstring
     DOC101: Method `ComponentsManager.wait_deployment_ready`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.wait_deployment_ready`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [check_interval: int, k8s_name: str, timeout: int].
-    DOC501: Method `ComponentsManager.wait_deployment_ready` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.wait_deployment_ready` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['K8sDeploymentCreationTimeoutError'].
     DOC101: Method `ComponentsManager.wait_deployment_deleted`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsManager.wait_deployment_deleted`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [check_interval: int, k8s_name: str, timeout: int].
-    DOC501: Method `ComponentsManager.wait_deployment_deleted` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsManager.wait_deployment_deleted` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['K8sDeploymentDeletionTimeoutError'].
 --------------------
 plugins/actuators/vllm_performance/ado_actuators/vllm_performance/k8s/yaml_support/build_components.py
     DOC601: Class `VLLMDtype`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1362,18 +1232,12 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/k8s/yaml_suppo
     DOC101: Method `ComponentsYaml.deployment_yaml`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsYaml.deployment_yaml`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [claim_name: str | None, cpu_offload: int, dtype: VLLMDtype, enable_auto_tool_choice: bool, enable_prefix_caching: bool, enforce_eager: bool, gpu_memory_utilization: float, gpu_type: str, hf_token: str | None, image: str, image_pull_secret_name: str, io_processor_plugin: str | None, k8s_name: str, kv_cache_dtype: str | None, language_model_only: bool, max_batch_tokens: int, max_model_len: int | None, max_num_seq: int, memory: str, model: str, n_cpus: int, n_gpus: int, node_selector: dict[str, str] | None, otlp_traces_endpoint: pydantic.AnyUrl | None, reasoning_parser: str | None, renderer_num_workers: int | None, skip_tokenizer_init: bool, template: str | None, tool_call_parser: str | None].
     DOC201: Method `ComponentsYaml.deployment_yaml` does not have a return section in docstring
-    DOC501: Method `ComponentsYaml.deployment_yaml` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsYaml.deployment_yaml` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `ComponentsYaml.service_yaml`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsYaml.service_yaml`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [k8s_name: str, template: str | None].
     DOC201: Method `ComponentsYaml.service_yaml` does not have a return section in docstring
-    DOC501: Method `ComponentsYaml.service_yaml` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsYaml.service_yaml` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `ComponentsYaml.pvc_yaml`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ComponentsYaml.pvc_yaml`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [pvc_name: str, template: str | None].
     DOC201: Method `ComponentsYaml.pvc_yaml` does not have a return section in docstring
-    DOC501: Method `ComponentsYaml.pvc_yaml` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `ComponentsYaml.pvc_yaml` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/actuators/vllm_performance/ado_actuators/vllm_performance/version_utils.py
     DOC601: Class `VLLMVersionChecker`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1392,18 +1256,12 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/vllm_performan
     DOC101: Function `resolve_custom_dataset_path`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `resolve_custom_dataset_path`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [dataset: str].
     DOC201: Function `resolve_custom_dataset_path` does not have a return section in docstring
-    DOC501: Function `resolve_custom_dataset_path` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `resolve_custom_dataset_path` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `execute_benchmark`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `execute_benchmark`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [backend: str, base_url: str, benchmark_retries: int, burstiness: float, custom_args: dict[str, Any] | None, dataset: str, dataset_path: str | None, hf_token: str | None, max_concurrency: int | None, model: str, num_prompts: int, request_rate: int | None, retries_timeout: int].
     DOC201: Function `execute_benchmark` does not have a return section in docstring
-    DOC501: Function `execute_benchmark` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `execute_benchmark` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['VLLMBenchmarkError', 'ValueError'].
     DOC101: Function `execute_vllm_benchmark`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `execute_vllm_benchmark`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base_url: str, benchmark_retries: int, burstiness: float, dataset: Literal['random', 'prefix_repetition'], hf_token: str | None, ignore_eos: bool, max_concurrency: int | None, max_output_tokens: int | None, model: str, num_prompts: int, number_input_tokens: int | None, prefix_repetition_num_prefixes: int, prefix_repetition_output_len: int, prefix_repetition_prefix_len: int, prefix_repetition_suffix_len: int, request_rate: int | None, retries_timeout: int].
     DOC201: Function `execute_vllm_benchmark` does not have a return section in docstring
-    DOC501: Function `execute_vllm_benchmark` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `execute_vllm_benchmark` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `execute_geospatial_benchmark`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `execute_geospatial_benchmark`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base_url: str, benchmark_retries: int, burstiness: float, dataset: str, hf_token: str | None, max_concurrency: int | None, model: str, num_prompts: int, request_rate: int | None, retries_timeout: int].
     DOC201: Function `execute_geospatial_benchmark` does not have a return section in docstring
@@ -1415,23 +1273,12 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/vllm_performan
     DOC101: Function `execute_guidellm_benchmark`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `execute_guidellm_benchmark`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base_url: str, benchmark_retries: int, burstiness: float, custom_args: dict[str, str | None] | None, dataset: Literal['random'], hf_token: str | None, max_concurrency: int | None, max_output_tokens: int | None, model: str, num_prompts: int, number_input_tokens: int | None, output_format: Literal['json', 'html', 'markdown'], request_rate: int | None, retries_timeout: int].
     DOC201: Function `execute_guidellm_benchmark` does not have a return section in docstring
-    DOC501: Function `execute_guidellm_benchmark` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `execute_guidellm_benchmark` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['GuideLLMBenchmarkError', 'ValueError'].
     DOC101: Function `_parse_guidellm_results`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_parse_guidellm_results`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [output_path: Path].
     DOC201: Function `_parse_guidellm_results` does not have a return section in docstring
-    DOC501: Function `_parse_guidellm_results` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `_parse_guidellm_results` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['FileNotFoundError', 'ValueError'].
     DOC101: Function `execute_guidellm_geospatial_benchmark`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `execute_guidellm_geospatial_benchmark`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [base_url: str, benchmark_retries: int, burstiness: float, dataset: str, hf_token: str | None, max_concurrency: int | None, model: str, num_prompts: int, request_rate: int | None, retries_timeout: int].
     DOC201: Function `execute_guidellm_geospatial_benchmark` does not have a return section in docstring
---------------------
-plugins/actuators/vllm_performance/ado_actuators/vllm_performance/vllm_performance_test/get_benchmark_results.py
-    DOC101: Function `get_results`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `get_results`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [f_name: str].
-    DOC201: Function `get_results` does not have a return section in docstring
-    DOC501: Function `get_results` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `get_results` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['VLLMBenchmarkResultReadError'].
 --------------------
 plugins/actuators/vllm_performance/ado_actuators/vllm_performance/vllm_performance_test/guidellm_models.py
     DOC601: Class `MetricPercentiles`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1448,9 +1295,6 @@ plugins/actuators/vllm_performance/ado_actuators/vllm_performance/vllm_performan
     DOC603: Class `Benchmark`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [duration: Annotated[float, pydantic.Field()], metrics: Annotated[BenchmarkMetrics, pydantic.Field(default_factory=BenchmarkMetrics)]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC601: Class `GuideLLMOutput`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `GuideLLMOutput`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [benchmarks: Annotated[list[Benchmark], pydantic.Field(default_factory=list)]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
-    DOC201: Method `GuideLLMOutput.to_benchmark_result` does not have a return section in docstring
-    DOC501: Method `GuideLLMOutput.to_benchmark_result` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `GuideLLMOutput.to_benchmark_result` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/actuators/vllm_performance/tests/test_actuator_runtime_env.py
     DOC101: Function `_mock_runtime_context`: Docstring contains fewer arguments than in function signature.
@@ -1534,23 +1378,15 @@ plugins/custom_experiments/autoconf/autoconf/throughput_recommender.py
     DOC101: Function `candidate_combinations`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `candidate_combinations`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [gpus_per_node: int, max_nodes: int].
     DOC201: Function `candidate_combinations` does not have a return section in docstring
-    DOC501: Function `candidate_combinations` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `candidate_combinations` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `prepare_regression_data`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `prepare_regression_data`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [df: pd.DataFrame].
     DOC201: Function `prepare_regression_data` does not have a return section in docstring
-    DOC501: Function `prepare_regression_data` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `prepare_regression_data` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `build_regressor`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `build_regressor`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [data_root_dir: Path, file_name: str, filename: str, fit_options: dict[str, Any] | None, model_root: Path, repo_id: str].
     DOC201: Function `build_regressor` does not have a return section in docstring
-    DOC501: Function `build_regressor` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `build_regressor` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['Exception'].
     DOC101: Function `load_regressor`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `load_regressor`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [model_root: Path | None, model_version: str].
     DOC201: Function `load_regressor` does not have a return section in docstring
-    DOC501: Function `load_regressor` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `load_regressor` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `warn_if_unknown_model`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `warn_if_unknown_model`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [known_models: frozenset[str], model_name: str].
     DOC101: Function `select_best_candidate`: Docstring contains fewer arguments than in function signature.
@@ -1562,15 +1398,11 @@ plugins/custom_experiments/autoconf/autoconf/throughput_recommender.py
     DOC101: Function `throughput_recommender`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `throughput_recommender`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [gpu_model: str, gpus_per_node: int, max_nodes: int, method: str, model_name: str, model_version: str, tokens_per_sample: int].
     DOC201: Function `throughput_recommender` does not have a return section in docstring
-    DOC501: Function `throughput_recommender` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `throughput_recommender` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/custom_experiments/autoconf/autoconf/utils/autoconf_build/ml_classifier.py
     DOC101: Function `parse_arguments`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `parse_arguments`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [arguments: list[str] | None].
     DOC201: Function `parse_arguments` does not have a return section in docstring
-    DOC501: Function `main` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `main` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['SystemExit'].
 --------------------
 plugins/custom_experiments/autoconf/autoconf/utils/recommender.py
     DOC101: Function `get_model_prediction_and_metadata`: Docstring contains fewer arguments than in function signature.
@@ -1759,8 +1591,6 @@ plugins/operators/anomalous_series/anomalous_series/operator.py
     DOC101: Function `detect_anomalous_series`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `detect_anomalous_series`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [discoverySpace: DiscoverySpace, operationInfo: FunctionOperationInfo | None, parameters: DetectAnomalousSeriesOperatorParameters].
     DOC201: Function `detect_anomalous_series` does not have a return section in docstring
-    DOC501: Function `detect_anomalous_series` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `detect_anomalous_series` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/operators/ray_tune/ado_ray_tune/config.py
     DOC601: Class `RayTuneOrchestratorConfiguration`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1786,8 +1616,6 @@ plugins/operators/ray_tune/ado_ray_tune/rifferla.py
     DOC101: Function `rifferla`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `rifferla`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [discoverySpace: DiscoverySpace, operationInfo: FunctionOperationInfo | None, parameters: RifferlaOperatorParameters].
     DOC201: Function `rifferla` does not have a return section in docstring
-    DOC501: Function `rifferla` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `rifferla` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
 --------------------
 plugins/operators/ray_tune/ado_ray_tune/samplers.py
     DOC101: Method `LhuSampler.set_entity_space`: Docstring contains fewer arguments than in function signature.
@@ -1803,8 +1631,6 @@ plugins/operators/ray_tune/ado_ray_tune/stoppers.py
     DOC603: Class `AdoStopperMixin`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [should_stop: bool]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC201: Method `AdoStopperMixin.did_trigger` does not have a return section in docstring
     DOC201: Method `AdoStopperMixin.progress_message` does not have a return section in docstring
-    DOC501: Method `AdoStopperMixin.progress_message` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `AdoStopperMixin.progress_message` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['NotImplementedError'].
     DOC201: Method `AdoStopperMixin.final_report` does not have a return section in docstring
     DOC601: Class `StopperReport`: Class docstring contains fewer class attributes than actual class attributes.  (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
     DOC603: Class `StopperReport`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [log: str | None, name: str]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
@@ -1860,19 +1686,12 @@ plugins/operators/trim/src/trim/trim_pydantic.py
     DOC603: Class `TrimSamplerParametersInternal`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [noPriorsOperationId: Annotated[str | None, Field(description='Operation identifier of the no-priors RandomWalk phase. Used by TrimSampleSelector to query invalid measurement results from that phase and pre-populate injected defaults before iterative modeling.')]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
 --------------------
 plugins/operators/trim/src/trim/trim_sampler.py
-    DOC501: Method `TrimSampleSelector._core_iterator_logic` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `TrimSampleSelector._core_iterator_logic` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `TrimSampleSelector.remoteEntityIterator`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `TrimSampleSelector.remoteEntityIterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [batchsize: int, remoteDiscoverySpace: DiscoverySpaceManager].
     DOC201: Method `TrimSampleSelector.remoteEntityIterator` does not have a return section in docstring
     DOC101: Method `TrimSampleSelector.entityIterator`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `TrimSampleSelector.entityIterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [batchsize: int, discoverySpace: DiscoverySpace].
     DOC201: Method `TrimSampleSelector.entityIterator` does not have a return section in docstring
-    DOC101: Method `TrimSampleSelector.entities_for_iterative_modeling_from_discovery_space`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `TrimSampleSelector.entities_for_iterative_modeling_from_discovery_space`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [discoverySpace: DiscoverySpace].
-    DOC201: Method `TrimSampleSelector.entities_for_iterative_modeling_from_discovery_space` does not have a return section in docstring
-    DOC501: Method `TrimSampleSelector.entities_for_iterative_modeling_from_discovery_space` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `TrimSampleSelector.entities_for_iterative_modeling_from_discovery_space` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['InsufficientDataError', 'ValueError'].
 --------------------
 plugins/operators/trim/src/trim/utils/exceptions.py
     DOC101: Method `InsufficientDataError.__init__`: Docstring contains fewer arguments than in function signature.
@@ -1889,8 +1708,6 @@ plugins/operators/trim/src/trim/utils/order.py
     DOC101: Function `reorder_df_by_importance`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `reorder_df_by_importance`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [df: pd.DataFrame, importance_feature_list: tuple[str, ...] | list[str]].
     DOC201: Function `reorder_df_by_importance` does not have a return section in docstring
-    DOC501: Function `reorder_df_by_importance` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `reorder_df_by_importance` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `_get_sorted_uniques`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_get_sorted_uniques`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [prop: str].
     DOC201: Function `_get_sorted_uniques` does not have a return section in docstring
@@ -1901,17 +1718,11 @@ plugins/operators/trim/src/trim/utils/order.py
 plugins/operators/trim/src/trim/utils/rowsring.py
     DOC101: Method `RowsRing.__init__`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `RowsRing.__init__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [maxlen: int, validator: Callable[[pd.DataFrame, pd.Series], bool] | None].
-    DOC501: Method `RowsRing.__init__` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `RowsRing.__init__` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `RowsRing._normalize_row`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `RowsRing._normalize_row`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [row: dict | pd.Series | pd.DataFrame].
     DOC201: Method `RowsRing._normalize_row` does not have a return section in docstring
-    DOC501: Method `RowsRing._normalize_row` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `RowsRing._normalize_row` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['TypeError', 'ValueError'].
     DOC101: Method `RowsRing.append`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `RowsRing.append`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [row: dict | pd.Series | pd.DataFrame].
-    DOC501: Method `RowsRing.append` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Method `RowsRing.append` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `RowsRing.__iadd__`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `RowsRing.__iadd__`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [row: dict | pd.Series | pd.DataFrame].
     DOC201: Method `RowsRing.__iadd__` does not have a return section in docstring
@@ -2009,8 +1820,6 @@ tests/actuators/test_custom_experiments.py
 --------------------
 tests/actuators/test_executor_supervision_integration.py
     DOC201: Function `return_immediately` does not have a return section in docstring
-    DOC501: Function `raise_before_return` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `raise_before_return` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
     DOC201: Function `measurement_queue` does not have a return section in docstring
     DOC201: Function `supervisor_config` does not have a return section in docstring
     DOC201: Function `supervisor_config_long_launch_timeout` does not have a return section in docstring
@@ -2861,8 +2670,6 @@ tests/core/test_space.py
     DOC103: Function `test_discovery_space_resource_has_ado_before_persist`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [pfas_space: DiscoverySpace].
     DOC101: Function `test_operation_context_failure_lifecycle`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `test_operation_context_failure_lifecycle`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [pfas_space: DiscoverySpace].
-    DOC501: Function `test_operation_context_failure_lifecycle` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `test_operation_context_failure_lifecycle` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['RuntimeError'].
     DOC101: Function `test_discovery_space_resource_wrong_kind_raises_validation_error`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `test_discovery_space_resource_wrong_kind_raises_validation_error`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [discovery_space_resource: DiscoverySpaceResource].
 --------------------
@@ -3819,8 +3626,6 @@ tests/schema/test_property_value.py
     DOC101: Function `property_value`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `property_value`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [request: pytest.FixtureRequest].
     DOC201: Function `property_value` does not have a return section in docstring
-    DOC501: Function `property_value` has raise statements, but the docstring does not have a "Raises" section
-    DOC503: Function `property_value` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Function `test_property_value_preserves_value_type`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `test_property_value_preserves_value_type`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [property_value: tuple[PropertyValue, type]].
     DOC101: Function `test_property_value_preserves_value_type_after_json_serialization`: Docstring contains fewer arguments than in function signature.

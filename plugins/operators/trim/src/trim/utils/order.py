@@ -83,6 +83,10 @@ def reorder_df_by_importance(
       - ensure importance_feature_list is not empty
       - warn if some features are missing in df
       - sort by the features that exist in df
+
+    Raises:
+        ValueError: If importance_feature_list is empty or none of the importance
+            features are present in df.
     """
     if not importance_feature_list:
         raise ValueError("importance_feature_list is empty.")

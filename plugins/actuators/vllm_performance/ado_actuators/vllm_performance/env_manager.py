@@ -197,14 +197,10 @@ class EnvironmentManager:
         await self.environments_queue.wait()
 
     def get_environment(self, model: str, definition: str) -> Environment | None:
-        """
-        Get an environment for definition
-        :param model: LLM model name
-        :param definition: environment definition - json string containing:
-                        model, image, n_gpus, gpu_type, n_cpus, memory, max_batch_tokens,
-                        gpu_memory_utilization, dtype, cpu_offload, max_num_seq
-        :param increment_usage: increment usage flag
-        :return: environment state
+        """Get an environment for definition.
+
+        Raises:
+            K8sEnvironmentCreationError: If creating the test environment fails.
         """
 
         # check if there's an existing free environment satisfying the request

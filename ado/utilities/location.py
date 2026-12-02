@@ -215,9 +215,7 @@ class SQLStoreConfiguration(StorageDatabaseConfiguration):
 
     @pydantic.model_validator(mode="after")
     def check_valid_dsn(self) -> "SQLStoreConfiguration":
-        """
-        Validates that the url produced by this class is a valid
-        MySQLDsn.
+        """Validates that the url produced by this class is a valid MySQLDsn.
 
         This makes sure:
         - scheme is one of the supported MySQL schemes
@@ -230,6 +228,8 @@ class SQLStoreConfiguration(StorageDatabaseConfiguration):
         For MySQL, we also require the following fields:
         - user
 
+        Raises:
+            ValueError: If user is not specified for MySQL.
         """
         # AP 02/09/2025:
         # We use a RootModel in case down the line we want to support more DSNs

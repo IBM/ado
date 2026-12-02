@@ -18,6 +18,9 @@ def describe_document(parameters: AdoDescribeCommandParameters) -> None:
 
     Markdown content is rendered with rich. HTML content is printed as the HTML
     source. Rich handles terminal vs redirected formatting.
+
+    Raises:
+        ResourceDoesNotExistError: If the document resource does not exist.
     """
     sql = get_sql_store(project_context=parameters.ado_configuration.project_context)
 

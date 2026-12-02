@@ -400,6 +400,9 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
         """Returns an iterator that iterates over an explicit entity space.
 
         Note: this does not return any measured entities as the entitySpace object does not contain this information.
+
+        Raises:
+            ValueError: If the sampler is not compatible with the entity space.
         """
 
         if not ExplicitEntitySpaceGridSampleGenerator.samplerCompatibleWithEntitySpace(

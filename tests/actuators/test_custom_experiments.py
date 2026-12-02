@@ -527,26 +527,38 @@ def test_execute_unknown_experiment_raises_value_error() -> None:
         )
 
 
-def test_init_raises_when_experiment_function_is_not_registered(
+def test_init_skips_experiment_with_no_registered_function(
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """CustomExperiments() raises ValueError when a catalog experiment has no function.
+    """A catalog experiment with no registered function is logged and skipped.
 
-    The experiment is defined inside the test and then removed from the
-    function registry, so the catalog lists an experiment that cannot run.
+    The actuator still starts, and the other catalog experiments stay loaded.
     """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y"])
     def unloadable_exp(x: float) -> dict[str, float]:
         return {"y": x}
 
+    identifier = unloadable_exp._experiment.identifier
     monkeypatch.delitem(
         custom_experiments._custom_experiment_functions,
-        unloadable_exp._experiment.identifier,
+        identifier,
     )
 
-    with pytest.raises(ValueError, match="has no registered function"):
-        custom_experiments.CustomExperiments()
+    with caplog.at_level("ERROR", logger="actuator"):
+        actuator = custom_experiments.CustomExperiments()
+
+    assert not actuator.loadedExperiment(
+        ExperimentReference(
+            experimentIdentifier=identifier,
+            actuatorIdentifier="custom_experiments",
+        )
+    )
+    assert (
+        len(actuator._functionImplementations) == len(actuator._catalog.experiments) - 1
+    )
+    assert identifier in caplog.text
 
 
 def test_experiment_requires_ray_sandbox_venv() -> None:

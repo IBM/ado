@@ -743,7 +743,8 @@ class CustomExperiments(StandardActuator):
     ``ray_options``. ``execute`` selects between them with its ``use_ray``
     argument, and ``submit`` with the experiment's ``use_ray`` setting.
 
-    Initialisation loads the custom experiment implementations.
+    Initialisation loads the custom experiment implementations. An experiment
+    with no registered function is logged and skipped; the others stay loaded.
 
     Args:
         queue: MeasurementQueue for submit()-based async operation.
@@ -753,9 +754,6 @@ class CustomExperiments(StandardActuator):
     Attributes:
         identifier: The identifier of the actuator
         parameters_class: The class of the parameters the actuator accepts
-
-    Raises:
-        ValueError: If a catalog experiment has no registered function.
     """
 
     identifier = "custom_experiments"
@@ -781,10 +779,12 @@ class CustomExperiments(StandardActuator):
         for experiment in self._catalog.experiments:
             function = _custom_experiment_functions.get(experiment.identifier)
             if function is None:
-                raise ValueError(
-                    f"Custom experiment '{experiment.identifier}' is in the catalog "
-                    f"but has no registered function."
+                self.log.error(
+                    "Experiment in custom_experiment catalog has no registered "
+                    f"function: {experiment}"
                 )
+                continue
+
             self._functionImplementations[experiment.identifier] = function
             self.log.info(
                 f"Experiment name: {experiment.identifier}. "

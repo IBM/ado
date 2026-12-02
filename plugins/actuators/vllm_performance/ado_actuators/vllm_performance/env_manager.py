@@ -95,7 +95,9 @@ class Environment(pydantic.BaseModel):
         Compute k8s_name from model if not provided.
 
         :param data: Input data dictionary
-        :return: Data dictionary with k8s_name computed
+
+        Returns:
+            Data dictionary with k8s_name computed.
         """
         if (
             isinstance(data, dict)
@@ -208,6 +210,11 @@ class EnvironmentManager:
 
     def get_environment(self, model: str, definition: str) -> Environment | None:
         """Get an environment for definition.
+
+        Returns:
+            The environment to use, either a matching free one or a newly
+            created one, or None if no environment can be made available now
+            and the caller should wait.
 
         Raises:
             K8sEnvironmentCreationError: If creating the test environment fails.
@@ -359,9 +366,13 @@ class EnvironmentManager:
 
     def get_matching_free_environment(self, configuration: str) -> Environment | None:
         """
-        Find a deployment matching a deployment configuration
+        Find a deployment matching a deployment configuration.
+
         :param configuration: The deployment configuration to match
-        :return: An already existing deployment or None
+
+        Returns:
+            An already existing free environment matching the configuration
+            (removed from the free list), or None if there is no match.
         """
         for id, env in enumerate(self.free_environments):
             if env.configuration == configuration:
@@ -378,8 +389,10 @@ class EnvironmentManager:
 
     def get_otlp_traces_endpoint(self) -> pydantic.AnyUrl | None:
         """
-        Get the OTLP traces endpoint
-        :return: OTLP traces endpoint URL or None
+        Get the OTLP traces endpoint.
+
+        Returns:
+            The OTLP traces endpoint URL, or None if not configured.
         """
         return self.otlp_traces_endpoint
 

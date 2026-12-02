@@ -334,7 +334,11 @@ class CustomSamplerConfiguration(pydantic.BaseModel):
 def _is_selector_sampler(
     sampler_config: BaseSamplerConfiguration | CustomSamplerConfiguration,
 ) -> bool:
-    """Return whether the sampler draws existing matching entities."""
+    """Return whether the sampler draws existing matching entities.
+
+    Returns:
+        True if the sampler is a selector sampler, False otherwise.
+    """
 
     return (
         isinstance(sampler_config, BaseSamplerConfiguration)
@@ -1068,7 +1072,11 @@ class RandomWalk(Explore):
 
     @classmethod
     def operator_metadata(cls) -> OperatorMetadata:
-        """Returns operator metadata for the random_walk explore operator."""
+        """Returns operator metadata for the random_walk explore operator.
+
+        Returns:
+            The metadata for the random_walk explore operator.
+        """
         samplerConfig = BaseSamplerConfiguration(samplerType="generator")
         return OperatorMetadata(
             name="random_walk",

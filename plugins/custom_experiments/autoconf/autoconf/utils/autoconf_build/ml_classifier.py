@@ -161,7 +161,11 @@ def filter_valid_with_hard_logic(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def parse_arguments(arguments: list[str] | None = None) -> argparse.Namespace:
-    """Parse command line arguments."""
+    """Parse command line arguments.
+
+    Returns:
+        Parsed command-line arguments.
+    """
     parser = argparse.ArgumentParser(
         description="Train AutoGluon ML classifier for autoconf",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,

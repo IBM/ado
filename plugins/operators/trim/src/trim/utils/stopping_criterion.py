@@ -27,9 +27,7 @@ def stopping_bool_from_ratios(
     std_ratio_threshold : float, optional
         Upper bound threshold for the standard deviation ratio.
 
-    Returns
-    -------
-    bool
+    Returns:
         True if mean_ratio is greater than `mean_ratio_threshold` and less than
         `1 / mean_ratio_threshold`, and std_ratio is less than `1 / std_ratio_threshold`.
         False otherwise.

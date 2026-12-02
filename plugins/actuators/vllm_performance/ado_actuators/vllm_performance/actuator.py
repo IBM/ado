@@ -103,6 +103,10 @@ class VLLMPerformanceTest(ActuatorBase):
     ) -> ExperimentCatalog:
         """Returns the Experiments your actuator provides.
 
+        Returns:
+            An ExperimentCatalog containing the experiments loaded from the
+            YAML files in the experiments directory.
+
         Raises:
             ValueError: If an experiment definition file is malformed YAML.
         """

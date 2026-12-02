@@ -68,7 +68,11 @@ class OperatorCollection(pydantic.BaseModel):
     ]
 
     def list_operators(self) -> list[str]:
-        """Returns all registered operator names."""
+        """Returns all registered operator names.
+
+        Returns:
+            The names of the operators registered in this collection.
+        """
         return list(self.operators.keys())
 
     def __getattr__(self, item: str) -> OperatorCallable | None:
@@ -158,6 +162,9 @@ def _make_general_orchestration_wrapper(
     @functools.wraps(operator_function)
     def wrapper(*args: object, **kwargs: object) -> OperationOutput:
         """Bind the operator call and run it through general orchestration.
+
+        Returns:
+            The output of the general orchestration of the operator.
 
         Raises:
             ValueError: If required resource inputs are missing from the arguments.

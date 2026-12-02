@@ -56,7 +56,9 @@ class ComponentsYaml:
         """
         convert model for kubernetes usage
         :param model: LLM model
-        :return: K8s unique name for a given LLM model
+
+        Returns:
+            K8s unique name for a given LLM model.
         """
         m_parts = model.split("/")
 
@@ -70,7 +72,9 @@ class ComponentsYaml:
         """
         Adjust file name to local directory
         :param f: file name
-        :return: adjusted file name (Path)
+
+        Returns:
+            The file name resolved against the directory of this module.
         """
         parent_path = Path(__file__).parents[0]
         return parent_path / f
@@ -79,7 +83,9 @@ class ComponentsYaml:
         """
         Adjust file name to cwd
         :param f: file name
-        :return: adjusted file name (Path)
+
+        Returns:
+            The file name resolved against the current working directory.
         """
         return Path.cwd() / f
 
@@ -145,7 +151,9 @@ class ComponentsYaml:
         :param max_model_len: maximum number of tokens the model can process and remember at once
         :param kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used
         :param enable_prefix_caching: flag to enable prefix caching in vLLM
-        :return:
+
+        Returns:
+            The deployment yaml as a dictionary.
 
         Raises:
             ValueError: If the deployment yaml template cannot be read or parsed.
@@ -312,7 +320,9 @@ class ComponentsYaml:
         Generate service yaml for a given model
         :param k8s_name: K8s unique name
         :param template: template for service yaml
-        :return: service yaml
+
+        Returns:
+            The service yaml as a dictionary.
 
         Raises:
             ValueError: If the service yaml template cannot be read or parsed.
@@ -348,7 +358,9 @@ class ComponentsYaml:
         Generate pvc yaml
         :param pvc_name: name of the PVC claim
         :param template: template for pvc yaml
-        :return: pvc yaml
+
+        Returns:
+            The pvc yaml as a dictionary.
 
         Raises:
             ValueError: If the pvc yaml template cannot be read or parsed.

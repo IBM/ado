@@ -129,7 +129,10 @@ class ComponentsManager:
         """
         Check if PVC exists
         :param pvc_name: pvc name
-        :return: boolean
+
+        Returns:
+            True if a PVC with the given name exists in the namespace,
+            False otherwise or if the PVC list cannot be retrieved.
         """
         try:
             pvcs = self.kube_client_V1.list_namespaced_persistent_volume_claim(
@@ -178,7 +181,10 @@ class ComponentsManager:
         """
         Check if service for model exists
         :param k8s_name: kubernetes name
-        :return: boolean
+
+        Returns:
+            True if a service with the given name exists in the namespace,
+            False otherwise or if the service list cannot be retrieved.
         """
         try:
             svcs = self.kube_client_V1.list_namespaced_service(namespace=self.namespace)
@@ -233,7 +239,10 @@ class ComponentsManager:
         """
         Check if deployment for model exists
         :param k8s_name: kubernetes name
-        :return: boolean
+
+        Returns:
+            True if a deployment with the given name exists in the namespace,
+            False otherwise or if the deployment list cannot be retrieved.
         """
         try:
             deployments = self.kube_client.list_namespaced_deployment(
@@ -518,7 +527,11 @@ class ComponentsManager:
         """
         Check whether deployment pod ready
         :param k8s_name: kubernetes name
-        :return: boolean
+
+        Returns:
+            True if the deployment has exactly one available replica and
+            its pod has not failed, False otherwise or if the deployment
+            cannot be read.
         """
         try:
             deployment = self.kube_client.read_namespaced_deployment(

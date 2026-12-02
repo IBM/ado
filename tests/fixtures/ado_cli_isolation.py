@@ -41,6 +41,10 @@ def apply_isolated_ado_app_dir(
 def isolated_ado_app_dir(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> pathlib.Path:
-    """Fixture wrapper around :func:`apply_isolated_ado_app_dir`."""
+    """Fixture wrapper around :func:`apply_isolated_ado_app_dir`.
+
+    Returns:
+        The temporary path used for isolated configuration.
+    """
     apply_isolated_ado_app_dir(tmp_path, monkeypatch)
     return tmp_path

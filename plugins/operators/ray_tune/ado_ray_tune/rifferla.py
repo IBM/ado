@@ -106,6 +106,12 @@ def rifferla(
     This function assumes the given space *was* already sampled using LHU_sampler. This operation then analyzes the result
     and returns the new space and also the values for the non-selected dimensions.
 
+    Returns:
+        An OperationOutput containing the new refined discovery space resource
+        and a data container resource with the valid ranges, mutual information,
+        search dimensions and fixed dimensions values. The new discovery space is
+        also given in the output's other field.
+
     Raises:
         ValueError: If the space has no entity space representation, the metric,
             failed metric or experiment cannot be found in the measurement space,

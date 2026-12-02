@@ -140,7 +140,11 @@ def test_recommend_min_gpu_invalid(
 
 @pytest.fixture
 def mock_load_model() -> MagicMock:
-    """Mock the load_model function to return a mock predictor."""
+    """Mock the load_model function to return a mock predictor.
+
+    Returns:
+        A MagicMock standing in for load_model that returns a mock predictor.
+    """
     mock = MagicMock()
     mock_predictor = MagicMock()
 

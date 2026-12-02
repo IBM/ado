@@ -77,7 +77,11 @@ class MySqlConnectionDetails(pydantic.BaseModel):
         return f"mysql+pymysql://root:{self.password}@{self.host}:{self.port}/"
 
     def get_container_host_ip(self) -> str:
-        """Return the host on which the instance is reachable."""
+        """Return the host on which the instance is reachable.
+
+        Returns:
+            The host on which the instance is reachable.
+        """
         return self.host
 
     def get_exposed_port(self, container_port: int) -> int:
@@ -211,13 +215,21 @@ def cleanup_shared_instance(
 
 @pytest.fixture(scope="session")
 def mysql_test_password() -> str:
-    """Provide the password of the root user of the MySQL test instance."""
+    """Provide the password of the root user of the MySQL test instance.
+
+    Returns:
+        The password of the root user.
+    """
     return "a-possible-password-for-mysql"
 
 
 @pytest.fixture(scope="session")
 def mysql_test_port() -> int:
-    """Provide the port MySQL listens on inside the test container."""
+    """Provide the port MySQL listens on inside the test container.
+
+    Returns:
+        The port MySQL listens on inside the container.
+    """
     return 3306
 
 

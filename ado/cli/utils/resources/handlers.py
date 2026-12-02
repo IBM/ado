@@ -154,7 +154,13 @@ def _build_dataframe_from_resources(
     resources: "list[ADOResource] | ADOResource",
     fill_nan_with: str | None = None,
 ) -> "pd.DataFrame":
-    """Build a DataFrame from one or more pre-fetched resources."""
+    """Build a DataFrame from one or more pre-fetched resources.
+
+    Returns:
+        A DataFrame with one row per resource, including any requested
+        discovery space property columns; empty if no resources are given.
+        NaN values are replaced when ``fill_nan_with`` is provided.
+    """
     import pandas as pd
 
     resource_list = resources if isinstance(resources, list) else [resources]
@@ -188,6 +194,10 @@ def _build_table_output_dataframe(
     resources: "list[ADOResource] | ADOResource | None",
 ) -> "pd.DataFrame":
     """Build the DataFrame used by table-like get output formats.
+
+    Returns:
+        The provided dataframe if given, otherwise a DataFrame built from the
+        provided resources or from the resources queried from the metastore.
 
     Raises:
         ResourceDoesNotExistError: If the specified resource does not exist.
@@ -498,6 +508,10 @@ def _add_stats_columns(
     For any other resource type the handler prints an error message and exits
     with code 1.
 
+    Returns:
+        The base DataFrame with the statistics columns added, or the base
+        DataFrame unchanged if it is empty.
+
     Raises:
         typer.Exit: If resource_type is not supported for statistics.
     """
@@ -780,6 +794,9 @@ def strategic_merge_configuration_metadata(
     """
     Strategic merge for metadata dicts: ``labels`` is merged; other top-level
     keys are replaced via ``dict.update`` (oc/kubectl style).
+
+    Returns:
+        A new dict with the patch applied to the base; inputs are not modified.
     """
     merged = dict(base)
     overrides = dict(patch)

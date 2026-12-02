@@ -176,7 +176,13 @@ def format_discovery_space_properties(
     include_properties: list[str],
     no_trunc: bool | list[str],
 ) -> dict[str, str]:
-    """Return requested discovery-space property representations by identifier."""
+    """Return requested discovery-space property representations by identifier.
+
+    Returns:
+        A mapping of property identifier to its compact string representation,
+        in the order requested. Identifiers not found among the space's
+        properties map to ``"—"``.
+    """
     max_items = None if no_trunc else 4
     constitutive = {
         property.identifier: property.propertyDomain.compact_representation(max_items)

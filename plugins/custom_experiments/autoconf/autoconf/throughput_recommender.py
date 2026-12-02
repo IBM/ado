@@ -104,12 +104,24 @@ ModelVersion = ConstitutiveProperty(
 
 
 def regressor_path(model_root: Path | None = None) -> Path:
-    """Return the independent, versioned path for the throughput regressor."""
+    """Return the independent, versioned path for the throughput regressor.
+
+    Returns:
+        The regressor directory inside ``model_root``, or inside the default
+        model root when ``model_root`` is not given.
+    """
     return (model_root or DEFAULT_MODEL_ROOT) / REGRESSOR_DIRECTORY
 
 
 def candidate_combinations(max_nodes: int, gpus_per_node: int) -> list[tuple[int, int]]:
     """Produce ordered, feasible (effective batch size, total GPUs) pairs.
+
+    Returns:
+        A list of (effective batch size, total GPUs) tuples, ordered by
+        increasing effective batch size and then GPU count. Each tuple fits
+        within ``max_nodes`` and ``gpus_per_node``, has a GPU count that evenly
+        divides the batch size, and has a per-device batch size within the
+        largest supported batch size.
 
     Raises:
         ValueError: If ``max_nodes`` or ``gpus_per_node`` is less than 1.
@@ -141,6 +153,11 @@ def candidate_combinations(max_nodes: int, gpus_per_node: int) -> list[tuple[int
 
 def prepare_regression_data(df: pd.DataFrame) -> pd.DataFrame:
     """Keep successful, divisible measurements with positive throughput.
+
+    Returns:
+        A de-duplicated copy of the regression columns containing only rows
+        that are valid, have a positive GPU count dividing the batch size, and
+        have a finite, positive throughput.
 
     Raises:
         ValueError: If required columns are missing or no valid positive
@@ -185,6 +202,9 @@ def build_regressor(
     ``FileLock`` serializes concurrent callers so only the first builder
     trains; subsequent callers that arrive while training is in progress
     wait for the lock and then return the already-published destination.
+
+    Returns:
+        The path of the published regressor directory.
 
     Raises:
         Exception: Any error raised while training or publishing the model is
@@ -242,6 +262,10 @@ def load_regressor(
 ) -> tuple[TabularPredictor, frozenset[str]]:
     """Load a cached regressor, training it on first use if needed.
 
+    Returns:
+        A tuple of the loaded regressor predictor and the frozen set of model
+        names present in its training data.
+
     Raises:
         ValueError: If ``model_version`` is not the supported throughput model version.
     """
@@ -283,7 +307,16 @@ def select_best_candidate(
     throughput_predictions: pd.Series,
     gpus_per_node: int = 8,
 ) -> dict[str, bool | int | float]:
-    """Select the first valid candidate with maximum predicted throughput."""
+    """Select the first valid candidate with maximum predicted throughput.
+
+    Returns:
+        A dictionary with ``can_recommend`` set to False when no valid
+        candidate with a finite predicted throughput exists. Otherwise,
+        ``can_recommend`` is True, together with the per-worker ``gpus``, the
+        number of ``workers``, the ``effective_batch_size``, the
+        ``per_device_batch_size`` and the ``estimated_throughput`` of the
+        selected candidate.
+    """
     valid_mask = np.asarray(valid_predictions) == 1
     valid_candidates = candidates.loc[valid_mask].copy()
     if valid_candidates.empty:
@@ -321,7 +354,14 @@ def recommend_throughput(
     regressor: TabularPredictor,
     known_models: frozenset[str],
 ) -> dict[str, bool | int | float]:
-    """Classify all candidates and regress throughput for feasible ones."""
+    """Classify all candidates and regress throughput for feasible ones.
+
+    Returns:
+        A dictionary describing the best candidate, as produced by
+        ``select_best_candidate``: ``can_recommend`` is False when no candidate
+        is valid, otherwise it is True with the recommended GPU and batch size
+        configuration and its estimated throughput.
+    """
     mapped_model_name = map_valid_model_name(model_name)
     warn_if_unknown_model(mapped_model_name, known_models)
     combos = candidate_combinations(max_nodes, gpus_per_node)
@@ -378,6 +418,12 @@ def throughput_recommender(
     model_version: str = THROUGHPUT_MODEL_VERSION,
 ) -> dict[str, bool | int | float]:
     """Run the ADO custom experiment using cached AutoConf predictors.
+
+    Returns:
+        A dictionary with ``can_recommend`` and, when a recommendation exists,
+        ``gpus``, ``workers``, ``effective_batch_size``,
+        ``per_device_batch_size`` and ``estimated_throughput`` for the
+        configuration with the highest predicted throughput.
 
     Raises:
         ValueError: If ``model_version`` is not the supported throughput model version.

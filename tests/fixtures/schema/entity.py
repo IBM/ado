@@ -181,6 +181,10 @@ def entity_for_parameterized_experiment(
 
     For required-only, the entity constitutive properties are == experiments
     For with-optional, an optional property is moved into the entity space
+
+    Returns:
+        A tuple of an entity sampled from a compatible entity space and the
+        parameterized experiment it is compatible with.
     """
 
     # Create a measurement space with the parameterized experiment reference

@@ -38,7 +38,11 @@ class MeasurementRequestStateEnum(enum.StrEnum):
 
 
 def timestamp() -> dt.datetime:
-    """For use in MeasurementRequest timestamp creation"""
+    """For use in MeasurementRequest timestamp creation
+
+    Returns:
+        The current local-timezone-aware datetime.
+    """
 
     return dt.datetime.now(tzlocal())
 

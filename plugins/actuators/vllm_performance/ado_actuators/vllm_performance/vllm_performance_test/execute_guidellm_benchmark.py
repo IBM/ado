@@ -76,7 +76,8 @@ def execute_guidellm_benchmark(
     :param custom_args: Optional dictionary of custom command-line arguments to add to the guidellm command.
                        Keys are argument names (e.g., "--backend"), values are argument values (or None for flags).
 
-    :return: BenchmarkResult instance with performance metrics
+    Returns:
+        BenchmarkResult instance with performance metrics
 
     Raises:
         ValueError: If any numeric parameter is invalid, burstiness != 1.0,
@@ -250,7 +251,9 @@ def _parse_guidellm_results(output_path: Path) -> BenchmarkResult:
     the standardized benchmark result format using Pydantic models.
 
     :param output_path: Path to the GuideLLM output file
-    :return: BenchmarkResult instance with parsed metrics
+
+    Returns:
+        BenchmarkResult instance with parsed metrics
 
     Raises:
         FileNotFoundError: If the output file does not exist.
@@ -300,7 +303,8 @@ def execute_guidellm_geospatial_benchmark(
     :param retries_timeout: Timeout between initial retry (must be positive)
     :param burstiness: Burstiness parameter (must be 1.0 for GuideLLM experiments)
 
-    :return: BenchmarkResult instance with performance metrics
+    Returns:
+        BenchmarkResult instance with performance metrics
 
     :raises ValueError: If any numeric parameter is invalid or burstiness != 1.0
     :raises GuideLLMBenchmarkError: If the benchmark failed to execute after retries

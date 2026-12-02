@@ -52,6 +52,9 @@ class AsyncTaskRunner:
     def get_instance() -> "AsyncTaskRunner":
         """Get an AsyncTaskRunner (singleton).
 
+        Returns:
+            The singleton AsyncTaskRunner instance, created if it did not exist.
+
         Raises:
             ValueError: If the instance is None after creation.
         """
@@ -101,6 +104,9 @@ class AsyncTaskRunner:
     def run(self, coro: Coroutine) -> Any:  # noqa: ANN401
         """
         Synchronously run a coroutine on a background thread.
+
+        Returns:
+            The result of the coroutine.
         """
         with self.__lock:
             if self.__io_loop is None:

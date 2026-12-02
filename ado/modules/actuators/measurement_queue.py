@@ -21,7 +21,11 @@ class NullQueue:
         """Silently discard item."""
 
     def ray_namespace(self) -> str | None:
-        """Return None — no Ray namespace in null context."""
+        """Return None — no Ray namespace in null context.
+
+        Returns:
+            Always None, as there is no Ray namespace in a null context.
+        """
         return None
 
 
@@ -43,6 +47,10 @@ class MeasurementQueue(ray.util.queue.Queue):
         self._ray_namespace = ray_namespace
 
     def ray_namespace(self) -> str:
-        """Returns the ray namespace the operation actors are using"""
+        """Returns the ray namespace the operation actors are using
+
+        Returns:
+            The ray namespace the operation actors are using.
+        """
 
         return self._ray_namespace

@@ -92,6 +92,9 @@ def _ado_lookup_cli_experiment(
 ) -> Experiment:
     """Parse CLI input, look up the experiment, and exit on lookup failure.
 
+    Returns:
+        The experiment matching the CLI resource ID.
+
     Raises:
         NoActuatorWithExperimentError: If no actuator contains the experiment.
         TooManyActuatorsWithExperimentError: If multiple actuators contain the experiment.

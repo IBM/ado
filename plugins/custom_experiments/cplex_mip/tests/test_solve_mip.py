@@ -22,7 +22,11 @@ except ImportError:
 
 @pytest.fixture(scope="module")
 def solve_mip_func() -> Callable[..., Any]:
-    """Import and return the solve_mip decorated function."""
+    """Import the solve_mip decorated function.
+
+    Returns:
+        The solve_mip decorated function.
+    """
     from cplex_mip_experiments.solve_mip import solve_mip
 
     return solve_mip
@@ -30,7 +34,11 @@ def solve_mip_func() -> Callable[..., Any]:
 
 @pytest.fixture(scope="module")
 def experiment(solve_mip_func: Callable[..., Any]) -> Experiment:
-    """Return the Experiment object attached to solve_mip."""
+    """Provide the Experiment object attached to solve_mip.
+
+    Returns:
+        The Experiment object attached to solve_mip.
+    """
     return solve_mip_func._experiment
 
 
@@ -338,7 +346,11 @@ class TestExperimentRoundTrip:
 
 class TestSolveMipVectorOutput:
     def _make_seed_result(self, seed: int) -> dict[str, Any]:
-        """Return a fake single-seed result dict."""
+        """Build a fake single-seed result dict.
+
+        Returns:
+            A fake single-seed result dict.
+        """
         return {
             "solve_time_s": float(seed + 1),
             "objective_value": -100.0 - seed,
@@ -597,7 +609,11 @@ class TestCollectParallelSeedResults:
     """``_collect_parallel_seed_results`` applies partial-OK policy for Ray tasks."""
 
     def _success(self, seed: int) -> dict[str, Any]:
-        """Return a minimal successful single-seed result."""
+        """Build a minimal successful single-seed result.
+
+        Returns:
+            A minimal successful single-seed result dict.
+        """
         return {
             "solve_time_s": float(seed + 1),
             "objective_value": -1.0,
@@ -1387,7 +1403,11 @@ class TestRunSingleSeedCplexMemoryParams:
     """``_run_single_seed`` sets WorkMem and NodeFileInd when workmem_mb > 0."""
 
     def _make_mock_model(self) -> MagicMock:
-        """Return a MagicMock that stands in for a cplex.Cplex() model."""
+        """Build a MagicMock that stands in for a cplex.Cplex() model.
+
+        Returns:
+            A MagicMock that stands in for a cplex.Cplex() model.
+        """
         model = MagicMock()
         model.solution.get_status_string.return_value = "optimal"
         model.solution.progress.get_num_nodes_processed.return_value = 10
@@ -1564,7 +1584,11 @@ class TestFinalBoundAtGapTolerance:
 
 
 def _cplex_parameter(root: Any, path: str) -> Any:  # noqa: ANN401
-    """Return the CPLEX parameter at a dotted path such as ``mip.strategy.search``."""
+    """Look up the CPLEX parameter at a dotted path such as ``mip.strategy.search``.
+
+    Returns:
+        The CPLEX parameter object found at the dotted path.
+    """
     parameter = root
     for part in path.split("."):
         parameter = getattr(parameter, part)
@@ -1598,7 +1622,11 @@ def _write_tiny_lp(path: pathlib.Path) -> None:
 
 @pytest.fixture(scope="module")
 def cplex_model() -> Any:  # noqa: ANN401
-    """Return one silenced CPLEX environment kept alive for parameter queries."""
+    """Create one silenced CPLEX environment kept alive for parameter queries.
+
+    Returns:
+        A silenced CPLEX model kept alive for parameter queries.
+    """
     import cplex
 
     model = cplex.Cplex()

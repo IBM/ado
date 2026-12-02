@@ -16,7 +16,11 @@ from ado.schema.reference import ExperimentReference
 
 @pytest.fixture
 def abstract_property_descriptor() -> AbstractPropertyDescriptor:
-    """Return an AbstractPropertyDescriptor for use in tests."""
+    """Return an AbstractPropertyDescriptor for use in tests.
+
+    Returns:
+        An AbstractPropertyDescriptor.
+    """
     return AbstractPropertyDescriptor(identifier="test_prop")
 
 
@@ -24,7 +28,11 @@ def abstract_property_descriptor() -> AbstractPropertyDescriptor:
 def observed_property(
     abstract_property_descriptor: AbstractPropertyDescriptor,
 ) -> ObservedProperty:
-    """Return an ObservedProperty for use in tests."""
+    """Return an ObservedProperty for use in tests.
+
+    Returns:
+        An ObservedProperty.
+    """
     return ObservedProperty(
         targetProperty=abstract_property_descriptor,
         experimentReference=ExperimentReference(
@@ -35,7 +43,11 @@ def observed_property(
 
 @pytest.fixture
 def constitutive_property_descriptor() -> ConstitutivePropertyDescriptor:
-    """Return a ConstitutivePropertyDescriptor for use in tests."""
+    """Return a ConstitutivePropertyDescriptor for use in tests.
+
+    Returns:
+        A ConstitutivePropertyDescriptor.
+    """
     return ConstitutivePropertyDescriptor(identifier="my_conc_prop")
 
 

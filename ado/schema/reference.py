@@ -23,7 +23,11 @@ from ado.utilities.pydantic import (
 def reference_string_from_fields(
     actuator_identifier: str, experiment_identifier: str
 ) -> str:
-    """This method defines the identifier string used by ExperimentReference and Experiment"""
+    """This method defines the identifier string used by ExperimentReference and Experiment
+
+    Returns:
+        The identifier string in the form "{actuator_identifier}.{experiment_identifier}".
+    """
 
     return f"{actuator_identifier}.{experiment_identifier}"
 
@@ -66,6 +70,9 @@ class ExperimentReference(pydantic.BaseModel):
     @classmethod
     def experiment_identifier_must_not_contain_at(cls, value: str) -> str:
         """Reject version suffixes embedded in experimentIdentifier.
+
+        Returns:
+            The unchanged experimentIdentifier value.
 
         Raises:
             ValueError: If experimentIdentifier contains '@'.

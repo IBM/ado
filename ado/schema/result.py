@@ -106,6 +106,10 @@ class ValidMeasurementResult(MeasurementResult):
 
         This significantly reduces serialized size, with greater compression
         as the number of measurements increases.
+
+        Returns:
+            A dictionary with the result's uid, entityIdentifier, metadata, the
+            shared experimentReference and the serialized measurements.
         """
         # Get serialization settings from info
         mode = _info.mode
@@ -162,6 +166,10 @@ class ValidMeasurementResult(MeasurementResult):
 
         This validator ensures backward compatibility - old serialized data can
         still be deserialized correctly.
+
+        Returns:
+            The input data, with the top-level experimentReference moved into each
+            measurement's property if it was in the compressed format.
         """
         if not isinstance(data, dict):
             return data

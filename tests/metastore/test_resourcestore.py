@@ -746,9 +746,9 @@ def resource_hierarchy(
 ) -> dict:
     """Build and persist a minimal linked hierarchy.
 
-    Returns a dict with keys:
-        samplestore_id, discoveryspace_id, operation_id,
-        datacontainer_id, actuatorconfiguration_id, store
+    Returns:
+        A dict with keys samplestore_id, discoveryspace_id, operation_id,
+        datacontainer_id, actuatorconfiguration_id, store.
     """
     import pathlib
 
@@ -1215,7 +1215,11 @@ def two_op_hierarchy(
     data_container_resource: ado.core.datacontainer.resource.DataContainerResource,
     random_walk_operation_configuration: DiscoveryOperationConfiguration,
 ) -> dict:
-    """Two operations sharing the same discoveryspace, each with its own datacontainer."""
+    """Two operations sharing the same discoveryspace, each with its own datacontainer.
+
+    Returns:
+        A dict with keys store, ss_id, ds_id, op1_id, op2_id, dc1_id and dc2_id.
+    """
 
     from ado.core import (
         SampleStoreResource,
@@ -1765,6 +1769,10 @@ def resource_hierarchy_with_child_operation(
 
     Layout:
         samplestore_1 → space_1 → parent_op → space_2 → child_op
+
+    Returns:
+        A dict with keys store, samplestore_id, space1_id, space2_id,
+        parent_op_id and child_op_id.
     """
     from ado.core import SampleStoreResource
     from ado.core.operation.config import (
@@ -1944,6 +1952,9 @@ def resource_hierarchy_with_document(
         samplestore → space → op_a   (parent of document)
         document (subject=op_a, object=document  stored as addRelationship)
         document → op_b  (child of document: subject=document, object=op_b)
+
+    Returns:
+        A dict with keys store, op_a_id, op_b_id and doc_id.
     """
     from ado.core import SampleStoreResource
     from ado.core.operation.config import (

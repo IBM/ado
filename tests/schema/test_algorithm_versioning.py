@@ -111,7 +111,11 @@ def test_semver_major_rejects_invalid_version(version: str) -> None:
 
 
 def _make_experiment(identifier: str, version: str | None = None) -> Experiment:
-    """Helper to create a minimal Experiment with optional version."""
+    """Helper to create a minimal Experiment with optional version.
+
+    Returns:
+        A minimal Experiment with the given identifier and version.
+    """
     return Experiment(
         actuatorIdentifier="test_actuator",
         identifier=identifier,

@@ -2207,7 +2207,11 @@ def test_internal_range_values_float_rounding_excludes_upper_bound() -> None:
 
 
 def _exact_range_ints(lower: float, upper: float, interval: float) -> list[int]:
-    """Enumerates the scaled integer elements of [lower, upper) one by one."""
+    """Enumerates the scaled integer elements of [lower, upper) one by one.
+
+    Returns:
+        The scaled integer elements of the range, in ascending order.
+    """
     scaled_lower, scaled_upper, scaled_interval = (
         int(Decimal(repr(x)).scaleb(10)) for x in (lower, upper, interval)
     )
@@ -2346,7 +2350,11 @@ def test_size_and_value_in_domain_for_large_float_ranges() -> None:
 
 
 def _random_range(rnd: random.Random) -> tuple[float, float, float]:
-    """Returns a random (lower, upper, interval) with at most 3 decimal places."""
+    """Generates a random (lower, upper, interval) with at most 3 decimal places.
+
+    Returns:
+        A tuple of the lower bound, upper bound and interval.
+    """
     decimal_places = rnd.choice([1, 1, 2, 3])
     interval = round(rnd.randint(1, 30) / 10**decimal_places, decimal_places)
     lower = round(rnd.randint(-300, 300) / 10**decimal_places, decimal_places)

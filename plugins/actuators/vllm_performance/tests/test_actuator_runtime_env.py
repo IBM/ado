@@ -15,7 +15,11 @@ PKG_VER = "ado_actuators.vllm_performance.actuator.version"
 
 
 def _mock_runtime_context(uv_packages: list[str]) -> MagicMock:
-    """Return a mock Ray runtime context with the given uv package list."""
+    """Build a mock Ray runtime context with the given uv package list.
+
+    Returns:
+        A MagicMock whose runtime_env contains the given uv packages.
+    """
     ctx = MagicMock()
     ctx.runtime_env = {"uv": {"packages": uv_packages}}
     return ctx

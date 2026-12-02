@@ -22,7 +22,12 @@ class TestConcatenatedLatinHypercubeSampling:
 
     @pytest.fixture(params=list(TEST_DATAFRAMES.keys()))
     def df_config(self, request: pytest.FixtureRequest) -> dict[str, Any]:
-        """Fixture providing all test dataframe configurations."""
+        """
+        Fixture providing all test dataframe configurations.
+
+        Returns:
+            The test dataframe configuration for the current fixture parameter.
+        """
         return TEST_DATAFRAMES[request.param]
 
     def _verify_stratification(

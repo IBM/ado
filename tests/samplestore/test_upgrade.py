@@ -90,6 +90,9 @@ def _make_old_format_result(entity_identifier: str) -> dict:
     In the old format each ObservedPropertyValue contains the full
     experimentReference inside its property dict. The new compressed format
     stores experimentReference once at the top level.
+
+    Returns:
+        A dictionary representing the measurement result in the old format.
     """
     exp_ref = {
         "experimentIdentifier": "benchmark_performance",

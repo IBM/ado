@@ -28,6 +28,10 @@ def _make_trainable_params(
     other fields of OrchTrainableParameters require live Ray actors so are left as mocks.
     Tests that exercise the virtual-property path should override
     params.measurement_space with a real MeasurementSpace instance.
+
+    Returns:
+        A MagicMock standing in for OrchTrainableParameters, configured with the
+        given metric format and failed metric value.
     """
     params = MagicMock()
     params.orchestrator_config.metric_format = metric_format
@@ -37,7 +41,11 @@ def _make_trainable_params(
 
 
 def _measurement_space(experiment: Experiment) -> MeasurementSpace:
-    """Build a real MeasurementSpace from a single experiment."""
+    """Build a real MeasurementSpace from a single experiment.
+
+    Returns:
+        A MeasurementSpace configured with the given experiment.
+    """
     return MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(experiments=[experiment])
     )

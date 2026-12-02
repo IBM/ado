@@ -75,7 +75,11 @@ def _create_parameters(
     use_latest: list[CoreResourceKinds] | None = None,
     use_latest_inputs: list[OperationInputReference] | None = None,
 ) -> AdoCreateCommandParameters:
-    """Build dry-run create parameters carrying --with and --use-latest values."""
+    """Build dry-run create parameters carrying --with and --use-latest values.
+
+    Returns:
+        Dry-run operation create parameters populated with the given values.
+    """
     return AdoCreateCommandParameters(
         ado_configuration=AdoConfiguration(),
         dry_run=True,
@@ -94,7 +98,11 @@ def _create_parameters(
 def _space_input(
     input_name: str, value: pathlib.Path | str
 ) -> OperationInputResourceOption:
-    """Return a --with INPUT:discoveryspace=VALUE option."""
+    """Build a --with INPUT:discoveryspace=VALUE option.
+
+    Returns:
+        The named discoveryspace input option for the given value.
+    """
     return OperationInputResourceOption(
         input_name=input_name, kind=CoreResourceKinds.DISCOVERYSPACE, value=value
     )

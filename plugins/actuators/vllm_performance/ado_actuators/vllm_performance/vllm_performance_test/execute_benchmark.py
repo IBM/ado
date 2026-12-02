@@ -34,6 +34,10 @@ class VLLMBenchmarkError(Exception):
 def resolve_custom_dataset_path(dataset: str) -> Path:
     """Resolve a built-in or custom geospatial dataset path.
 
+    Returns:
+        Path to the dataset file, either a bundled dataset or a file in the
+        current working directory.
+
     Raises:
         ValueError: If the resolved dataset path is not an existing file.
     """
@@ -93,7 +97,8 @@ def execute_benchmark(
     :param burstiness: burstiness factor of the request generation, 0 < burstiness < 1
     keys are vllm benchmark arguments. values are the values to pass to the arguments
 
-    :return: BenchmarkResult instance
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
 
     Raises:
         VLLMBenchmarkError: If the benchmark fails to execute after
@@ -238,7 +243,8 @@ def execute_vllm_benchmark(
         requested number of output tokens instead of stopping at the EOS token.
         Only used when dataset='prefix_repetition'.
 
-    :return: BenchmarkResult instance
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
 
     Raises:
         ValueError: If dataset is neither "random" nor "prefix_repetition".
@@ -309,7 +315,8 @@ def execute_geospatial_benchmark(
     :param retries_timeout: timeout between initial retry
     :param burstiness: burstiness factor of the request generation, 0 < burstiness < 1
 
-    :return: BenchmarkResult instance
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
     """
     dataset_path = resolve_custom_dataset_path(dataset)
 
@@ -363,7 +370,8 @@ def execute_tool_calling_benchmark(
     :param retries_timeout: timeout between initial retry
     :param burstiness: burstiness factor of the request generation, 0 < burstiness < 1
 
-    :return: BenchmarkResult instance
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
     """
 
     return execute_benchmark(

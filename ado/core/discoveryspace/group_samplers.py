@@ -26,7 +26,10 @@ def _get_space_points(discovery_space: DiscoverySpace) -> list[dict]:
     Building list of points for a discovery space
 
     :param discovery_space: discovery space
-    :return: list of points
+
+    Returns:
+        A list of points, one per point in the entity space, each mapping
+        constitutive property identifiers to their values.
     """
     entity_space = discovery_space.entitySpace
     property_names = [c.identifier for c in entity_space.constitutiveProperties]
@@ -41,7 +44,10 @@ def _get_space_matching_points(discovery_space: DiscoverySpace) -> list[dict]:
     Building list of points from the matching entities for a discovery space
 
     :param discovery_space: discovery space
-    :return: list of points
+
+    Returns:
+        A list of points, one per matching entity, each mapping constitutive
+        property identifiers to their values.
     """
 
     return [
@@ -53,8 +59,11 @@ def _get_space_matching_points(discovery_space: DiscoverySpace) -> list[dict]:
 def _build_point_group_values(
     point: dict, group: list[str]
 ) -> frozenset[tuple[str, Any]]:
-    """
-    :return: A frozen set of (key,value) pairs
+    """Builds the group values of a point.
+
+    Returns:
+        A frozen set of (key, value) pairs for the entries of the point whose
+        keys are in the group, with list values converted to tuples.
     """
 
     def make_hashable(
@@ -64,6 +73,9 @@ def _build_point_group_values(
         Normalize data structures so they can be used in frozenset creation.
 
         Converts lists to tuples to make them hashable.
+
+        Returns:
+            The value as a tuple if it is a list, otherwise the unchanged value.
         """
         if isinstance(value, list):
             return tuple(value)
@@ -78,7 +90,9 @@ def _build_groups_dict(
     """
     builds a dict of lists of entities, combining entities based on group definitions
     :param group: group definition
-    :return: A dictionary whose keys are groups and whose values are list of entities
+
+    Returns:
+        A dictionary whose keys are groups and whose values are lists of points.
     """
     groups = defaultdict(list)
     for point in points:
@@ -93,7 +107,9 @@ def _build_groups_list(points: list[dict], group: list[str]) -> list[list[dict]]
     builds a list of lists of points, combining entities based on group definitions
     :param points: list of points
     :param group: group definition
-    :return:
+
+    Returns:
+        A list of groups, each a list of the points sharing the same group values.
     """
     return list(_build_groups_dict(points=points, group=group).values())
 
@@ -520,7 +536,11 @@ class ExplicitEntitySpaceGroupedGridSampleGenerator(
     async def remoteEntityGroupIterator(
         self, remoteDiscoverySpace: DiscoverySpaceManager
     ) -> AsyncGenerator[list[Entity], None]:
-        """Returns an async iterator that returns groups of entities as defined by the instances group property"""
+        """Returns an async iterator that returns groups of entities as defined by the instances group property
+
+        Returns:
+            An async generator yielding lists of entities, one list per group.
+        """
 
         async def iterator_closure(
             remote_discovery_space: DiscoverySpaceManager,
@@ -561,7 +581,12 @@ class ExplicitEntitySpaceGroupedGridSampleGenerator(
     def entityIterator(
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> Generator[list[Entity], None, None]:
-        """Returns an iterator over a sequence of entities ordered by group"""
+        """Returns an iterator over a sequence of entities ordered by group
+
+        Returns:
+            A generator yielding non-empty batches of at most batchsize entities,
+            ordered by group.
+        """
         grouped_iterator = self.entityGroupIterator(discoverySpace=discoverySpace)
         return _sequential_group_iterator(
             generator=grouped_iterator,

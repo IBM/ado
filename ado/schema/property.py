@@ -83,7 +83,11 @@ class PropertyDescriptor(pydantic.BaseModel):
 
         A PropertyDescriptor will be equal to a Property if it has the same identifier.
 
-        Metadata is not included"""
+        Metadata is not included.
+
+        Returns:
+            True if both objects have the same identifier, False otherwise.
+        """
 
         return (
             isinstance(other, (Property, PropertyDescriptor))
@@ -91,7 +95,11 @@ class PropertyDescriptor(pydantic.BaseModel):
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this property descriptor using rich."""
+        """Render this property descriptor using rich.
+
+        Returns:
+            A rich text representation of the property descriptor.
+        """
         from rich.text import Text
 
         return Text(self.identifier)
@@ -193,7 +201,11 @@ class Property(pydantic.BaseModel):
     def __eq__(self, other: object) -> bool:  # noqa: ANN401
         """Two properties are considered the same if they have the same identifier and domain.
 
-        Metadata is not included"""
+        Metadata is not included.
+
+        Returns:
+            True if both properties have the same identifier and domain, False otherwise.
+        """
 
         try:
             retval = (
@@ -206,7 +218,11 @@ class Property(pydantic.BaseModel):
         return retval
 
     def __rich__(self) -> "RenderableType":
-        """Render this property using rich."""
+        """Render this property using rich.
+
+        Returns:
+            A rich renderable group representing the property.
+        """
         import rich.box
         from rich.console import Group
         from rich.panel import Panel

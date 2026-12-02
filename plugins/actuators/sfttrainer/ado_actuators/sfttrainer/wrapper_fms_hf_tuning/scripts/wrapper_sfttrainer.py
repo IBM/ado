@@ -84,7 +84,11 @@ def has_gathered_enough_samples(
 
 
 def get_cuda_uuid_to_index() -> dict[str, int]:
-    """Returns a dictionary mapping GPU device UUIDs to their index numbers"""
+    """Returns a dictionary mapping GPU device UUIDs to their index numbers.
+
+    Returns:
+        A dictionary mapping GPU device UUIDs to their index numbers.
+    """
     try:
         import pynvml
 

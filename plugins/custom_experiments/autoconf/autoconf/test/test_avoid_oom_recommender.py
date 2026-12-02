@@ -13,7 +13,11 @@ from autogluon.tabular import TabularPredictor
 
 @pytest.fixture(scope="module")
 def generated_model_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Build a small real predictor for recommendation integration tests."""
+    """Build a small real predictor for recommendation integration tests.
+
+    Returns:
+        The path to the generated model root directory.
+    """
     model_root = tmp_path_factory.mktemp("autoconf-models")
     model_path = model_root / "v4-0-0"
     cols = [

@@ -48,20 +48,32 @@ class RemoteSubmissionFlagSpec(BaseModel):
     description: Annotated[str, Field(description="Human-readable description")] = ""
 
     def matches(self, arg: str) -> bool:
-        """Check if arg matches this flag (including --flag=value form)."""
+        """Check if arg matches this flag (including --flag=value form).
+
+        Returns:
+            True if arg matches this flag, False otherwise.
+        """
         if arg in self.names:
             return True
         return any(arg.startswith(f"{name}=") for name in self.names)
 
     def extract_value_from_equals_form(self, arg: str) -> str | None:
-        """Extract value from --flag=value form, or None if not equals form."""
+        """Extract value from --flag=value form, or None if not equals form.
+
+        Returns:
+            Extracted value from the flag, or None if not in equals form.
+        """
         for name in self.names:
             if arg.startswith(f"{name}="):
                 return arg[len(name) + 1 :]
         return None
 
     def get_canonical_name(self) -> str:
-        """Return the canonical (longest) flag name for display."""
+        """Return the canonical (longest) flag name for display.
+
+        Returns:
+            The canonical (longest) flag name.
+        """
         return max(self.names, key=len)
 
 

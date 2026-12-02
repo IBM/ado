@@ -193,7 +193,8 @@ class DiscoverySpaceManager:
         :param: selection: A list of ints. If supplied the entities at these indexes are returned.
             Default=None. Therefore, all matchingEntities are returned
 
-        :return: A list of Entity instances"""
+        Returns:
+            A list of Entity instances"""
 
         entities = self._discoverySpace.matchingEntities()
         if selection is not None:

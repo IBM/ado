@@ -28,7 +28,11 @@ from ado.modules.operators.randomwalk import RandomWalk
 
 @pytest.fixture
 def expected_characterize_operators() -> list[str]:
-    """Return characterize operators expected for the current Python version."""
+    """Provide the characterize operators expected for the current Python version.
+
+    Returns:
+        The names of the expected characterize operators.
+    """
 
     operators = ["detect_anomalous_series", "profile", "trim"]
     if sys.version_info >= (3, 14):
@@ -44,6 +48,9 @@ def temporary_operator() -> Callable[..., AbstractContextManager[str]]:
 
     The operator is registered with the given decorator and removed from its
     collection when the context exits.
+
+    Returns:
+        A context manager factory that registers a temporary operator.
     """
 
     @contextmanager

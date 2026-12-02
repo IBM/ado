@@ -321,7 +321,11 @@ class TestInvalidSignatures:
 
 
 def _space(identifier: str) -> ADOResourcePropertyDescriptor:
-    """Return a discovery-space resource input named *identifier*."""
+    """Build a discovery-space resource input named *identifier*.
+
+    Returns:
+        A discovery-space resource property descriptor with the given identifier.
+    """
     return ADOResourcePropertyDescriptor(
         identifier=identifier,
         kind=CoreResourceKinds.DISCOVERYSPACE,

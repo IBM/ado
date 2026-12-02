@@ -48,6 +48,10 @@ class AdoConfiguration(pydantic.BaseModel):
         This validator strips the deprecated 'latest_resource_ids' field if present
         before validation occurs. This ensures old config files can be loaded without
         errors.
+
+        Returns:
+            The input data dictionary, with the deprecated 'latest_resource_ids'
+            key removed if it was present.
         """
         # Strip deprecated field before validation
         if isinstance(data, dict) and "latest_resource_ids" in data:
@@ -67,6 +71,11 @@ class AdoConfiguration(pydantic.BaseModel):
 
         Optionally allows creating an AdoConfiguration instance from
         a ProjectContext file.
+
+        Returns:
+            The loaded AdoConfiguration, with its project context and active
+            context set. If no context is available to load, a default local
+            context is created, activated and stored.
 
         Raises:
             typer.Abort: If the provided config directory override does not exist

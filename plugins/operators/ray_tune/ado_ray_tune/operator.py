@@ -787,7 +787,12 @@ def _validate_points_to_evaluate(
 def search_space_from_explicit_entity_space(
     entitySpace: EntitySpaceRepresentation,
 ) -> dict:
-    """Returns a ray tune search space dictionary from an explicit entity space"""
+    """Returns a ray tune search space dictionary from an explicit entity space
+
+    Returns:
+        A dictionary mapping each constitutive property identifier to the
+        ray tune distribution for its property domain.
+    """
 
     space = {}
     for cp in entitySpace.constitutiveProperties:
@@ -1024,7 +1029,11 @@ class RayTune(Explore):
 
     @classmethod
     def operator_metadata(cls) -> OperatorMetadata:
-        """Returns operator metadata for the ray_tune explore operator."""
+        """Returns operator metadata for the ray_tune explore operator.
+
+        Returns:
+            The OperatorMetadata describing the ray_tune explore operator.
+        """
         return OperatorMetadata(
             name="ray_tune",
             version="2.1.0",

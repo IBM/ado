@@ -23,7 +23,11 @@ from ado.utilities.location import SQLiteStoreConfiguration
 
 
 def _stub(*args: object, **kwargs: object) -> OperationOutput:
-    """Return an empty operation output."""
+    """Return an empty operation output.
+
+    Returns:
+        An empty operation output.
+    """
     return OperationOutput()
 
 
@@ -34,7 +38,11 @@ def _two_spaces(
     *,
     parameters: GenericOperatorParameters,
 ) -> OperationOutput:
-    """Compare two discovery spaces."""
+    """Compare two discovery spaces.
+
+    Returns:
+        The empty operation output produced by the stub.
+    """
     return _stub(left, right, operationInfo, parameters=parameters)
 
 
@@ -44,7 +52,11 @@ def _one_space(
     *,
     parameters: GenericOperatorParameters,
 ) -> OperationOutput:
-    """Characterize one discovery space."""
+    """Characterize one discovery space.
+
+    Returns:
+        The empty operation output produced by the stub.
+    """
     return _stub(discoverySpace, operationInfo, parameters=parameters)
 
 

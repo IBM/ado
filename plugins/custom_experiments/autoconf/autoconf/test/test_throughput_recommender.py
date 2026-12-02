@@ -106,7 +106,11 @@ def test_unknown_model_warning_is_advisory() -> None:
 
 
 def _make_build_data(tmp_path: Path) -> Path:
-    """Write a minimal regression CSV under tmp_path/data/dataset.csv."""
+    """Write a minimal regression CSV under tmp_path/data/dataset.csv.
+
+    Returns:
+        The data directory containing the written dataset.csv.
+    """
     rows = [
         {
             "model_name": "llama-7b",
@@ -203,7 +207,12 @@ def test_build_regressor_second_caller_skips_training(tmp_path: Path) -> None:
 def trained_predictors(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> tuple[TabularPredictor, TabularPredictor, frozenset[str], Path]:
-    """Fit small real predictors without the full first-use training budget."""
+    """Fit small real predictors without the full first-use training budget.
+
+    Returns:
+        The fitted classifier, the loaded regressor, the known model names,
+        and the directory holding the trained models.
+    """
     from autoconf.throughput_recommender import build_regressor, load_regressor
 
     directory = tmp_path_factory.mktemp("throughput-models")

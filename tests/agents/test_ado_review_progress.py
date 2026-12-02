@@ -10,7 +10,11 @@ import pytest
 
 
 def fill(text: str, verdict: str = "ok") -> str:
-    """Replace every placeholder in a progress file with a verdict, and tick it."""
+    """Replace every placeholder in a progress file with a verdict, and tick it.
+
+    Returns:
+        The updated progress file text with placeholders replaced and items ticked.
+    """
     lines = []
     for line in text.splitlines():
         line = line.replace("- [ ]", "- [x]").replace(": ?", f": {verdict}")  # noqa: PLW2901

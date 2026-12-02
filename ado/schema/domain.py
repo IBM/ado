@@ -66,7 +66,12 @@ def is_float_range(
     interval: float,
     domain_range: list[int | float],
 ) -> bool:
-    "Returns True if an on interval or domain range is a float"
+    """Returns True if an on interval or domain range is a float.
+
+    Returns:
+        True if the interval or any value in domain_range is a float, False
+        otherwise.
+    """
 
     return any(isinstance(x, float) for x in [interval, *domain_range])
 
@@ -209,7 +214,11 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
 
     @functools.cached_property
     def size(self) -> int:
-        """Returns the number of elements in the range."""
+        """Returns the number of elements in the range.
+
+        Returns:
+            The number of elements in the range, 0 if the range is empty.
+        """
         span = self.upper - self.lower
         if span <= 0:
             return 0
@@ -218,7 +227,12 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
 
     @functools.cached_property
     def last(self) -> int | None:
-        """Returns the last element in the range, or None if the range is empty."""
+        """Returns the last element in the range, or None if the range is empty.
+
+        Returns:
+            The last element in scaled integer coordinates, or None if the
+            range is empty.
+        """
         if self.size == 0:
             return None
         return self.lower + (self.size - 1) * self.interval
@@ -955,7 +969,12 @@ class PropertyDomain(pydantic.BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     def __rich__(self) -> "RenderableType":
-        """Render this property domain using rich."""
+        """Render this property domain using rich.
+
+        Returns:
+            A rich renderable describing the type, values, interval and range
+            of this domain.
+        """
         from rich.console import Group
         from rich.text import Text
 
@@ -1240,7 +1259,12 @@ class PropertyDomain(pydantic.BaseModel):
         return dict_representation
 
     def __eq__(self, other: object) -> bool:  # noqa: ANN401
-        """Two domains are considered the same if they have identical values for the properties"""
+        """Two domains are considered the same if they have identical values for the properties.
+
+        Returns:
+            True if the other object is a PropertyDomain with identical
+            properties, False otherwise.
+        """
 
         try:
             iseq = (
@@ -1357,6 +1381,9 @@ class PropertyDomain(pydantic.BaseModel):
         """Checks if self is a subdomain of otherDomain.
 
         If the two domains are identical this method returns True.
+
+        Returns:
+            True if self is a subdomain of otherDomain, False otherwise.
 
         Raises:
             ValueError: If otherDomain has an unknown variable type.

@@ -70,7 +70,11 @@ class ResourceLocation(pydantic.BaseModel):
         If it is it takes it from the host field and moves it to the port field
 
         The reason not to validate the host field and emit a ValidationError is we have existing stored data
-        where host includes port and if we raised such an error it could not be read"""
+        where host includes port and if we raised such an error it could not be read
+
+        Returns:
+            The validated instance, with any port found in host moved to the port field.
+        """
 
         if self.host is not None:
             url = pydantic.AnyUrl.build(scheme=self.scheme, host=self.host)
@@ -93,7 +97,11 @@ class ResourceLocation(pydantic.BaseModel):
 
         e.g. path = dir/ becomes /dir/
 
-        https://github.com/pydantic/pydantic/issues/7186"""
+        https://github.com/pydantic/pydantic/issues/7186
+
+        Returns:
+            The URL for this location, with the password masked if hide_pw is True.
+        """
 
         urlClass = pydantic.FileUrl if self.scheme == "file" else pydantic.AnyUrl
 
@@ -116,7 +124,11 @@ class ResourceLocation(pydantic.BaseModel):
         )
 
     def baseUrl(self) -> pydantic.AnyUrl | pydantic.FileUrl:
-        """Returns URL without password or user components"""
+        """Returns URL without password or user components
+
+        Returns:
+            The URL for this location without the user and password.
+        """
 
         urlClass = pydantic.FileUrl if self.scheme == "file" else pydantic.AnyUrl
 
@@ -128,7 +140,11 @@ class ResourceLocation(pydantic.BaseModel):
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this location using rich."""
+        """Render this location using rich.
+
+        Returns:
+            A rich Text object containing the URL of this location.
+        """
         from rich.text import Text
 
         return Text(self.url().unicode_string())
@@ -141,7 +157,11 @@ class FilePathLocation(ResourceLocation):
 
     @pydantic.field_validator("path", mode="before")
     def check_if_path_exists(cls, value: str) -> str:
-        """Check if the path exists and emit a debug log if it does not"""
+        """Check if the path exists and emit a debug log if it does not
+
+        Returns:
+            The path with environment variables expanded.
+        """
         import os
 
         value = os.path.expandvars(value)
@@ -170,7 +190,11 @@ class FilePathLocation(ResourceLocation):
 
         e.g. https://localhost -> https://localhost/
 
-        https://github.com/pydantic/pydantic/issues/7186"""
+        https://github.com/pydantic/pydantic/issues/7186
+
+        Returns:
+            The file URL for this location.
+        """
 
         return pydantic.FileUrl.build(
             scheme=self.scheme,
@@ -244,6 +268,9 @@ class SQLStoreConfiguration(StorageDatabaseConfiguration):
 
         For MySQL, we also require the following fields:
         - user
+
+        Returns:
+            The validated instance.
 
         Raises:
             ValueError: If user is not specified for MySQL.

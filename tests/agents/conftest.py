@@ -182,7 +182,11 @@ def write_files(repo: pathlib.Path, files: dict[str, str]) -> None:
 
 @pytest.fixture(scope="module")
 def check_guidelines(agents_dir: pathlib.Path) -> types.ModuleType:
-    """Load the guideline checker of the ado-review-branch skill as a module."""
+    """Load the guideline checker of the ado-review-branch skill as a module.
+
+    Returns:
+        The loaded check_guidelines module.
+    """
     path = agents_dir / "skills/ado-review-branch/scripts/check_guidelines.py"
     spec = importlib.util.spec_from_file_location("check_guidelines", path)
     assert spec is not None
@@ -194,7 +198,11 @@ def check_guidelines(agents_dir: pathlib.Path) -> types.ModuleType:
 
 @pytest.fixture(scope="module")
 def review_progress(agents_dir: pathlib.Path) -> types.ModuleType:
-    """Load the progress script of the ado-review-branch skill as a module."""
+    """Load the progress script of the ado-review-branch skill as a module.
+
+    Returns:
+        The loaded review_progress module.
+    """
     scripts_dir = str(agents_dir / "skills/ado-review-branch/scripts")
     with pytest.MonkeyPatch.context() as patch:
         patch.syspath_prepend(scripts_dir)
@@ -203,7 +211,11 @@ def review_progress(agents_dir: pathlib.Path) -> types.ModuleType:
 
 @pytest.fixture
 def branch_repo(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A repository with a ``main`` branch and a ``topic`` branch that breaks rules."""
+    """A repository with a ``main`` branch and a ``topic`` branch that breaks rules.
+
+    Returns:
+        The path to the created repository.
+    """
     git(tmp_path, "init", "--initial-branch", "main")
     (tmp_path / "module.py").write_text(BASE_MODULE)
     git(tmp_path, "add", ".")
@@ -235,7 +247,11 @@ def guideline_lines(
     tmp_path: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> Callable[..., list[str]]:
-    """Return a function that runs the guideline checker on a small branch."""
+    """Return a function that runs the guideline checker on a small branch.
+
+    Returns:
+        A function that runs the guideline checker on a small branch.
+    """
 
     def run(
         branch_files: dict[str, str], base_files: dict[str, str] | None = None
@@ -264,7 +280,11 @@ def guideline_lines(
 
 @pytest.fixture
 def topic_repo(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A repository whose ``topic`` branch changes code, tests, and docs."""
+    """A repository whose ``topic`` branch changes code, tests, and docs.
+
+    Returns:
+        The path to the created repository.
+    """
     git(tmp_path, "init", "--initial-branch", "main")
     (tmp_path / "README.md").write_text("base\n")
     git(tmp_path, "add", ".")

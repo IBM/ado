@@ -158,7 +158,11 @@ def started_container_names(event_log: pathlib.Path) -> list[str]:
 
 @pytest.fixture
 def shared_directory(tmp_path: pathlib.Path) -> pathlib.Path:
-    """Provide an empty directory for the lock file and the records."""
+    """Provide an empty directory for the lock file and the records.
+
+    Returns:
+        The path of the newly created empty directory.
+    """
     directory = tmp_path / "shared"
     directory.mkdir()
     return directory
@@ -166,13 +170,21 @@ def shared_directory(tmp_path: pathlib.Path) -> pathlib.Path:
 
 @pytest.fixture
 def event_log(tmp_path: pathlib.Path) -> pathlib.Path:
-    """Provide the path of the file in which starter calls are recorded."""
+    """Provide the path of the file in which starter calls are recorded.
+
+    Returns:
+        The path of the event log file.
+    """
     return tmp_path / "events.log"
 
 
 @pytest.fixture
 def previous_instance_marker(tmp_path: pathlib.Path) -> pathlib.Path:
-    """Provide the path of the file standing for a leftover instance."""
+    """Provide the path of the file standing for a leftover instance.
+
+    Returns:
+        The path of the marker file.
+    """
     return tmp_path / "previous_instance.marker"
 
 

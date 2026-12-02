@@ -24,7 +24,11 @@ from ado.schema.property import ConstitutiveProperty
 
 
 def _entity_space(domain: PropertyDomain) -> EntitySpaceRepresentation:
-    """Build a one-property entity space from a domain fixture."""
+    """Build a one-property entity space from a domain fixture.
+
+    Returns:
+        An entity space with a single constitutive property "x" using the domain.
+    """
 
     return EntitySpaceRepresentation(
         constitutiveProperties=[
@@ -34,13 +38,21 @@ def _entity_space(domain: PropertyDomain) -> EntitySpaceRepresentation:
 
 
 def _selector() -> BaseSamplerConfiguration:
-    """Return a sequential selector sampler configuration."""
+    """Build a sequential selector sampler configuration.
+
+    Returns:
+        A sampler configuration of type "selector" in sequential mode.
+    """
 
     return BaseSamplerConfiguration(samplerType="selector", mode="sequential")
 
 
 def _generator() -> BaseSamplerConfiguration:
-    """Return a sequential generator sampler configuration."""
+    """Build a sequential generator sampler configuration.
+
+    Returns:
+        A sampler configuration of type "generator" in sequential mode.
+    """
 
     return BaseSamplerConfiguration(samplerType="generator", mode="sequential")
 
@@ -247,7 +259,11 @@ def _configure_selector(
     number_entities: int,
     filter_mode: FilterModeEnum,
 ) -> DiscoveryOperationResourceConfiguration:
-    """Point an existing random-walk operation at a sequential selector."""
+    """Point an existing random-walk operation at a sequential selector.
+
+    Returns:
+        The same configuration, modified in place to use a sequential selector.
+    """
 
     parameters = config.operation.parameters
     parameters.numberEntities = number_entities

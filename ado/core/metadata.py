@@ -167,7 +167,12 @@ class ProvenanceInfo(pydantic.BaseModel):
     def check_if_ado_provenance_should_be_populated(
         cls, data: object, info: pydantic.ValidationInfo
     ) -> object:
-        """Set ``ado`` from context when missing or explicitly null."""
+        """Set ``ado`` from context when missing or explicitly null.
+
+        Returns:
+            The input data, with the ``ado`` field populated or set to None
+            as dictated by the validation context.
+        """
         if not isinstance(data, dict) or data.get("ado") is not None:
             return data
         if not (info.context and info.context.get("populate_ado_provenance") is False):
@@ -177,6 +182,9 @@ class ProvenanceInfo(pydantic.BaseModel):
     @pydantic.model_validator(mode="after")
     def validate_provenance_field_values(self) -> Self:
         """Ensure plugin map fields are dicts of PackageProvenance instances.
+
+        Returns:
+            The validated instance.
 
         Raises:
             ValueError: If a plugin map value is not a PackageProvenance instance.

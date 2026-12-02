@@ -43,7 +43,11 @@ class TabularData(pydantic.BaseModel):
         return pd.DataFrame(self.data)
 
     def __rich__(self) -> "RenderableType":
-        """Render this tabular data using rich."""
+        """Render this tabular data using rich.
+
+        Returns:
+            A rich table representing the tabular data.
+        """
         from ado.utilities.rich import dataframe_to_rich_table
 
         return dataframe_to_rich_table(self.dataframe())
@@ -94,7 +98,11 @@ class DataContainer(pydantic.BaseModel):
         return self
 
     def __rich__(self) -> "RenderableType":
-        """Render this data container using rich."""
+        """Render this data container using rich.
+
+        Returns:
+            A rich group of panels for the basic, tabular and location data present.
+        """
         import rich.box
         from rich.console import Group
         from rich.panel import Panel
@@ -207,7 +215,11 @@ class DataContainerResource(ADOResource):
     ]
 
     def __rich__(self) -> "RenderableType":
-        """Render this data container resource using rich."""
+        """Render this data container resource using rich.
+
+        Returns:
+            A rich group with the resource identifier followed by its data container.
+        """
         from rich.console import Group
         from rich.padding import Padding
         from rich.text import Text

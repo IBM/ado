@@ -100,6 +100,11 @@ class ModuleConf(pydantic.BaseModel):
         Resources stored before the orchestrator→ado rename (commit 5687809)
         have moduleName values prefixed with 'orchestrator.'. This validator
         transparently rewrites them so existing stored resources remain usable.
+
+        Returns:
+            The module name with a legacy 'orchestrator.' prefix rewritten to
+            'ado.', or the original value if it needs no rewriting.
+
         """
         if isinstance(value, str) and value.startswith("orchestrator."):
             rewritten = "ado." + value[len("orchestrator.") :]

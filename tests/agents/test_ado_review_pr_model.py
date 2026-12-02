@@ -17,7 +17,11 @@ HEAD_SHA = "0123456789abcdef0123456789abcdef01234567"
 
 @pytest.fixture(scope="module")
 def pr_review_model(agents_dir: pathlib.Path) -> types.ModuleType:
-    """Load the skill's script as a module."""
+    """Load the skill's script as a module.
+
+    Returns:
+        The loaded pr_review_model module.
+    """
     path = agents_dir / "skills/ado-review-pr/scripts/pr_review_model.py"
     spec = importlib.util.spec_from_file_location("pr_review_model", path)
     assert spec is not None

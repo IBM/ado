@@ -36,7 +36,11 @@ class _ErrorCapturingSubscriber:
         self._error = error
 
     def get_error(self) -> Exception | None:
-        """Return the captured error, or None if onError was not called yet."""
+        """Get the captured error.
+
+        Returns:
+            The captured error, or None if onError was not called yet.
+        """
         return self._error
 
 

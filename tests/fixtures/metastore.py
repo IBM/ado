@@ -132,7 +132,11 @@ def valid_ado_mysql_project_context(
 def valid_ado_sqlite_project_context(
     valid_ado_sqlite_context_yaml: str,
 ) -> ado.metastore.project.ProjectContext:
-    """Fixture that provides SQLite project context"""
+    """Fixture that provides SQLite project context
+
+    Returns:
+        The SQLite ProjectContext for the test.
+    """
     return ado.metastore.project.ProjectContext.model_validate(
         yaml.load(valid_ado_sqlite_context_yaml, Loader=SafeLoader)
     )
@@ -144,7 +148,12 @@ def valid_ado_project_context(
     valid_ado_sqlite_project_context: ado.metastore.project.ProjectContext,
     request: pytest.FixtureRequest,
 ) -> ado.metastore.project.ProjectContext:
-    """Fixture that provides both MySQL and SQLite project contexts via parametrization"""
+    """Fixture that provides both MySQL and SQLite project contexts via parametrization
+
+    Returns:
+        The SQLite ProjectContext when the parameter is "sqlite", otherwise
+        the MySQL ProjectContext.
+    """
     return (
         valid_ado_sqlite_project_context
         if request.param == "sqlite"
@@ -227,7 +236,12 @@ def resource_type(request: pytest.FixtureRequest) -> CoreResourceKinds:
 def discovery_space_resource_and_store(
     resource_store: SQLResourceStore,
 ) -> (DiscoverySpaceResource, SQLResourceStore):
-    """Returns a DiscoverySpace resource that can be used to test additions"""
+    """Provide a DiscoverySpace resource that can be used to test additions
+
+    Returns:
+        A tuple of the first existing DiscoverySpace resource in the store
+        and the resource store itself.
+    """
 
     # Return an existing discovery space conf
     identifiers = resource_store.getResourceIdentifiersOfKind(

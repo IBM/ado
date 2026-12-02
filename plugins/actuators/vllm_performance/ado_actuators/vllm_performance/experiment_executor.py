@@ -65,6 +65,9 @@ def _is_threadpool_requested(values: dict[str, Any]) -> bool:
     Threadpool is implied whenever renderer_num_workers is explicitly provided
     with an integer positive value. A value of 0 means "no threadpool".
 
+    Returns:
+        True if threadpool functionality is requested, False otherwise.
+
     Raises:
         ValueError: If renderer_num_workers is negative.
     """
@@ -105,7 +108,9 @@ def _build_entity_env(values: dict[str, str]) -> str:
         * enable_prefix_caching
     Build entity based environment parameters
     :param values: experiment values
-    :return: definition
+
+    Returns:
+        JSON string defining the environment parameters.
     """
     env_values = {
         "model": values.get("model"),
@@ -147,6 +152,9 @@ def _create_environment(
     The env_manager will not return an environment until there is one free
     to be used.
 
+    Returns:
+        Tuple containing the Kubernetes environment name and the environment definition JSON string.
+
     Raises:
         InvalidImageStructureError: If the image structure is invalid.
         UnsupportedThreadpoolConfigurationError: If threadpool configuration is unsupported.
@@ -156,7 +164,6 @@ def _create_environment(
      :param env_manager: environment manager
      :param check_interval: wait interval
      :param timeout: timeout
-    :return: kubernetes environment name
 
     :raises K8sEnvironmentCreationError if there was an issue
     - If the creation step fails after three attempts

@@ -190,6 +190,9 @@ class SampleStore(abc.ABC):
 
         The concrete class should return the parameters in the form their init should receive them
 
+        Returns:
+            Validated parameters in the format expected by the class constructor.
+
         Raises:
             NotImplementedError: If not implemented by the concrete subclass.
         """
@@ -202,6 +205,9 @@ class SampleStore(abc.ABC):
     def storage_location_class() -> typing.Callable:  # pragma: nocover
         """Returns the ResourceLocation subclass to be used to instantiate the storageLocation parameter
         of the sample store's init method.
+
+        Returns:
+            The ResourceLocation subclass for the storage location.
 
         Raises:
             NotImplementedError: If not implemented by the concrete subclass.
@@ -521,7 +527,8 @@ class ActiveSampleStore(SampleStore, ABC):
     ) -> Entity | None:  # pragma: nocover
         """Deprecated: use :meth:`get_entities` instead.
 
-        Returns entity if it is in the store, otherwise returns ``None``.
+        Returns:
+            Entity if it is in the store, otherwise None.
         """
 
     @abc.abstractmethod
@@ -580,7 +587,11 @@ class ActiveSampleStore(SampleStore, ABC):
         """
 
     def entities_in_operation(self, operation_ids: str | set[str]) -> list[Entity]:
-        """Deprecated: use entities_in_operations instead."""
+        """Deprecated: use entities_in_operations instead.
+
+        Returns:
+            List of Entity objects sampled in the specified operation(s).
+        """
         warnings.warn(
             "entities_in_operation is deprecated, use entities_in_operations instead.",
             DeprecationWarning,
@@ -590,8 +601,11 @@ class ActiveSampleStore(SampleStore, ABC):
 
     @abc.abstractmethod
     def operation_entity_statistics(self, operation_id: str) -> dict[str, int]:
+        """Compute entity-level statistics for an operation.
+
+        Returns:
+            Dictionary mapping statistic names to their integer counts.
         """
-        Compute entity-level statistics for an operation."""
 
     @abc.abstractmethod
     def operation_measurement_statistics(
@@ -721,7 +735,11 @@ class ExperimentDescription(pydantic.BaseModel):
     )
     @classmethod
     def convert_list_to_dict(cls, value: dict[str, str] | list[str]) -> dict[str, str]:
-        """Convert list format to dict format where keys equal values"""
+        """Convert list format to dict format where keys equal values.
+
+        Returns:
+            Dictionary mapping each item to itself if given a list, or the original dictionary.
+        """
         if isinstance(value, list):
             return {item: item for item in value}
         return value
@@ -730,7 +748,11 @@ class ExperimentDescription(pydantic.BaseModel):
     def serialize_property_map_as_list_if_identical(
         self, value: dict[str, str]
     ) -> dict[str, str] | list[str]:
-        """Serialize property map as list if keys and values are identical"""
+        """Serialize property map as list if keys and values are identical.
+
+        Returns:
+            List of keys if all keys equal their values, otherwise the original dictionary.
+        """
         if isinstance(value, dict) and all(key == val for key, val in value.items()):
             # Return as list preserving insertion order
             return list(value.keys())
@@ -824,6 +846,9 @@ class InternalExperimentDescription(ExperimentDescription):
     @pydantic.model_validator(mode="after")
     def infer_and_validate_property_maps(self) -> "InternalExperimentDescription":
         """Infer property maps from experiment definition and validate.
+
+        Returns:
+            The validated and updated instance.
 
         Raises:
             ValueError: If observedPropertyMap or constitutivePropertyMap contains invalid
@@ -922,6 +947,9 @@ def source_experiment_description_discriminator(
     desc: dict | ExternalExperimentDescription | InternalExperimentDescription,
 ) -> str:
     """Discriminator function for SourceExperimentDescription union.
+
+    Returns:
+        The tag string ("External" or "Internal") corresponding to the description type.
 
     Raises:
         ValueError: If the type of desc cannot be determined.

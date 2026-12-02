@@ -56,6 +56,9 @@ def property_value(
 
     Note: Does not set the valueType field explicitly in order to test that it is detected correctly
 
+    Returns:
+        A tuple of the constitutive property value and the Python type of its value.
+
     Raises:
         ValueError: If the fixture request parameter is not a recognized type.
     """

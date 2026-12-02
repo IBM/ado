@@ -26,7 +26,11 @@ from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
 
 
 def _parse_csv(content: str) -> pd.DataFrame:
-    """Parse CSV text into a DataFrame with all values kept as strings."""
+    """Parse CSV text into a DataFrame with all values kept as strings.
+
+    Returns:
+        A DataFrame with one string-typed column per CSV column.
+    """
     return pd.read_csv(io.StringIO(content), dtype=str, keep_default_na=False)
 
 

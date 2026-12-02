@@ -34,6 +34,10 @@ def get_feature_importance_order(
       - source_df has at least min_measured_entities rows
       - 'identifier' is dropped if present
       - model directory is removed after use
+
+    Returns:
+        A tuple of the features ordered by importance (most important first) and
+        a dictionary mapping each feature to its importance score.
     """
     # 1) Guardrail
     if len(source_df) < min_measured_entities:
@@ -83,6 +87,10 @@ def reorder_df_by_importance(
       - ensure importance_feature_list is not empty
       - warn if some features are missing in df
       - sort by the features that exist in df
+
+    Returns:
+        A copy of df sorted by the importance features present in df, with the
+        index reset.
 
     Raises:
         ValueError: If importance_feature_list is empty or none of the importance
@@ -171,7 +179,12 @@ def order_df_for_sampling_with_no_priors(
 
     # Build dictionaries
     def _get_sorted_uniques(prop: str) -> list:
-        """Helper to safely sort unique values for a property."""
+        """Helper to safely sort unique values for a property.
+
+        Returns:
+            The sorted unique values of the property in `df_unique`, or the unique
+            values in arbitrary set order if they cannot be sorted.
+        """
         # Note: using set() handles duplicates, but be aware that set({nan, nan})
         # can result in multiple NaNs. consider df_unique[prop].unique() for safer handling.
         vals = set(df_unique[prop].values)
@@ -250,9 +263,7 @@ def order_df_for_get_index_list_nn_high_dimensional(
         Expected cardinality for each constitutive property. Used to compute
         `expected_len = math.prod(dimensions)` for consistency checks.
 
-    Returns
-    -------
-    pd.DataFrame
+    Returns:
         A DataFrame sorted by `constitutive_properties` and augmented with any missing
         combinations, ensuring coverage of the full Cartesian product implied by `dimensions`.
 

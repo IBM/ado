@@ -49,7 +49,11 @@ class ADOResourceReference(pydantic.BaseModel):
 
 
 def VersionIsGreaterThan(v1: str, v2: str) -> bool:
-    """Returns True if resource version v1 is greater than resource version v2"""
+    """Returns True if resource version v1 is greater than resource version v2
+
+    Returns:
+        True if the numeric part of v1 is greater than that of v2, False otherwise.
+    """
 
     return int(v1[1:]) > int(v2[1:])
 
@@ -157,7 +161,13 @@ class ADOResource(pydantic.BaseModel):
         cls, data: object, info: pydantic.ValidationInfo
     ) -> object:
         """Based on validation context decides if empty ado provenance field
-        should be set to None or left to auto-populate"""
+        should be set to None or left to auto-populate
+
+        Returns:
+            The input data with provenance set to ``{"ado": None}`` when the
+            validation context disables provenance population and no provenance
+            is given; otherwise the unchanged input data.
+        """
         if (
             isinstance(data, dict)
             and info.context

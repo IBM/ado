@@ -73,7 +73,12 @@ class DiscoverySpaceResource(ADOResource):
     ]
 
     def __rich__(self) -> "RenderableType":
-        """Render this discovery space resource using rich."""
+        """Render this discovery space resource using rich.
+
+        Returns:
+            A rich Group showing the resource identifier, entity space,
+            measurement space and sample store identifier.
+        """
         from rich.console import Group
         from rich.panel import Panel
         from rich.text import Text

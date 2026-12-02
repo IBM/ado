@@ -454,7 +454,12 @@ _NO_INCUMBENT_SENTINEL = 1e70
 
 
 def _normalize_cplex_value(value: float | None) -> float | None:
-    """Return ``None`` when CPLEX uses a large sentinel for a missing value."""
+    """Return ``None`` when CPLEX uses a large sentinel for a missing value.
+
+    Returns:
+        ``None`` if the value is ``None`` or its magnitude reaches the
+        no-incumbent sentinel, otherwise the value as a float.
+    """
     if value is None:
         return None
     if abs(value) >= _NO_INCUMBENT_SENTINEL:
@@ -469,6 +474,10 @@ def _is_mip_start_rejected_message(message: str) -> bool:
     ``Warning:  No solution found from 1 MIP starts.``
     Do not match the earlier ``defined no solution`` / repair lines: those can
     precede a successful repair.
+
+    Returns:
+        True if the message reports that no solution was found from the MIP
+        starts, False otherwise.
     """
     return "No solution found from" in message and "MIP start" in message
 
@@ -494,7 +503,12 @@ class _MipStartRejectWatcher:
                 logger.debug("Cplex.terminate() raised", exc_info=True)
 
     def tee(self, dest: object) -> "_CplexStreamTee":
-        """Return a stream that copies to ``dest`` and feeds this watcher."""
+        """Create a stream that copies to ``dest`` and feeds this watcher.
+
+        Returns:
+            A file-like stream that writes to ``dest`` and reports its output
+            to this watcher.
+        """
         return _CplexStreamTee(dest, self)
 
 
@@ -512,7 +526,11 @@ class _CplexStreamTee:
         self._buf = ""
 
     def write(self, data: str) -> int:
-        """Write ``data`` to the underlying stream and inspect it for reject messages."""
+        """Write ``data`` to the underlying stream and inspect it for reject messages.
+
+        Returns:
+            The number of characters in ``data``, or 0 if ``data`` is empty.
+        """
         if not data:
             return 0
         write = getattr(self._dest, "write", None)
@@ -536,7 +554,12 @@ class _CplexStreamTee:
 
 
 def _load_warm_start(model: object, warm_start_file: str) -> str | None:
-    """Load a MIP start from disk. Return an error status string on failure."""
+    """Load a MIP start from disk.
+
+    Returns:
+        ``None`` if no file is given or the MIP start was loaded, otherwise an
+        error status string describing why the file is missing or unreadable.
+    """
     if not warm_start_file:
         return None
     if not pathlib.Path(warm_start_file).is_file():
@@ -550,7 +573,12 @@ def _load_warm_start(model: object, warm_start_file: str) -> str | None:
 
 
 def _export_incumbent_mst(model: object, objective_value: float | None) -> str:
-    """Export the incumbent as warm-start-ready MST XML, with SOL fallback."""
+    """Export the incumbent as warm-start-ready MST XML, with SOL fallback.
+
+    Returns:
+        The MST XML text of the incumbent, or the SOL text if the MST export
+        fails. An empty string if there is no incumbent or both exports fail.
+    """
     import cplex
 
     if _normalize_cplex_value(objective_value) is None:
@@ -600,6 +628,11 @@ def _structured_seed_failure(
 
     Numeric metrics are ``None`` so aggregations such as ``solve_times-mean``
     ignore the seed instead of treating a crash as a zero-second solve.
+
+    Returns:
+        A single-seed result dictionary with the given solve status, solve time
+        and progress samples, an empty ``best_solution_mst``, and ``None`` for
+        the objective value, best bound, MIP gap and nodes explored.
     """
     return {
         "solve_time_s": solve_time,
@@ -679,7 +712,10 @@ def _align_to_grid(
     """Forward-fill samples onto a fixed time grid.
 
     For each grid point t, use the last sample with elapsed <= t.
-    Returns dict of metric -> list of values (one per grid point).
+
+    Returns:
+        Dictionary mapping each metric name to a list of values, one per grid
+        point.
     """
     aligned: dict[str, list[float | None]] = {
         "best_objective": [],
@@ -729,6 +765,10 @@ def _build_time_grid(
 
     When ``time_limit_s`` is finite, the initial cap is at least the limit and at
     least ``max_elapsed`` (handles small overrun past ``TILIM``).
+
+    Returns:
+        The list of grid times, or an empty list if ``interval_s`` is not
+        positive.
     """
     if interval_s <= 0:
         return []

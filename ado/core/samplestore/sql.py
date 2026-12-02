@@ -139,7 +139,11 @@ class SQLSampleStore(ActiveSampleStore):
         return sql_sample_store
 
     def __rich__(self) -> "RenderableType":
-        """Render this SQL sample store using rich."""
+        """Render this SQL sample store using rich.
+
+        Returns:
+            A rich renderable showing the store identifier and number of entities.
+        """
         from rich.console import Group
         from rich.text import Text
 
@@ -163,6 +167,10 @@ class SQLSampleStore(ActiveSampleStore):
         Delegates to :meth:`experimentCatalog` on a live ``SQLSampleStore``
         instance so that the fix, caching, and future improvements are
         inherited automatically.
+
+        Returns:
+            The experiment catalog of the store, or None if no catalog could be
+            derived.
 
         Raises:
             ValueError: If reference has no identifier or storageLocation.
@@ -911,7 +919,11 @@ class SQLSampleStore(ActiveSampleStore):
         )
 
     def entities_in_operation(self, operation_ids: str | set[str]) -> list[Entity]:
-        """Deprecated: use entities_in_operations instead."""
+        """Deprecated: use entities_in_operations instead.
+
+        Returns:
+            The list of entities associated with the given operation(s).
+        """
         warnings.warn(
             "entities_in_operation is deprecated, use entities_in_operations instead.",
             DeprecationWarning,
@@ -1132,7 +1144,8 @@ class SQLSampleStore(ActiveSampleStore):
     def entityWithIdentifier(self, entityIdentifier: str) -> Entity | None:
         """Deprecated: use :meth:`get_entities` instead.
 
-        Returns entity if it is in the store, otherwise returns ``None``.
+        Returns:
+            The entity if it is in the store, otherwise ``None``.
         """
         warnings.warn(
             "entityWithIdentifier is deprecated, use get_entities instead.",
@@ -2310,7 +2323,11 @@ class SQLSampleStore(ActiveSampleStore):
     def entity_identifiers_in_operation(
         self, operation_ids: str | set[str]
     ) -> set[str]:
-        """Deprecated: use entity_identifiers_in_operations instead."""
+        """Deprecated: use entity_identifiers_in_operations instead.
+
+        Returns:
+            The set of entity identifiers associated with the given operation(s).
+        """
         warnings.warn(
             "entity_identifiers_in_operation is deprecated, use entity_identifiers_in_operations instead.",
             DeprecationWarning,

@@ -145,7 +145,12 @@ def csv_sample_store_reference(
         dict[str, str | list[str] | list[dict[str, str | dict[str, str]]]],
     ],
 ) -> SampleStoreReference:
-    """Creates a SampleStoreReference for a CSV file"""
+    """Creates a SampleStoreReference for a CSV file
+
+    Returns:
+        A SampleStoreReference pointing to a CSVSampleStore configured with
+        the CSV sample store location and parameters.
+    """
 
     location, parameters = csv_sample_store_parameters
 

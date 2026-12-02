@@ -41,6 +41,9 @@ def is_row_valid(
 ) -> tuple[bool, list[str]]:
     """
     Applies to rows a rule-based classification
+
+    Returns:
+        A tuple of a boolean and a list of error messages. The boolean is True if no rule was violated; it is False if a rule was violated or could not be applied.
     """
     errors = []
     config = to_series(config)

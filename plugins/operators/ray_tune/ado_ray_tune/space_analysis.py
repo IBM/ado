@@ -94,7 +94,11 @@ def calculate_mutual_information(
     debug: bool = False,
     verbose: bool = False,
 ) -> MutualInformationOutput:
-    "Returns a dict whose keys are data_columns and whose value is the MI for that column"
+    """Calculate mutual information scores for data columns.
+
+    Returns:
+        Mutual information output containing scores, cluster labels, and entropy.
+    """
 
     X, _y, cluster_labels = get_clusters(
         df,

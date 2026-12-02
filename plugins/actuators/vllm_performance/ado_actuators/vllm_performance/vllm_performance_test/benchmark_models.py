@@ -165,7 +165,9 @@ class BenchmarkResult(pydantic.BaseModel):
         Only properties in the result that are listed by the experiment are returned.
 
         :param experiment: Experiment definition with observed properties
-        :return: A list of ObservedPropertyValue instances
+
+        Returns:
+            A list of ObservedPropertyValue instances.
         """
         from ado.schema.observed_property import ObservedPropertyValue
         from ado.schema.property_value import ValueTypeEnum

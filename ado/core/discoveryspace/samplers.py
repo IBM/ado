@@ -64,7 +64,12 @@ class BaseSampler(abc.ABC):
     def samplerCompatibleWithDiscoverySpaceRemote(
         cls, remoteDiscoverySpace: DiscoverySpaceManager
     ) -> bool:  # pragma: nocover
-        """Return True if this remoteEntityIterator can be used with the given DiscoverySpace"""
+        """Return True if this remoteEntityIterator can be used with the given DiscoverySpace
+
+        Returns:
+            True if the sampler can be used with the given remote discovery space,
+            False otherwise.
+        """
 
     @abc.abstractmethod
     def entityIterator(
@@ -92,7 +97,12 @@ class BaseSampler(abc.ABC):
 
     @classmethod
     def parameters_model(cls) -> type[pydantic.BaseModel] | None:
-        """Returns a pydantic model for the init parameters of the class, if any"""
+        """Returns a pydantic model for the init parameters of the class, if any
+
+        Returns:
+            The pydantic model class describing the init parameters, or None if the
+            class has no such model.
+        """
 
         return None
 
@@ -144,7 +154,12 @@ class RandomSampleSelector(BaseSampler):
     async def remoteEntityIterator(
         self, remoteDiscoverySpace: DiscoverySpaceManager, batchsize: int = 1
     ) -> typing.AsyncGenerator[list[Entity], None]:
-        """Returns an iterator that returns entities in a random order"""
+        """Returns an iterator that returns entities in a random order
+
+        Returns:
+            An async iterator yielding lists of up to batchsize entities, visiting each
+            matching entity exactly once in a random order.
+        """
 
         async def iterator_closure(
             stateHandle: DiscoverySpaceManager,
@@ -176,7 +191,12 @@ class RandomSampleSelector(BaseSampler):
     def entityIterator(
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> typing.Generator[list[Entity], None, None]:
-        """Returns an iterator that returns entities in a random order"""
+        """Returns an iterator that returns entities in a random order
+
+        Returns:
+            An iterator yielding lists of up to batchsize entities, visiting each
+            matching entity exactly once in a random order.
+        """
 
         def iterator_closure(
             space: DiscoverySpace,
@@ -210,7 +230,12 @@ class SequentialSampleSelector(BaseSampler):
     async def remoteEntityIterator(
         self, remoteDiscoverySpace: DiscoverySpaceManager, batchsize: int = 1
     ) -> typing.AsyncGenerator[list[Entity], None]:
-        """Returns an remoteEntityIterator that returns entities in order"""
+        """Returns an remoteEntityIterator that returns entities in order
+
+        Returns:
+            An async iterator yielding non-empty lists of up to batchsize entities, in the
+            order they appear in the discovery space.
+        """
 
         async def iterator_closure(
             stateHandle: DiscoverySpaceManager,
@@ -249,7 +274,12 @@ class SequentialSampleSelector(BaseSampler):
     def entityIterator(
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> typing.Generator[list[Entity], None, None]:
-        """Returns an remoteEntityIterator that returns entities in order"""
+        """Returns an remoteEntityIterator that returns entities in order
+
+        Returns:
+            An iterator yielding non-empty lists of up to batchsize entities, in the
+            order they appear in the discovery space.
+        """
 
         def iterator_closure(
             space: DiscoverySpace,
@@ -337,7 +367,12 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
         If Entities exist in the sample store of the discovery space they are returned.
         Otherwise, a new entity is created.
 
-        The entity space must be an ExplicitEntitySpaceRepresentation"""
+        The entity space must be an ExplicitEntitySpaceRepresentation
+
+        Returns:
+            An iterator yielding lists of up to batchsize entities, walking the entity
+            space sequentially or randomly depending on the sampler mode.
+        """
 
         def iterator_closure(
             discoverySpace: DiscoverySpace,
@@ -401,6 +436,10 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
 
         Note: this does not return any measured entities as the entitySpace object does not contain this information.
 
+        Returns:
+            An iterator yielding lists of up to batchsize newly created entities, walking
+            the entity space sequentially or randomly depending on the sampler mode.
+
         Raises:
             ValueError: If the sampler is not compatible with the entity space.
         """
@@ -461,7 +500,12 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
     async def remoteEntityIterator(
         self, remoteDiscoverySpace: DiscoverySpaceManager, batchsize: int = 1
     ) -> typing.AsyncGenerator[list[Entity], None]:
-        """Returns an remoteEntityIterator that returns entities in order"""
+        """Returns an remoteEntityIterator that returns entities in order
+
+        Returns:
+            An async iterator yielding lists of up to batchsize entities, walking the
+            entity space sequentially or randomly depending on the sampler mode.
+        """
 
         async def iterator_closure(
             discoverySpaceActor: DiscoverySpaceManager,

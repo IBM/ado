@@ -247,7 +247,13 @@ class ActuatorParameters(
         cls,
         values: dict[str, str | dict[WeightsFormat, str]],
     ) -> dict[str, dict[WeightsFormat, str]]:
-        """Auto converts model_map entries whose values are strings to {"Vanilla": <the str>}"""
+        """Auto converts model_map entries whose values are strings to {"Vanilla": <the str>}
+
+        Returns:
+            The model_map with string values converted in place to
+            {WeightsFormat.Vanilla: <the str>}, or the input unchanged if it
+            is not a dict.
+        """
         if not isinstance(values, dict):
             return values
 

@@ -191,7 +191,7 @@ class ResourceStore(abc.ABC):
             version: A version of the kind. If None all versions of the resource kind are returned
             labels: A dictionary of key/value labels to filter the resources by.
 
-        Return:
+        Returns:
             A DataFrame with one column "IDENTIFIER"
             If there are no resources of the requested kind the dataframe will be empty
             If the backend is not active returns empty DataFrame
@@ -230,13 +230,21 @@ class ResourceStore(abc.ABC):
         self, identifier: str, kind: str | None = None, version: str | None = None
     ) -> "pd.DataFrame":
         """Returns identifiers of resources that have a relationship with
-        "identifier" where "identifier" is the object"""
+        "identifier" where "identifier" is the object
+
+        Returns:
+            A DataFrame of identifiers of the related resources
+        """
 
     @abc.abstractmethod
     def getRelatedObjectResourceIdentifiers(
         self, identifier: str, kind: str | None = None, version: str | None = None
     ) -> "pd.DataFrame":
-        """Returns identifiers of resources that have a relationship with "identifier" where "identifier" is the subject"""
+        """Returns identifiers of resources that have a relationship with "identifier" where "identifier" is the subject
+
+        Returns:
+            A DataFrame of identifiers of the related resources
+        """
 
     @abc.abstractmethod
     def containsResourceWithIdentifier(
@@ -246,6 +254,9 @@ class ResourceStore(abc.ABC):
         (optionally of a specific kind)
 
         False otherwise
+
+        Returns:
+            True if a matching resource exists, False otherwise
         """
 
     @abc.abstractmethod
@@ -480,6 +491,9 @@ def sample_store_load(
     storage_location: SQLiteStoreConfiguration | SQLStoreConfiguration,
 ) -> SampleStoreResource:
     """Adds storage location information to SQL sample stores.
+
+    Returns:
+        The validated SampleStoreResource, with storage location information added for SQL sample stores
 
     Raises:
         ValueError: If the sample store resource structure is invalid or missing required keys.

@@ -25,7 +25,11 @@ from ado.utilities.location import FilePathLocation
 
 @pytest.fixture
 def mock_actuator_catalog() -> ExperimentCatalog:
-    """Creates a mock actuator catalog for testing"""
+    """Creates a mock actuator catalog for testing.
+
+    Returns:
+        A mock actuator catalog configured with test experiments.
+    """
     experiment = Experiment.experimentWithAbstractPropertyIdentifiers(
         identifier="test_experiment",
         actuatorIdentifier="test_actuator",

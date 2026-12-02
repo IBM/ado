@@ -483,7 +483,11 @@ class HardcodedArgs:
 
 
 def get_available_open_port() -> int:
-    """Utility method to find a socket port that is available on the system"""
+    """Utility method to find a socket port that is available on the system
+
+    Returns:
+        A port number that was available when the method checked it.
+    """
     import contextlib
     import socket
 
@@ -1286,6 +1290,10 @@ def launch_finetune(
 
 def generate_arguments_sft_trainer(args: FineTuneArgs) -> dict[str, typing.Any]:
     """Generate arguments for tuning.sft_trainer.train_wrapper() from FineTuneArgs plus some HardcodedArgs.
+
+    Returns:
+        A dictionary that maps the names of the command-line arguments of
+        sft_trainer to their values, excluding arguments whose value is None.
 
     Raises:
         ValueError: If peft_method is unknown.

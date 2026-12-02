@@ -377,7 +377,11 @@ def test_reference_equality_list_valued_and_colliding_string_values() -> None:
     descriptor = ConstitutivePropertyDescriptor(identifier="p")
 
     def reference_with(value: object) -> ExperimentReference:
-        """Create an ExperimentReference with a single parameterized property value."""
+        """Create an ExperimentReference with a single parameterized property value.
+
+        Returns:
+            An ExperimentReference parameterized with the given value.
+        """
         return ExperimentReference(
             actuatorIdentifier="test",
             experimentIdentifier="exp",
@@ -399,7 +403,11 @@ def test_reference_different_minor_equal_different_major_not_equal(
     """Test reference equality and hashing across same and different major versions."""
 
     def reference_with(version: str) -> ExperimentReference:
-        """Create an ExperimentReference with the specified experiment version."""
+        """Create an ExperimentReference with the specified experiment version.
+
+        Returns:
+            An ExperimentReference with the given experiment version.
+        """
         return ExperimentReference(
             actuatorIdentifier="test",
             experimentIdentifier="exp",

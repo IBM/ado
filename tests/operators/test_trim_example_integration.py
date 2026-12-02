@@ -50,7 +50,11 @@ def trim_minimal_discovery_space(
     create_sample_store: Callable[[SampleStoreConfiguration], SQLSampleStore],
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
 ) -> DiscoverySpace:
-    """Discovery space with ideal-gas experiment (empty sample store — trim may run no-priors)."""
+    """Discovery space with ideal-gas experiment (empty sample store — trim may run no-priors).
+
+    Returns:
+        The discovery space loaded from its stored configuration.
+    """
     space_conf = DiscoverySpaceConfiguration.model_validate(
         yaml.load(
             pathlib.Path("tests/resources/trim/space_minimal.yaml").read_text(),

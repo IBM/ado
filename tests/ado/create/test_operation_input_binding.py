@@ -81,7 +81,11 @@ def _descriptor_for_raw(
     kind: CoreResourceKinds,
     assigned_inputs: set[str] | None = None,
 ) -> ADOResourcePropertyDescriptor:
-    """Resolve the unqualified input descriptor for *kind* on *raw*."""
+    """Resolve the unqualified input descriptor for *kind* on *raw*.
+
+    Returns:
+        The input descriptor selected for the given resource kind.
+    """
     module = raw.get("operation", {}).get("module", {})
     operator_name, descriptors = _resource_inputs_for_module(module)
     return _descriptor_for_kind(

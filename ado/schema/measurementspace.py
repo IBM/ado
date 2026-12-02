@@ -93,6 +93,9 @@ class MeasurementSpace:
             use this for replay-backed external catalogs (experiments stored under the
             ``replay`` actuator with no executing actuator plugin).
 
+        Returns:
+            A new MeasurementSpace configured with the selected experiments.
+
         Raises:
             ExperimentVersionMismatchError: If the requested experiment version does not match.
             ado.modules.actuators.errors.UnexpectedCatalogRetrievalError: If retrieving the catalog fails.
@@ -184,7 +187,11 @@ class MeasurementSpace:
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this measurement space using rich."""
+        """Render this measurement space using rich.
+
+        Returns:
+            A rich renderable representing the measurement space.
+        """
         import pandas as pd
         import rich.box
         from rich.console import Group
@@ -199,7 +206,11 @@ class MeasurementSpace:
         def parameterization_string(
             e: Experiment | ParameterizedExperiment,
         ) -> str | None:
-            """Return the parameterization suffix, or None for a base Experiment."""
+            """Return the parameterization suffix, or None for a base Experiment.
+
+            Returns:
+                The parameterization suffix string, or None if not parameterized.
+            """
             return (
                 identifier_for_parameterized_experiment("", e.parameterization)[1:]
                 if isinstance(e, ParameterizedExperiment)
@@ -442,14 +453,14 @@ class MeasurementSpace:
     def dependentExperimentsThatCanBeAppliedToEntity(
         self, entity: Entity, excludeApplied: bool = True
     ) -> list[Experiment]:
-        """
-        Returns a list of dependent Experiments which can be applied to entity given its currently known properties
+        """Returns a list of dependent Experiments which can be applied to entity given its currently known properties.
 
         :param entity: An Entity instance
         :param excludeApplied: If True Experiments which have already been applied to entity are not returned
 
-        :return: A list of the dependent Experiment instances that can applied to Entity
-        If the space has no dependent Experiment this method will always return an empty list
+        Returns:
+            A list of the dependent Experiment instances that can be applied to the entity.
+            If the space has no dependent Experiment this method will always return an empty list.
         """
 
         experiments = []
@@ -478,17 +489,15 @@ class MeasurementSpace:
     def dependentExperimentsThatCanBeAppliedAfterMeasurementRequest(
         self, measurementRequest: MeasurementRequest
     ) -> dict[Experiment, list[Entity]]:
-        """
-        Returns information about which experiments can be applied to which entities based on the results of a
-        measurementRequest
+        """Returns information about which experiments can be applied to which entities based on the results of a measurementRequest.
 
         Which Experiments can be applied depends on if an Entity has values for the required properties.
         Note, this does not consider if a result for this experiment for an entity already exists.
 
         :param measurementRequest: An MeasurementRequest instance
 
-        :return: A dictionary whose keys are Experiment instances
-        and whose values are list of entities that experiment can be applied to
+        Returns:
+            A dictionary whose keys are Experiment instances and whose values are lists of entities that experiment can be applied to.
         """
 
         inputExperimentReference = measurementRequest.experimentReference
@@ -540,7 +549,11 @@ class MeasurementSpace:
         return experimentsMap
 
     def compatibleEntitySpace(self) -> EntitySpaceRepresentation:
-        """Returns an entity space compatible with the experiments"""
+        """Return an entity space compatible with the experiments.
+
+        Returns:
+            An entity space representation compatible with the experiments in the measurement space.
+        """
 
         # Note: the constitutive properties are not hashable due to ProbabilityFunction
         cps = []
@@ -563,6 +576,9 @@ class MeasurementSpace:
 
         If strict is True also checks that all entitySpace dimensions are required for at least one experiment
         i.e. there are no redundant dimensions.
+
+        Returns:
+            True if the entity space is compatible with the measurement space.
 
         Raises:
             ValueError: On first identified incompatibility between entity space and measurement space.
@@ -652,7 +668,11 @@ class MeasurementSpace:
         self,
         experimentReference: ExperimentReference,
     ) -> list[ObservedProperty]:
-        """Returns a list of observed properties in the receiver associated with the reference"""
+        """Return observed properties associated with the reference.
+
+        Returns:
+            A list of observed properties associated with the experiment reference.
+        """
         return [
             op
             for op in self._observedProperties
@@ -662,9 +682,13 @@ class MeasurementSpace:
     def observedPropertiesForExperiment(
         self, experiment: Experiment
     ) -> list[ObservedProperty]:
-        """Returns a list of observed properties in the receiver measured by the experiment
+        """Return observed properties measured by the experiment.
 
-        IMPORTANT: This may be a subset of the properties of experiment"""
+        IMPORTANT: This may be a subset of the properties of experiment.
+
+        Returns:
+            A list of observed properties measured by the experiment.
+        """
 
         return self.observedPropertiesForExperimentReference(experiment.reference)
 
@@ -697,7 +721,11 @@ class MeasurementSpace:
         return s[0] if len(s) > 0 else None
 
     def numberExperimentsApplied(self, entity: Entity) -> int:
-        """Returns the number of experiments in the MeasurementSpace which have been applied to entity"""
+        """Return the number of experiments in the measurement space applied to an entity.
+
+        Returns:
+            The number of experiments that have been applied to the entity.
+        """
 
         count = 0
         for experiment in self.experiments:

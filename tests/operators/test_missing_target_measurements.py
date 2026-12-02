@@ -87,7 +87,11 @@ def controlled_error_space(
     create_sample_store: Callable[[SampleStoreConfiguration], SQLSampleStore],
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
 ) -> DiscoverySpace:
-    """Discovery space backed by the controlled_error custom experiment."""
+    """Discovery space backed by the controlled_error custom experiment.
+
+    Returns:
+        The created discovery space loaded from its stored configuration.
+    """
     space_conf = DiscoverySpaceConfiguration.model_validate(
         yaml.load(_SPACE_YAML, Loader=SafeLoader)
     )

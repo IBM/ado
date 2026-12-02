@@ -37,7 +37,12 @@ class DocumentResource(ADOResource):
     ]
 
     def __rich__(self) -> "RenderableType":
-        """Render this document resource using rich."""
+        """Render this document resource using rich.
+
+        Returns:
+            A rich Group showing the document identifier followed by its
+            configuration.
+        """
         from rich.console import Group
         from rich.text import Text
 

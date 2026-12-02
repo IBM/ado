@@ -634,7 +634,11 @@ def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
     def observed_input_with_default_exp(
         input_value: float, upstream_value: float = 0.0, scale: float = 2.0
     ) -> dict[str, float]:
-        """Scale the sum of the constitutive input and the upstream measurement."""
+        """Scale the sum of the constitutive input and the upstream measurement.
+
+        Returns:
+            Dictionary mapping "total" to the scaled sum.
+        """
         return {"total": scale * (input_value + upstream_value)}
 
     experiment = observed_input_with_default_exp._experiment
@@ -645,7 +649,11 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
     """Decoration fails when two inputs would be passed to the same parameter."""
 
     def observed_value_from(experiment_identifier: str) -> ObservedProperty:
-        """Return an observed property for the target ``value`` of an experiment."""
+        """Return an observed property for the target ``value`` of an experiment.
+
+        Returns:
+            Observed property for the target ``value`` of the given experiment.
+        """
         return ObservedProperty(
             targetProperty=AbstractPropertyDescriptor(identifier="value"),
             experimentReference=ExperimentReference(
@@ -664,7 +672,11 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
             ],
         )
         def two_observed_inputs_same_target(value: float) -> dict[str, float]:
-            """Return the value shared by both observed inputs."""
+            """Return the value shared by both observed inputs.
+
+            Returns:
+                Dictionary containing the shared value.
+            """
             return {"out": value}
 
     constitutive_value = ConstitutiveProperty(
@@ -683,7 +695,11 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
             ],
         )
         def constitutive_and_observed_same_name(value: float) -> dict[str, float]:
-            """Return the value shared by the constitutive and observed inputs."""
+            """Return the value shared by the constitutive and observed inputs.
+
+            Returns:
+                Dictionary containing the shared value.
+            """
             return {"out": value}
 
 
@@ -702,7 +718,11 @@ def test_custom_experiment_rejects_missing_constitutive_parameter() -> None:
             required_properties=[mass],
         )
         def missing_constitutive_parameter(volume: float) -> dict[str, float]:
-            """Return the only parameter."""
+            """Return the only parameter.
+
+            Returns:
+                Dictionary containing the volume.
+            """
             return {"out": volume}
 
 
@@ -722,7 +742,11 @@ def test_custom_experiment_rejects_missing_observed_parameter() -> None:
             required_properties=[density],
         )
         def missing_observed_parameter(volume: float) -> dict[str, float]:
-            """Return the only parameter."""
+            """Return the only parameter.
+
+            Returns:
+                Dictionary containing the volume.
+            """
             return {"out": volume}
 
 
@@ -741,7 +765,11 @@ def test_custom_experiment_rejects_property_listed_twice() -> None:
             required_properties=[mass, mass],
         )
         def property_listed_twice(mass: float) -> dict[str, float]:
-            """Return the constitutive input."""
+            """Return the constitutive input.
+
+            Returns:
+                Dictionary containing the mass.
+            """
             return {"out": mass}
 
 

@@ -49,7 +49,11 @@ from ado.utilities.output import pydantic_model_as_yaml
 
 @pytest.fixture
 def cluster_remote_context() -> RemoteExecutionContext:
-    """Minimal cluster RemoteExecutionContext without port-forward."""
+    """Minimal cluster RemoteExecutionContext without port-forward.
+
+    Returns:
+        A cluster RemoteExecutionContext without port-forward configured.
+    """
     return RemoteExecutionContext(
         executionType=ClusterExecutionType(clusterUrl="http://localhost:8265"),
         packages=PackageConfiguration(fromPyPI=["ado-core"]),
@@ -77,7 +81,11 @@ def remote_context_file(
     tmp_path: pathlib.Path,
     cluster_remote_context: RemoteExecutionContext,
 ) -> pathlib.Path:
-    """Write a cluster RemoteExecutionContext to a temp YAML file."""
+    """Write a cluster RemoteExecutionContext to a temp YAML file.
+
+    Returns:
+        Path to the written remote context YAML file.
+    """
     path = tmp_path / "remote_context.yaml"
     path.write_text(pydantic_model_as_yaml(cluster_remote_context))
     return path
@@ -85,7 +93,11 @@ def remote_context_file(
 
 @pytest.fixture
 def mysql_context_yaml_file(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A minimal MySQL context YAML file (non-SQLite)."""
+    """A minimal MySQL context YAML file (non-SQLite).
+
+    Returns:
+        Path to the written MySQL context YAML file.
+    """
     content = {
         "project": "test-project",
         "metadataStore": {
@@ -104,7 +116,11 @@ def mysql_context_yaml_file(tmp_path: pathlib.Path) -> pathlib.Path:
 
 @pytest.fixture
 def mysql_project_context(mysql_context_yaml_file: pathlib.Path) -> ProjectContext:
-    """Load a ProjectContext instance from the MySQL context YAML file."""
+    """Load a ProjectContext instance from the MySQL context YAML file.
+
+    Returns:
+        The ProjectContext loaded from the MySQL context YAML file.
+    """
     return ProjectContext.model_validate(
         yaml.load(mysql_context_yaml_file.read_text(), Loader=SafeLoader)
     )
@@ -112,7 +128,11 @@ def mysql_project_context(mysql_context_yaml_file: pathlib.Path) -> ProjectConte
 
 @pytest.fixture
 def sqlite_context_yaml_file(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A SQLite context YAML file."""
+    """A SQLite context YAML file.
+
+    Returns:
+        Path to the written SQLite context YAML file.
+    """
     project_id = "sqlite-test"
     content = {
         "project": project_id,

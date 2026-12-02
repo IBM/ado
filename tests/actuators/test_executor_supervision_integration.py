@@ -48,7 +48,11 @@ def sleep_forever() -> None:
 
 @ray.remote
 def return_immediately() -> int:
-    """Task that completes successfully."""
+    """Task that completes successfully.
+
+    Returns:
+        The integer 1.
+    """
     return 1
 
 
@@ -70,13 +74,21 @@ def never_scheduled() -> None:
 
 @pytest.fixture
 def measurement_queue() -> MeasurementQueue:
-    """Fresh measurement queue for a supervisor integration test."""
+    """Fresh measurement queue for a supervisor integration test.
+
+    Returns:
+        A new, empty measurement queue.
+    """
     return MeasurementQueue()
 
 
 @pytest.fixture
 def supervisor_config() -> ExperimentExecutorSupervisorConfig:
-    """Short timeouts for wall-clock integration tests."""
+    """Short timeouts for wall-clock integration tests.
+
+    Returns:
+        A supervisor config with short timeouts.
+    """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
         taskRunningTimeoutSeconds=1.0,
@@ -86,7 +98,11 @@ def supervisor_config() -> ExperimentExecutorSupervisorConfig:
 
 @pytest.fixture
 def supervisor_config_long_launch_timeout() -> ExperimentExecutorSupervisorConfig:
-    """Grace/launch timeouts for tasks that stay pending before RUNNING."""
+    """Grace/launch timeouts for tasks that stay pending before RUNNING.
+
+    Returns:
+        A supervisor config with a long running timeout.
+    """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
         taskRunningTimeoutSeconds=60.0,
@@ -103,6 +119,9 @@ def supervisor_config_with_pending_resource_timeout() -> (
     taskRunningTimeoutSeconds is long enough to outlast Ray State API visibility
     lag (~1s on a local cluster), so the task can transition from OTHER to
     PENDING_NODE_ASSIGNMENT before the general running timeout fires.
+
+    Returns:
+        A supervisor config with taskPendingResourceTimeoutSeconds enabled.
     """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
@@ -119,6 +138,9 @@ def supervisor_config_long_running_timeout() -> ExperimentExecutorSupervisorConf
     taskRunningTimeoutSeconds is long enough to outlast Ray State API visibility
     lag, allowing PENDING_NODE_ASSIGNMENT tasks to be identified before the
     general running timeout fires.
+
+    Returns:
+        A supervisor config with a long running timeout and no pending resource timeout.
     """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
@@ -128,7 +150,11 @@ def supervisor_config_long_running_timeout() -> ExperimentExecutorSupervisorConf
 
 
 def drain_queue(queue: MeasurementQueue, timeout: float) -> MeasurementRequest | None:
-    """Return the next queued request or None if the queue is empty within ``timeout``."""
+    """Return the next queued request or None if the queue is empty within ``timeout``.
+
+    Returns:
+        The next queued request, or None if the queue is empty within the timeout.
+    """
     try:
         return queue.get(timeout=timeout)
     except RayQueueEmpty:

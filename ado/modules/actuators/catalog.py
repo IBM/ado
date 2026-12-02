@@ -143,6 +143,10 @@ class ExperimentCatalog(BaseCatalog):
     ) -> Experiment | ParameterizedExperiment:
         """Apply resolve-time checks and parameterization wrapping.
 
+        Returns:
+            The experiment, wrapped in a ParameterizedExperiment if parameterization
+            is specified and resolve is True.
+
         Raises:
             DeprecatedExperimentError: If resolve is True and the experiment is deprecated.
         """

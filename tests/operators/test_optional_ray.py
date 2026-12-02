@@ -64,7 +64,11 @@ def _one_space(
     *,
     parameters: GenericOperatorParameters,
 ) -> OperationOutput:
-    """Characterize one discovery space."""
+    """Characterize one discovery space.
+
+    Returns:
+        An empty operation output.
+    """
     return OperationOutput()
 
 
@@ -95,7 +99,11 @@ def _temporary_characterize(
 
 
 def _characterize_config(operator_name: str) -> DiscoveryOperationResourceConfiguration:
-    """Build a characterize operation config for *operator_name*."""
+    """Build a characterize operation config for *operator_name*.
+
+    Returns:
+        A characterize operation configuration referencing the named operator.
+    """
     return DiscoveryOperationResourceConfiguration(
         operation=DiscoveryOperationConfiguration(
             module=OperatorReference(
@@ -133,7 +141,11 @@ def _two_spaces(
     *,
     parameters: GenericOperatorParameters,
 ) -> OperationOutput:
-    """Operate on two discovery spaces."""
+    """Operate on two discovery spaces.
+
+    Returns:
+        An empty operation output.
+    """
     return OperationOutput()
 
 
@@ -143,7 +155,11 @@ def _space_list(
     *,
     parameters: GenericOperatorParameters,
 ) -> OperationOutput:
-    """Operate on a list of discovery spaces."""
+    """Operate on a list of discovery spaces.
+
+    Returns:
+        An empty operation output.
+    """
     return OperationOutput()
 
 
@@ -237,7 +253,11 @@ def test_requires_ray_rejects_unexpected_module_type() -> None:
 def _store_discovery_space(
     project_context: ProjectContext,
 ) -> tuple[SQLResourceStore, str]:
-    """Persist a sample store and a discovery space with one experiment."""
+    """Persist a sample store and a discovery space with one experiment.
+
+    Returns:
+        The metastore and the identifier of the stored discovery space.
+    """
     metastore = SQLResourceStore(project_context=project_context)
     sample_store_configuration = SampleStoreConfiguration(
         specification=SampleStoreSpecification(
@@ -302,7 +322,11 @@ def test_orchestrate_ray_initialization(
         *,
         parameters: GenericOperatorParameters,
     ) -> OperationOutput:
-        """Characterize one stored discovery space."""
+        """Characterize one stored discovery space.
+
+        Returns:
+            An empty operation output.
+        """
         del discoverySpace, operationInfo, parameters
         handler = signal.getsignal(signal.SIGTERM)
         observed["sigterm_handler_installed"] = callable(handler) and handler not in (

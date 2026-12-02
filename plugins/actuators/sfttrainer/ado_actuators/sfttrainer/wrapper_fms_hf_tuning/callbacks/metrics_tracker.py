@@ -269,6 +269,9 @@ class Metrics:
         ) -> tuple[float, float, float]:
             """Utility method that returns min, avg, max of a list of floats
             If the array is empty then the method assumes that it's equal to [0.0]
+
+            Returns:
+                A tuple of the minimum, average, and maximum of the values.
             """
             vals = vals or [0.0]
             return min(vals), sum(vals) / len(vals), max(vals)

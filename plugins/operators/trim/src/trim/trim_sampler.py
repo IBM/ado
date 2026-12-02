@@ -667,7 +667,11 @@ class TrimSampleSelector(BaseSampler):
         remoteDiscoverySpace: DiscoverySpaceManager,
         batchsize: int = 1,  # type: ignore[name-defined]
     ) -> typing.AsyncGenerator[list[Entity], None]:
-        """Returns a remoteEntityIterator that returns entities in order"""
+        """Returns a remoteEntityIterator that returns entities in order.
+
+        Returns:
+            An async generator yielding batches of entities in order.
+        """
 
         self.log.debug(f"Trim starts with parameters:\n{self.params}\n\n")
 
@@ -691,7 +695,11 @@ class TrimSampleSelector(BaseSampler):
     def entityIterator(
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> typing.Generator[list[Entity], None, None]:
-        """Returns an entityIterator that returns entities in order"""
+        """Returns an entityIterator that returns entities in order.
+
+        Returns:
+            A generator yielding batches of entities in order.
+        """
 
         self.log.debug(f"Trim starts with parameters:\n{self.params}\n\n")
 

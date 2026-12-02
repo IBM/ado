@@ -215,7 +215,12 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
         return self
 
     def convert_experiments_to_reference_list(self) -> "DiscoverySpaceConfiguration":
-        """Returns a copy where the experiments field is a list of experiment references"""
+        """Converts the experiments field to a list of experiment references.
+
+        Returns:
+            A copy of this configuration where the experiments field is a list of
+            experiment references
+        """
 
         if not isinstance(self.experiments, MeasurementSpaceConfiguration):
             return self.model_copy()
@@ -231,7 +236,12 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
     def convert_experiments_to_measurement_space_config(
         self,
     ) -> "DiscoverySpaceConfiguration":
-        """Returns a copy where the experiments field is a MeasurementSpaceConfiguration instance"""
+        """Converts the experiments field to a MeasurementSpaceConfiguration.
+
+        Returns:
+            A copy of this configuration where the experiments field is a
+            MeasurementSpaceConfiguration instance
+        """
 
         from ado.modules.actuators.registry import ActuatorRegistry
 

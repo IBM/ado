@@ -19,7 +19,12 @@ cleanup_callback_functions: dict[str, Callable[[], None]] = OrderedDict()
 def graceful_operation_shutdown_signal_handler() -> typing.Callable[
     [int, typing.Any | None], None
 ]:
-    """Handler which executes cleanup callbacks registered by operations on receiving a signal"""
+    """Handler which executes cleanup callbacks registered by operations on receiving a signal
+
+    Returns:
+        A signal handler function that runs the registered cleanup callbacks
+        in reverse order of registration, at most once.
+    """
 
     def handler(sig: int, frame: typing.Any | None) -> None:  # noqa: ANN401
 

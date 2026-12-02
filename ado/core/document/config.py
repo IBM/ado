@@ -109,7 +109,12 @@ class DocumentConfiguration(pydantic.BaseModel):
     ] = ConfigurationMetadata()
 
     def __rich__(self) -> "RenderableType":
-        """Render metadata, related resources, and content for rich."""
+        """Render metadata, related resources, and content for rich.
+
+        Returns:
+            A rich renderable combining the document metadata, related
+            resources, and content.
+        """
         from rich.console import Group
         from rich.markdown import Markdown
         from rich.text import Text

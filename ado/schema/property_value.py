@@ -297,7 +297,11 @@ class ConstitutivePropertyValue(PropertyValue):
 def constitutive_property_values_from_point(
     point: dict, properties: list[ConstitutiveProperty | ConstitutivePropertyDescriptor]
 ) -> list[ConstitutivePropertyValue]:
-    """Given a dict of {property id:property value}, and the Property instances, returns the PropertyValue instances"""
+    """Given a dict of {property id:property value}, and the Property instances, returns the PropertyValue instances
+
+    Returns:
+        A list of ConstitutivePropertyValue instances, one per property, in the order of properties.
+    """
 
     return [
         ConstitutivePropertyValue(value=point[c.identifier], property=c)

@@ -10,7 +10,11 @@ import pytest
 
 
 def _make_df() -> pd.DataFrame:
-    """Return a minimal DataFrame with the required classifier columns."""
+    """Return a minimal DataFrame with the required classifier columns.
+
+    Returns:
+        A DataFrame with four rows containing the columns required by the classifier.
+    """
     return pd.DataFrame(
         {
             "model_name": ["llama-7b"] * 4,

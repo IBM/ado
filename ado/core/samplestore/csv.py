@@ -115,6 +115,10 @@ class CSVSampleStoreDescription(SampleStoreDescription):
         - Remove constitutivePropertyColumns from top level
         - For each experiment desc dict, add constitutivePropertyMap = constitutivePropertyColumns
         - For each experiment desc dict, rename propertyMap to observedPropertyMap
+
+        Returns:
+            The migrated data if it was in the old format, otherwise the
+            unmodified input.
         """
 
         if not isinstance(data, dict):
@@ -176,6 +180,9 @@ class CSVSampleStore(PassiveSampleStore):
         reference: ado.core.samplestore.config.SampleStoreReference = None,
     ) -> ExperimentCatalog:
         """Return the experiment catalog from a SampleStoreReference.
+
+        Returns:
+            The experiment catalog contained in the reference parameters.
 
         Raises:
             ValueError: If reference.parameters is None.

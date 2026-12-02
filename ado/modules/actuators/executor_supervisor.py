@@ -39,7 +39,11 @@ _SUPERVISOR_RAY_STATE_NAMES = frozenset(
 
 
 def _ray_api_task_state_names() -> frozenset[str]:
-    """Return task state strings declared on Ray's ``TaskState`` schema."""
+    """Return task state strings declared on Ray's ``TaskState`` schema.
+
+    Returns:
+        The set of task state names declared on Ray's ``TaskState`` schema.
+    """
     from ray.util.state.common import TaskState as RayTaskStateRecord
 
     annotation = RayTaskStateRecord.__annotations__["state"]
@@ -237,7 +241,11 @@ class ExperimentExecutorSupervisorParameters(GenericActuatorParameters):
     ] = None
 
     def to_supervisor_config(self) -> ExperimentExecutorSupervisorConfig:
-        """Build a supervisor config from actuator parameters."""
+        """Build a supervisor config from actuator parameters.
+
+        Returns:
+            A supervisor config populated from these actuator parameters.
+        """
         return ExperimentExecutorSupervisorConfig(
             taskFailedGraceSeconds=self.taskFailedGraceSeconds,
             taskRunningTimeoutSeconds=self.taskRunningTimeoutSeconds,
@@ -287,6 +295,9 @@ def _experiment_executor_state_lookup(
     Uses ``ray.util.state.list_tasks``.  Returns ``RUNNING``, ``FAILED``,
     ``PENDING_NODE_ASSIGNMENT``, ``PENDING_OBJ_STORE_MEM_AVAIL``, or ``OTHER``
     (lookup failure, missing task, or any other Ray state).
+
+    Returns:
+        The collapsed supervisor state of the executor task.
     """
     try:
         task_id = executor_ref.task_id().hex()
@@ -333,7 +344,11 @@ def add_invalid_measurement_results(
     request: MeasurementRequest,
     reason: str,
 ) -> MeasurementRequest:
-    """Attach per-entity InvalidMeasurementResult values when task fails."""
+    """Attach per-entity InvalidMeasurementResult values when task fails.
+
+    Returns:
+        The same request, with an invalid result set for each entity and its status updated.
+    """
     measurements = [
         InvalidMeasurementResult(
             entityIdentifier=entity.identifier,
@@ -526,7 +541,11 @@ class ExperimentExecutorSupervisor:
     def _check_and_handle_experiment_executor_completed(
         self, experiment_executor: _SupervisedExperimentExecutor
     ) -> bool:
-        """Check if executor finished; if so handle"""
+        """Check if executor finished; if so handle
+
+        Returns:
+            True if the executor task had finished, False otherwise.
+        """
 
         completed = False
         ready_refs, _ = ray.wait([experiment_executor.executor_ref], timeout=0)

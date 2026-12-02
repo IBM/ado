@@ -31,7 +31,12 @@ def _make_manager(
     gc_force_delete: bool = False,
     gc_force_delete_threshold: int = 3,
 ) -> _EnvironmentManagerClass:
-    """Construct an EnvironmentManager (plain class) with K8s calls mocked out."""
+    """Construct an EnvironmentManager (plain class) with K8s calls mocked out.
+
+    Returns:
+        An EnvironmentManager instance whose K8s ComponentsManager is replaced
+        by a MagicMock.
+    """
     created_tasks: list = []
 
     def _capture_task(coro: object) -> None:
@@ -62,7 +67,11 @@ def _make_manager(
 
 
 def _free_env(manager: EnvironmentManager, age_seconds: float) -> Environment:
-    """Add a pre-aged free environment to the manager's free list."""
+    """Add a pre-aged free environment to the manager's free list.
+
+    Returns:
+        The newly created Environment that was appended to the free list.
+    """
     import time
 
     env = Environment(
@@ -336,7 +345,11 @@ class TestGcFreeEnvironments:
 
 class TestGcConfirmDeletions:
     def _add_deleting_env(self, manager: _EnvironmentManagerClass) -> Environment:
-        """Add an env directly to the deleting list."""
+        """Add an env directly to the deleting list.
+
+        Returns:
+            The newly created Environment that was appended to the deleting list.
+        """
         env = Environment(model=DUMMY_MODEL, configuration=DUMMY_CONFIGURATION)
         manager.deleting_environments.append(env)
         return env

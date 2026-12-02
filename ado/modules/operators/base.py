@@ -193,6 +193,9 @@ class DiscoveryOperationBase(metaclass=abc.ABCMeta):
         the instance.  Override when a deterministic or richer identifier is
         needed (e.g. embedding the operator version or a caller-supplied run
         id).
+
+        Returns:
+            A unique identifier string of the form ``"<classname>-<8-hex-uuid>"``.
         """
         import uuid
 
@@ -220,6 +223,9 @@ class DiscoveryOperationBase(metaclass=abc.ABCMeta):
                     example_configuration=MyOpParameters(),
                     type=DiscoveryOperationEnum.EXPLORE,
                 )
+
+        Returns:
+            The metadata describing this operator.
 
         Raises:
             NotImplementedError: If not implemented by the subclass.

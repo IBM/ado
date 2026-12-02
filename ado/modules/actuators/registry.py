@@ -361,6 +361,10 @@ class ActuatorRegistry:
     def catalogForActuatorIdentifier(self, actuatorid: str) -> ExperimentCatalog:
         """Returns the catalog for a given actuator via its identifier.
 
+        Returns:
+            The catalog of the actuator with the given identifier. If not already
+            loaded, it is created on demand and cached.
+
         Raises:
             MissingActuatorConfigurationForCatalogError: If the actuator catalog requires
                 configuration and none has been provided.
@@ -433,6 +437,9 @@ class ActuatorRegistry:
 
     def actuatorForIdentifier(self, actuatorid: str) -> type[ActuatorBase]:
         """Returns the actuator class corresponding to an identifier.
+
+        Returns:
+            The actuator class registered under the given identifier.
 
         Raises:
             UnknownActuatorError: If the actuator has not been registered.

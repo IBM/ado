@@ -18,7 +18,11 @@ def _operation_config(
     operator_name: str,
     inputs: dict,
 ) -> DiscoveryOperationResourceConfiguration:
-    """Build an operation configuration that references *operator_name*."""
+    """Build an operation configuration that references *operator_name*.
+
+    Returns:
+        An operation resource configuration referencing the operator, with the given inputs.
+    """
     return DiscoveryOperationResourceConfiguration(
         operation=DiscoveryOperationConfiguration(
             module=OperatorReference(

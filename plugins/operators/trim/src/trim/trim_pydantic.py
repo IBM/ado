@@ -283,6 +283,9 @@ class TrimOperatorParameters(GenericOperatorParameters):
         The copy is made when the final-model arguments are still the default,
         and when both fields hold the same AutoGluonArgs instance. Each stage
         then owns its own argument dictionaries.
+
+        Returns:
+            The validated parameters instance, with the final-model arguments set.
         """
         if (
             self.finalModelAutoGluonArgs is self.autoGluonArgs

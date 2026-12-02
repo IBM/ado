@@ -44,7 +44,11 @@ class DiscoveryOperationEnum(enum.Enum):
 
     @classmethod
     def _missing_(cls, value: object) -> "DiscoveryOperationEnum | None":
-        """Accept the legacy 'search' value and redirect it to EXPLORE."""
+        """Accept the legacy 'search' value and redirect it to EXPLORE.
+
+        Returns:
+            DiscoveryOperationEnum.EXPLORE if the value is "search", otherwise None.
+        """
         if value == "search":
             return cls.EXPLORE
         return None

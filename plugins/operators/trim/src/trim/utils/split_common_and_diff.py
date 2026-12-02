@@ -28,6 +28,11 @@ def split_common_and_diff(
     on : list[str] | None
         Columns to match on. If None, uses intersection of columns.
 
+    Returns:
+        A tuple (common, diff). common holds the rows of the shorter DataFrame
+        whose keys appear in the longer one; diff holds the rows of the longer
+        DataFrame whose keys do not appear in the shorter one.
+
     Example
     -------
     >>> df1 = pd.DataFrame({'a':[1,2], 'b':[4,5], 'c':[0,0]})

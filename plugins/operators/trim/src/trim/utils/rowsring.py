@@ -38,6 +38,9 @@ class RowsRing:
     def _normalize_row(self, row: dict | pd.Series | pd.DataFrame) -> pd.Series:
         """Convert input (dict / Series / single-row DataFrame) to a Series aligned to the schema.
 
+        Returns:
+            The row as a Series with its index in the ring's canonical column order.
+
         Raises:
             ValueError: If a DataFrame input does not contain exactly one row, or if the
                 row columns do not match the established schema.
@@ -90,6 +93,9 @@ class RowsRing:
         """
         Enable in-place add: `ring += row`
         `row` can be a dict, pd.Series, or single-row pd.DataFrame.
+
+        Returns:
+            The same RowsRing instance, after appending the row.
         """
         self.append(row)
         return self  # important: keep `yielded_rows` as RowsRing
@@ -113,5 +119,9 @@ class RowsRing:
         return self._rows[idx]
 
     def to_list(self) -> list[pd.Series]:
-        """Return the rows as a list of Series (oldest → newest)."""
+        """Convert the ring to a list of rows.
+
+        Returns:
+            The rows as a list of Series (oldest → newest).
+        """
         return list(self._rows)

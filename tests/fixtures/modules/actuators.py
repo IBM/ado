@@ -102,7 +102,11 @@ def catalog_with_parameterizable_experiments(
     mock_parameterizable_experiment_no_required: Experiment,
     mock_parameterizable_experiment_with_required_observed: Experiment,
 ) -> ExperimentCatalog:
-    """Returns a catalog for the Mock actuator with a parameterized experiment"""
+    """Build a catalog for the Mock actuator with parameterized experiments.
+
+    Returns:
+        An ExperimentCatalog containing the three parameterizable experiments.
+    """
 
     return ExperimentCatalog(
         experiments={

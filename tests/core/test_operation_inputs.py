@@ -27,7 +27,11 @@ from ado.utilities.pydantic import ignore_plugin_validation_context
 
 
 def _data_container_resource(value: str) -> DataContainerResource:
-    """Return a data container resource holding one key-value pair."""
+    """Return a data container resource holding one key-value pair.
+
+    Returns:
+        A DataContainerResource with a single key-value pair in its data config.
+    """
     return DataContainerResource(config=DataContainer(data={"key": {"value": value}}))
 
 

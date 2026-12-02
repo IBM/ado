@@ -50,28 +50,50 @@ SKILLS_PREFIX = ".agents/skills/"
 
 
 def is_python(path: str) -> bool:
-    """Return whether a path is a Python file."""
+    """Check whether a path is a Python file.
+
+    Returns:
+        True when the path ends with `.py`.
+    """
     return path.endswith(".py")
 
 
 def is_test_module(path: str) -> bool:
-    """Return whether a path is a ``test_*.py`` file in a tests directory."""
+    """Check whether a path is a ``test_*.py`` file in a tests directory.
+
+    Returns:
+        True when the path is in a tests directory and is a Python file whose
+        name starts with `test_`.
+    """
     pure_path = pathlib.PurePosixPath(path)
     return is_test_path(path) and pure_path.name.startswith("test_") and is_python(path)
 
 
 def is_test_python(path: str) -> bool:
-    """Return whether a path is a Python file in a tests directory."""
+    """Check whether a path is a Python file in a tests directory.
+
+    Returns:
+        True when the path is in a tests directory and is a Python file.
+    """
     return is_test_path(path) and is_python(path)
 
 
 def is_documentation_like(path: str) -> bool:
-    """Return whether a path is documentation, a skill file, or a YAML file."""
+    """Check whether a path is documentation, a skill file, or a YAML file.
+
+    Returns:
+        True when the path ends with `.md`, `.yaml`, or `.yml`, or lies under
+        the skills directory.
+    """
     return path.endswith((".md", ".yaml", ".yml")) or path.startswith(SKILLS_PREFIX)
 
 
 def is_any_file(path: str) -> bool:  # noqa: ARG001
-    """Return whether a path is any changed file."""
+    """Accept any changed file.
+
+    Returns:
+        Always True.
+    """
     return True
 
 
@@ -118,7 +140,12 @@ class GroupPlan:
 
 
 def group_rules(group: str) -> list[tuple[str, bool]]:
-    """Return the rule IDs of a group file, each with whether it is branch-wide."""
+    """List the rules of a rule group file.
+
+    Returns:
+        One pair per rule line of the group file, in file order: the rule ID
+        and whether the rule is branch-wide.
+    """
     lines = (REFERENCES_DIR / f"{group}.md").read_text().splitlines()
     return [
         (match.group(1), "branch-wide" in match.group(2))
@@ -128,13 +155,22 @@ def group_rules(group: str) -> list[tuple[str, bool]]:
 
 
 def group_names() -> list[str]:
-    """Return the group names in the order of the table in rules-index.md."""
+    """List the rule group names from the table in rules-index.md.
+
+    Returns:
+        The group names, in the order of the table.
+    """
     lines = (REFERENCES_DIR / "rules-index.md").read_text().splitlines()
     return [match.group(1) for line in lines if (match := GROUP_TABLE_ROW.match(line))]
 
 
 def changed_paths(repo: pathlib.Path, target: str) -> list[str]:
-    """Return the sorted paths that HEAD adds or modifies relative to the target."""
+    """List the paths that HEAD adds or modifies relative to a target ref.
+
+    Returns:
+        The sorted paths that HEAD adds, copies, modifies, or renames
+        compared with the target.
+    """
     output = run_git(
         repo, "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{target}...HEAD"
     ).stdout
@@ -142,7 +178,12 @@ def changed_paths(repo: pathlib.Path, target: str) -> list[str]:
 
 
 def build_plan(paths: list[str]) -> list[GroupPlan]:
-    """Return the groups, files, and rules that apply to the changed paths."""
+    """Work out the rule groups, files, and rules that apply to changed paths.
+
+    Returns:
+        One plan per rule group that has at least one file rule or branch-wide
+        rule for the paths, in the order of the groups.
+    """
     plans = []
     for name in group_names():
         rules = group_rules(name)
@@ -166,7 +207,11 @@ def build_plan(paths: list[str]) -> list[GroupPlan]:
 
 
 def render(branch: str, target: str, paths: list[str]) -> str:
-    """Return the progress file for a branch, with `?` for every missing result."""
+    """Render the progress file for a branch.
+
+    Returns:
+        The text of the progress file, with `?` for every missing result.
+    """
     skill_paths = [path for path in paths if path.startswith(SKILLS_PREFIX)]
     lines = [
         f"# Review progress: {branch} vs {target}",
@@ -216,7 +261,11 @@ class Item:
 
 
 def parse_items(lines: list[str]) -> list[Item]:
-    """Return the checklist items of the progress file."""
+    """Parse the checklist items of the progress file.
+
+    Returns:
+        One item per checklist line, in file order.
+    """
     return [
         Item(
             line_number,
@@ -230,7 +279,12 @@ def parse_items(lines: list[str]) -> list[Item]:
 
 
 def descendants(items: list[Item], index: int) -> list[Item]:
-    """Return the items nested under the item at an index."""
+    """Find the items nested under the item at an index.
+
+    Returns:
+        The items that follow the item at the index and are indented deeper
+        than it, up to the first item that is not.
+    """
     result = []
     for item in items[index + 1 :]:
         if item.indent <= items[index].indent:
@@ -240,7 +294,12 @@ def descendants(items: list[Item], index: int) -> list[Item]:
 
 
 def rule_verdicts(text: str, rules: list[str]) -> dict[str, str]:
-    """Return the verdict text written for each of the given rules in an item."""
+    """Extract the verdict written for each of the given rules in an item.
+
+    Returns:
+        The verdict text, stripped of surrounding whitespace, keyed by rule ID,
+        for each rule that appears in the text.
+    """
     matches = list(re.finditer(rf"(?:^|; |— )({'|'.join(rules)}): ", text))
     return {
         match.group(1): text[
@@ -255,7 +314,11 @@ def rule_verdicts(text: str, rules: list[str]) -> dict[str, str]:
 def check_group(
     plan: GroupPlan, items: list[Item], index: int, lines: list[str], *, final: bool
 ) -> list[str]:
-    """Return the problems of one group section of the progress file."""
+    """Check one group section of the progress file.
+
+    Returns:
+        One message per problem found in the section.
+    """
     group_item = items[index]
     children = descendants(items, index)
     group_done = group_item.ticked or final
@@ -304,7 +367,11 @@ def check_group(
 
 
 def check_structure(items: list[Item], *, final: bool) -> list[str]:
-    """Return the problems with ticks and placeholders of the checklist."""
+    """Check the ticks and placeholders of the checklist.
+
+    Returns:
+        One message per problem found.
+    """
     problems = []
     for index, item in enumerate(items):
         if item.ticked and PLACEHOLDER.search(item.text):
@@ -319,7 +386,11 @@ def check_structure(items: list[Item], *, final: bool) -> list[str]:
 
 
 def finding_entries(text: str) -> dict[str, str]:
-    """Return the body of each entry under the Findings heading, by entry ID."""
+    """Split the Findings section of the progress file into entries.
+
+    Returns:
+        The body of each entry under the Findings heading, keyed by entry ID.
+    """
     findings = text.partition("\n## Findings")[2]
     entries: dict[str, str] = {}
     current = ""
@@ -333,7 +404,12 @@ def finding_entries(text: str) -> dict[str, str]:
 
 
 def check_report(entries: dict[str, str], report: str) -> list[str]:
-    """Return the problem when entries to report do not match the report."""
+    """Compare the entries to report with the numbered items of the report.
+
+    Returns:
+        An empty list when the counts match, otherwise one message describing
+        the mismatch.
+    """
     reportable = [
         entry_id
         for entry_id, body in entries.items()
@@ -354,7 +430,11 @@ def check_report(entries: dict[str, str], report: str) -> list[str]:
 def check_progress(
     text: str, paths: list[str], *, final: bool, report: str | None
 ) -> list[str]:
-    """Return every problem of a progress file for the given changed paths."""
+    """Check a progress file against the changed paths.
+
+    Returns:
+        One message per problem found.
+    """
     lines = text.splitlines()
     items = parse_items(lines)
     problems = check_structure(items, final=final)
@@ -386,11 +466,15 @@ def check_progress(
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the `init` or `check` command and return its exit status.
+    """Run the `init` or `check` command.
 
-    `init` prints the progress file and returns 0. `check` prints `ok` and
-    returns 0, or prints one line per problem and returns 1. Both return 1,
-    after printing one line to stderr, when git fails or a file cannot be read.
+    `init` prints the progress file. `check` prints `ok`, or prints one line
+    per problem. Both print one line to stderr when git fails or a file cannot
+    be read.
+
+    Returns:
+        The exit status: 0 when `init` succeeds or `check` finds no problem,
+        1 when `check` finds a problem or git fails or a file cannot be read.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     subparsers = parser.add_subparsers(dest="command", required=True)

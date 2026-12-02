@@ -118,7 +118,11 @@ def defaultParameterization(
 
 @pytest.fixture
 def experimentRawNoOptional(experiment: Experiment) -> dict[str, Any]:  # noqa: ANN401
-    """Returns an experiment model as dict without optionalProperties or defaultParameterization"""
+    """An experiment model as dict without optionalProperties or defaultParameterization.
+
+    Returns:
+        The experiment dictionary without optional properties or default parameterization.
+    """
 
     d = experiment.model_dump()
     d.pop("optionalProperties")
@@ -150,7 +154,11 @@ def mock_parameterizable_experiment(
     optionalProperties: list[ConstitutiveProperty],
     defaultParameterization: list[ConstitutivePropertyValue],
 ) -> Experiment:
-    """A parameterizable experiment that has required and optional properties"""
+    """A parameterizable experiment that has required and optional properties.
+
+    Returns:
+        A mock experiment with required and optional properties.
+    """
 
     return Experiment(
         actuatorIdentifier="test",
@@ -171,6 +179,9 @@ def constrained_parameterizable_experiment(
 
     The constraint references a required and an optional property: it requires
     test_opt2 to be non-negative when test_req1 is X.
+
+    Returns:
+        A parameterizable experiment with a property constraint.
     """
 
     base = mock_parameterizable_experiment
@@ -205,7 +216,11 @@ def mock_parameterizable_experiment_no_required(
     optionalProperties: list[ConstitutiveProperty],
     defaultParameterization: list[ConstitutivePropertyValue],
 ) -> Experiment:
-    """A parameterizable experiment that has no required properties"""
+    """A parameterizable experiment that has no required properties.
+
+    Returns:
+        A mock experiment with no required properties.
+    """
 
     return Experiment(
         actuatorIdentifier="test",
@@ -224,7 +239,11 @@ def mock_parameterizable_experiment_with_required_observed(
     defaultParameterization: list[ConstitutivePropertyValue],
     mock_parameterizable_experiment: Experiment,
 ) -> Experiment:
-    """A parameterizable experiment that has a required observed property"""
+    """A parameterizable experiment that has a required observed property.
+
+    Returns:
+        A mock experiment containing a required observed property.
+    """
 
     # We add the observed property of the standard mock experiment
     op = mock_parameterizable_experiment.observedProperties[0]
@@ -246,7 +265,11 @@ def parameterizable_experiments(
     mock_parameterizable_experiment: Experiment,
     mock_parameterizable_experiment_with_required_observed: Experiment,
 ) -> list[Experiment]:
-    """Returns a set of parameterizable experiments"""
+    """A list of parameterizable experiments.
+
+    Returns:
+        A list of parameterizable experiment instances.
+    """
 
     return [
         mock_parameterizable_experiment,
@@ -260,7 +283,11 @@ def parameterized_experiments(
     parameterizable_experiments: list[Experiment],
     customParameterization: list[ConstitutivePropertyValue],
 ) -> list[ParameterizedExperiment]:
-    """Returns a set of parameterized experiments"""
+    """A list of parameterized experiments.
+
+    Returns:
+        A list of parameterized experiment instances.
+    """
 
     # Note: We deliberately leave out the last custom parameterization
     # to enable tests where that parameter is made part of an entity space
@@ -297,7 +324,11 @@ def parameterizable_experiment(
     customParameterization: list[ConstitutivePropertyValue],
     request: pytest.FixtureRequest,
 ) -> Experiment:
-    """Use to obtain a single Experiment instance with optional properties"""
+    """A single Experiment instance with optional properties.
+
+    Returns:
+        The selected parameterizable experiment instance.
+    """
 
     exp = None
     if request.param == "standard":
@@ -315,7 +346,11 @@ def parameterized_experiment(
     parameterizable_experiment: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> ParameterizedExperiment:
-    """Use to obtain a single ParameterizedExperiment instance"""
+    """A single ParameterizedExperiment instance.
+
+    Returns:
+        The parameterized experiment instance.
+    """
 
     return ParameterizedExperiment(
         parameterization=customParameterization[:-1],

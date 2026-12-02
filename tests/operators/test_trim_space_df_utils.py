@@ -239,7 +239,11 @@ def unmeasured_space(
     empty_sample_store: SQLSampleStore,
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
 ) -> DiscoverySpace:
-    """Discovery space on an empty sample store."""
+    """Discovery space on an empty sample store.
+
+    Returns:
+        Discovery space on an empty sample store.
+    """
     configuration = DiscoverySpaceConfiguration.model_validate(
         yaml.load(
             (

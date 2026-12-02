@@ -61,6 +61,9 @@ def calculate_pressure_ideal_gas(
         V = volume (m^3 or consistent arbitrary units)
 
     For discrete inputs, the law applies pointwise.
+
+    Returns:
+        A dictionary containing the calculated pressure.
     """
     R = 8.314462618  # J/(mol·K)
     pressure = (mol * R * temperature) / volume
@@ -165,6 +168,9 @@ def controlled_error(foo: int) -> dict[str, float]:
     - foo <= 10       → raises ValueError          (invalid measurement)
     - 10 < foo <= 20  → returns {}                 (missing targetOutput "bar")
     - foo > 20        → returns {"bar": foo}        (valid measurement)
+
+    Returns:
+        A dictionary containing the measurement output.
 
     Raises:
         ValueError: If foo is less than or equal to 10.

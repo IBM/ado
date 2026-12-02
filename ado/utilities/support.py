@@ -29,7 +29,9 @@ def observed_property_values_from_dict(
     Extracts the results for experiment from a dictionary of  measurements (property id:value pairs) and returns as PropertyValues
     :param results: dictionary of observation results
     :param experiment: Experiment definition. Only properties in result that are listed by the experiment are returned
-    :return: A list of PropertyValue instances
+
+    Returns:
+        A list of ObservedPropertyValue instances, one for each observed property of the experiment
     """
     measured_values = []
     # Get observed properties
@@ -74,7 +76,9 @@ def create_measurement_result(
     :param measurements: measurements
     :param error: execution error
     :param reference: experiment reference
-    :return: Measurements result
+
+    Returns:
+        A ValidMeasurementResult if error is None, otherwise an InvalidMeasurementResult
     """
     if error is None:
         # No errors
@@ -94,7 +98,9 @@ def compute_measurement_status(
     """
     Compute execution status
     :param measurements: list of measurements
-    :return: status
+
+    Returns:
+        SUCCESS if at least one measurement is valid, otherwise FAILED
     """
     if len(measurements) <= 0:
         # No measurements collected
@@ -118,7 +124,9 @@ def get_experiment_input_values(
     Get values from entity
     :param experiment: experiment
     :param entity: entity
-    :return: parameters
+
+    Returns:
+        A dictionary of the experiment's input parameter values taken from the entity
     """
     return experiment.propertyValuesFromEntity(entity)
 
@@ -142,7 +150,8 @@ def prepare_dependent_experiment_input(
     The expectation is that the dependent experiment triggered by the measurementRequest should use value A
     just measured and not any of the other N values.
 
-    Returns: A list of DependentExperimentInput NamedTuples:
+    Returns:
+        A list of DependentExperimentInput NamedTuples
     """
 
     logging.getLogger("prepare_dependent_experiment_input").debug(

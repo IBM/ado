@@ -135,7 +135,12 @@ def _legacy_sample_store_resource_json(
     identifier: str,
     configuration: SampleStoreConfiguration,
 ) -> dict:
-    """Build stored JSON for a legacy sample store without ado provenance."""
+    """Build stored JSON for a legacy sample store without ado provenance.
+
+    Returns:
+        A dictionary representing the stored sample store resource, with
+        its provenance ado entry set to None.
+    """
     return {
         "version": "v2",
         "kind": "samplestore",

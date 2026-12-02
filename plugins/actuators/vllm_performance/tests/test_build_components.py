@@ -11,7 +11,11 @@ from ado_actuators.vllm_performance.k8s.yaml_support.build_components import (
 
 
 def _get_vllm_args(**kwargs: Any) -> list:  # noqa: ANN401
-    """Return vllm serve args from a minimal deployment spec."""
+    """Build a minimal deployment spec and extract the vllm serve args.
+
+    Returns:
+        The list of arguments passed to the vllm container.
+    """
     result = ComponentsYaml.deployment_yaml(
         k8s_name="test-deployment",
         model="test-model",
@@ -178,7 +182,11 @@ class TestBuildEntityEnv:
     """Test that _build_entity_env produces distinct cache keys for each deployment-affecting parameter."""
 
     def _base_values(self) -> dict:
-        """Return a minimal valid values dict with all required deployment parameters set."""
+        """Build a minimal valid values dict with all required deployment parameters set.
+
+        Returns:
+            A dict of deployment parameter names to their default values.
+        """
         return {
             "model": "test-model",
             "image": "vllm/vllm-openai:v0.31.0",

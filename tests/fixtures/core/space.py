@@ -73,7 +73,11 @@ def random_space_resource_from_db(
 def constitutive_property_configuration_smiles_yaml(
     request: pytest.FixtureRequest,
 ) -> dict[str, str]:
-    """User this fixture for tests requiring matching measurement space"""
+    """User this fixture for tests requiring matching measurement space.
+
+    Returns:
+        The constitutive property configuration dictionary.
+    """
     import yaml
 
     confs = """
@@ -109,7 +113,11 @@ def discovery_space_configuration() -> DiscoverySpaceConfiguration:
 
 @pytest.fixture
 def discovery_space_configuration_no_replay() -> DiscoverySpaceConfiguration:
-    """Returns a discovery space that doesn't use replayed experiment"""
+    """Returns a discovery space that doesn't use replayed experiment.
+
+    Returns:
+        The discovery space configuration without replayed experiments.
+    """
 
     with open("examples/optimization_test_functions/space.yaml") as f:
         d = yaml.load(f, Loader=SafeLoader)
@@ -143,16 +151,24 @@ def discovery_space_resource_no_replay(
 
 @pytest.fixture
 def test_space_identifier() -> str:
-    """Fixture providing a space id that can be used for add/update/remove tests"""
+    """Fixture providing a space id that can be used for add/update/remove tests.
+
+    Returns:
+        A space identifier string.
+    """
 
     return "space-82aecb-b48040"
 
 
 @pytest.fixture
 def discovery_space_resource_from_file() -> DiscoverySpaceResource:
-    """Returns a DiscoverySpace resource read from a file
+    """Returns a DiscoverySpace resource read from a file.
 
-    For use with inactive resource-stores where read is not possible"""
+    For use with inactive resource-stores where read is not possible.
+
+    Returns:
+        A DiscoverySpace resource loaded from file.
+    """
 
     with open("examples/ml-multi-cloud/ml_multicloud_space.yaml") as f:
         conf = DiscoverySpaceConfiguration(**yaml.load(f, Loader=SafeLoader))
@@ -168,6 +184,9 @@ def make_continuous_space_configuration() -> Callable[..., DiscoverySpaceConfigu
 
         def test_foo(make_continuous_space_configuration):
             config = make_continuous_space_configuration([0, 10])
+
+    Returns:
+        A factory function that creates a continuous DiscoverySpaceConfiguration.
     """
 
     def _make(
@@ -194,7 +213,11 @@ def make_continuous_space_configuration() -> Callable[..., DiscoverySpaceConfigu
 def make_continuous_space_resource(
     make_continuous_space_configuration: Callable[..., DiscoverySpaceConfiguration],
 ) -> Callable[..., DiscoverySpaceResource]:
-    """Factory: build a DiscoverySpaceResource with a continuous entity space."""
+    """Factory: build a DiscoverySpaceResource with a continuous entity space.
+
+    Returns:
+        A factory function that creates a continuous DiscoverySpaceResource.
+    """
 
     def _make(
         identifier: str,
@@ -227,6 +250,9 @@ def make_discrete_space_configuration() -> Callable[
 
         def test_foo(make_discrete_space_configuration):
             config = make_discrete_space_configuration([1, 2, 3])
+
+    Returns:
+        A factory function that creates a discrete DiscoverySpaceConfiguration.
     """
 
     def _make(
@@ -259,6 +285,9 @@ def make_multi_prop_space_configuration() -> Callable[
                 ("x", PropertyDomain(domainRange=[0, 10])),
                 ("y", PropertyDomain(values=["A", "B"])),
             ])
+
+    Returns:
+        A factory function that creates a multi-property DiscoverySpaceConfiguration.
     """
 
     def _make(
@@ -276,7 +305,11 @@ def make_multi_prop_space_configuration() -> Callable[
 
 @pytest.fixture
 def space_configuration_none_entity_space() -> DiscoverySpaceConfiguration:
-    """DiscoverySpaceConfiguration with no entity space defined."""
+    """DiscoverySpaceConfiguration with no entity space defined.
+
+    Returns:
+        A discovery space configuration with entitySpace set to None.
+    """
     return DiscoverySpaceConfiguration(entitySpace=None)
 
 
@@ -296,6 +329,9 @@ def make_stub_discovery_space() -> Callable:
             space = make_stub_discovery_space()          # default ProjectContext
             space = make_stub_discovery_space(my_ctx)    # custom ProjectContext
             space = make_stub_discovery_space(identifier="space-a")
+
+    Returns:
+        A factory function that creates stub DiscoverySpace instances.
     """
     from ado.core.discoveryspace.space import DiscoverySpace
     from ado.metastore.project import ProjectContext

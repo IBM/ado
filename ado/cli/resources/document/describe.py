@@ -19,6 +19,10 @@ def describe_document(parameters: AdoDescribeCommandParameters) -> None:
     Markdown content is rendered with rich. HTML content is printed as the HTML
     source. Rich handles terminal vs redirected formatting.
 
+    Args:
+        parameters: The parameters of the describe command, including the resource
+            identifier.
+
     Raises:
         ResourceDoesNotExistError: If the document resource does not exist.
     """

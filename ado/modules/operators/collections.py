@@ -39,7 +39,13 @@ P = ParamSpec("P")
 def _warn_if_operator_name_reused(
     collection_label: str, name: str, operators: dict[str, OperatorMetadata]
 ) -> None:
-    """Log a warning when registering under a name that is already in use."""
+    """Log a warning when registering under a name that is already in use.
+
+    Args:
+        collection_label: The label of the collection the operator is registered in.
+        name: The name the operator is registered under.
+        operators: The operators already registered in the collection.
+    """
     if name in operators:
         moduleLog.warning(
             "Operator %r is already registered in %s; replacing the existing entry",
@@ -162,6 +168,10 @@ def _make_general_orchestration_wrapper(
     @functools.wraps(operator_function)
     def wrapper(*args: object, **kwargs: object) -> OperationOutput:
         """Bind the operator call and run it through general orchestration.
+
+        Args:
+            *args: Positional arguments passed to the operator.
+            **kwargs: Keyword arguments passed to the operator.
 
         Returns:
             The output of the general orchestration of the operator.

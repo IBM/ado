@@ -35,6 +35,12 @@ def get_feature_importance_order(
       - 'identifier' is dropped if present
       - model directory is removed after use
 
+    Args:
+        source_df: Source space data containing the features and the target column.
+        target_output: Name of the target column to predict.
+        min_measured_entities: Minimum number of rows ``source_df`` should have.
+        autoGluonArgs: AutoGluon configuration used to train the predictor.
+
     Returns:
         A tuple of the features ordered by importance (most important first) and
         a dictionary mapping each feature to its importance score.
@@ -87,6 +93,10 @@ def reorder_df_by_importance(
       - ensure importance_feature_list is not empty
       - warn if some features are missing in df
       - sort by the features that exist in df
+
+    Args:
+        df: DataFrame whose rows are reordered.
+        importance_feature_list: Features ordered from most to least important.
 
     Returns:
         A copy of df sorted by the importance features present in df, with the
@@ -181,6 +191,9 @@ def order_df_for_sampling_with_no_priors(
     def _get_sorted_uniques(prop: str) -> list:
         """Helper to safely sort unique values for a property.
 
+        Args:
+            prop: Name of the property whose unique values are sorted.
+
         Returns:
             The sorted unique values of the property in `df_unique`, or the unique
             values in arbitrary set order if they cannot be sorted.
@@ -252,16 +265,12 @@ def order_df_for_get_index_list_nn_high_dimensional(
             Non-constitutive columns in injected rows are filled with `NaN`.
     4. Return the augmented and re-sorted DataFrame.
 
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame containing at least the columns listed in `constitutive_properties`.
-    constitutive_properties : list[str]
-        Column names that define the high-dimensional space (e.g., factors or grid axes).
-        The order determines the sort priority.
-    dimensions : list[int]
-        Expected cardinality for each constitutive property. Used to compute
-        `expected_len = math.prod(dimensions)` for consistency checks.
+    Args:
+        df: Input DataFrame containing at least the columns listed in `constitutive_properties`.
+        constitutive_properties: Column names that define the high-dimensional space
+            (e.g., factors or grid axes). The order determines the sort priority.
+        dimensions: Expected cardinality for each constitutive property. Used to compute
+            `expected_len = math.prod(dimensions)` for consistency checks.
 
     Returns:
         A DataFrame sorted by `constitutive_properties` and augmented with any missing

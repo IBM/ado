@@ -535,6 +535,9 @@ def test_init_raises_when_experiment_function_cannot_be_loaded(
 
     The experiment is defined inside the test, so its module metadata does not
     resolve to a module-level function once the live callable is unregistered.
+
+    Args:
+        monkeypatch: Pytest fixture used to patch attributes and environment variables.
     """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y"])
@@ -615,7 +618,13 @@ def _entity_with_observed_values(
 def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
     observed_input_experiments: tuple[Callable[..., Any], Callable[..., Any]],
 ) -> None:
-    """A defaulted parameter that receives an observed input is not inferred as optional."""
+    """A defaulted parameter that receives an observed input is not inferred as optional.
+
+    Args:
+        observed_input_experiments: Upstream experiment function and downstream
+            experiment function that takes the upstream measurement as an observed
+            input.
+    """
     upstream, _ = observed_input_experiments
     upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(
         "upstream_value"
@@ -636,6 +645,11 @@ def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
     ) -> dict[str, float]:
         """Scale the sum of the constitutive input and the upstream measurement.
 
+        Args:
+            input_value: Value of the constitutive input.
+            upstream_value: Value measured by the upstream experiment.
+            scale: Factor applied to the sum.
+
         Returns:
             Dictionary mapping "total" to the scaled sum.
         """
@@ -650,6 +664,10 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
 
     def observed_value_from(experiment_identifier: str) -> ObservedProperty:
         """Return an observed property for the target ``value`` of an experiment.
+
+        Args:
+            experiment_identifier: Identifier of the experiment whose ``value`` property
+                is observed.
 
         Returns:
             Observed property for the target ``value`` of the given experiment.
@@ -674,6 +692,9 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
         def two_observed_inputs_same_target(value: float) -> dict[str, float]:
             """Return the value shared by both observed inputs.
 
+            Args:
+                value: Value shared by both observed inputs.
+
             Returns:
                 Dictionary containing the shared value.
             """
@@ -697,6 +718,9 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
         def constitutive_and_observed_same_name(value: float) -> dict[str, float]:
             """Return the value shared by the constitutive and observed inputs.
 
+            Args:
+                value: Value shared by the constitutive and observed inputs.
+
             Returns:
                 Dictionary containing the shared value.
             """
@@ -719,6 +743,9 @@ def test_custom_experiment_rejects_missing_constitutive_parameter() -> None:
         )
         def missing_constitutive_parameter(volume: float) -> dict[str, float]:
             """Return the only parameter.
+
+            Args:
+                volume: Volume value.
 
             Returns:
                 Dictionary containing the volume.
@@ -744,6 +771,9 @@ def test_custom_experiment_rejects_missing_observed_parameter() -> None:
         def missing_observed_parameter(volume: float) -> dict[str, float]:
             """Return the only parameter.
 
+            Args:
+                volume: Volume value.
+
             Returns:
                 Dictionary containing the volume.
             """
@@ -767,6 +797,9 @@ def test_custom_experiment_rejects_property_listed_twice() -> None:
         def property_listed_twice(mass: float) -> dict[str, float]:
             """Return the constitutive input.
 
+            Args:
+                mass: Mass value.
+
             Returns:
                 Dictionary containing the mass.
             """
@@ -776,7 +809,13 @@ def test_custom_experiment_rejects_property_listed_twice() -> None:
 def test_execute_passes_observed_value_to_target_parameter(
     observed_input_experiments: tuple[Callable[..., Any], Callable[..., Any]],
 ) -> None:
-    """execute() passes the entity's observed value to the target-named parameter."""
+    """execute() passes the entity's observed value to the target-named parameter.
+
+    Args:
+        observed_input_experiments: Upstream experiment function and downstream
+            experiment function that takes the upstream measurement as an observed
+            input.
+    """
     upstream, downstream = observed_input_experiments
     upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(
         "upstream_value"
@@ -800,6 +839,11 @@ def test_execute_entity_with_multiple_observed_values_is_invalid(
     """An entity with more than one value for an observed input gets an invalid result.
 
     Other entities in the same request are still measured.
+
+    Args:
+        observed_input_experiments: Upstream experiment function and downstream
+            experiment function that takes the upstream measurement as an observed
+            input.
     """
     upstream, downstream = observed_input_experiments
     upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(
@@ -833,7 +877,13 @@ def test_execute_entity_with_multiple_observed_values_is_invalid(
 def test_execute_entity_missing_observed_value_raises_value_error(
     observed_input_experiments: tuple[Callable[..., Any], Callable[..., Any]],
 ) -> None:
-    """execute() raises ValueError when an entity has no value for an observed input."""
+    """execute() raises ValueError when an entity has no value for an observed input.
+
+    Args:
+        observed_input_experiments: Upstream experiment function and downstream
+            experiment function that takes the upstream measurement as an observed
+            input.
+    """
     upstream, downstream = observed_input_experiments
     upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(
         "upstream_value"

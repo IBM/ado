@@ -106,6 +106,11 @@ def rifferla(
     This function assumes the given space *was* already sampled using LHU_sampler. This operation then analyzes the result
     and returns the new space and also the values for the non-selected dimensions.
 
+    Args:
+        discoverySpace: The discovery space, already sampled with the LHU sampler, to analyze.
+        operationInfo: Information about the running operation.
+        parameters: Configuration of the rifferla operation.
+
     Returns:
         An OperationOutput containing the new refined discovery space resource
         and a data container resource with the valid ranges, mutual information,

@@ -519,7 +519,11 @@ def test_min_gpu_recommender_model_version_validation() -> None:
 
 
 def test_load_model_raises_when_autogluon_not_installed(tmp_path: Path) -> None:
-    """When autogluon is not importable and model is absent, FileNotFoundError is raised."""
+    """When autogluon is not importable and model is absent, FileNotFoundError is raised.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     from autoconf.min_gpu_recommender import load_model
 
     load_model.cache_clear()
@@ -531,7 +535,11 @@ def test_load_model_raises_when_autogluon_not_installed(tmp_path: Path) -> None:
 
 
 def test_load_model_trains_on_demand_when_model_absent(tmp_path: Path) -> None:
-    """When autogluon is installed and model is absent, _train_autogluon_on_demand is called."""
+    """When autogluon is installed and model is absent, _train_autogluon_on_demand is called.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     from autoconf.min_gpu_recommender import load_model
 
     load_model.cache_clear()
@@ -553,7 +561,11 @@ def test_load_model_trains_on_demand_when_model_absent(tmp_path: Path) -> None:
 
 
 def test_train_autogluon_on_demand_calls_build_model(tmp_path: Path) -> None:
-    """_train_autogluon_on_demand calls build_model with model_root."""
+    """_train_autogluon_on_demand calls build_model with model_root.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     from autoconf.min_gpu_recommender import _train_autogluon_on_demand
 
     with (

@@ -64,6 +64,12 @@ def temporary_operator() -> Callable[..., AbstractContextManager[str]]:
     ) -> Iterator[str]:
         """Register *operator_function* under a unique name until the context exits.
 
+        Args:
+            collection_operators: Operator collection from which the operator is removed when the context exits.
+            decorator: Operator registration decorator used to register the operator.
+            operator_function: Function to register as the operator.
+            configuration_model: Configuration model class for the operator parameters.
+
         Yields:
             The unique name under which the operator is registered.
         """
@@ -155,6 +161,9 @@ def summarize_operator_name(
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> Iterator[str]:
     """Register a summarize operator with a list input and a scalar baseline.
+
+    Args:
+        temporary_operator: Fixture returning a context manager factory that registers a temporary operator.
 
     Yields:
         The name of the registered operator.

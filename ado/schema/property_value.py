@@ -299,6 +299,10 @@ def constitutive_property_values_from_point(
 ) -> list[ConstitutivePropertyValue]:
     """Given a dict of {property id:property value}, and the Property instances, returns the PropertyValue instances
 
+    Args:
+        point: A mapping from property identifiers to values.
+        properties: The properties or property descriptors to construct values for.
+
     Returns:
         A list of ConstitutivePropertyValue instances, one per property, in the order of properties.
     """

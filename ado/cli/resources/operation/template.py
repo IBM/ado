@@ -33,6 +33,10 @@ def _operation_inputs_template(
 
     A list input gets a one-element list of placeholder references.
 
+    Args:
+        operator: The operator whose required resource inputs the template is built
+            from, or None.
+
     Returns:
         A mapping from input names to placeholder resource references, or to
         one-element lists of them for list inputs. If the operator declares no

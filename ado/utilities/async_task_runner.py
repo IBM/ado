@@ -102,8 +102,10 @@ class AsyncTaskRunner:
             loop.close()
 
     def run(self, coro: Coroutine) -> Any:  # noqa: ANN401
-        """
-        Synchronously run a coroutine on a background thread.
+        """Synchronously run a coroutine on a background thread.
+
+        Args:
+            coro: The coroutine to execute.
 
         Returns:
             The result of the coroutine.

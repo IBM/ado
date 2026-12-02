@@ -49,6 +49,9 @@ class AdoConfiguration(pydantic.BaseModel):
         before validation occurs. This ensures old config files can be loaded without
         errors.
 
+        Args:
+            data: The raw configuration data to validate.
+
         Returns:
             The input data dictionary, with the deprecated 'latest_resource_ids'
             key removed if it was present.
@@ -71,6 +74,15 @@ class AdoConfiguration(pydantic.BaseModel):
 
         Optionally allows creating an AdoConfiguration instance from
         a ProjectContext file.
+
+        Args:
+            from_project_context: The path of a project context file to load the context
+                from, instead of the active context.
+            do_not_fail_on_available_contexts: Whether to return the configuration
+                instead of exiting when contexts are available but none is set as
+                default.
+            _override_config_dir: The directory to use as the configuration directory,
+                instead of the default one.
 
         Returns:
             The loaded AdoConfiguration, with its project context and active

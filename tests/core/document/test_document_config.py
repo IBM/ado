@@ -71,7 +71,11 @@ def test_document_configuration_html_round_trip_yaml() -> None:
 def test_document_configuration_from_fixture(
     document_configuration_file: pathlib.Path,
 ) -> None:
-    """Document fixture validates as DocumentConfiguration."""
+    """Document fixture validates as DocumentConfiguration.
+
+    Args:
+        document_configuration_file: Path to a document configuration YAML file.
+    """
     config = DocumentConfiguration.model_validate(
         yaml.load(document_configuration_file.read_text(), Loader=SafeLoader)
     )
@@ -85,7 +89,11 @@ def test_document_configuration_from_fixture(
 def test_document_configuration_from_html_fixture(
     document_html_configuration_file: pathlib.Path,
 ) -> None:
-    """HTML document fixture validates as DocumentConfiguration."""
+    """HTML document fixture validates as DocumentConfiguration.
+
+    Args:
+        document_html_configuration_file: Path to a document configuration YAML file with HTML content.
+    """
     config = DocumentConfiguration.model_validate(
         yaml.load(document_html_configuration_file.read_text(), Loader=SafeLoader)
     )
@@ -171,7 +179,11 @@ def test_document_configuration_rich_html() -> None:
 
 
 def test_study_document_template_asset_validates(agents_dir: pathlib.Path) -> None:
-    """The study document template asset validates as a DocumentConfiguration."""
+    """The study document template asset validates as a DocumentConfiguration.
+
+    Args:
+        agents_dir: Path to the repository's agents directory.
+    """
     template_path = (
         agents_dir
         / "skills/ado-create-study-document/assets/study-document-template.yaml"
@@ -185,7 +197,11 @@ def test_study_document_template_asset_validates(agents_dir: pathlib.Path) -> No
 def test_resource_yaml_document_template_asset_validates(
     agents_dir: pathlib.Path,
 ) -> None:
-    """The document template asset validates as a DocumentConfiguration."""
+    """The document template asset validates as a DocumentConfiguration.
+
+    Args:
+        agents_dir: Path to the repository's agents directory.
+    """
     template_path = (
         agents_dir / "skills/ado-create-resource-yaml/assets/document-template.yaml"
     )

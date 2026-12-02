@@ -25,6 +25,10 @@ from ado.utilities.location import SQLiteStoreConfiguration
 def _stub(*args: object, **kwargs: object) -> OperationOutput:
     """Return an empty operation output.
 
+    Args:
+        *args: Positional arguments, ignored.
+        **kwargs: Keyword arguments, ignored.
+
     Returns:
         An empty operation output.
     """
@@ -40,6 +44,12 @@ def _two_spaces(
 ) -> OperationOutput:
     """Compare two discovery spaces.
 
+    Args:
+        left: First discovery space.
+        right: Second discovery space.
+        operationInfo: Information about the running operation.
+        parameters: Operator parameters.
+
     Returns:
         The empty operation output produced by the stub.
     """
@@ -54,6 +64,11 @@ def _one_space(
 ) -> OperationOutput:
     """Characterize one discovery space.
 
+    Args:
+        discoverySpace: Discovery space the operator acts on.
+        operationInfo: Information about the running operation, unused.
+        parameters: Operator parameters.
+
     Returns:
         The empty operation output produced by the stub.
     """
@@ -63,7 +78,11 @@ def _one_space(
 def test_compare_registration_records_resource_inputs(
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> None:
-    """Registration stores the deduced inputs and rejects a bad call."""
+    """Registration stores the deduced inputs and rejects a bad call.
+
+    Args:
+        temporary_operator: Factory fixture that registers an operator under a unique name for the duration of a context.
+    """
     with temporary_operator(compare.operators, compare_operation, _two_spaces) as name:
         metadata = compare.operators[name]
         assert [
@@ -87,7 +106,13 @@ def test_wrapper_resolves_project_context_from_discovery_space(
     make_stub_discovery_space: Callable,
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> None:
-    """A discovery space supplies project context when operation info omits it."""
+    """A discovery space supplies project context when operation info omits it.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        make_stub_discovery_space: Factory fixture that builds a minimal stub discovery space.
+        temporary_operator: Factory fixture that registers an operator under a unique name for the duration of a context.
+    """
     context = ProjectContext(
         project="carried",
         metadataStore=SQLiteStoreConfiguration(path=str(tmp_path / "carried.db")),

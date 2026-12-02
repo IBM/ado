@@ -146,6 +146,9 @@ class ActuatorBase(abc.ABC):
         """
         Validates parameters provided by an actuator configuration.
 
+        Args:
+            parameters: The actuator parameters to validate.
+
         Returns:
             The validated actuator parameters, as an instance of the actuator's parameters class.
         """

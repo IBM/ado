@@ -75,6 +75,9 @@ def constitutive_property_configuration_smiles_yaml(
 ) -> dict[str, str]:
     """User this fixture for tests requiring matching measurement space.
 
+    Args:
+        request: Pytest fixture request; its parameter selects the discrete or continuous configuration.
+
     Returns:
         The constitutive property configuration dictionary.
     """
@@ -214,6 +217,9 @@ def make_continuous_space_resource(
     make_continuous_space_configuration: Callable[..., DiscoverySpaceConfiguration],
 ) -> Callable[..., DiscoverySpaceResource]:
     """Factory: build a DiscoverySpaceResource with a continuous entity space.
+
+    Args:
+        make_continuous_space_configuration: Fixture returning a factory of discovery space configurations with a single continuous property.
 
     Returns:
         A factory function that creates a continuous DiscoverySpaceResource.

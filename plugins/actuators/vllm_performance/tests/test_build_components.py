@@ -13,6 +13,9 @@ from ado_actuators.vllm_performance.k8s.yaml_support.build_components import (
 def _get_vllm_args(**kwargs: Any) -> list:  # noqa: ANN401
     """Build a minimal deployment spec and extract the vllm serve args.
 
+    Args:
+        **kwargs: Additional keyword arguments passed to deployment_yaml.
+
     Returns:
         The list of arguments passed to the vllm container.
     """

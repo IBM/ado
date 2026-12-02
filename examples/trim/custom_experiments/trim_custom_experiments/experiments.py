@@ -51,8 +51,8 @@ mol = ConstitutiveProperty(
 def calculate_pressure_ideal_gas(
     mol: float, temperature: float, volume: float
 ) -> dict[Literal["pressure"], float]:
-    """
-    Compute pressure from the Ideal Gas Law:
+    """Compute pressure from the Ideal Gas Law:
+
         p = n * R * T / V
     where:
         n = mol (mol)
@@ -61,6 +61,11 @@ def calculate_pressure_ideal_gas(
         V = volume (m^3 or consistent arbitrary units)
 
     For discrete inputs, the law applies pointwise.
+
+    Args:
+        mol: Amount of substance in moles.
+        temperature: Temperature in Kelvin.
+        volume: Volume in cubic meters or consistent units.
 
     Returns:
         A dictionary containing the calculated pressure.
@@ -168,6 +173,9 @@ def controlled_error(foo: int) -> dict[str, float]:
     - foo <= 10       → raises ValueError          (invalid measurement)
     - 10 < foo <= 20  → returns {}                 (missing targetOutput "bar")
     - foo > 20        → returns {"bar": foo}        (valid measurement)
+
+    Args:
+        foo: Integer input value controlling the error behavior.
 
     Returns:
         A dictionary containing the measurement output.

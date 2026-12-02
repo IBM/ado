@@ -31,6 +31,10 @@ from ado.metastore.base import ResourcesDoNotExistError
 def create_document(parameters: AdoCreateCommandParameters) -> str | None:
     """Create a document resource from a YAML configuration file.
 
+    Args:
+        parameters: The parameters of the create command, including the configuration
+            file.
+
     Returns:
         The identifier of the created document, or None if this is a dry run.
 

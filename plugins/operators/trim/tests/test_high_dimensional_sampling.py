@@ -25,6 +25,9 @@ class TestConcatenatedLatinHypercubeSampling:
         """
         Fixture providing all test dataframe configurations.
 
+        Args:
+            request: Pytest request providing the current fixture parameter.
+
         Returns:
             The test dataframe configuration for the current fixture parameter.
         """
@@ -93,6 +96,9 @@ class TestConcatenatedLatinHypercubeSampling:
 
         Tests all dataframes from TEST_DATAFRAMES.
         Verifies Latin Hypercube stratification for each dimension.
+
+        Args:
+            df_config: Test dataframe configuration for the current fixture parameter.
         """
         dimensions = df_config["dimensions"]
         total_configs = df_config["total_configs"]
@@ -117,6 +123,9 @@ class TestConcatenatedLatinHypercubeSampling:
 
         Tests all dataframes from TEST_DATAFRAMES.
         Verifies Latin Hypercube stratification for each dimension.
+
+        Args:
+            df_config: Test dataframe configuration for the current fixture parameter.
         """
         dimensions = df_config["dimensions"]
         total_configs = df_config["total_configs"]
@@ -140,6 +149,9 @@ class TestConcatenatedLatinHypercubeSampling:
         Detailed test for quarter sampling showing exact counts per dimension.
 
         Tests all dataframes and verifies the exact distribution of values.
+
+        Args:
+            df_config: Test dataframe configuration for the current fixture parameter.
         """
         dimensions = df_config["dimensions"]
         total_configs = df_config["total_configs"]
@@ -169,6 +181,9 @@ class TestConcatenatedLatinHypercubeSampling:
         Detailed test for half sampling showing exact counts per dimension.
 
         Tests all dataframes and verifies the exact distribution of values.
+
+        Args:
+            df_config: Test dataframe configuration for the current fixture parameter.
         """
         dimensions = df_config["dimensions"]
         total_configs = df_config["total_configs"]
@@ -262,6 +277,9 @@ class TestConcatenatedLatinHypercubeSampling:
 
         This tests the concatenation behavior where new permutations
         are created when a dimension's pool is exhausted.
+
+        Args:
+            df_config: Test dataframe configuration for the current fixture parameter.
         """
         dimensions = df_config["dimensions"]
         min_dim = min(dimensions)

@@ -19,6 +19,9 @@ from ado.schema.measurementspace import MeasurementSpace, MeasurementSpaceConfig
 def foo_experiment(alpha: float) -> dict:
     """Minimal custom experiment for testing _resolve_target_output.
 
+    Args:
+        alpha: Value that is doubled to give the "foo" property.
+
     Returns:
         A dictionary with the "foo" property set to twice the value of alpha.
     """
@@ -44,6 +47,9 @@ _BARE_ID = _MS.observedProperties[0].targetProperty.identifier  # "foo"
 
 def _make_space(num_exp_refs: int = 1) -> SimpleNamespace:
     """Build a minimal discoverySpace stub.
+
+    Args:
+        num_exp_refs: Number of experiment references in the stub.
 
     Returns:
         A minimal discoverySpace stub with the given number of experimentReferences.

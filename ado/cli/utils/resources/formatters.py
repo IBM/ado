@@ -178,6 +178,12 @@ def format_discovery_space_properties(
 ) -> dict[str, str]:
     """Return requested discovery-space property representations by identifier.
 
+    Args:
+        resource: The discovery space resource to read the properties from.
+        include_properties: The property identifiers or groups (constitutive,
+            parameterized, optional, all) to include, which may be comma-separated.
+        no_trunc: Whether to avoid truncating the property representations.
+
     Returns:
         A mapping of property identifier to its compact string representation,
         in the order requested. Identifiers not found among the space's

@@ -315,6 +315,9 @@ class EntitySpaceRepresentation:
     def propertyWithIdentifier(self, identifier: str) -> ConstitutiveProperty | None:
         """Returns the constitutive property with identifier or None if there is None
 
+        Args:
+            identifier: The identifier of the constitutive property.
+
         Returns:
             The constitutive property with the given identifier, or None if there is none.
         """
@@ -327,14 +330,15 @@ class EntitySpaceRepresentation:
         """
         Determines if a given point is within this space based on constitutive property matches.
 
-        :param point:
-            Dictionary representing the point with constitutive property identifiers as keys and
-            constitutive property values as values.
-        :param allow_partial_matches:
-            If True, all key:values in point must have a matching constitutive property in the
-            entity space and be in its domain.
-            If False (default), in addition to above, all constitutive properties in the entity space
-            must have a matching key in point
+        Args:
+            point:
+                Dictionary representing the point with constitutive property identifiers as keys and
+                constitutive property values as values.
+            allow_partial_matches:
+                If True, all key:values in point must have a matching constitutive property in the
+                entity space and be in its domain.
+                If False (default), in addition to above, all constitutive properties in the entity space
+                must have a matching key in point
 
         Returns:
             True if the point is in the space, False otherwise.
@@ -350,6 +354,9 @@ class EntitySpaceRepresentation:
         """Returns True if entity is in the space otherwise false
 
         Specifically False is returned if the entity's constitutive properties are not identical to the entityspaces
+
+        Args:
+            entity: The entity to check.
 
         Returns:
             True if the entity is in the space, False otherwise.

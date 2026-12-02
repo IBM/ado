@@ -147,6 +147,9 @@ def csv_sample_store_reference(
 ) -> SampleStoreReference:
     """Creates a SampleStoreReference for a CSV file
 
+    Args:
+        csv_sample_store_parameters: Tuple of CSV file location and CSV sample store parameters.
+
     Returns:
         A SampleStoreReference pointing to a CSVSampleStore configured with
         the CSV sample store location and parameters.

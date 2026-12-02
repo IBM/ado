@@ -507,6 +507,9 @@ class RepeatedSampleStopper(AdoStopperMixin, ray.tune.Stopper):
     def _config_key(self, result: dict[str, Any]) -> str:
         """Return a stable string key for the sampled configuration.
 
+        Args:
+            result: The trial result dictionary.
+
         Returns:
             A stable string key for the sampled configuration.
         """

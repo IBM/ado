@@ -336,6 +336,9 @@ def _is_selector_sampler(
 ) -> bool:
     """Return whether the sampler draws existing matching entities.
 
+    Args:
+        sampler_config: The sampler configuration to check.
+
     Returns:
         True if the sampler is a selector sampler, False otherwise.
     """
@@ -573,7 +576,15 @@ class RequestRetry(pydantic.BaseModel):
 
 @explore_operation
 class RandomWalk(Explore):
-    """Performs a random walk through a set of known entities in a space"""
+    """Performs a random walk through a set of known entities in a space
+
+    Args:
+        operationActorName: The name of the actor running the operation.
+        namespace: The Ray namespace the operation runs in.
+        discovery_space_manager: The manager of the discovery space to sample from.
+        actuators: Mapping from actuator identifier to the actuator used to run experiments.
+        params: The parameters of the random walk. If None, the defaults are used.
+    """
 
     @classmethod
     def description(cls) -> str:
@@ -965,10 +976,10 @@ class RandomWalk(Explore):
         """
         Gets an experiment+entity for continuousBatchingQueue and submits it
 
-        Params
+        Args:
             completedExperiments: The number of completedExperiments. For logging
             continuousBatchingQueue: The queue instance to retrieve the next experiment+entity from
-            measurement_queue: queue to pass to Actuator
+            updateQueue: queue to pass to Actuator
         """
 
         try:

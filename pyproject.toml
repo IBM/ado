@@ -149,7 +149,6 @@ packages = ["ado"]
 [tool.pydoclint]
 style = "google"
 exclude = '\.git|\.tox|\.venv'
-baseline = ".pydoclint-baseline.txt"
 # Types are taken from the signature, not repeated in docstrings.
 skip-checking-short-docstrings = false
 arg-type-hints-in-docstring = false

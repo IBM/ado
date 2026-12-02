@@ -39,6 +39,10 @@ def find_fully_qualified_identifier_mismatch(
     """Returns (registry experiment, measurement space experiment) pairs
     with same major version identifier but different fully qualified identifiers.
 
+    Args:
+        registry: The actuator registry providing the experiments.
+        measurement_space: The measurement space whose experiments are compared against the registry.
+
     Returns:
         A list of tuples with two elements. Each tuple is a FQI difference.
         The first element in the tuple is an experiment from the measurement space.

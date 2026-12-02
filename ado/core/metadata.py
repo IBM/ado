@@ -169,6 +169,11 @@ class ProvenanceInfo(pydantic.BaseModel):
     ) -> object:
         """Set ``ado`` from context when missing or explicitly null.
 
+        Args:
+            data: The raw data to validate.
+            info: The validation info, whose context controls whether the ado provenance
+                is populated.
+
         Returns:
             The input data, with the ``ado`` field populated or set to None
             as dictated by the validation context.

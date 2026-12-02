@@ -473,7 +473,13 @@ def test_float_discrete_subdomain_divisibility(
     expected: bool,
 ) -> None:
     """Tests isSubDomain for float discrete range domains where subdomain
-    correctness depends on exact interval divisibility."""
+    correctness depends on exact interval divisibility.
+
+    Args:
+        test_domain: Property domain under test.
+        outer_domain: Enclosing property domain.
+        expected: Expected result of the operation under test.
+    """
     assert test_domain.isSubDomain(outer_domain) == expected
 
 
@@ -528,7 +534,13 @@ def test_discrete_subdomain_non_divisible_but_values_align(
     expected: bool,
 ) -> None:
     """Tests isSubDomain for discrete range domains where the intervals are not
-    multiples of each other but the test domain values align with the enclosing grid."""
+    multiples of each other but the test domain values align with the enclosing grid.
+
+    Args:
+        test_domain: Property domain under test.
+        outer_domain: Enclosing property domain.
+        expected: Expected result of the operation under test.
+    """
     assert test_domain.isSubDomain(outer_domain) == expected
 
 
@@ -1032,7 +1044,11 @@ def test_unbounded_discrete_domain_value_in_domain(
 def test_is_multiple_of_discrete_domain_interval_rejects_non_numeric_value(
     value: object,
 ) -> None:
-    """Test that _is_multiple_of_discrete_domain_interval raises ValueError for non-number-like values."""
+    """Test that _is_multiple_of_discrete_domain_interval raises ValueError for non-number-like values.
+
+    Args:
+        value: Value under test.
+    """
     from ado.schema.domain import _is_multiple_of_discrete_domain_interval
 
     with pytest.raises(ValueError, match="value must be a number"):
@@ -2127,7 +2143,11 @@ def test_internal_range_values_mixed_int_float_uses_float_path() -> None:
 def test_property_domain_rejects_non_positive_interval(
     invalid_interval: float,
 ) -> None:
-    """Test that PropertyDomain rejects zero and negative interval values."""
+    """Test that PropertyDomain rejects zero and negative interval values.
+
+    Args:
+        invalid_interval: Non-positive interval value.
+    """
     with pytest.raises(pydantic.ValidationError):
         PropertyDomain(domainRange=[0, 10], interval=invalid_interval)
 
@@ -2137,7 +2157,11 @@ def test_property_domain_rejects_non_positive_interval(
 
 @pytest.mark.parametrize("valid_interval", [1, 2, 0.5, 0.1])
 def test_property_domain_accepts_positive_interval(valid_interval: float) -> None:
-    """Test that PropertyDomain accepts positive integer and float intervals."""
+    """Test that PropertyDomain accepts positive integer and float intervals.
+
+    Args:
+        valid_interval: Positive interval value.
+    """
     domain = PropertyDomain(domainRange=[0, 10], interval=valid_interval)
     assert domain.interval == valid_interval
 
@@ -2149,7 +2173,11 @@ def test_property_domain_accepts_positive_interval(valid_interval: float) -> Non
 def test_internal_range_values_rejects_non_positive_interval(
     invalid_interval: float,
 ) -> None:
-    """Test that _internal_range_values raises ValueError for non-positive intervals."""
+    """Test that _internal_range_values raises ValueError for non-positive intervals.
+
+    Args:
+        invalid_interval: Non-positive interval value.
+    """
     with pytest.raises(ValueError, match="interval must be greater than 0"):
         _internal_range_values(0, 10, invalid_interval)
 
@@ -2158,7 +2186,11 @@ def test_internal_range_values_rejects_non_positive_interval(
 def test_value_in_domain_rejects_non_positive_interval(
     invalid_interval: float,
 ) -> None:
-    """Test that valueInDomain raises ValueError for non-positive intervals."""
+    """Test that valueInDomain raises ValueError for non-positive intervals.
+
+    Args:
+        invalid_interval: Non-positive interval value.
+    """
     domain = PropertyDomain.model_construct(
         variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
         domainRange=[0, 10],
@@ -2209,6 +2241,11 @@ def test_internal_range_values_float_rounding_excludes_upper_bound() -> None:
 def _exact_range_ints(lower: float, upper: float, interval: float) -> list[int]:
     """Enumerates the scaled integer elements of [lower, upper) one by one.
 
+    Args:
+        lower: Lower bound of the range.
+        upper: Upper bound of the range.
+        interval: Step between consecutive values of the range.
+
     Returns:
         The scaled integer elements of the range, in ascending order.
     """
@@ -2240,7 +2277,12 @@ def _exact_range_ints(lower: float, upper: float, interval: float) -> list[int]:
     ],
 )
 def test_to_scaled_int(value: object, expected: int) -> None:
-    """Ints, floats, booleans and NumPy scalars scale to a native int."""
+    """Ints, floats, booleans and NumPy scalars scale to a native int.
+
+    Args:
+        value: Value under test.
+        expected: Expected result of the operation under test.
+    """
     result = _to_scaled_int(value)
     assert result == expected
     assert type(result) is int
@@ -2250,7 +2292,11 @@ def test_to_scaled_int(value: object, expected: int) -> None:
 def test_to_scaled_int_rejects_unsupported(
     value: object,
 ) -> None:
-    """Non-numbers, non-finite floats and floats beyond 10 decimal places raise ValueError."""
+    """Non-numbers, non-finite floats and floats beyond 10 decimal places raise ValueError.
+
+    Args:
+        value: Value under test.
+    """
     with pytest.raises(ValueError):  # noqa: PT011
         _to_scaled_int(value)
 
@@ -2277,7 +2323,14 @@ def test_scaled_discrete_range_size(
     interval: float,
     size: int,
 ) -> None:
-    """Size calculation is exact, and 0 for empty ranges."""
+    """Size calculation is exact, and 0 for empty ranges.
+
+    Args:
+        lower: Lower bound of the range.
+        upper: Upper bound of the range.
+        interval: Step between consecutive values of the range.
+        size: Expected number of elements in the range.
+    """
     assert ScaledDiscreteDomainRange.from_unscaled(lower, upper, interval).size == size
 
 
@@ -2308,7 +2361,11 @@ def test_discrete_domain_range_helpers_match_exact_enumeration() -> None:
 def test_discrete_domain_range_helpers_large_and_small_magnitudes(
     magnitude: float,
 ) -> None:
-    """The helpers are exact for magnitudes from 1e-8 to 1e12."""
+    """The helpers are exact for magnitudes from 1e-8 to 1e12.
+
+    Args:
+        magnitude: Magnitude used for the lower bound and the interval of the range.
+    """
     lower = interval = magnitude
     upper = lower + 5 * interval
     assert ScaledDiscreteDomainRange.from_unscaled(lower, upper, interval).size == 5
@@ -2352,6 +2409,9 @@ def test_size_and_value_in_domain_for_large_float_ranges() -> None:
 def _random_range(rnd: random.Random) -> tuple[float, float, float]:
     """Generates a random (lower, upper, interval) with at most 3 decimal places.
 
+    Args:
+        rnd: Random number generator used to draw the values.
+
     Returns:
         A tuple of the lower bound, upper bound and interval.
     """
@@ -2387,7 +2447,11 @@ def test_range_vs_range_subset_and_overlap_match_set_semantics() -> None:
 def test_property_domain_scaled_discrete_domain_range(
     property_domain_explicit_discrete_with_domain_range_and_interval: PropertyDomain,
 ) -> None:
-    """A discrete domain with a range and interval exposes its scaled range."""
+    """A discrete domain with a range and interval exposes its scaled range.
+
+    Args:
+        property_domain_explicit_discrete_with_domain_range_and_interval: Fixture providing a discrete property domain defined by a domain range and an interval.
+    """
     scaled_range = property_domain_explicit_discrete_with_domain_range_and_interval.scaled_discrete_domain_range()
     assert scaled_range == ScaledDiscreteDomainRange.from_unscaled(5, 12, 2)
     assert scaled_range.size == 4
@@ -2406,7 +2470,12 @@ def test_property_domain_scaled_discrete_domain_range(
 def test_property_domain_scaled_discrete_domain_range_rejects_other_domains(
     fixture_name: str, request: pytest.FixtureRequest
 ) -> None:
-    """Domains not defined by a discrete range and interval raise ValueError."""
+    """Domains not defined by a discrete range and interval raise ValueError.
+
+    Args:
+        fixture_name: Name of the fixture providing the domain under test.
+        request: Pytest fixture request used to look up fixtures by name.
+    """
     domain: PropertyDomain = request.getfixturevalue(fixture_name)
     with pytest.raises(ValueError, match="scaled discrete domain range"):
         domain.scaled_discrete_domain_range()
@@ -2429,7 +2498,13 @@ def test_scaled_discrete_range_overlaps(
     second: tuple[float, float, float],
     expected: bool,
 ) -> None:
-    """ScaledDiscreteDomainRange.overlaps is symmetric on int, float and mixed ranges."""
+    """ScaledDiscreteDomainRange.overlaps is symmetric on int, float and mixed ranges.
+
+    Args:
+        first: First (lower, upper, interval) range.
+        second: Second (lower, upper, interval) range.
+        expected: Expected result of the operation under test.
+    """
     first_range = ScaledDiscreteDomainRange.from_unscaled(*first)
     second_range = ScaledDiscreteDomainRange.from_unscaled(*second)
     assert first_range.overlaps(second_range) is expected

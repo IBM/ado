@@ -155,7 +155,11 @@ _ISSUE_EXAMPLES = [
 
 
 def _assert_round_trip(model: pydantic.BaseModel) -> None:
-    """Create a model from its python and JSON dumps and require equality."""
+    """Create a model from its python and JSON dumps and require equality.
+
+    Args:
+        model: Pydantic model to round-trip.
+    """
 
     restored = type(model).model_validate(model.model_dump())
     assert restored == model
@@ -177,7 +181,11 @@ def _assert_round_trip(model: pydantic.BaseModel) -> None:
     ],
 )
 def test_property_constraint_examples_round_trip(payload: dict) -> None:
-    """Test the constraint shapes from the feature discussion survive dump and load."""
+    """Test the constraint shapes from the feature discussion survive dump and load.
+
+    Args:
+        payload: Constraint payload to validate.
+    """
 
     constraint = PropertyConstraint.model_validate(payload)
     _assert_round_trip(constraint)
@@ -252,7 +260,12 @@ def test_single_value_operators_round_trip(
     operator: ComparisonOperator,
     value: float | int | str | None,  # noqa: PYI041
 ) -> None:
-    """Test ordering and equality comparisons against a literal value."""
+    """Test ordering and equality comparisons against a literal value.
+
+    Args:
+        operator: Comparison operator under test.
+        value: Value under test.
+    """
 
     comparison = Comparison(
         left=PropertyOperand(propertyIdentifier="x"),
@@ -599,7 +612,12 @@ def test_ordering_operators_reject_non_numeric_literals(
     operator: ComparisonOperator,
     value: bool | str | None,
 ) -> None:
-    """Test lt, le, gt, and ge require numeric literals."""
+    """Test lt, le, gt, and ge require numeric literals.
+
+    Args:
+        operator: Comparison operator under test.
+        value: Value under test.
+    """
 
     with pytest.raises(pydantic.ValidationError, match="numeric"):
         Comparison.model_validate(

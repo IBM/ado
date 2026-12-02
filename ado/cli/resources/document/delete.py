@@ -19,6 +19,10 @@ from ado.metastore.base import (
 def delete_document(parameters: AdoDeleteCommandParameters) -> None:
     """Delete a document resource.
 
+    Args:
+        parameters: The parameters of the delete command, including the resource
+            identifiers.
+
     Raises:
         ResourceDoesNotExistError: If the document resource does not exist.
         ResourceHasChildrenError: If the document resource has children.

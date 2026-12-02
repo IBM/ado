@@ -15,10 +15,20 @@ class NullQueue:
     def put(
         self, item: object, block: bool = True, timeout: float | None = None
     ) -> None:
-        """Silently discard item."""
+        """Silently discard item.
+
+        Args:
+            item: The item to discard.
+            block: Ignored.
+            timeout: Ignored.
+        """
 
     def put_nowait(self, item: object) -> None:
-        """Silently discard item."""
+        """Silently discard item.
+
+        Args:
+            item: The item to discard.
+        """
 
     def ray_namespace(self) -> str | None:
         """Return None — no Ray namespace in null context.

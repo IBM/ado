@@ -190,6 +190,9 @@ class SampleStore(abc.ABC):
 
         The concrete class should return the parameters in the form their init should receive them
 
+        Args:
+            parameters: The parameters to validate.
+
         Returns:
             Validated parameters in the format expected by the class constructor.
 
@@ -504,6 +507,9 @@ class ActiveSampleStore(SampleStore, ABC):
         """Add the entities to the sample store
 
         Check implementation for details on behaviour e.g. add v upsert.
+
+        Args:
+            entities: The entities to add.
         """
 
     @abc.abstractmethod
@@ -526,6 +532,9 @@ class ActiveSampleStore(SampleStore, ABC):
         self, entityIdentifier: str
     ) -> Entity | None:  # pragma: nocover
         """Deprecated: use :meth:`get_entities` instead.
+
+        Args:
+            entityIdentifier: The identifier of the entity to retrieve.
 
         Returns:
             Entity if it is in the store, otherwise None.
@@ -589,6 +598,9 @@ class ActiveSampleStore(SampleStore, ABC):
     def entities_in_operation(self, operation_ids: str | set[str]) -> list[Entity]:
         """Deprecated: use entities_in_operations instead.
 
+        Args:
+            operation_ids: The identifier, or set of identifiers, of the operation(s) whose entities to return.
+
         Returns:
             List of Entity objects sampled in the specified operation(s).
         """
@@ -602,6 +614,9 @@ class ActiveSampleStore(SampleStore, ABC):
     @abc.abstractmethod
     def operation_entity_statistics(self, operation_id: str) -> dict[str, int]:
         """Compute entity-level statistics for an operation.
+
+        Args:
+            operation_id: The identifier of the operation to compute statistics for.
 
         Returns:
             Dictionary mapping statistic names to their integer counts.
@@ -737,6 +752,9 @@ class ExperimentDescription(pydantic.BaseModel):
     def convert_list_to_dict(cls, value: dict[str, str] | list[str]) -> dict[str, str]:
         """Convert list format to dict format where keys equal values.
 
+        Args:
+            value: The property map, given either as a dictionary or as a list of names.
+
         Returns:
             Dictionary mapping each item to itself if given a list, or the original dictionary.
         """
@@ -749,6 +767,9 @@ class ExperimentDescription(pydantic.BaseModel):
         self, value: dict[str, str]
     ) -> dict[str, str] | list[str]:
         """Serialize property map as list if keys and values are identical.
+
+        Args:
+            value: The property map to serialize.
 
         Returns:
             List of keys if all keys equal their values, otherwise the original dictionary.
@@ -947,6 +968,9 @@ def source_experiment_description_discriminator(
     desc: dict | ExternalExperimentDescription | InternalExperimentDescription,
 ) -> str:
     """Discriminator function for SourceExperimentDescription union.
+
+    Args:
+        desc: The experiment description, either as a dictionary or as a description instance.
 
     Returns:
         The tag string ("External" or "Internal") corresponding to the description type.

@@ -99,6 +99,10 @@ class Replay(ActuatorBase):
     - An explore operation needs to apply an external defined experiment to an entity but no pre-existing results exist (and memoization is on)
     - An explore operation needs to apply an external defined experiment to an entity and memoization is off
 
+    Args:
+        queue: The queue that measurement results are put on.
+        params: The parameters of the actuator.
+
     Attributes:
         identifier: The identifier of the actuator
     """

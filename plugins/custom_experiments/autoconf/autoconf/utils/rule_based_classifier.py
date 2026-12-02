@@ -39,8 +39,11 @@ def is_row_valid(
     config: pd.Series | pd.DataFrame | dict,
     err_prefix: str = "Rule-based classifier error: ",
 ) -> tuple[bool, list[str]]:
-    """
-    Applies to rows a rule-based classification
+    """Applies to rows a rule-based classification.
+
+    Args:
+        config: Configuration row as Series, single-row DataFrame, or dict.
+        err_prefix: Prefix string to prepend to generated error messages.
 
     Returns:
         A tuple of a boolean and a list of error messages. The boolean is True if no rule was violated; it is False if a rule was violated or could not be applied.

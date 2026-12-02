@@ -21,7 +21,11 @@ from ado.schema.property_value import ConstitutivePropertyValue
 def test_compatible_experiments_return_no_issues(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Identical expected and provided experiments are compatible."""
+    """Identical expected and provided experiments are compatible.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+    """
     issues = check_experiment_interface_compatible(
         expected_experiment=mock_parameterizable_experiment,
         provided_experiment=mock_parameterizable_experiment,
@@ -33,7 +37,12 @@ def test_missing_required_constitutive_input_in_provided(
     mock_parameterizable_experiment: Experiment,
     requiredProperties: list[ConstitutiveProperty],
 ) -> None:
-    """Expected required inputs must exist in the provided experiment."""
+    """Expected required inputs must exist in the provided experiment.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        requiredProperties: Fixture providing the experiment's required constitutive properties.
+    """
     provided_experiment = mock_parameterizable_experiment.model_copy(
         update={
             "requiredProperties": tuple(requiredProperties[1:]),
@@ -55,7 +64,12 @@ def test_extra_required_constitutive_input_in_provided(
     mock_parameterizable_experiment: Experiment,
     requiredProperties: list[ConstitutiveProperty],
 ) -> None:
-    """Provided-only required inputs must also be required in the expected experiment."""
+    """Provided-only required inputs must also be required in the expected experiment.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        requiredProperties: Fixture providing the experiment's required constitutive properties.
+    """
     extra_required = ConstitutiveProperty(identifier="provided_only_req")
     expected_experiment = mock_parameterizable_experiment.model_copy(
         update={
@@ -83,7 +97,12 @@ def test_missing_required_observed_input_in_provided(
     mock_parameterizable_experiment_with_required_observed: Experiment,
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Expected required observed inputs must exist in the provided experiment."""
+    """Expected required observed inputs must exist in the provided experiment.
+
+    Args:
+        mock_parameterizable_experiment_with_required_observed: Fixture providing a parameterizable experiment with a required observed property.
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+    """
     observed_input = mock_parameterizable_experiment.observedProperties[0]
     provided_experiment = mock_parameterizable_experiment_with_required_observed.model_copy(
         update={
@@ -108,7 +127,12 @@ def test_extra_required_observed_input_in_provided(
     mock_parameterizable_experiment_with_required_observed: Experiment,
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Provided-only required observed inputs must also be required in the expected."""
+    """Provided-only required observed inputs must also be required in the expected.
+
+    Args:
+        mock_parameterizable_experiment_with_required_observed: Fixture providing a parameterizable experiment with a required observed property.
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+    """
     observed_input = mock_parameterizable_experiment.observedProperties[0]
     expected_experiment = mock_parameterizable_experiment.model_copy(
         update={
@@ -133,7 +157,12 @@ def test_incompatible_constitutive_domain(
     mock_parameterizable_experiment: Experiment,
     requiredProperties: list[ConstitutiveProperty],
 ) -> None:
-    """Expected property domains must be subdomains of provided property domains."""
+    """Expected property domains must be subdomains of provided property domains.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        requiredProperties: Fixture providing the experiment's required constitutive properties.
+    """
     narrowed_provided_required = requiredProperties[0].model_copy(
         update={
             "propertyDomain": PropertyDomain(
@@ -165,7 +194,12 @@ def test_parameterized_optional_missing_from_provided(
     mock_parameterizable_experiment: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Parameterized optional inputs must be optional in the provided experiment."""
+    """Parameterized optional inputs must be optional in the provided experiment.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        customParameterization: Fixture providing a custom parameterization of the experiment's optional properties.
+    """
     expected_experiment = ParameterizedExperiment(
         parameterization=customParameterization,
         **mock_parameterizable_experiment.model_dump(),
@@ -200,7 +234,11 @@ def test_parameterized_optional_missing_from_provided(
 def test_parameterized_value_outside_provided_domain(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Parameterized values must fall within the provided optional property domain."""
+    """Parameterized values must fall within the provided optional property domain.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+    """
     parameterization = [
         ConstitutivePropertyValue(
             value="C",
@@ -244,7 +282,11 @@ def test_parameterized_value_outside_provided_domain(
 def test_non_parameterized_optional_default_mismatch(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Non-parameterized optional defaults must match between expected and provided."""
+    """Non-parameterized optional defaults must match between expected and provided.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+    """
     expected_experiment = mock_parameterizable_experiment.model_copy(
         update={
             "defaultParameterization": (
@@ -272,7 +314,11 @@ def test_non_parameterized_optional_default_mismatch(
 def test_missing_target_output_in_provided(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Expected outputs must be produced by the provided experiment."""
+    """Expected outputs must be produced by the provided experiment.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+    """
     provided_experiment = mock_parameterizable_experiment.model_copy(
         update={
             "targetProperties": [],
@@ -292,7 +338,11 @@ def test_missing_target_output_in_provided(
 def test_provided_only_optional_properties_are_compatible(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Provided-only optional parameters do not break interface compatibility."""
+    """Provided-only optional parameters do not break interface compatibility.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+    """
     provided_experiment = mock_parameterizable_experiment.model_copy(
         update={
             "optionalProperties": (
@@ -321,7 +371,12 @@ def test_multiple_interface_issues_are_collected(
     mock_parameterizable_experiment: Experiment,
     requiredProperties: list[ConstitutiveProperty],
 ) -> None:
-    """All interface mismatches are reported for a single experiment."""
+    """All interface mismatches are reported for a single experiment.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        requiredProperties: Fixture providing the experiment's required constitutive properties.
+    """
     provided_experiment = mock_parameterizable_experiment.model_copy(
         update={
             "requiredProperties": tuple(requiredProperties[1:]),

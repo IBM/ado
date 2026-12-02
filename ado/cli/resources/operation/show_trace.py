@@ -30,6 +30,10 @@ def show_operation_trace(parameters: AdoShowTraceCommandParameters) -> None:
     This function provides a unified view of measurement requests and results,
     with support for filtering and multiple output formats.
 
+    Args:
+        parameters: The parameters of the show trace command, including the resource
+            identifier and output options.
+
     Raises:
         NoRelatedResourcesError: If no related sample store is found.
         ResourceDoesNotExistError: If the operation or sample store does not exist.

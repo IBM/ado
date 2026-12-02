@@ -30,7 +30,11 @@ def _make_df() -> pd.DataFrame:
 
 
 def test_build_model_trains_and_returns_path(tmp_path: Path) -> None:
-    """build_model() orchestrates download, train, clone and returns the model path."""
+    """build_model() orchestrates download, train, clone and returns the model path.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     from autoconf.model_paths import model_path
     from autoconf.utils.autoconf_build.ml_classifier import build_model
 
@@ -63,7 +67,11 @@ def test_build_model_trains_and_returns_path(tmp_path: Path) -> None:
 
 
 def test_build_model_raises_if_model_exists(tmp_path: Path) -> None:
-    """build_model() raises FileExistsError when the target model directory already exists."""
+    """build_model() raises FileExistsError when the target model directory already exists.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     from autoconf.model_paths import model_path
     from autoconf.utils.autoconf_build.ml_classifier import build_model
 

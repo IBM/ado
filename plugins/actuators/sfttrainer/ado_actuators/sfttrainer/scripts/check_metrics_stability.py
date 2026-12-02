@@ -275,6 +275,10 @@ def main(
     The CSV file must contain a column with JSON-encoded arrays of repeated
     measurements. Each array represents multiple runs of the same benchmark.
 
+    Args:
+        csv_file: Path to CSV file containing benchmark metrics with JSON-encoded measurement arrays.
+        column: Name of the column to analyze for stability metrics.
+
     Example usage:
 
         \b

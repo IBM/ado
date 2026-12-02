@@ -336,6 +336,10 @@ def _resolve_discoveryspace(
 ) -> DiscoverySpace:
     """Load a discovery space referenced by *reference*.
 
+    Args:
+        reference: The reference to the discovery space.
+        metastore: The metastore to load the discovery space from.
+
     Returns:
         The discovery space loaded from its stored configuration.
     """
@@ -350,6 +354,10 @@ def _resolve_datacontainer(
     reference: ADOResourceReference, metastore: SQLResourceStore
 ) -> DataContainerResource:
     """Load a data container referenced by *reference*.
+
+    Args:
+        reference: The reference to the data container.
+        metastore: The metastore to load the data container from.
 
     Returns:
         The data container resource retrieved from the metastore.

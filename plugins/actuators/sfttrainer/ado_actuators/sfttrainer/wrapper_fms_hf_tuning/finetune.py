@@ -1291,6 +1291,9 @@ def launch_finetune(
 def generate_arguments_sft_trainer(args: FineTuneArgs) -> dict[str, typing.Any]:
     """Generate arguments for tuning.sft_trainer.train_wrapper() from FineTuneArgs plus some HardcodedArgs.
 
+    Args:
+        args: Fine-tuning configuration arguments.
+
     Returns:
         A dictionary that maps the names of the command-line arguments of
         sft_trainer to their values, excluding arguments whose value is None.

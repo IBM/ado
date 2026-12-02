@@ -76,6 +76,9 @@ def median(values: list) -> tuple[Any, Any]:
 def _min_no_none(values: list) -> tuple[Any, Any]:
     """Minimum, ignoring None values.
 
+    Args:
+        values: List of numeric values, possibly containing None.
+
     Returns:
         A tuple of the minimum as a float and None for the uncertainty, or
         (None, None) if there are no non-None values.
@@ -88,6 +91,9 @@ def _min_no_none(values: list) -> tuple[Any, Any]:
 
 def _max_no_none(values: list) -> tuple[Any, Any]:
     """Maximum, ignoring None values.
+
+    Args:
+        values: List of numeric values, possibly containing None.
 
     Returns:
         A tuple of the maximum as a float and None for the uncertainty, or
@@ -102,6 +108,9 @@ def _max_no_none(values: list) -> tuple[Any, Any]:
 def _std_no_none(values: list) -> tuple[Any, Any]:
     """Standard deviation, ignoring None values.
 
+    Args:
+        values: List of numeric values, possibly containing None.
+
     Returns:
         A tuple of the standard deviation as a float and None for the uncertainty, or
         (None, None) if there are no non-None values.
@@ -114,6 +123,9 @@ def _std_no_none(values: list) -> tuple[Any, Any]:
 
 def _var_no_none(values: list) -> tuple[Any, Any]:
     """Variance, ignoring None values.
+
+    Args:
+        values: List of numeric values, possibly containing None.
 
     Returns:
         A tuple of the variance as a float and None for the uncertainty, or

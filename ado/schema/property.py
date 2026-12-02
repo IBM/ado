@@ -85,6 +85,9 @@ class PropertyDescriptor(pydantic.BaseModel):
 
         Metadata is not included.
 
+        Args:
+            other: The object to compare with.
+
         Returns:
             True if both objects have the same identifier, False otherwise.
         """
@@ -202,6 +205,9 @@ class Property(pydantic.BaseModel):
         """Two properties are considered the same if they have the same identifier and domain.
 
         Metadata is not included.
+
+        Args:
+            other: The object to compare with.
 
         Returns:
             True if both properties have the same identifier and domain, False otherwise.

@@ -140,6 +140,11 @@ def detect_anomalous_series(
     The entities in the discovery space can be divided into groups based on a user supplied set of constitutive
     properties, other than the selected independent property.
 
+    Args:
+        discoverySpace: The discovery space whose entities are checked.
+        operationInfo: Information about the running operation.
+        parameters: Configuration of the anomalous series detection.
+
     Returns:
         An OperationOutput containing a DataContainerResource with a "results"
         table. Each row records the grouping, independent property, test

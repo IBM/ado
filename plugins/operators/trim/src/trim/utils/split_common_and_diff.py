@@ -21,12 +21,10 @@ def split_common_and_diff(
       - common: rows from df1 that match df2 on given columns
       - diff: rows from df2 that do NOT match df1 on those columns
 
-    Parameters
-    ----------
-    df1, df2 : pd.DataFrame
-        DataFrames to compare.
-    on : list[str] | None
-        Columns to match on. If None, uses intersection of columns.
+    Args:
+        shorter_df_that_you_subtract: The DataFrame whose matching rows are returned as common.
+        longer_df_from_which_you_subtract: The DataFrame whose non-matching rows are returned as diff.
+        on: Columns to match on. If None, uses intersection of columns.
 
     Returns:
         A tuple (common, diff). common holds the rows of the shorter DataFrame

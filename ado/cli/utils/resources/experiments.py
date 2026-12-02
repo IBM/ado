@@ -92,6 +92,10 @@ def _ado_lookup_cli_experiment(
 ) -> Experiment:
     """Parse CLI input, look up the experiment, and exit on lookup failure.
 
+    Args:
+        resource_id: The experiment identifier given on the command line.
+        registry: The actuator registry to search, or None to use the global registry.
+
     Returns:
         The experiment matching the CLI resource ID.
 

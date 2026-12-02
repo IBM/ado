@@ -47,8 +47,7 @@ def execute_guidellm_benchmark(
     burstiness: float = 1.0,
     custom_args: dict[str, str | None] | None = None,
 ) -> BenchmarkResult:
-    """
-    Execute benchmark using GuideLLM
+    """Execute benchmark using GuideLLM.
 
     GuideLLM Parameter Mapping from vLLM bench:
     - base_url -> --target (OpenAI-compatible endpoint URL)
@@ -60,21 +59,22 @@ def execute_guidellm_benchmark(
     - max_output_tokens -> --generation-tokens (output token count)
     - burstiness -> Must be 1.0 (GuideLLM uses poisson profile for Poisson-distributed requests)
 
-    :param base_url: URL for the LLM endpoint (OpenAI-compatible)
-    :param model: Model name/identifier
-    :param num_prompts: Total number of requests to send (must be positive)
-    :param request_rate: Request rate (requests per second), None means unlimited
-    :param max_concurrency: Maximum number of concurrent requests (must be positive if specified)
-    :param hf_token: HuggingFace token for authentication
-    :param benchmark_retries: Number of benchmark execution retries (must be positive)
-    :param retries_timeout: Timeout between initial retry (must be positive)
-    :param number_input_tokens: Number of input tokens per request (must be positive if specified)
-    :param max_output_tokens: Maximum number of output tokens per request (must be positive if specified)
-    :param dataset: Dataset type (currently only 'random' is supported for synthetic data)
-    :param output_format: Output format (json, html, or markdown)
-    :param burstiness: Burstiness parameter (must be 1.0 for GuideLLM experiments, default: 1.0)
-    :param custom_args: Optional dictionary of custom command-line arguments to add to the guidellm command.
-                       Keys are argument names (e.g., "--backend"), values are argument values (or None for flags).
+    Args:
+        base_url: URL for the LLM endpoint (OpenAI-compatible).
+        model: Model name/identifier.
+        num_prompts: Total number of requests to send (must be positive).
+        request_rate: Request rate (requests per second), None means unlimited.
+        max_concurrency: Maximum number of concurrent requests (must be positive if specified).
+        hf_token: HuggingFace token for authentication.
+        benchmark_retries: Number of benchmark execution retries (must be positive).
+        retries_timeout: Timeout between initial retry (must be positive).
+        number_input_tokens: Number of input tokens per request (must be positive if specified).
+        max_output_tokens: Maximum number of output tokens per request (must be positive if specified).
+        dataset: Dataset type (currently only 'random' is supported for synthetic data).
+        output_format: Output format (json, html, or markdown).
+        burstiness: Burstiness parameter (must be 1.0 for GuideLLM experiments, default: 1.0).
+        custom_args: Optional dictionary of custom command-line arguments to add to the guidellm command.
+            Keys are argument names (e.g., "--backend"), values are argument values (or None for flags).
 
     Returns:
         BenchmarkResult instance with performance metrics
@@ -244,13 +244,13 @@ def execute_guidellm_benchmark(
 
 
 def _parse_guidellm_results(output_path: Path) -> BenchmarkResult:
-    """
-    Parse GuideLLM benchmark results from output file using Pydantic model validation
+    """Parse GuideLLM benchmark results from output file using Pydantic model validation.
 
     This function validates the GuideLLM JSON output and transforms it into
     the standardized benchmark result format using Pydantic models.
 
-    :param output_path: Path to the GuideLLM output file
+    Args:
+        output_path: Path to the GuideLLM output file.
 
     Returns:
         BenchmarkResult instance with parsed metrics
@@ -286,28 +286,25 @@ def execute_guidellm_geospatial_benchmark(
     retries_timeout: int = 5,
     burstiness: float = 1.0,
 ) -> BenchmarkResult:
-    """
-    Execute benchmark for geospatial models using GuideLLM with custom datasets
+    """Execute benchmark for geospatial models using GuideLLM with custom datasets.
 
     This is a thin wrapper around execute_guidellm_benchmark that resolves dataset
     paths and adds geospatial-specific custom arguments.
 
-    :param base_url: URL for the LLM endpoint (OpenAI-compatible)
-    :param model: Model name/identifier
-    :param dataset: Dataset name (pre-packaged) or filename (custom)
-    :param num_prompts: Total number of requests to send (must be positive)
-    :param request_rate: Request rate (requests per second), None means unlimited
-    :param max_concurrency: Maximum number of concurrent requests (must be positive if specified)
-    :param hf_token: HuggingFace token for authentication
-    :param benchmark_retries: Number of benchmark execution retries (must be positive)
-    :param retries_timeout: Timeout between initial retry (must be positive)
-    :param burstiness: Burstiness parameter (must be 1.0 for GuideLLM experiments)
+    Args:
+        base_url: URL for the LLM endpoint (OpenAI-compatible).
+        model: Model name/identifier.
+        dataset: Dataset name (pre-packaged) or filename (custom).
+        num_prompts: Total number of requests to send (must be positive).
+        request_rate: Request rate (requests per second), None means unlimited.
+        max_concurrency: Maximum number of concurrent requests (must be positive if specified).
+        hf_token: HuggingFace token for authentication.
+        benchmark_retries: Number of benchmark execution retries (must be positive).
+        retries_timeout: Timeout between initial retry (must be positive).
+        burstiness: Burstiness parameter (must be 1.0 for GuideLLM experiments).
 
     Returns:
         BenchmarkResult instance with performance metrics
-
-    :raises ValueError: If any numeric parameter is invalid or burstiness != 1.0
-    :raises GuideLLMBenchmarkError: If the benchmark failed to execute after retries
     """
     from .execute_benchmark import resolve_custom_dataset_path
 

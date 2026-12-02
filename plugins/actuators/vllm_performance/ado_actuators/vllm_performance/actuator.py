@@ -103,6 +103,9 @@ class VLLMPerformanceTest(ActuatorBase):
     ) -> ExperimentCatalog:
         """Returns the Experiments your actuator provides.
 
+        Args:
+            actuator_configuration: Optional actuator configuration parameters.
+
         Returns:
             An ExperimentCatalog containing the experiments loaded from the
             YAML files in the experiments directory.

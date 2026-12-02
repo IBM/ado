@@ -83,15 +83,16 @@ class MeasurementSpace:
         Note: programmatically it is easier to create a MeasurementSpace directly using a MeasurementSpaceConfiguration
         as it removes dependencies on the actuators.
 
-        experimentReferences: A list of Experiments.
-            All properties of experiments in this list are used for the measurement space.
-            If you only want to use some properties of use the observedProperties parameter
-            Note: If you pass the experiment and then a selection of its properties, all the properties will be
-            used
-        experimentCatalogs: Supplementary catalogs searched after the registered actuator
-            catalog for each reference. Each reference must name a registered actuator;
-            use this for replay-backed external catalogs (experiments stored under the
-            ``replay`` actuator with no executing actuator plugin).
+        Args:
+            selectedExperiments: A list of Experiments.
+                All properties of experiments in this list are used for the measurement space.
+                If you only want to use some properties of use the observedProperties parameter
+                Note: If you pass the experiment and then a selection of its properties, all the properties will be
+                used
+            experimentCatalogs: Supplementary catalogs searched after the registered actuator
+                catalog for each reference. Each reference must name a registered actuator;
+                use this for replay-backed external catalogs (experiments stored under the
+                ``replay`` actuator with no executing actuator plugin).
 
         Returns:
             A new MeasurementSpace configured with the selected experiments.
@@ -207,6 +208,9 @@ class MeasurementSpace:
             e: Experiment | ParameterizedExperiment,
         ) -> str | None:
             """Return the parameterization suffix, or None for a base Experiment.
+
+            Args:
+                e: The experiment to describe.
 
             Returns:
                 The parameterization suffix string, or None if not parameterized.
@@ -455,8 +459,9 @@ class MeasurementSpace:
     ) -> list[Experiment]:
         """Returns a list of dependent Experiments which can be applied to entity given its currently known properties.
 
-        :param entity: An Entity instance
-        :param excludeApplied: If True Experiments which have already been applied to entity are not returned
+        Args:
+            entity: An Entity instance
+            excludeApplied: If True Experiments which have already been applied to entity are not returned
 
         Returns:
             A list of the dependent Experiment instances that can be applied to the entity.
@@ -494,7 +499,8 @@ class MeasurementSpace:
         Which Experiments can be applied depends on if an Entity has values for the required properties.
         Note, this does not consider if a result for this experiment for an entity already exists.
 
-        :param measurementRequest: An MeasurementRequest instance
+        Args:
+            measurementRequest: An MeasurementRequest instance
 
         Returns:
             A dictionary whose keys are Experiment instances and whose values are lists of entities that experiment can be applied to.
@@ -576,6 +582,10 @@ class MeasurementSpace:
 
         If strict is True also checks that all entitySpace dimensions are required for at least one experiment
         i.e. there are no redundant dimensions.
+
+        Args:
+            entitySpace: The entity space to check against the experiments' requirements.
+            strict: If True, also require that every entity space dimension is required by at least one experiment.
 
         Returns:
             True if the entity space is compatible with the measurement space.
@@ -670,6 +680,9 @@ class MeasurementSpace:
     ) -> list[ObservedProperty]:
         """Return observed properties associated with the reference.
 
+        Args:
+            experimentReference: The reference of the experiment.
+
         Returns:
             A list of observed properties associated with the experiment reference.
         """
@@ -685,6 +698,9 @@ class MeasurementSpace:
         """Return observed properties measured by the experiment.
 
         IMPORTANT: This may be a subset of the properties of experiment.
+
+        Args:
+            experiment: The experiment whose observed properties are returned.
 
         Returns:
             A list of observed properties measured by the experiment.
@@ -722,6 +738,9 @@ class MeasurementSpace:
 
     def numberExperimentsApplied(self, entity: Entity) -> int:
         """Return the number of experiments in the measurement space applied to an entity.
+
+        Args:
+            entity: The entity to check.
 
         Returns:
             The number of experiments that have been applied to the entity.

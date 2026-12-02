@@ -96,6 +96,9 @@ def describe_error(
 ) -> str:
     """Describe a failed git call or file read in one line.
 
+    Args:
+        error: The failure to describe.
+
     Returns:
         The one-line message for the error, starting with ``error:``.
     """
@@ -109,6 +112,11 @@ def describe_error(
 
 def file_at(repo: pathlib.Path, ref: str, path: str) -> str | None:
     """Read the content of a file at a git ref.
+
+    Args:
+        repo: The repository directory.
+        ref: The git ref to read the file from.
+        path: The path of the file, relative to the repository root.
 
     Returns:
         The content of the file at the ref, or None when it does not exist.
@@ -162,6 +170,10 @@ def added_lines_by_file(repo: pathlib.Path, target: str) -> dict[str, set[int]]:
 def touched_functions(tree: ast.Module, added: set[int]) -> list[FunctionNode]:
     """Collect the functions and methods whose lines include an added line.
 
+    Args:
+        tree: The parsed module to search.
+        added: The line numbers added by HEAD.
+
     Returns:
         The functions and methods that span at least one added line.
     """
@@ -177,6 +189,9 @@ def touched_functions(tree: ast.Module, added: set[int]) -> list[FunctionNode]:
 
 def bound_methods(tree: ast.Module) -> set[FunctionNode]:
     """Collect the functions defined in a class body that are not static methods.
+
+    Args:
+        tree: The parsed module to search.
 
     Returns:
         The functions defined directly in the body of a class, without those
@@ -222,6 +237,11 @@ def function_parameters(
 def check_annotations(tree: ast.Module, path: str, added: set[int]) -> list[Deviation]:
     """Report touched functions with unannotated parameters or return type.
 
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+
     Returns:
         One deviation per touched function that lacks a parameter annotation
         or a return annotation.
@@ -251,6 +271,11 @@ def check_annotations(tree: ast.Module, path: str, added: set[int]) -> list[Devi
 def check_docstrings(tree: ast.Module, path: str, added: set[int]) -> list[Deviation]:
     """Report touched functions without a docstring.
 
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+
     Returns:
         One deviation per touched function that has no docstring.
     """
@@ -265,6 +290,11 @@ def check_docstrings(tree: ast.Module, path: str, added: set[int]) -> list[Devia
 
 def check_short_names(tree: ast.Module, path: str, added: set[int]) -> list[Deviation]:
     """Report single-letter parameters, variables, and exception names on added lines.
+
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
 
     Returns:
         One deviation per single-letter name on an added line, except the
@@ -294,6 +324,12 @@ def count_references(
 ) -> int:
     """Count the lines of Python files that mention a name, excluding its definition.
 
+    Args:
+        repo: The repository directory.
+        name: The name to search for.
+        definition_path: The path of the file that defines the name.
+        definition_line: The line number of the definition in that file.
+
     Returns:
         The number of lines in tracked ``*.py`` files that contain the name as
         a word, other than the line of its definition.
@@ -309,6 +345,9 @@ def count_references(
 
 def is_single_call(function: FunctionNode) -> bool:
     """Check whether the body of a function, after its docstring, is one call.
+
+    Args:
+        function: The function or method to inspect.
 
     Returns:
         True if the body is a single return or expression statement whose
@@ -337,6 +376,14 @@ def check_private_helpers(
     target_tree: ast.Module | None,
 ) -> list[Deviation]:
     """Report new private functions that are used at most once or wrap one call.
+
+    Args:
+        repo: The repository directory.
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+        target_tree: The parsed module at the target ref, or None when the file does not
+            exist there.
 
     Returns:
         One deviation per private function defined on an added line, absent
@@ -385,6 +432,11 @@ def check_private_helpers(
 def check_yaml_loaders(tree: ast.Module, path: str, added: set[int]) -> list[Deviation]:
     """Report direct calls to the pure-Python yaml.safe_* functions.
 
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+
     Returns:
         One deviation per call to a ``yaml.safe_*`` function on an added line.
     """
@@ -412,6 +464,11 @@ def check_pydantic_fields(
     tree: ast.Module, path: str, added: set[int]
 ) -> list[Deviation]:
     """Report class fields with a default inside Field or a mutable default value.
+
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
 
     Returns:
         One deviation per annotated class field on an added line that sets its
@@ -461,6 +518,13 @@ def check_relative_imports(
 ) -> list[Deviation]:
     """Report relative imports added to a file that did not use them before.
 
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+        target_tree: The parsed module at the target ref, or None when the file does not
+            exist there.
+
     Returns:
         One deviation per relative import on an added line, or none when the
         file already used relative imports in the target version.
@@ -482,6 +546,11 @@ def check_process_comments(
 ) -> list[Deviation]:
     """Report added lines that narrate the development process.
 
+    Args:
+        source_lines: The lines of the source file.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+
     Returns:
         One deviation per added line that matches the process-comment pattern.
     """
@@ -496,6 +565,9 @@ def check_process_comments(
 def is_test_path(path: str) -> bool:
     """Check whether a path is inside a ``tests`` directory.
 
+    Args:
+        path: The path to check.
+
     Returns:
         True if a directory component of the path is ``tests``, False
         otherwise.
@@ -505,6 +577,9 @@ def is_test_path(path: str) -> bool:
 
 def has_assertion(function: FunctionNode) -> bool:
     """Check whether a function asserts, raises-checks, or calls an assert helper.
+
+    Args:
+        function: The function or method to inspect.
 
     Returns:
         True if the function contains an ``assert`` statement or a call to a
@@ -527,6 +602,11 @@ def check_test_assertions(
 ) -> list[Deviation]:
     """Report touched test functions that contain no assertion.
 
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+
     Returns:
         One deviation per touched ``test_`` function without an assertion.
     """
@@ -544,6 +624,11 @@ def check_test_mocks(
 ) -> list[Deviation]:
     """Report added lines in tests that use mocks or monkeypatching.
 
+    Args:
+        source_lines: The lines of the source file.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
+
     Returns:
         One deviation per added line that matches a mock or monkeypatch.
     """
@@ -558,6 +643,11 @@ def check_fixture_placement(
     tree: ast.Module, path: str, added: set[int]
 ) -> list[Deviation]:
     """Report fixtures added to test modules instead of a conftest.py.
+
+    Args:
+        tree: The parsed module to check.
+        path: The path of the file, used in the deviations.
+        added: The line numbers added by HEAD.
 
     Returns:
         One deviation per fixture whose decorator is on an added line, or none
@@ -588,6 +678,12 @@ def check_python_file(
     repo: pathlib.Path, target: str, path: str, added: set[int]
 ) -> list[Deviation]:
     """Run every Python rule on one file, restricted to the lines HEAD adds.
+
+    Args:
+        repo: The repository directory.
+        target: The ref HEAD is compared with.
+        path: The path of the file, relative to the repository root.
+        added: The line numbers added by HEAD.
 
     Returns:
         The deviations of the file, or a single ``syntax`` deviation when the
@@ -628,6 +724,9 @@ def check_python_file(
 
 def main(argv: list[str] | None = None) -> int:
     """Print the guideline deviations of the branch at HEAD.
+
+    Args:
+        argv: The command-line arguments, or None to read them from sys.argv.
 
     Returns:
         0 after printing the deviations, or 1 after printing one line to

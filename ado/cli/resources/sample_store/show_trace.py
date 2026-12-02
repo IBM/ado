@@ -31,6 +31,10 @@ def show_sample_store_trace(parameters: AdoShowTraceCommandParameters) -> None:
     Aggregates measurement requests from every operation into a single flat
     table.
 
+    Args:
+        parameters: The parameters of the show trace command, including the resource
+            identifier and output options.
+
     Raises:
         NoRelatedResourcesError: If no related discovery spaces or operations are found.
         ResourceDoesNotExistError: If the sample store does not exist.

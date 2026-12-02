@@ -83,6 +83,10 @@ def remote_context_file(
 ) -> pathlib.Path:
     """Write a cluster RemoteExecutionContext to a temp YAML file.
 
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        cluster_remote_context: Remote execution context for a cluster without port forwarding.
+
     Returns:
         Path to the written remote context YAML file.
     """
@@ -94,6 +98,9 @@ def remote_context_file(
 @pytest.fixture
 def mysql_context_yaml_file(tmp_path: pathlib.Path) -> pathlib.Path:
     """A minimal MySQL context YAML file (non-SQLite).
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
 
     Returns:
         Path to the written MySQL context YAML file.
@@ -118,6 +125,9 @@ def mysql_context_yaml_file(tmp_path: pathlib.Path) -> pathlib.Path:
 def mysql_project_context(mysql_context_yaml_file: pathlib.Path) -> ProjectContext:
     """Load a ProjectContext instance from the MySQL context YAML file.
 
+    Args:
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+
     Returns:
         The ProjectContext loaded from the MySQL context YAML file.
     """
@@ -129,6 +139,9 @@ def mysql_project_context(mysql_context_yaml_file: pathlib.Path) -> ProjectConte
 @pytest.fixture
 def sqlite_context_yaml_file(tmp_path: pathlib.Path) -> pathlib.Path:
     """A SQLite context YAML file.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
 
     Returns:
         Path to the written SQLite context YAML file.
@@ -261,7 +274,11 @@ def test_copy_files_and_rewrite_args_no_files(tmp_path: pathlib.Path) -> None:
 
 
 def test_copy_files_and_rewrite_args_basename_collision(tmp_path: pathlib.Path) -> None:
-    """Two -f files with the same basename should raise ValueError."""
+    """Two -f files with the same basename should raise ValueError.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     src_a = tmp_path / "a" / "operation.yaml"
     src_a.parent.mkdir()
     src_a.write_text("kind: a")
@@ -279,7 +296,11 @@ def test_copy_files_and_rewrite_args_basename_collision(tmp_path: pathlib.Path) 
 
 
 def test_copy_files_and_rewrite_args_with_file_path(tmp_path: pathlib.Path) -> None:
-    """--with space=path/to/space.yaml copies the file and rewrites to basename."""
+    """--with space=path/to/space.yaml copies the file and rewrites to basename.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     space_file = tmp_path / "my_space.yaml"
     space_file.write_text("kind: space")
     dest = tmp_path / "working"
@@ -293,7 +314,11 @@ def test_copy_files_and_rewrite_args_with_file_path(tmp_path: pathlib.Path) -> N
 
 
 def test_copy_files_and_rewrite_args_with_resource_id(tmp_path: pathlib.Path) -> None:
-    """--with space=some-resource-id leaves the argument unchanged."""
+    """--with space=some-resource-id leaves the argument unchanged.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     dest = tmp_path / "working"
     dest.mkdir()
 
@@ -304,7 +329,11 @@ def test_copy_files_and_rewrite_args_with_resource_id(tmp_path: pathlib.Path) ->
 
 
 def test_copy_files_and_rewrite_args_with_equals_form(tmp_path: pathlib.Path) -> None:
-    """--with=space=path/to/space.yaml (equals form) copies the file."""
+    """--with=space=path/to/space.yaml (equals form) copies the file.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     space_file = tmp_path / "space.yaml"
     space_file.write_text("kind: space")
     dest = tmp_path / "working"
@@ -317,7 +346,11 @@ def test_copy_files_and_rewrite_args_with_equals_form(tmp_path: pathlib.Path) ->
 
 
 def test_copy_files_and_rewrite_args_with_missing_file(tmp_path: pathlib.Path) -> None:
-    """--with value that looks like a path but doesn't exist raises FileNotFoundError."""
+    """--with value that looks like a path but doesn't exist raises FileNotFoundError.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     dest = tmp_path / "working"
     dest.mkdir()
 
@@ -329,7 +362,11 @@ def test_copy_files_and_rewrite_args_with_missing_file(tmp_path: pathlib.Path) -
 def test_copy_files_and_rewrite_args_with_collision_across_flags(
     tmp_path: pathlib.Path,
 ) -> None:
-    """A --with file whose basename collides with a -f file raises ValueError."""
+    """A --with file whose basename collides with a -f file raises ValueError.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     op_file = tmp_path / "a" / "resource.yaml"
     op_file.parent.mkdir()
     op_file.write_text("kind: operation")
@@ -352,7 +389,11 @@ def test_copy_files_and_rewrite_args_with_collision_across_flags(
 
 
 def test_symlink_additional_files_absolute_path(tmp_path: pathlib.Path) -> None:
-    """Absolute path is symlinked into the working directory."""
+    """Absolute path is symlinked into the working directory.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     src = tmp_path / "extra.py"
     src.write_text("# extra")
     working_dir = tmp_path / "working"
@@ -367,7 +408,11 @@ def test_symlink_additional_files_absolute_path(tmp_path: pathlib.Path) -> None:
 
 
 def test_symlink_additional_files_relative_path(tmp_path: pathlib.Path) -> None:
-    """Relative path is resolved against cwd and symlinked."""
+    """Relative path is resolved against cwd and symlinked.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     src = tmp_path / "helper.py"
     src.write_text("# helper")
     working_dir = tmp_path / "working"
@@ -381,7 +426,11 @@ def test_symlink_additional_files_relative_path(tmp_path: pathlib.Path) -> None:
 
 
 def test_symlink_additional_files_updates_seen(tmp_path: pathlib.Path) -> None:
-    """The seen set is updated with the symlinked file's basename."""
+    """The seen set is updated with the symlinked file's basename.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     src = tmp_path / "data.csv"
     src.write_text("a,b")
     working_dir = tmp_path / "working"
@@ -394,7 +443,11 @@ def test_symlink_additional_files_updates_seen(tmp_path: pathlib.Path) -> None:
 
 
 def test_symlink_additional_files_missing_file(tmp_path: pathlib.Path) -> None:
-    """Non-existent path raises FileNotFoundError."""
+    """Non-existent path raises FileNotFoundError.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     working_dir = tmp_path / "working"
     working_dir.mkdir()
 
@@ -403,7 +456,11 @@ def test_symlink_additional_files_missing_file(tmp_path: pathlib.Path) -> None:
 
 
 def test_symlink_additional_files_directory(tmp_path: pathlib.Path) -> None:
-    """A directory path is symlinked into the working directory."""
+    """A directory path is symlinked into the working directory.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     subdir = tmp_path / "mydir"
     subdir.mkdir()
     (subdir / "script.py").write_text("# script")
@@ -421,7 +478,11 @@ def test_symlink_additional_files_directory(tmp_path: pathlib.Path) -> None:
 def test_symlink_additional_files_basename_collision_with_seen(
     tmp_path: pathlib.Path,
 ) -> None:
-    """Collision with an existing basename in seen raises ValueError."""
+    """Collision with an existing basename in seen raises ValueError.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     src = tmp_path / "file.py"
     src.write_text("# x")
     working_dir = tmp_path / "working"
@@ -434,7 +495,11 @@ def test_symlink_additional_files_basename_collision_with_seen(
 def test_symlink_additional_files_basename_collision_within_list(
     tmp_path: pathlib.Path,
 ) -> None:
-    """Two additionalFiles entries sharing a basename raises ValueError."""
+    """Two additionalFiles entries sharing a basename raises ValueError.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     src_a = tmp_path / "a" / "shared.py"
     src_a.parent.mkdir()
     src_a.write_text("# a")
@@ -451,7 +516,11 @@ def test_symlink_additional_files_basename_collision_within_list(
 
 
 def test_symlink_additional_files_empty_list(tmp_path: pathlib.Path) -> None:
-    """Empty additionalFiles list is a no-op."""
+    """Empty additionalFiles list is a no-op.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     working_dir = tmp_path / "working"
     working_dir.mkdir()
     seen: set[str] = set()
@@ -471,7 +540,14 @@ def test_dispatcher_additional_files_symlinked(
     mysql_project_context: ProjectContext,
     mysql_context_yaml_file: pathlib.Path,
 ) -> None:
-    """additionalFiles entries are symlinked into the Ray working directory."""
+    """additionalFiles entries are symlinked into the Ray working directory.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        cluster_remote_context: Remote execution context for a cluster without port forwarding.
+        mysql_project_context: Project context loaded from the MySQL context YAML file.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+    """
     extra_file = tmp_path / "my_function.py"
     extra_file.write_text("def fn(): pass")
 
@@ -512,7 +588,13 @@ def test_dispatcher_additional_files_relative_path(
     mysql_project_context: ProjectContext,
     mysql_context_yaml_file: pathlib.Path,
 ) -> None:
-    """Relative additionalFiles paths are resolved relative to cwd."""
+    """Relative additionalFiles paths are resolved relative to cwd.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        mysql_project_context: Project context loaded from the MySQL context YAML file.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+    """
     extra_file = tmp_path / "config.yaml"
     extra_file.write_text("key: value")
 
@@ -546,7 +628,13 @@ def test_dispatcher_additional_files_collision_with_copied_file(
     mysql_project_context: ProjectContext,
     mysql_context_yaml_file: pathlib.Path,
 ) -> None:
-    """additionalFiles basename collision with a -f file raises ValueError."""
+    """additionalFiles basename collision with a -f file raises ValueError.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        mysql_project_context: Project context loaded from the MySQL context YAML file.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+    """
     shared_name = "operation.yaml"
     op_file = tmp_path / "a" / shared_name
     op_file.parent.mkdir()
@@ -647,7 +735,11 @@ def test_write_runtime_env_env_vars_only(tmp_path: pathlib.Path) -> None:
 
 
 def test_write_runtime_env_local_wheel_in_pypi(tmp_path: pathlib.Path) -> None:
-    """Local .whl paths in fromPyPI are copied to working_dir and rewritten."""
+    """Local .whl paths in fromPyPI are copied to working_dir and rewritten.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     local_whl = tmp_path / "my_local-1.0-py3-none-any.whl"
     local_whl.write_bytes(b"fake wheel")
 
@@ -668,7 +760,11 @@ def test_write_runtime_env_local_wheel_in_pypi(tmp_path: pathlib.Path) -> None:
 
 
 def test_write_runtime_env_with_ray_config(tmp_path: pathlib.Path) -> None:
-    """runtimeEnv maps to Ray config keys in runtime_env.yaml."""
+    """runtimeEnv maps to Ray config keys in runtime_env.yaml.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     ctx = RemoteExecutionContext(
         executionType=ClusterExecutionType(clusterUrl="http://localhost:8265"),
         packages=PackageConfiguration(fromPyPI=["ado-core"]),
@@ -688,7 +784,11 @@ def test_write_runtime_env_with_ray_config(tmp_path: pathlib.Path) -> None:
 
 
 def test_write_runtime_env_ray_defaults(tmp_path: pathlib.Path) -> None:
-    """runtimeEnv with default field values writes Ray defaults explicitly."""
+    """runtimeEnv with default field values writes Ray defaults explicitly.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     ctx = RemoteExecutionContext(
         executionType=ClusterExecutionType(clusterUrl="http://localhost:8265"),
         runtimeEnv=RuntimeEnvironmentConfiguration(),
@@ -706,7 +806,11 @@ def test_write_runtime_env_ray_defaults(tmp_path: pathlib.Path) -> None:
 def test_write_runtime_env_omits_config_when_runtime_env_unset(
     tmp_path: pathlib.Path,
 ) -> None:
-    """Omit runtimeEnv on the execution context to avoid a config block."""
+    """Omit runtimeEnv on the execution context to avoid a config block.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     ctx = RemoteExecutionContext(
         executionType=ClusterExecutionType(clusterUrl="http://localhost:8265"),
     )
@@ -725,7 +829,13 @@ def test_write_runtime_env_omits_config_when_runtime_env_unset(
 
 
 class _FakePortForwardProcess:
-    """Minimal fake subprocess for testing port-forward lifecycle."""
+    """Minimal fake subprocess for testing port-forward lifecycle.
+
+    Args:
+        stdout_data: Bytes the fake process exposes on its stdout.
+        stderr_data: Bytes the fake process exposes on its stderr.
+        poll_value: Value returned by poll(); None means the process is still running.
+    """
 
     def __init__(
         self,
@@ -827,7 +937,14 @@ def test_dispatcher_assembles_ray_job_submit_command(
     mysql_context_yaml_file: pathlib.Path,
     mysql_project_context: ProjectContext,
 ) -> None:
-    """Verify ray job submit is called with expected arguments."""
+    """Verify ray job submit is called with expected arguments.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        cluster_remote_context: Remote execution context for a cluster without port forwarding.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+        mysql_project_context: Project context loaded from the MySQL context YAML file.
+    """
     op_file = tmp_path / "operation.yaml"
     op_file.write_text("kind: operation")
 
@@ -943,6 +1060,12 @@ def test_dispatcher_copies_context_and_op_file(
 
     The working dir is a TemporaryDirectory cleaned up after dispatch, so we
     inspect files from inside the fake_run callback while the dir still exists.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+        cluster_remote_context: Remote execution context for a cluster without port forwarding.
+        mysql_project_context: Project context loaded from the MySQL context YAML file.
     """
     op_file = tmp_path / "my_operation.yaml"
     op_file.write_text("kind: operation")
@@ -984,7 +1107,13 @@ def test_dispatcher_runtime_env_contents(
     mysql_context_yaml_file: pathlib.Path,
     mysql_project_context: ProjectContext,
 ) -> None:
-    """Verify runtime_env.yaml has the expected PyPI packages."""
+    """Verify runtime_env.yaml has the expected PyPI packages.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+        mysql_project_context: Project context loaded from the MySQL context YAML file.
+    """
     ctx = RemoteExecutionContext(
         executionType=ClusterExecutionType(clusterUrl="http://localhost:8265"),
         packages=PackageConfiguration(fromPyPI=["ado-core", "ado-ray-tune"]),
@@ -1025,7 +1154,13 @@ def test_cli_remote_sqlite_guard(
     sqlite_context_yaml_file: pathlib.Path,
     remote_context_file: pathlib.Path,
 ) -> None:
-    """ado should fail with a clear error when using --remote with SQLite."""
+    """ado should fail with a clear error when using --remote with SQLite.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        sqlite_context_yaml_file: Path to a project context YAML file using a SQLite metadata store.
+        remote_context_file: Path to a YAML file holding a remote execution context.
+    """
     runner = CliRunner()
     result = runner.invoke(
         ado,
@@ -1045,7 +1180,11 @@ def test_cli_remote_sqlite_guard(
 def test_cli_remote_missing_file(
     tmp_path: pathlib.Path,
 ) -> None:
-    """ado should fail gracefully if the remote execution context file doesn't exist."""
+    """ado should fail gracefully if the remote execution context file doesn't exist.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+    """
     runner = CliRunner()
     result = runner.invoke(
         ado,
@@ -1063,7 +1202,12 @@ def test_cli_remote_invalid_yaml(
     tmp_path: pathlib.Path,
     mysql_context_yaml_file: pathlib.Path,
 ) -> None:
-    """ado should fail with a clear error when the remote execution context YAML is invalid."""
+    """ado should fail with a clear error when the remote execution context YAML is invalid.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+    """
     invalid_file = tmp_path / "bad_remote_ctx.yaml"
     invalid_file.write_text("not_a_valid_field: true\nexecutionType: {type: cluster}")
 
@@ -1088,7 +1232,13 @@ def test_cli_execution_context_dispatches_remotely(
     mysql_context_yaml_file: pathlib.Path,
     remote_context_file: pathlib.Path,
 ) -> None:
-    """When --remote is valid and context is non-SQLite, ray job submit is called."""
+    """When --remote is valid and context is non-SQLite, ray job submit is called.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        mysql_context_yaml_file: Path to a project context YAML file using a MySQL metadata store.
+        remote_context_file: Path to a YAML file holding a remote execution context.
+    """
     captured: list[list[str]] = []
 
     def fake_run(cmd: list[str], **kwargs: object) -> MagicMock:
@@ -1124,6 +1274,10 @@ def test_cli_execution_context_auto_sqlite_guard(
 
     Using --remote in this scenario must fail with the SQLite guard
     message (the same as when a SQLite context is explicitly provided).
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        remote_context_file: Path to a YAML file holding a remote execution context.
     """
     runner = CliRunner()
     result = runner.invoke(

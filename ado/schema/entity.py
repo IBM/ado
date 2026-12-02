@@ -168,6 +168,9 @@ class Entity(pydantic.BaseModel):
     ) -> str:
         """Returns the identifier that would be generated for an entity with the given constitutive property values.
 
+        Args:
+            property_values: The constitutive property values to generate the identifier from.
+
         Returns:
             The generated identifier for the entity.
 
@@ -367,7 +370,8 @@ class Entity(pydantic.BaseModel):
 
         If there are no observed properties for the experiment this method returns an empty list
 
-        :param experimentReference: An ExperimentReference instance
+        Args:
+            experimentReference: An ExperimentReference instance
 
         Returns:
             A list of observed properties measured by the experiment reference.
@@ -386,7 +390,8 @@ class Entity(pydantic.BaseModel):
 
         If there are no measured properties for experiment this method returns an empty list
 
-        :param experiment: An Experiment instance
+        Args:
+            experiment: An Experiment instance
 
         Returns:
             A list of observed property values measured by the experiment.
@@ -414,7 +419,8 @@ class Entity(pydantic.BaseModel):
 
         If there are no measured properties for experiment this method returns an empty list
 
-        :param experimentReference: An ExperimentReference instance
+        Args:
+            experimentReference: An ExperimentReference instance
 
         Returns:
             A list of observed property values measured by the experiment reference.
@@ -469,6 +475,9 @@ class Entity(pydantic.BaseModel):
     ]:
         """Returns all values for given observed property. If none exit returns an empty list.
 
+        Args:
+            property: The property to return the values for.
+
         Returns:
             A list of property values for the given property.
         """
@@ -504,6 +513,9 @@ class Entity(pydantic.BaseModel):
 
         If the property is an ObservedProperty and multiple values exist the first is returned.
 
+        Args:
+            property: The property to return the value for.
+
         Returns:
             The property value for the given property, or None if none exists.
         """
@@ -515,6 +527,9 @@ class Entity(pydantic.BaseModel):
         self, targetProperty: Property | PropertyDescriptor
     ) -> list[ObservedPropertyValue]:
         """Returns all PropertyValue instances for targetProperty if one exists otherwise empty list.
+
+        Args:
+            targetProperty: The target property to return the values for.
 
         Returns:
             A list of observed property values matching the target property.
@@ -534,6 +549,9 @@ class Entity(pydantic.BaseModel):
     ) -> ConstitutivePropertyValue:
         """Returns the value of the ConstitutiveProperty with the given identifier if one exists otherwise None.
 
+        Args:
+            identifier: The identifier of the constitutive property.
+
         Returns:
             The constitutive property value for the given identifier, or None if not found.
         """
@@ -551,6 +569,9 @@ class Entity(pydantic.BaseModel):
     ) -> list[ObservedPropertyValue]:
         """Returns the values of the ObservedProperty with the given identifier if one exists otherwise an empty list.
 
+        Args:
+            identifier: The identifier of the observed property.
+
         Returns:
             A list of observed property values for the given identifier.
         """
@@ -566,6 +587,9 @@ class Entity(pydantic.BaseModel):
         self, result: typing.Union["ValidMeasurementResult"]
     ) -> None:
         """Adds a ValidMeasurementResult object to the entity.
+
+        Args:
+            result: The measurement result to add.
 
         Raises:
             DuplicateMeasurementResultError: If a measurement result with the same UID already exists.
@@ -606,6 +630,12 @@ class Entity(pydantic.BaseModel):
 
         If one, more or all values are non-numeric then a list of the values is returned i.e. same as aggregate=False
 
+        Args:
+            experimentReferences: If given, only observed property values from these experiments are included.
+            constitutiveOnly: If True, only constitutive property values are included.
+            virtualTargetPropertyIdentifiers: If given, the values of the virtual observed properties with these identifiers are also included.
+            aggregationMethod: If given, the multiple values of each observed property are aggregated with this method.
+
         Returns:
             A pandas Series containing property identifiers as keys and property values.
         """
@@ -624,6 +654,11 @@ class Entity(pydantic.BaseModel):
             - ObservedProperties are added if restrictConstitutive is False AND either
                 A   no/None experiment references are passed
                 B.  the property is from an experiment in the references list
+
+            Args:
+                value: The property value to check.
+                references: The experiment references the observed property values must come from. If empty, all experiments are accepted.
+                restrictConstitutive: If True, only constitutive property values are added.
 
             Returns:
                 True if the property value should be added to the series, False otherwise.
@@ -848,13 +883,14 @@ def CheckRequiredObservedPropertyValuesPresent(
     """
     Checks if an Entity has values for the observed properties required by Experiment
 
-    :param: entity: The Entity instance to check
-    :param: experiment: The Experiment that has required properties
-    :param: exactMatch: If True an exact match, including parameterization, must be made.
-        If the entity has a result of a different parameterization to the one required
-        by Experiment this function will return False
-        If False, if the entity has a result from any parameterization of the base experiment
-        required by Experiment this function will returh True
+    Args:
+        entity: The Entity instance to check
+        experiment: The Experiment that has required properties
+        exactMatch: If True an exact match, including parameterization, must be made.
+            If the entity has a result of a different parameterization to the one required
+            by Experiment this function will return False
+            If False, if the entity has a result from any parameterization of the base experiment
+            required by Experiment this function will returh True
 
     Returns:
         True if the entity has values for the required observed properties, False otherwise.
@@ -903,8 +939,9 @@ def CheckRequiredConstitutivePropertyValuesPresent(
     """
     Checks if an Entity has the constitutive properties required by Experiment
 
-    :param: entity: An Entity instance
-    :param: experiment: An Experiment instance
+    Args:
+        entity: An Entity instance
+        experiment: An Experiment instance
 
     Returns:
         True if the entity has values for the required properties, False otherwise.

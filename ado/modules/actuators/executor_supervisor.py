@@ -296,6 +296,9 @@ def _experiment_executor_state_lookup(
     ``PENDING_NODE_ASSIGNMENT``, ``PENDING_OBJ_STORE_MEM_AVAIL``, or ``OTHER``
     (lookup failure, missing task, or any other Ray state).
 
+    Args:
+        executor_ref: The reference to the executor task.
+
     Returns:
         The collapsed supervisor state of the executor task.
     """
@@ -345,6 +348,10 @@ def add_invalid_measurement_results(
     reason: str,
 ) -> MeasurementRequest:
     """Attach per-entity InvalidMeasurementResult values when task fails.
+
+    Args:
+        request: The measurement request whose entities receive invalid results.
+        reason: The reason the results are invalid.
 
     Returns:
         The same request, with an invalid result set for each entity and its status updated.
@@ -408,7 +415,12 @@ class ExperimentExecutorSupervisor:
         request: MeasurementRequest,
         executor_ref: ray.ObjectRef,
     ) -> None:
-        """Register an executor task for supervision."""
+        """Register an executor task for supervision.
+
+        Args:
+            request: The measurement request the executor task is running.
+            executor_ref: The reference to the executor task.
+        """
         with self._lock:
             if request.requestid in self._state.completed_request_ids:
                 return
@@ -426,6 +438,9 @@ class ExperimentExecutorSupervisor:
         This is to avoid sending duplicate results for a request in the case
         an external problem causes the task to FAIL with no associated exception
         e.g. raylet failure, node failure, some issue with ray ref retrieval.
+
+        Args:
+            requestid: The identifier of the measurement request that has queued a result.
         """
         with self._lock:
             self._state.completed_request_ids.add(requestid)
@@ -448,7 +463,11 @@ class ExperimentExecutorSupervisor:
     def _check_experiment_executor(
         self, experiment_executor: _SupervisedExperimentExecutor
     ) -> None:
-        """Evaluate an experiment executor."""
+        """Evaluate an experiment executor.
+
+        Args:
+            experiment_executor: The supervised experiment executor to evaluate.
+        """
 
         # Check if we've been notified that it completed
         requestid = experiment_executor.request.requestid
@@ -543,6 +562,9 @@ class ExperimentExecutorSupervisor:
     ) -> bool:
         """Check if executor finished; if so handle
 
+        Args:
+            experiment_executor: The supervised experiment executor to check.
+
         Returns:
             True if the executor task had finished, False otherwise.
         """
@@ -568,7 +590,12 @@ class ExperimentExecutorSupervisor:
     def _record_experiment_executor_failure(
         self, experiment_executor: _SupervisedExperimentExecutor, reason: str
     ) -> None:
-        """Set an InvalidMeasurement result for the executor unless it was already marked completed."""
+        """Set an InvalidMeasurement result for the executor unless it was already marked completed.
+
+        Args:
+            experiment_executor: The supervised experiment executor that failed.
+            reason: The reason for the failure.
+        """
 
         requestid = experiment_executor.request.requestid
         with self._lock:
@@ -599,7 +626,12 @@ class ExperimentExecutorSupervisor:
     def _handle_experiment_executor_launch_failure(
         self, experiment_executor: _SupervisedExperimentExecutor, reason: str
     ) -> None:
-        """Handle when experiment executor fails to launch within timeout"""
+        """Handle when experiment executor fails to launch within timeout
+
+        Args:
+            experiment_executor: The supervised experiment executor that failed to launch.
+            reason: The reason for the failure.
+        """
 
         # Check if it did complete - there can be race between ray API and actually putting result
         if self._check_and_handle_experiment_executor_completed(experiment_executor):
@@ -619,7 +651,11 @@ class ExperimentExecutorSupervisor:
     def _request_experiment_executor_cancellation(
         self, executor_ref: ray.ObjectRef
     ) -> None:
-        """Best-effort cancellation of a stuck executor task."""
+        """Best-effort cancellation of a stuck executor task.
+
+        Args:
+            executor_ref: The reference to the executor task to cancel.
+        """
         try:
             ray.cancel(executor_ref, force=True, recursive=True)
         except (TypeError, ValueError, RuntimeError) as error:

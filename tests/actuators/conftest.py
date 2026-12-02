@@ -29,6 +29,9 @@ def observed_input_experiments() -> tuple[Callable[..., Any], Callable[..., Any]
     def observed_input_upstream_exp(input_value: float) -> dict[str, float]:
         """Measure ten times the constitutive input.
 
+        Args:
+            input_value: Value of the constitutive input.
+
         Returns:
             Dictionary with ``upstream_value`` set to ten times ``input_value``.
         """
@@ -54,6 +57,10 @@ def observed_input_experiments() -> tuple[Callable[..., Any], Callable[..., Any]
         input_value: float, upstream_value: float
     ) -> dict[str, float]:
         """Sum the constitutive input and the upstream measurement.
+
+        Args:
+            input_value: Value of the constitutive input.
+            upstream_value: Value measured by the upstream experiment.
 
         Returns:
             Dictionary with ``total`` set to ``input_value + upstream_value``.

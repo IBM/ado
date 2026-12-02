@@ -30,6 +30,9 @@ def observed_property(
 ) -> ObservedProperty:
     """Return an ObservedProperty for use in tests.
 
+    Args:
+        abstract_property_descriptor: Abstract property descriptor targeted by the observed property.
+
     Returns:
         An ObservedProperty.
     """

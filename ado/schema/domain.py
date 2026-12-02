@@ -68,6 +68,10 @@ def is_float_range(
 ) -> bool:
     """Returns True if an on interval or domain range is a float.
 
+    Args:
+        interval: The interval of the domain.
+        domain_range: The lower and upper bounds of the domain.
+
     Returns:
         True if the interval or any value in domain_range is a float, False
         otherwise.
@@ -1261,6 +1265,9 @@ class PropertyDomain(pydantic.BaseModel):
     def __eq__(self, other: object) -> bool:  # noqa: ANN401
         """Two domains are considered the same if they have identical values for the properties.
 
+        Args:
+            other: The object to compare with.
+
         Returns:
             True if the other object is a PropertyDomain with identical
             properties, False otherwise.
@@ -1381,6 +1388,9 @@ class PropertyDomain(pydantic.BaseModel):
         """Checks if self is a subdomain of otherDomain.
 
         If the two domains are identical this method returns True.
+
+        Args:
+            otherDomain: The domain to check against.
 
         Returns:
             True if self is a subdomain of otherDomain, False otherwise.

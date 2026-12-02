@@ -82,6 +82,10 @@ class ModuleConf(pydantic.BaseModel):
         Subclasses should override this to emit a resource-specific rich
         callout via warn_deprecated_resource_model_in_use. The base
         implementation falls back to a plain log warning.
+
+        Args:
+            old_name: The legacy module name that was rewritten.
+            new_name: The module name that replaced the legacy name.
         """
         moduleLog.warning(
             "Legacy moduleName %r has been auto-rewritten to %r. "
@@ -100,6 +104,9 @@ class ModuleConf(pydantic.BaseModel):
         Resources stored before the orchestrator→ado rename (commit 5687809)
         have moduleName values prefixed with 'orchestrator.'. This validator
         transparently rewrites them so existing stored resources remain usable.
+
+        Args:
+            value: The module name to migrate.
 
         Returns:
             The module name with a legacy 'orchestrator.' prefix rewritten to

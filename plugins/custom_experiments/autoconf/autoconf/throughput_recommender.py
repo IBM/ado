@@ -106,6 +106,9 @@ ModelVersion = ConstitutiveProperty(
 def regressor_path(model_root: Path | None = None) -> Path:
     """Return the independent, versioned path for the throughput regressor.
 
+    Args:
+        model_root: Root directory containing AutoConf models, or None to use default.
+
     Returns:
         The regressor directory inside ``model_root``, or inside the default
         model root when ``model_root`` is not given.
@@ -115,6 +118,10 @@ def regressor_path(model_root: Path | None = None) -> Path:
 
 def candidate_combinations(max_nodes: int, gpus_per_node: int) -> list[tuple[int, int]]:
     """Produce ordered, feasible (effective batch size, total GPUs) pairs.
+
+    Args:
+        max_nodes: Maximum number of worker nodes available.
+        gpus_per_node: Number of GPUs available per worker node.
 
     Returns:
         A list of (effective batch size, total GPUs) tuples, ordered by
@@ -153,6 +160,9 @@ def candidate_combinations(max_nodes: int, gpus_per_node: int) -> list[tuple[int
 
 def prepare_regression_data(df: pd.DataFrame) -> pd.DataFrame:
     """Keep successful, divisible measurements with positive throughput.
+
+    Args:
+        df: Raw input DataFrame containing training records.
 
     Returns:
         A de-duplicated copy of the regression columns containing only rows
@@ -202,6 +212,14 @@ def build_regressor(
     ``FileLock`` serializes concurrent callers so only the first builder
     trains; subsequent callers that arrive while training is in progress
     wait for the lock and then return the already-published destination.
+
+    Args:
+        model_root: Directory where the published regressor model will be saved.
+        data_root_dir: Root directory for downloading or finding the training dataset.
+        file_name: Local file name for storing the downloaded dataset.
+        repo_id: Hugging Face repository ID containing the training data.
+        filename: File name of the dataset inside the Hugging Face repository.
+        fit_options: Optional training hyperparameters and options for TabularPredictor.
 
     Returns:
         The path of the published regressor directory.
@@ -262,6 +280,10 @@ def load_regressor(
 ) -> tuple[TabularPredictor, frozenset[str]]:
     """Load a cached regressor, training it on first use if needed.
 
+    Args:
+        model_version: Version identifier string of the throughput model to load.
+        model_root: Root directory where models are stored, or None to use default.
+
     Returns:
         A tuple of the loaded regressor predictor and the frozen set of model
         names present in its training data.
@@ -290,7 +312,12 @@ def load_regressor(
 
 
 def warn_if_unknown_model(model_name: str, known_models: frozenset[str]) -> None:
-    """Warn that an unobserved model has no validated throughput accuracy."""
+    """Warn that an unobserved model has no validated throughput accuracy.
+
+    Args:
+        model_name: Canonical model name to check.
+        known_models: Set of model names present in training data.
+    """
     if model_name not in known_models:
         warnings.warn(
             f"Model {model_name!r} was absent from AutoConf training data; its "
@@ -308,6 +335,12 @@ def select_best_candidate(
     gpus_per_node: int = 8,
 ) -> dict[str, bool | int | float]:
     """Select the first valid candidate with maximum predicted throughput.
+
+    Args:
+        candidates: DataFrame of candidate batch size and GPU configurations.
+        valid_predictions: Series of binary validity predictions (1 for valid).
+        throughput_predictions: Series of predicted throughput values for valid candidates.
+        gpus_per_node: Number of GPUs per worker node.
 
     Returns:
         A dictionary with ``can_recommend`` set to False when no valid
@@ -355,6 +388,17 @@ def recommend_throughput(
     known_models: frozenset[str],
 ) -> dict[str, bool | int | float]:
     """Classify all candidates and regress throughput for feasible ones.
+
+    Args:
+        model_name: Model name or identifier to fine-tune.
+        method: Fine-tuning method (e.g., lora, full).
+        gpu_model: GPU hardware model identifier.
+        tokens_per_sample: Maximum sequence length in tokens.
+        max_nodes: Maximum number of worker nodes available.
+        gpus_per_node: Number of GPUs per worker node.
+        classifier: Fitted classification predictor for out-of-memory feasibility.
+        regressor: Fitted regression predictor for throughput estimation.
+        known_models: Set of model names observed during training.
 
     Returns:
         A dictionary describing the best candidate, as produced by
@@ -418,6 +462,15 @@ def throughput_recommender(
     model_version: str = THROUGHPUT_MODEL_VERSION,
 ) -> dict[str, bool | int | float]:
     """Run the ADO custom experiment using cached AutoConf predictors.
+
+    Args:
+        model_name: Model name or identifier to fine-tune.
+        method: Fine-tuning method (e.g., lora, full).
+        gpu_model: GPU hardware model identifier.
+        tokens_per_sample: Maximum sequence length in tokens.
+        max_nodes: Maximum number of worker nodes available.
+        gpus_per_node: Number of GPUs per worker node.
+        model_version: Version identifier of the throughput model to use.
 
     Returns:
         A dictionary with ``can_recommend`` and, when a recommendation exists,

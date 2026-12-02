@@ -50,6 +50,9 @@ class RemoteSubmissionFlagSpec(BaseModel):
     def matches(self, arg: str) -> bool:
         """Check if arg matches this flag (including --flag=value form).
 
+        Args:
+            arg: The command-line argument to check.
+
         Returns:
             True if arg matches this flag, False otherwise.
         """
@@ -59,6 +62,9 @@ class RemoteSubmissionFlagSpec(BaseModel):
 
     def extract_value_from_equals_form(self, arg: str) -> str | None:
         """Extract value from --flag=value form, or None if not equals form.
+
+        Args:
+            arg: The command-line argument to extract the value from.
 
         Returns:
             Extracted value from the flag, or None if not in equals form.

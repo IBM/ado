@@ -25,6 +25,10 @@ def reference_string_from_fields(
 ) -> str:
     """This method defines the identifier string used by ExperimentReference and Experiment
 
+    Args:
+        actuator_identifier: The identifier of the actuator.
+        experiment_identifier: The identifier of the experiment.
+
     Returns:
         The identifier string in the form "{actuator_identifier}.{experiment_identifier}".
     """
@@ -70,6 +74,9 @@ class ExperimentReference(pydantic.BaseModel):
     @classmethod
     def experiment_identifier_must_not_contain_at(cls, value: str) -> str:
         """Reject version suffixes embedded in experimentIdentifier.
+
+        Args:
+            value: The experiment identifier string to validate.
 
         Returns:
             The unchanged experimentIdentifier value.
@@ -264,6 +271,11 @@ def check_parameterization_validity(
     defaultParameterization: list[ConstitutivePropertyValue] | None = None,
 ) -> None:
     """Checks if values are a valid parameterization of properties.
+
+    Args:
+        parameterizableProperties: The properties eligible for parameterization.
+        customParameterization: The custom property values provided for parameterization.
+        defaultParameterization: The default parameterization values to compare against or validate.
 
     Raises:
         ValueError: If parameterizableProperties or customParameterization is None,

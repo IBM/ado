@@ -32,7 +32,15 @@ def test_show_trace_operation_single_operation(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """show trace operation: exit 0 and no Operation ID column."""
+    """show trace operation: exit 0 and no Operation ID column.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -74,7 +82,16 @@ def test_show_trace_discoveryspace_single_operation(
     ],
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """show trace discoveryspace with single operation: Operation ID column always present."""
+    """show trace discoveryspace with single operation: Operation ID column always present.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -118,7 +135,18 @@ def test_show_trace_discoveryspace_multi_operation(
     random_identifier: Callable[[], str],
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Two operations: Operation ID column present in output."""
+    """Two operations: Operation ID column present in output.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        ml_multi_cloud_operation_configuration: Fixture providing the ml_multi_cloud operation configuration.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        random_identifier: Fixture providing a callable that generates random identifiers.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -162,7 +190,13 @@ def test_show_trace_discoveryspace_nonexistent(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Non-existent space ID: non-zero exit code."""
+    """Non-existent space ID: non-zero exit code.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

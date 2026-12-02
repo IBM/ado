@@ -231,6 +231,9 @@ class ActuatorRegistry:
 
         If a configuration has already been supplied for an actuator it is not updated - you will need to create a
         new registry instance.
+
+        Args:
+            configurations: Mapping from actuator identifier to the configuration to use for that actuator's catalog.
         """
 
         self.actuatorConfigurationMap.update(
@@ -361,6 +364,9 @@ class ActuatorRegistry:
     def catalogForActuatorIdentifier(self, actuatorid: str) -> ExperimentCatalog:
         """Returns the catalog for a given actuator via its identifier.
 
+        Args:
+            actuatorid: The identifier of the actuator.
+
         Returns:
             The catalog of the actuator with the given identifier. If not already
             loaded, it is created on demand and cached.
@@ -437,6 +443,9 @@ class ActuatorRegistry:
 
     def actuatorForIdentifier(self, actuatorid: str) -> type[ActuatorBase]:
         """Returns the actuator class corresponding to an identifier.
+
+        Args:
+            actuatorid: The identifier of the actuator.
 
         Returns:
             The actuator class registered under the given identifier.
@@ -654,6 +663,9 @@ class ActuatorRegistry:
         """Updates the receivers catalogs with the experiments in catalogExtension.
 
         It is expected that catalogExtension will only contain experiments for a single actuator, but it is not enforced.
+
+        Args:
+            catalogExtension: The extension containing the experiments to add to the catalogs.
 
         Raises:
             UnknownActuatorError: If there is no matching actuator for an experiment.

@@ -33,6 +33,13 @@ def warn_deprecated_csv_sample_store_model_in_use(
     """Warn that a deprecated CSV sample store model format is being auto-upgraded
 
     Similar to warn_deprecated_actuator_parameters_model_in_use but for sample stores.
+
+    Args:
+        deprecated_from_version: The ADO version from which the format is deprecated.
+        removed_from_version: The ADO version in which the auto-upgrade behaviour will be removed.
+        deprecated_fields: The deprecated field name or names that triggered the warning.
+        latest_format_documentation_url: URL of the documentation describing the latest format.
+        include_entities_and_results_hint: Whether the upgrade hint should include the flag for upgrading entities and results.
     """
     from rich.console import Console
 
@@ -116,6 +123,9 @@ class CSVSampleStoreDescription(SampleStoreDescription):
         - For each experiment desc dict, add constitutivePropertyMap = constitutivePropertyColumns
         - For each experiment desc dict, rename propertyMap to observedPropertyMap
 
+        Args:
+            data: The raw sample store description to migrate.
+
         Returns:
             The migrated data if it was in the old format, otherwise the
             unmodified input.
@@ -180,6 +190,9 @@ class CSVSampleStore(PassiveSampleStore):
         reference: ado.core.samplestore.config.SampleStoreReference = None,
     ) -> ExperimentCatalog:
         """Return the experiment catalog from a SampleStoreReference.
+
+        Args:
+            reference: The sample store reference whose parameters contain the experiment catalog.
 
         Returns:
             The experiment catalog contained in the reference parameters.

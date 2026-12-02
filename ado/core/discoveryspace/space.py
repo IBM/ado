@@ -67,6 +67,9 @@ def _perform_preflight_checks_for_sample_store_methods(
     - Ensuring the DiscoverySpace.sample_store is of type SQLSampleStore
     - Ensuring the operation_id passed as a parameter belongs to the DiscoverySpace
 
+    Args:
+        f: The method to wrap with the preflight checks.
+
     Returns:
         Decorated method that performs preflight checks before executing the wrapped function.
     """
@@ -1005,7 +1008,7 @@ class DiscoverySpace:
     def addOperation(self, operation: OperationResource) -> None:
         """Add information on a new operation on the space
 
-        Param:
+        Args:
             operation: The operation instance
         """
 
@@ -1194,6 +1197,10 @@ class DiscoverySpace:
     ) -> set[str]:
         """Deprecated: use entity_identifiers_in_operations instead.
 
+        Args:
+            operation_ids: A single operation identifier or a set of operation
+                identifiers.
+
         Returns:
             A set of entity identifier strings in the operation(s).
         """
@@ -1228,6 +1235,9 @@ class DiscoverySpace:
     def operation_entity_statistics(self, operation_id: str) -> dict[str, int]:
         """
         Compute entity-level statistics for an operation using SQL aggregation.
+
+        Args:
+            operation_id: The identifier of the operation.
 
         Returns:
             A dictionary containing entity counts for the operation.

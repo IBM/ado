@@ -669,6 +669,10 @@ class TrimSampleSelector(BaseSampler):
     ) -> typing.AsyncGenerator[list[Entity], None]:
         """Returns a remoteEntityIterator that returns entities in order.
 
+        Args:
+            remoteDiscoverySpace: Handle to the discovery space manager of the space to sample.
+            batchsize: Requested number of entities per batch.
+
         Returns:
             An async generator yielding batches of entities in order.
         """
@@ -696,6 +700,10 @@ class TrimSampleSelector(BaseSampler):
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> typing.Generator[list[Entity], None, None]:
         """Returns an entityIterator that returns entities in order.
+
+        Args:
+            discoverySpace: The discovery space to sample.
+            batchsize: Requested number of entities per batch.
 
         Returns:
             A generator yielding batches of entities in order.

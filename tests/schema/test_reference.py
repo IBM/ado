@@ -164,7 +164,13 @@ def test_entity_property_values_from_experiment_reference_parameterized(
     mock_parameterizable_experiment: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Tests that Entity.propertyValuesFromExperimentReference works for parameterized experiments"""
+    """Test that Entity.propertyValuesFromExperimentReference works for parameterized experiments.
+
+    Args:
+        global_registry: The global actuator registry.
+        mock_parameterizable_experiment: Mock parameterizable experiment fixture.
+        customParameterization: List of custom constitutive property values.
+    """
 
     # 1. Create the parameterized experiment
     # 2. Create an entity with the required constitutive properties
@@ -343,7 +349,11 @@ def test_reference_none_and_empty_parameterization_are_equal() -> None:
 def test_reference_equality_uses_values_not_string_encoding(
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Test that references with equal parameterization values of different types compare equal."""
+    """Test that references with equal parameterization values of different types compare equal.
+
+    Args:
+        customParameterization: List of custom constitutive property values.
+    """
     int_valued = [
         v.model_copy(update={"value": -1})
         if v.property.identifier == "test_opt2"
@@ -379,6 +389,9 @@ def test_reference_equality_list_valued_and_colliding_string_values() -> None:
     def reference_with(value: object) -> ExperimentReference:
         """Create an ExperimentReference with a single parameterized property value.
 
+        Args:
+            value: The property value to parameterize with.
+
         Returns:
             An ExperimentReference parameterized with the given value.
         """
@@ -400,10 +413,17 @@ def test_reference_equality_list_valued_and_colliding_string_values() -> None:
 def test_reference_different_minor_equal_different_major_not_equal(
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Test reference equality and hashing across same and different major versions."""
+    """Test reference equality and hashing across same and different major versions.
+
+    Args:
+        customParameterization: List of custom constitutive property values.
+    """
 
     def reference_with(version: str) -> ExperimentReference:
         """Create an ExperimentReference with the specified experiment version.
+
+        Args:
+            version: The experiment version string.
 
         Returns:
             An ExperimentReference with the given experiment version.

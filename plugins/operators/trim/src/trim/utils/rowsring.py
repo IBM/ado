@@ -19,6 +19,11 @@ class RowsRing:
     - prev_df: DataFrame composed of the current ring contents (before adding the new row)
     - new_row_series: the new row as a Series aligned to the established schema
 
+    Args:
+        maxlen: Maximum number of rows held by the ring.
+        validator: Optional callable that receives the current ring contents and the
+            new row and returns whether the new row is acceptable.
+
     Raises:
         ValueError: If maxlen is not a positive integer.
     """
@@ -37,6 +42,9 @@ class RowsRing:
 
     def _normalize_row(self, row: dict | pd.Series | pd.DataFrame) -> pd.Series:
         """Convert input (dict / Series / single-row DataFrame) to a Series aligned to the schema.
+
+        Args:
+            row: The row as a dict, Series or single-row DataFrame.
 
         Returns:
             The row as a Series with its index in the ring's canonical column order.
@@ -75,6 +83,9 @@ class RowsRing:
     def append(self, row: dict | pd.Series | pd.DataFrame) -> None:
         """Append a new row after schema and optional domain validation.
 
+        Args:
+            row: The row as a dict, Series or single-row DataFrame.
+
         Raises:
             ValueError: If the validator rejects the new row.
         """
@@ -93,6 +104,9 @@ class RowsRing:
         """
         Enable in-place add: `ring += row`
         `row` can be a dict, pd.Series, or single-row pd.DataFrame.
+
+        Args:
+            row: The row to append.
 
         Returns:
             The same RowsRing instance, after appending the row.

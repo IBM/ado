@@ -324,7 +324,12 @@ def test_convert_experiments_to_measurement_space_config_version_mismatch(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """convert_experiments_to_measurement_space_config fails on FQ version mismatch."""
+    """convert_experiments_to_measurement_space_config fails on FQ version mismatch.
+
+    Args:
+        test_actuator_catalog: Experiment catalog fixture with the test actuator registered.
+        global_registry: Global actuator registry fixture.
+    """
     import warnings
 
     from ado.modules.actuators.errors import ExperimentVersionMismatchError
@@ -363,6 +368,10 @@ def test_from_configuration_load_experiment_catalog_false_does_not_reregister(
     """Read-only reloads must resolve experiments without global re-registration.
 
     Re-loading a space for stats must not call ``updateCatalogs`` again.
+
+    Args:
+        valid_ado_project_context: Project context fixture.
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
     """
     space_configuration = DiscoverySpaceConfiguration.model_validate(
         yaml.load(
@@ -419,7 +428,11 @@ def test_missing_entities_table(ml_multi_cloud_space: DiscoverySpace) -> None:
 def test_matching_entities_table_virtual_property_with_multiple_values(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Virtual property identifiers produce aggregated columns with scalar values for multi-valued properties."""
+    """Virtual property identifiers produce aggregated columns with scalar values for multi-valued properties.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     import numpy as np
 
     from ado.schema.virtual_property import PropertyAggregationMethodEnum
@@ -440,7 +453,11 @@ def test_matching_entities_table_virtual_property_with_multiple_values(
 def test_matching_entities_table_experiment_references_filter_known(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """experimentReferences matching the data returns the same rows as no filter."""
+    """experimentReferences matching the data returns the same rows as no filter.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     ref = ExperimentReference(
         actuatorIdentifier="replay",
         experimentIdentifier="benchmark_performance",
@@ -453,7 +470,11 @@ def test_matching_entities_table_experiment_references_filter_known(
 def test_matching_entities_table_experiment_references_filter_no_match(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """experimentReferences that match no entity return an empty DataFrame."""
+    """experimentReferences that match no entity return an empty DataFrame.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     ref = ExperimentReference(
         actuatorIdentifier="no_such_actuator",
         experimentIdentifier="no_such_experiment",
@@ -465,7 +486,11 @@ def test_matching_entities_table_experiment_references_filter_no_match(
 def test_matching_entities_table_experiment_references_filter_or_semantics(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """A list with one matching and one non-matching reference returns the same rows as the matching one alone."""
+    """A list with one matching and one non-matching reference returns the same rows as the matching one alone.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     known = ExperimentReference(
         actuatorIdentifier="replay",
         experimentIdentifier="benchmark_performance",
@@ -492,7 +517,11 @@ def _operation_lifecycle_statuses(
 
 
 def test_operation_context_success_lifecycle(pfas_space: DiscoverySpace) -> None:
-    """operation_context registers the operation and records STARTED then FINISHED/SUCCESS."""
+    """operation_context registers the operation and records STARTED then FINISHED/SUCCESS.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
+    """
     from ado.core.discoveryspace.space import (
         SCRIPT_OPERATION_EXECUTION_LABEL,
         SCRIPT_OPERATION_LABEL_KEY,
@@ -543,7 +572,11 @@ def test_operation_context_success_lifecycle(pfas_space: DiscoverySpace) -> None
 
 
 def test_operation_context_with_optional_provenance(pfas_space: DiscoverySpace) -> None:
-    """operation_context stores optional script package provenance under operators."""
+    """operation_context stores optional script package provenance under operators.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
+    """
     from importlib.metadata import version
 
     from ado.core.metadata import PackageProvenance
@@ -574,13 +607,20 @@ def test_operation_context_with_optional_provenance(pfas_space: DiscoverySpace) 
 def test_discovery_space_resource_has_ado_before_persist(
     pfas_space: DiscoverySpace,
 ) -> None:
-    """DiscoverySpace.resource includes ado provenance before metastore persist."""
+    """DiscoverySpace.resource includes ado provenance before metastore persist.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
+    """
     assert pfas_space.resource.provenance.ado is not None
     assert pfas_space.resource.provenance.ado.distributionName == "ado-core"
 
 
 def test_operation_context_failure_lifecycle(pfas_space: DiscoverySpace) -> None:
     """operation_context records FINISHED/FAIL when the wrapped block raises.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
 
     Raises:
         RuntimeError: To simulate an error during the operation context lifecycle.
@@ -614,7 +654,11 @@ def test_operation_context_failure_lifecycle(pfas_space: DiscoverySpace) -> None
 def test_discovery_space_resource_wrong_kind_raises_validation_error(
     discovery_space_resource: DiscoverySpaceResource,
 ) -> None:
-    """DiscoverySpaceResource rejects a kind value other than DISCOVERYSPACE."""
+    """DiscoverySpaceResource rejects a kind value other than DISCOVERYSPACE.
+
+    Args:
+        discovery_space_resource: Discovery space resource whose serialised form is given an invalid kind.
+    """
     data = discovery_space_resource.model_dump()
     data["kind"] = CoreResourceKinds.OPERATION
     with pytest.raises(pydantic.ValidationError):

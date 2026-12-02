@@ -28,6 +28,9 @@ from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
 def _parse_csv(content: str) -> pd.DataFrame:
     """Parse CSV text into a DataFrame with all values kept as strings.
 
+    Args:
+        content: The CSV text to parse.
+
     Returns:
         A DataFrame with one string-typed column per CSV column.
     """
@@ -216,7 +219,16 @@ def test_get_spaces_csv_quotes_special_characters(
     create_resources: Callable[[list[ADOResource]], None],
     make_continuous_space_resource: Callable[..., DiscoverySpaceResource],
 ) -> None:
-    """Commas, quotes and newlines in names and descriptions round-trip."""
+    """Commas, quotes and newlines in names and descriptions round-trip.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        create_resources: Fixture that adds resources to the SQL resource store.
+        make_continuous_space_resource: Fixture that builds a discovery space resource with continuous dimensions.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -267,7 +279,17 @@ def test_get_spaces_csv_matching_space_id(
     make_continuous_space_resource: Callable[..., DiscoverySpaceResource],
     experiment_reference: ExperimentReference,
 ) -> None:
-    """csv is not downgraded to table when combined with --matching-space-id."""
+    """csv is not downgraded to table when combined with --matching-space-id.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        create_resources: Fixture that adds resources to the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        make_continuous_space_resource: Fixture that builds a discovery space resource with continuous dimensions.
+        experiment_reference: Fixture providing an experiment reference.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

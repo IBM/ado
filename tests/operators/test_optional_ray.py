@@ -66,6 +66,11 @@ def _one_space(
 ) -> OperationOutput:
     """Characterize one discovery space.
 
+    Args:
+        discoverySpace: Discovery space the operator acts on.
+        operationInfo: Information about the running operation, unused.
+        parameters: Operator parameters.
+
     Returns:
         An empty operation output.
     """
@@ -79,6 +84,10 @@ def _temporary_characterize(
     operator_function: Callable[..., OperationOutput] | None = None,
 ) -> Iterator[str]:
     """Register a temporary characterize operator and remove it afterwards.
+
+    Args:
+        requires_ray: Whether the registered operator requires Ray.
+        operator_function: Function implementing the operator; defaults to a stub when omitted.
 
     Yields:
         The unique name under which the operator is registered.
@@ -100,6 +109,9 @@ def _temporary_characterize(
 
 def _characterize_config(operator_name: str) -> DiscoveryOperationResourceConfiguration:
     """Build a characterize operation config for *operator_name*.
+
+    Args:
+        operator_name: Name of the operator the configuration references.
 
     Returns:
         A characterize operation configuration referencing the named operator.
@@ -143,6 +155,12 @@ def _two_spaces(
 ) -> OperationOutput:
     """Operate on two discovery spaces.
 
+    Args:
+        discoverySpace: First discovery space.
+        otherDiscoverySpace: Second discovery space the operator acts on.
+        operationInfo: Information about the running operation.
+        parameters: Operator parameters.
+
     Returns:
         An empty operation output.
     """
@@ -156,6 +174,11 @@ def _space_list(
     parameters: GenericOperatorParameters,
 ) -> OperationOutput:
     """Operate on a list of discovery spaces.
+
+    Args:
+        discoverySpaces: Discovery spaces the operator acts on.
+        operationInfo: Information about the running operation.
+        parameters: Operator parameters.
 
     Returns:
         An empty operation output.
@@ -181,7 +204,14 @@ def test_general_decorators_store_requires_ray(
     operator_function: Callable[..., OperationOutput],
     requires_ray: bool,
 ) -> None:
-    """Each non-explore decorator stores requires_ray on OperatorMetadata."""
+    """Each non-explore decorator stores requires_ray on OperatorMetadata.
+
+    Args:
+        decorator: Decorator used to register the operator.
+        collection: Operator collection the operator is registered in.
+        operator_function: Function implementing the operator.
+        requires_ray: Whether the operator requires Ray.
+    """
     name = f"test-ray-op-{uuid.uuid4().hex[:8]}"
     decorator(
         name=name,
@@ -255,6 +285,9 @@ def _store_discovery_space(
 ) -> tuple[SQLResourceStore, str]:
     """Persist a sample store and a discovery space with one experiment.
 
+    Args:
+        project_context: Project context of the metastore.
+
     Returns:
         The metastore and the identifier of the stored discovery space.
     """
@@ -308,6 +341,11 @@ def test_orchestrate_ray_initialization(
     SIGTERM handling is installed in every case. ``ray.init`` and
     ``ray.shutdown`` are spies so the test leaves the session Ray cluster
     alone. ``time.sleep`` is patched because Ray shutdown waits for logs.
+
+    Args:
+        requires_ray: Whether the operator requires Ray.
+        in_ray_job: Whether the process runs as a Ray job.
+        valid_ado_sqlite_project_context: Project context fixture backed by SQLite.
     """
     from ado.modules.operators import orchestrate as orchestrate_module
 
@@ -323,6 +361,11 @@ def test_orchestrate_ray_initialization(
         parameters: GenericOperatorParameters,
     ) -> OperationOutput:
         """Characterize one stored discovery space.
+
+        Args:
+            discoverySpace: Discovery space the operator acts on.
+            operationInfo: Information about the running operation.
+            parameters: Operator parameters.
 
         Returns:
             An empty operation output.

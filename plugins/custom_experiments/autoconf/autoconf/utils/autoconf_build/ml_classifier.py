@@ -163,6 +163,9 @@ def filter_valid_with_hard_logic(df: pd.DataFrame) -> pd.DataFrame:
 def parse_arguments(arguments: list[str] | None = None) -> argparse.Namespace:
     """Parse command line arguments.
 
+    Args:
+        arguments: Command-line arguments to parse, or None to use sys.argv.
+
     Returns:
         Parsed command-line arguments.
     """

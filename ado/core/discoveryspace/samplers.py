@@ -66,6 +66,10 @@ class BaseSampler(abc.ABC):
     ) -> bool:  # pragma: nocover
         """Return True if this remoteEntityIterator can be used with the given DiscoverySpace
 
+        Args:
+            remoteDiscoverySpace: The remote discovery space manager to check the
+                sampler against.
+
         Returns:
             True if the sampler can be used with the given remote discovery space,
             False otherwise.
@@ -156,6 +160,11 @@ class RandomSampleSelector(BaseSampler):
     ) -> typing.AsyncGenerator[list[Entity], None]:
         """Returns an iterator that returns entities in a random order
 
+        Args:
+            remoteDiscoverySpace: The remote discovery space manager to sample entities
+                from.
+            batchsize: The maximum number of entities in each batch.
+
         Returns:
             An async iterator yielding lists of up to batchsize entities, visiting each
             matching entity exactly once in a random order.
@@ -192,6 +201,10 @@ class RandomSampleSelector(BaseSampler):
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> typing.Generator[list[Entity], None, None]:
         """Returns an iterator that returns entities in a random order
+
+        Args:
+            discoverySpace: The discovery space to sample entities from.
+            batchsize: The maximum number of entities in each batch.
 
         Returns:
             An iterator yielding lists of up to batchsize entities, visiting each
@@ -231,6 +244,11 @@ class SequentialSampleSelector(BaseSampler):
         self, remoteDiscoverySpace: DiscoverySpaceManager, batchsize: int = 1
     ) -> typing.AsyncGenerator[list[Entity], None]:
         """Returns an remoteEntityIterator that returns entities in order
+
+        Args:
+            remoteDiscoverySpace: The remote discovery space manager to sample entities
+                from.
+            batchsize: The maximum number of entities in each batch.
 
         Returns:
             An async iterator yielding non-empty lists of up to batchsize entities, in the
@@ -276,6 +294,10 @@ class SequentialSampleSelector(BaseSampler):
     ) -> typing.Generator[list[Entity], None, None]:
         """Returns an remoteEntityIterator that returns entities in order
 
+        Args:
+            discoverySpace: The discovery space to sample entities from.
+            batchsize: The maximum number of entities in each batch.
+
         Returns:
             An iterator yielding non-empty lists of up to batchsize entities, in the
             order they appear in the discovery space.
@@ -317,6 +339,9 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
     """Samples an explicit entity space as a grid
 
     Grid means the probability distribution associated with the dimensions is not used
+
+    Args:
+        mode: The walk mode, or the sampler parameters containing it.
     """
 
     @classmethod
@@ -368,6 +393,10 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
         Otherwise, a new entity is created.
 
         The entity space must be an ExplicitEntitySpaceRepresentation
+
+        Args:
+            discoverySpace: The discovery space whose entity space is iterated.
+            batchsize: The maximum number of entities in each batch.
 
         Returns:
             An iterator yielding lists of up to batchsize entities, walking the entity
@@ -436,6 +465,10 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
 
         Note: this does not return any measured entities as the entitySpace object does not contain this information.
 
+        Args:
+            entitySpace: The explicit entity space to iterate over.
+            batchsize: The maximum number of entities in each batch.
+
         Returns:
             An iterator yielding lists of up to batchsize newly created entities, walking
             the entity space sequentially or randomly depending on the sampler mode.
@@ -501,6 +534,11 @@ class ExplicitEntitySpaceGridSampleGenerator(BaseSampler):
         self, remoteDiscoverySpace: DiscoverySpaceManager, batchsize: int = 1
     ) -> typing.AsyncGenerator[list[Entity], None]:
         """Returns an remoteEntityIterator that returns entities in order
+
+        Args:
+            remoteDiscoverySpace: The remote discovery space manager whose entity space
+                is iterated.
+            batchsize: The maximum number of entities in each batch.
 
         Returns:
             An async iterator yielding lists of up to batchsize entities, walking the

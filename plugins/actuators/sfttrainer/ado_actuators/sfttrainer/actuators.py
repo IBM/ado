@@ -249,6 +249,9 @@ class ActuatorParameters(
     ) -> dict[str, dict[WeightsFormat, str]]:
         """Auto converts model_map entries whose values are strings to {"Vanilla": <the str>}
 
+        Args:
+            values: Raw model_map dictionary to validate and normalize.
+
         Returns:
             The model_map with string values converted in place to
             {WeightsFormat.Vanilla: <the str>}, or the input unchanged if it

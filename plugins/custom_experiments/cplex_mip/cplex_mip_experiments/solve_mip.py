@@ -442,7 +442,12 @@ _MIP_CUT_FAMILY_MAX_LEVEL: dict[str, int] = {
 
 
 def _apply_cut_passes_all(model: object, level: int) -> None:
-    """Set every MIP cut family to ``level``, capped by that family's maximum."""
+    """Set every MIP cut family to ``level``, capped by that family's maximum.
+
+    Args:
+        model: The CPLEX model whose cut parameters are set.
+        level: The cut aggressiveness level to apply to each cut family.
+    """
     cuts = model.parameters.mip.cuts
     for name, max_level in _MIP_CUT_FAMILY_MAX_LEVEL.items():
         capped = min(max(level, -1), max_level)
@@ -455,6 +460,9 @@ _NO_INCUMBENT_SENTINEL = 1e70
 
 def _normalize_cplex_value(value: float | None) -> float | None:
     """Return ``None`` when CPLEX uses a large sentinel for a missing value.
+
+    Args:
+        value: The value reported by CPLEX, or ``None``.
 
     Returns:
         ``None`` if the value is ``None`` or its magnitude reaches the
@@ -475,6 +483,9 @@ def _is_mip_start_rejected_message(message: str) -> bool:
     Do not match the earlier ``defined no solution`` / repair lines: those can
     precede a successful repair.
 
+    Args:
+        message: A line of CPLEX log output.
+
     Returns:
         True if the message reports that no solution was found from the MIP
         starts, False otherwise.
@@ -483,14 +494,22 @@ def _is_mip_start_rejected_message(message: str) -> bool:
 
 
 class _MipStartRejectWatcher:
-    """Watch CPLEX streams and terminate the solve if all MIP starts are discarded."""
+    """Watch CPLEX streams and terminate the solve if all MIP starts are discarded.
+
+    Args:
+        model: The CPLEX model to terminate when all MIP starts are discarded.
+    """
 
     def __init__(self, model: object) -> None:
         self.rejected = False
         self._model = model
 
     def observe(self, message: str) -> None:
-        """Record a discarded MIP start and ask CPLEX to stop."""
+        """Record a discarded MIP start and ask CPLEX to stop.
+
+        Args:
+            message: A line of CPLEX output to inspect.
+        """
         if self.rejected or not _is_mip_start_rejected_message(message):
             return
         self.rejected = True
@@ -505,6 +524,9 @@ class _MipStartRejectWatcher:
     def tee(self, dest: object) -> "_CplexStreamTee":
         """Create a stream that copies to ``dest`` and feeds this watcher.
 
+        Args:
+            dest: The stream that receives the copied output.
+
         Returns:
             A file-like stream that writes to ``dest`` and reports its output
             to this watcher.
@@ -518,6 +540,10 @@ class _CplexStreamTee:
     ``Cplex.set_*_stream`` requires ``write``/``flush``.
       The buffer is needed because CPLEX can split the
       MIP-start reject warning across multiple writes.
+
+    Args:
+        dest: The stream that receives the written output.
+        watcher: The watcher that is fed the buffered output.
     """
 
     def __init__(self, dest: object, watcher: _MipStartRejectWatcher) -> None:
@@ -527,6 +553,9 @@ class _CplexStreamTee:
 
     def write(self, data: str) -> int:
         """Write ``data`` to the underlying stream and inspect it for reject messages.
+
+        Args:
+            data: The text written by CPLEX.
 
         Returns:
             The number of characters in ``data``, or 0 if ``data`` is empty.
@@ -556,6 +585,10 @@ class _CplexStreamTee:
 def _load_warm_start(model: object, warm_start_file: str) -> str | None:
     """Load a MIP start from disk.
 
+    Args:
+        model: The CPLEX model that receives the MIP start.
+        warm_start_file: Path to the MIP start file; empty to skip loading.
+
     Returns:
         ``None`` if no file is given or the MIP start was loaded, otherwise an
         error status string describing why the file is missing or unreadable.
@@ -574,6 +607,10 @@ def _load_warm_start(model: object, warm_start_file: str) -> str | None:
 
 def _export_incumbent_mst(model: object, objective_value: float | None) -> str:
     """Export the incumbent as warm-start-ready MST XML, with SOL fallback.
+
+    Args:
+        model: The solved CPLEX model holding the incumbent.
+        objective_value: The incumbent objective value, or ``None`` if there is none.
 
     Returns:
         The MST XML text of the incumbent, or the SOL text if the MST export
@@ -628,6 +665,11 @@ def _structured_seed_failure(
 
     Numeric metrics are ``None`` so aggregations such as ``solve_times-mean``
     ignore the seed instead of treating a crash as a zero-second solve.
+
+    Args:
+        solve_status: Status string describing why the seed failed or was aborted.
+        solve_time: Elapsed solve time in seconds, or ``None`` if unknown.
+        progress_samples: Progress samples recorded before the failure, if any.
 
     Returns:
         A single-seed result dictionary with the given solve status, solve time
@@ -713,6 +755,10 @@ def _align_to_grid(
 
     For each grid point t, use the last sample with elapsed <= t.
 
+    Args:
+        samples: Progress samples ordered by ``elapsed`` time.
+        time_grid: Grid times, in seconds, onto which samples are aligned.
+
     Returns:
         Dictionary mapping each metric name to a list of values, one per grid
         point.
@@ -766,6 +812,11 @@ def _build_time_grid(
     When ``time_limit_s`` is finite, the initial cap is at least the limit and at
     least ``max_elapsed`` (handles small overrun past ``TILIM``).
 
+    Args:
+        interval_s: Spacing between grid points, in seconds.
+        time_limit_s: Solve time limit in seconds; very large values mean no limit.
+        max_elapsed: Latest ``elapsed`` time among the recorded samples.
+
     Returns:
         The list of grid times, or an empty list if ``interval_s`` is not
         positive.
@@ -809,6 +860,14 @@ def _append_terminal_progress_sample(
       time-limited solves and for solves stopped at the gap tolerance.
     - When no post-solve bound is available: forward-fill the last
       callback-recorded bound.
+
+    Args:
+        model: The solved CPLEX model queried for the post-solve best bound.
+        progress_samples: Progress samples list the terminal sample is appended to.
+        solve_time: Total solve time in seconds, used as the sample's elapsed time.
+        objective_value: Final incumbent objective value, or ``None`` if none.
+        mip_gap: Final relative MIP gap, or ``None`` if unavailable.
+        nodes_explored: Total number of branch-and-bound nodes explored.
     """
     if mip_gap is not None and mip_gap == 0.0 and objective_value is not None:
         best_bound: float | None = objective_value

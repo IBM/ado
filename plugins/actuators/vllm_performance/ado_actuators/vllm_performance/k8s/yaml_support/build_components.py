@@ -53,9 +53,10 @@ class ComponentsYaml:
 
     @staticmethod
     def get_k8s_name(model: str) -> str:
-        """
-        convert model for kubernetes usage
-        :param model: LLM model
+        """Convert model for kubernetes usage.
+
+        Args:
+            model: LLM model.
 
         Returns:
             K8s unique name for a given LLM model.
@@ -69,9 +70,10 @@ class ComponentsYaml:
 
     @staticmethod
     def _adjust_file_name(f: str) -> Path:
-        """
-        Adjust file name to local directory
-        :param f: file name
+        """Adjust file name to local directory.
+
+        Args:
+            f: File name.
 
         Returns:
             The file name resolved against the directory of this module.
@@ -121,36 +123,38 @@ class ComponentsYaml:
         kv_cache_dtype: str | None = None,
         enable_prefix_caching: bool = False,
     ) -> dict[str, Any]:
-        """
-        Generate deployment yaml
-        :param k8s_name: deployment name
-        :param model: model name
-        :param gpu_type: gpu type, for example NVIDIA-A100-80GB-PCIe, Tesla-V100-PCIE-16GB, etc.
-        :param node_selector: optional node selector
-        :param image: image name to use
-        :param image_pull_secret_name: name of the image pull secret
-        :param n_gpus: number of GPUs to use in VLLM
-        :param n_cpus: number of CPUs for VLLM pod
-        :param memory: memory for VLLM pod
-        :param max_batch_tokens: Vllm parameter - maximum number of batched tokens per iteration
-        :param gpu_memory_utilization: VLLM parameter - GPU memory utilization
-        :param dtype: VLLM parameter - data type for model weights and activations
-        :param cpu_offload: VLLM parameter - the space in GiB to offload to CPU, per GPU
-        :param max_num_seq: VLLM parameter - Maximum number of sequences per iteration.
-        :param template: template for deployment yaml
-        :param claim_name: PVC name
-        :param hf_token: huggingface token
-        :param enforce_eager: flag to enforce using Pytorch eager mode
-        :param skip_tokenizer_init: flag to skip tokenizer initialization in vLLM
-        :param io_processor_plugin: name of the IO processor plugin to be used by vLLM
-        :param renderer_num_workers: number of renderer workers when threadpool is enabled
-        :param reasoning_parser: vLLM reasoning parser to use (e.g. qwen3, deepseek_r1)
-        :param tool_call_parser: vLLM tool call parser to use (e.g. qwen3_coder, hermes)
-        :param language_model_only: flag to run vLLM in language-model-only mode
-        :param enable_auto_tool_choice: flag to enable automatic tool choice in vLLM
-        :param max_model_len: maximum number of tokens the model can process and remember at once
-        :param kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used
-        :param enable_prefix_caching: flag to enable prefix caching in vLLM
+        """Generate deployment yaml.
+
+        Args:
+            k8s_name: Deployment name.
+            model: Model name.
+            gpu_type: GPU type, for example NVIDIA-A100-80GB-PCIe, Tesla-V100-PCIE-16GB, etc.
+            node_selector: Optional node selector.
+            image: Image name to use.
+            image_pull_secret_name: Name of the image pull secret.
+            n_gpus: Number of GPUs to use in vLLM.
+            n_cpus: Number of CPUs for vLLM pod.
+            memory: Memory for vLLM pod.
+            max_batch_tokens: VLLM parameter - maximum number of batched tokens per iteration.
+            gpu_memory_utilization: VLLM parameter - GPU memory utilization.
+            dtype: VLLM parameter - data type for model weights and activations.
+            cpu_offload: VLLM parameter - the space in GiB to offload to CPU, per GPU.
+            max_num_seq: VLLM parameter - Maximum number of sequences per iteration.
+            template: Template for deployment YAML.
+            claim_name: PVC name.
+            hf_token: HuggingFace token.
+            enforce_eager: Flag to enforce using PyTorch eager mode.
+            skip_tokenizer_init: Flag to skip tokenizer initialization in vLLM.
+            io_processor_plugin: Name of the IO processor plugin to be used by vLLM.
+            otlp_traces_endpoint: OpenTelemetry traces endpoint URL.
+            renderer_num_workers: Number of renderer workers when threadpool is enabled.
+            reasoning_parser: VLLM reasoning parser to use (e.g. qwen3, deepseek_r1).
+            tool_call_parser: VLLM tool call parser to use (e.g. qwen3_coder, hermes).
+            language_model_only: Flag to run vLLM in language-model-only mode.
+            enable_auto_tool_choice: Flag to enable automatic tool choice in vLLM.
+            max_model_len: Maximum number of tokens the model can process and remember at once.
+            kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used.
+            enable_prefix_caching: Flag to enable prefix caching in vLLM.
 
         Returns:
             The deployment yaml as a dictionary.
@@ -316,10 +320,11 @@ class ComponentsYaml:
 
     @staticmethod
     def service_yaml(k8s_name: str, template: str | None = None) -> dict[str, Any]:
-        """
-        Generate service yaml for a given model
-        :param k8s_name: K8s unique name
-        :param template: template for service yaml
+        """Generate service yaml for a given model.
+
+        Args:
+            k8s_name: K8s unique name.
+            template: Template for service yaml.
 
         Returns:
             The service yaml as a dictionary.
@@ -354,10 +359,11 @@ class ComponentsYaml:
 
     @staticmethod
     def pvc_yaml(pvc_name: str, template: str | None = None) -> dict[str, Any]:
-        """
-        Generate pvc yaml
-        :param pvc_name: name of the PVC claim
-        :param template: template for pvc yaml
+        """Generate pvc yaml.
+
+        Args:
+            pvc_name: Name of the PVC claim.
+            template: Template for pvc yaml.
 
         Returns:
             The pvc yaml as a dictionary.

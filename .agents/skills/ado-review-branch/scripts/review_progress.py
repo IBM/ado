@@ -52,6 +52,9 @@ SKILLS_PREFIX = ".agents/skills/"
 def is_python(path: str) -> bool:
     """Check whether a path is a Python file.
 
+    Args:
+        path: The path to check.
+
     Returns:
         True when the path ends with `.py`.
     """
@@ -60,6 +63,9 @@ def is_python(path: str) -> bool:
 
 def is_test_module(path: str) -> bool:
     """Check whether a path is a ``test_*.py`` file in a tests directory.
+
+    Args:
+        path: The path to check.
 
     Returns:
         True when the path is in a tests directory and is a Python file whose
@@ -72,6 +78,9 @@ def is_test_module(path: str) -> bool:
 def is_test_python(path: str) -> bool:
     """Check whether a path is a Python file in a tests directory.
 
+    Args:
+        path: The path to check.
+
     Returns:
         True when the path is in a tests directory and is a Python file.
     """
@@ -80,6 +89,9 @@ def is_test_python(path: str) -> bool:
 
 def is_documentation_like(path: str) -> bool:
     """Check whether a path is documentation, a skill file, or a YAML file.
+
+    Args:
+        path: The path to check.
 
     Returns:
         True when the path ends with `.md`, `.yaml`, or `.yml`, or lies under
@@ -90,6 +102,9 @@ def is_documentation_like(path: str) -> bool:
 
 def is_any_file(path: str) -> bool:  # noqa: ARG001
     """Accept any changed file.
+
+    Args:
+        path: The path, which is not used.
 
     Returns:
         Always True.
@@ -142,6 +157,10 @@ class GroupPlan:
 def group_rules(group: str) -> list[tuple[str, bool]]:
     """List the rules of a rule group file.
 
+    Args:
+        group: The name of the rule group, which is the stem of its file in the
+            references directory.
+
     Returns:
         One pair per rule line of the group file, in file order: the rule ID
         and whether the rule is branch-wide.
@@ -167,6 +186,10 @@ def group_names() -> list[str]:
 def changed_paths(repo: pathlib.Path, target: str) -> list[str]:
     """List the paths that HEAD adds or modifies relative to a target ref.
 
+    Args:
+        repo: The repository directory.
+        target: The ref HEAD is compared with, through their merge base.
+
     Returns:
         The sorted paths that HEAD adds, copies, modifies, or renames
         compared with the target.
@@ -179,6 +202,9 @@ def changed_paths(repo: pathlib.Path, target: str) -> list[str]:
 
 def build_plan(paths: list[str]) -> list[GroupPlan]:
     """Work out the rule groups, files, and rules that apply to changed paths.
+
+    Args:
+        paths: The paths that HEAD adds or modifies.
 
     Returns:
         One plan per rule group that has at least one file rule or branch-wide
@@ -208,6 +234,11 @@ def build_plan(paths: list[str]) -> list[GroupPlan]:
 
 def render(branch: str, target: str, paths: list[str]) -> str:
     """Render the progress file for a branch.
+
+    Args:
+        branch: The name of the reviewed branch.
+        target: The ref HEAD is compared with.
+        paths: The paths that HEAD adds or modifies.
 
     Returns:
         The text of the progress file, with `?` for every missing result.
@@ -263,6 +294,9 @@ class Item:
 def parse_items(lines: list[str]) -> list[Item]:
     """Parse the checklist items of the progress file.
 
+    Args:
+        lines: The lines of the progress file.
+
     Returns:
         One item per checklist line, in file order.
     """
@@ -281,6 +315,10 @@ def parse_items(lines: list[str]) -> list[Item]:
 def descendants(items: list[Item], index: int) -> list[Item]:
     """Find the items nested under the item at an index.
 
+    Args:
+        items: The checklist items of the progress file.
+        index: The position in the items of the parent item.
+
     Returns:
         The items that follow the item at the index and are indented deeper
         than it, up to the first item that is not.
@@ -295,6 +333,10 @@ def descendants(items: list[Item], index: int) -> list[Item]:
 
 def rule_verdicts(text: str, rules: list[str]) -> dict[str, str]:
     """Extract the verdict written for each of the given rules in an item.
+
+    Args:
+        text: The text of the checklist item.
+        rules: The IDs of the rules to look for.
 
     Returns:
         The verdict text, stripped of surrounding whitespace, keyed by rule ID,
@@ -315,6 +357,13 @@ def check_group(
     plan: GroupPlan, items: list[Item], index: int, lines: list[str], *, final: bool
 ) -> list[str]:
     """Check one group section of the progress file.
+
+    Args:
+        plan: The plan of the group to check.
+        items: The checklist items of the progress file.
+        index: The position in the items of the item of the group.
+        lines: The lines of the progress file.
+        final: Whether to treat every item as ticked.
 
     Returns:
         One message per problem found in the section.
@@ -369,6 +418,10 @@ def check_group(
 def check_structure(items: list[Item], *, final: bool) -> list[str]:
     """Check the ticks and placeholders of the checklist.
 
+    Args:
+        items: The checklist items of the progress file.
+        final: Whether every item must be ticked.
+
     Returns:
         One message per problem found.
     """
@@ -388,6 +441,9 @@ def check_structure(items: list[Item], *, final: bool) -> list[str]:
 def finding_entries(text: str) -> dict[str, str]:
     """Split the Findings section of the progress file into entries.
 
+    Args:
+        text: The text of the progress file.
+
     Returns:
         The body of each entry under the Findings heading, keyed by entry ID.
     """
@@ -405,6 +461,11 @@ def finding_entries(text: str) -> dict[str, str]:
 
 def check_report(entries: dict[str, str], report: str) -> list[str]:
     """Compare the entries to report with the numbered items of the report.
+
+    Args:
+        entries: The bodies of the entries under the Findings heading, keyed by entry
+            ID.
+        report: The text of the report.
 
     Returns:
         An empty list when the counts match, otherwise one message describing
@@ -431,6 +492,13 @@ def check_progress(
     text: str, paths: list[str], *, final: bool, report: str | None
 ) -> list[str]:
     """Check a progress file against the changed paths.
+
+    Args:
+        text: The text of the progress file.
+        paths: The paths that HEAD adds or modifies.
+        final: Whether to check the file as complete, with every item ticked.
+        report: The text of the report to compare with the entries, or None to skip the
+            comparison.
 
     Returns:
         One message per problem found.
@@ -471,6 +539,9 @@ def main(argv: list[str] | None = None) -> int:
     `init` prints the progress file. `check` prints `ok`, or prints one line
     per problem. Both print one line to stderr when git fails or a file cannot
     be read.
+
+    Args:
+        argv: The command-line arguments, or None to read them from sys.argv.
 
     Returns:
         The exit status: 0 when `init` succeeds or `check` finds no problem,

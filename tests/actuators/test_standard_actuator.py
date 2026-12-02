@@ -89,6 +89,9 @@ _DEPRECATED_REF = ExperimentReference(
 def _double_x(x: float) -> dict[str, Any]:
     """Doubles the input x — used as the experiment function in tests.
 
+    Args:
+        x: Value to double.
+
     Returns:
         A dictionary with the key "result" mapped to x multiplied by 2.0.
     """
@@ -99,6 +102,9 @@ def _custom_execute(request: MeasurementRequest) -> MeasurementRequest:
     """Picklable module-level function used by _CustomActuator._get_request_executor.
 
     Returns a fixed result of 99.0 regardless of entity property values.
+
+    Args:
+        request: Measurement request to execute.
 
     Returns:
         The same request, with its measurements set to one result of 99.0
@@ -137,6 +143,9 @@ class _DoubleXActuator(StandardActuator):
     ) -> ExperimentCatalog:
         """Return the test catalog.
 
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
+
         Returns:
             The test experiment catalog.
         """
@@ -165,6 +174,9 @@ class _DeprecatedExperimentActuator(StandardActuator):
         cls, actuator_configuration: GenericActuatorParameters | None = None
     ) -> ExperimentCatalog:
         """Return the catalog with a deprecated experiment.
+
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
 
         Returns:
             The catalog containing only a deprecated experiment.
@@ -195,6 +207,9 @@ class _EmptyImplementationsActuator(StandardActuator):
         cls, actuator_configuration: GenericActuatorParameters | None = None
     ) -> ExperimentCatalog:
         """Return the test catalog.
+
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
 
         Returns:
             The test experiment catalog.
@@ -239,6 +254,9 @@ class _CustomActuator(StandardActuator):
     ) -> ExperimentCatalog:
         """Return the test catalog.
 
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
+
         Returns:
             The test experiment catalog.
         """
@@ -250,6 +268,10 @@ class _CustomActuator(StandardActuator):
         use_ray: bool = False,
     ) -> Callable[[], MeasurementRequest]:
         """Increment call counter (side effect) and return a picklable callable.
+
+        Args:
+            request: Measurement request to execute.
+            use_ray: Whether to execute with Ray.
 
         Returns:
             A picklable zero-argument callable that executes the request with
@@ -266,6 +288,9 @@ class _CustomActuator(StandardActuator):
 
 def _entity(x: float = 3.0) -> Any:  # noqa: ANN401
     """Create a test entity with constitutive property x.
+
+    Args:
+        x: Value of the constitutive property x.
 
     Returns:
         An entity whose constitutive property x is set to the given value.

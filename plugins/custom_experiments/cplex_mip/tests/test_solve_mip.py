@@ -36,6 +36,9 @@ def solve_mip_func() -> Callable[..., Any]:
 def experiment(solve_mip_func: Callable[..., Any]) -> Experiment:
     """Provide the Experiment object attached to solve_mip.
 
+    Args:
+        solve_mip_func: The ``solve_mip`` function under test.
+
     Returns:
         The Experiment object attached to solve_mip.
     """
@@ -44,32 +47,56 @@ def experiment(solve_mip_func: Callable[..., Any]) -> Experiment:
 
 class TestExperimentRegistration:
     def test_is_custom_experiment(self, solve_mip_func: Callable[..., Any]) -> None:
-        """solve_mip must be decorated as a custom experiment."""
+        """solve_mip must be decorated as a custom experiment.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         assert getattr(solve_mip_func, "_is_custom_experiment", False)
 
     def test_experiment_attached(self, solve_mip_func: Callable[..., Any]) -> None:
-        """The decorated function must have an _experiment attribute."""
+        """The decorated function must have an _experiment attribute.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         assert hasattr(solve_mip_func, "_experiment")
 
     def test_experiment_identifier(self, experiment: Experiment) -> None:
-        """Experiment identifier must be 'solve_mip'."""
+        """Experiment identifier must be 'solve_mip'.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         assert experiment.identifier == "solve_mip"
 
     def test_actuator_identifier(self, experiment: Experiment) -> None:
-        """Actuator identifier must be 'custom_experiments'."""
+        """Actuator identifier must be 'custom_experiments'.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         assert experiment.actuatorIdentifier == "custom_experiments"
 
 
 class TestRequiredProperties:
     def test_mps_file_required(self, experiment: Experiment) -> None:
-        """solve_mip requires mps_file."""
+        """solve_mip requires mps_file.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         assert len(experiment.requiredProperties) == 1
         assert experiment.requiredProperties[0].identifier == "mps_file"
 
 
 class TestOptionalProperties:
     def test_all_optional_properties_present(self, experiment: Experiment) -> None:
-        """All twenty-five optional properties must be defined."""
+        """All twenty-five optional properties must be defined.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         optional_ids = {p.identifier for p in experiment.optionalProperties}
         expected = {
             "n_seeds",
@@ -101,14 +128,22 @@ class TestOptionalProperties:
         assert expected == optional_ids
 
     def test_node_selection_domain_values(self, experiment: Experiment) -> None:
-        """node_selection domain must contain exactly [0, 1, 2, 3]."""
+        """node_selection domain must contain exactly [0, 1, 2, 3].
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "node_selection"
         )
         assert sorted(prop.propertyDomain.values) == [0, 1, 2, 3]
 
     def test_variable_selection_domain_values(self, experiment: Experiment) -> None:
-        """variable_selection domain must contain exactly [-1, 0, 1, 2, 3, 4]."""
+        """variable_selection domain must contain exactly [-1, 0, 1, 2, 3, 4].
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p
             for p in experiment.optionalProperties
@@ -117,7 +152,11 @@ class TestOptionalProperties:
         assert sorted(prop.propertyDomain.values) == [-1, 0, 1, 2, 3, 4]
 
     def test_heuristic_frequency_domain_values(self, experiment: Experiment) -> None:
-        """heuristic_frequency domain covers off, automatic and every 1 to 100 nodes."""
+        """heuristic_frequency domain covers off, automatic and every 1 to 100 nodes.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p
             for p in experiment.optionalProperties
@@ -126,21 +165,33 @@ class TestOptionalProperties:
         assert sorted(prop.propertyDomain.values) == [-1, 0, 1, 2, 5, 10, 25, 50, 100]
 
     def test_n_seeds_domain_range(self, experiment: Experiment) -> None:
-        """n_seeds domain must have range [1, 100]."""
+        """n_seeds domain must have range [1, 100].
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "n_seeds"
         )
         assert prop.propertyDomain.domainRange == [1, 100]
 
     def test_mps_file_example_in_required_domain(self, experiment: Experiment) -> None:
-        """mps_file (required) domain lists an example path."""
+        """mps_file (required) domain lists an example path.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.requiredProperties if p.identifier == "mps_file"
         )
         assert "/path/to/instance.mps.gz" in prop.propertyDomain.values
 
     def test_cut_passes_all_domain_values(self, experiment: Experiment) -> None:
-        """cut_passes_all domain must match categorical levels."""
+        """cut_passes_all domain must match categorical levels.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "cut_passes_all"
         )
@@ -154,21 +205,33 @@ class TestOptionalProperties:
         }
 
     def test_mip_emphasis_domain_values(self, experiment: Experiment) -> None:
-        """mip_emphasis domain must be [0, 1, 2, 3, 4, 5]."""
+        """mip_emphasis domain must be [0, 1, 2, 3, 4, 5].
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "mip_emphasis"
         )
         assert sorted(prop.propertyDomain.values) == [0, 1, 2, 3, 4, 5]
 
     def test_qtolin_domain_values(self, experiment: Experiment) -> None:
-        """qtolin domain must be [-1, 0, 1]."""
+        """qtolin domain must be [-1, 0, 1].
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "qtolin"
         )
         assert sorted(prop.propertyDomain.values) == [-1, 0, 1]
 
     def test_time_limit_domain_type(self, experiment: Experiment) -> None:
-        """time_limit_s must be continuous with a nonnegative range including 1e75."""
+        """time_limit_s must be continuous with a nonnegative range including 1e75.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "time_limit_s"
         )
@@ -181,21 +244,33 @@ class TestOptionalProperties:
         assert prop.propertyDomain.domainRange == [0, 1e76]
 
     def test_n_threads_domain_values(self, experiment: Experiment) -> None:
-        """n_threads domain must contain exactly [1, 2, 4, 8, 16]."""
+        """n_threads domain must contain exactly [1, 2, 4, 8, 16].
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "n_threads"
         )
         assert sorted(prop.propertyDomain.values) == [1, 2, 4, 8, 16]
 
     def test_rins_frequency_domain_values(self, experiment: Experiment) -> None:
-        """rins_frequency domain covers off, automatic and every 1 to 100 nodes."""
+        """rins_frequency domain covers off, automatic and every 1 to 100 nodes.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "rins_frequency"
         )
         assert sorted(prop.propertyDomain.values) == [-1, 0, 1, 2, 5, 10, 25, 50, 100]
 
     def test_cut_passes_domain_values(self, experiment: Experiment) -> None:
-        """cut_passes domain must span integers -1 through 200 (exclusive upper 201)."""
+        """cut_passes domain must span integers -1 through 200 (exclusive upper 201).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == "cut_passes"
         )
@@ -205,105 +280,165 @@ class TestOptionalProperties:
 
 class TestDefaultParameterization:
     def test_n_seeds_default(self, experiment: Experiment) -> None:
-        """Default n_seeds must be 5."""
+        """Default n_seeds must be 5.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["n_seeds"] == 5
 
     def test_node_selection_default(self, experiment: Experiment) -> None:
-        """Default node_selection must be 1 (BFS)."""
+        """Default node_selection must be 1 (BFS).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["node_selection"] == 1
 
     def test_variable_selection_default(self, experiment: Experiment) -> None:
-        """Default variable_selection must be 0 (auto)."""
+        """Default variable_selection must be 0 (auto).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["variable_selection"] == 0
 
     def test_heuristic_frequency_default(self, experiment: Experiment) -> None:
-        """Default heuristic_frequency must be 0 (auto)."""
+        """Default heuristic_frequency must be 0 (auto).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["heuristic_frequency"] == 0
 
     def test_time_limit_default(self, experiment: Experiment) -> None:
-        """Default time_limit_s must be 1e75 (no practical limit)."""
+        """Default time_limit_s must be 1e75 (no practical limit).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["time_limit_s"] == 1e75
 
     def test_n_threads_default(self, experiment: Experiment) -> None:
-        """Default n_threads must be 1 (single-threaded, fully deterministic)."""
+        """Default n_threads must be 1 (single-threaded, fully deterministic).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["n_threads"] == 1
 
     def test_rins_frequency_default(self, experiment: Experiment) -> None:
-        """Default rins_frequency must be 0 (auto)."""
+        """Default rins_frequency must be 0 (auto).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["rins_frequency"] == 0
 
     def test_cut_passes_default(self, experiment: Experiment) -> None:
-        """Default cut_passes must be 0 (auto)."""
+        """Default cut_passes must be 0 (auto).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["cut_passes"] == 0
 
     def test_cut_passes_all_default(self, experiment: Experiment) -> None:
-        """Default cut_passes_all must be cplex_default (no overrides)."""
+        """Default cut_passes_all must be cplex_default (no overrides).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["cut_passes_all"] == "cplex_default"
 
     def test_mip_emphasis_default(self, experiment: Experiment) -> None:
-        """Default mip_emphasis must be 0 (balanced)."""
+        """Default mip_emphasis must be 0 (balanced).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["mip_emphasis"] == 0
 
     def test_qtolin_default(self, experiment: Experiment) -> None:
-        """Default qtolin must be -1 (CPLEX automatic)."""
+        """Default qtolin must be -1 (CPLEX automatic).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["qtolin"] == -1
 
     def test_parallel_default(self, experiment: Experiment) -> None:
-        """Default parallel must be True (Ray remote execution)."""
+        """Default parallel must be True (Ray remote execution).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["parallel"]
 
     def test_progress_interval_default(self, experiment: Experiment) -> None:
-        """Default progress_interval_s must be 0 (disabled)."""
+        """Default progress_interval_s must be 0 (disabled).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["progress_interval_s"] == 0
 
     def test_warm_start_file_default(self, experiment: Experiment) -> None:
-        """Default warm_start_file must be empty string (disabled)."""
+        """Default warm_start_file must be empty string (disabled).
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
         assert param_map["warm_start_file"] == ""
 
     def test_export_solution_default(self, experiment: Experiment) -> None:
-        """Default export_solution must be False."""
+        """Default export_solution must be False.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
@@ -312,7 +447,11 @@ class TestDefaultParameterization:
 
 class TestTargetProperties:
     def test_all_target_properties_present(self, experiment: Experiment) -> None:
-        """All target (output) properties must be defined."""
+        """All target (output) properties must be defined.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         target_ids = {p.identifier for p in experiment.targetProperties}
         expected = {
             "solve_times",
@@ -333,7 +472,11 @@ class TestTargetProperties:
 
 class TestExperimentRoundTrip:
     def test_dump_and_reload(self, experiment: Experiment) -> None:
-        """Experiment must survive a model_dump → model_validate round-trip."""
+        """Experiment must survive a model_dump → model_validate round-trip.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+        """
         dumped = experiment.model_dump()
         reloaded = Experiment.model_validate(dumped)
         assert reloaded.identifier == experiment.identifier
@@ -347,6 +490,9 @@ class TestExperimentRoundTrip:
 class TestSolveMipVectorOutput:
     def _make_seed_result(self, seed: int) -> dict[str, Any]:
         """Build a fake single-seed result dict.
+
+        Args:
+            seed: Seed index used to derive the result values.
 
         Returns:
             A fake single-seed result dict.
@@ -365,7 +511,11 @@ class TestSolveMipVectorOutput:
     def test_returns_vectors_of_correct_length(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """With n_seeds=3, all output lists must have length 3."""
+        """With n_seeds=3, all output lists must have length 3.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         with patch(
             "cplex_mip_experiments.solve_mip._run_single_seed",
             side_effect=lambda **kw: self._make_seed_result(kw["seed"]),
@@ -383,7 +533,11 @@ class TestSolveMipVectorOutput:
     def test_output_keys_match_target_properties(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """Output dict keys must match the declared target property identifiers."""
+        """Output dict keys must match the declared target property identifiers.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         with patch(
             "cplex_mip_experiments.solve_mip._run_single_seed",
             side_effect=lambda **kw: self._make_seed_result(kw["seed"]),
@@ -408,7 +562,11 @@ class TestSolveMipVectorOutput:
     def test_best_bounds_is_per_seed_vector(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """best_bounds must be the per-seed duals."""
+        """best_bounds must be the per-seed duals.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         with patch(
             "cplex_mip_experiments.solve_mip._run_single_seed",
             side_effect=lambda **kw: self._make_seed_result(kw["seed"]),
@@ -420,7 +578,11 @@ class TestSolveMipVectorOutput:
     def test_best_bounds_preserves_missing_seed_duals(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """Missing per-seed duals must stay None in best_bounds."""
+        """Missing per-seed duals must stay None in best_bounds.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
 
         def missing_bound(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
             result = self._make_seed_result(kw["seed"])
@@ -438,7 +600,11 @@ class TestSolveMipVectorOutput:
     def test_export_solution_false_returns_empty_mst_strings(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """With export_solution=False, aggregated best_solution_mst must be empty strings."""
+        """With export_solution=False, aggregated best_solution_mst must be empty strings.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
 
         def capture(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
             assert kw["export_solution"] is False
@@ -460,7 +626,11 @@ class TestSolveMipVectorOutput:
     def test_export_solution_true_passes_flag_to_run_single_seed(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """export_solution=True must be forwarded to _run_single_seed."""
+        """export_solution=True must be forwarded to _run_single_seed.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         seen: list[bool] = []
 
         def capture(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
@@ -485,7 +655,11 @@ class TestSolveMipVectorOutput:
     def test_seeds_are_zero_indexed_and_sequential(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """_run_single_seed must be called with seeds 0, 1, …, n_seeds-1."""
+        """_run_single_seed must be called with seeds 0, 1, …, n_seeds-1.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         called_seeds: list[int] = []
 
         def capture_seed(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
@@ -500,7 +674,11 @@ class TestSolveMipVectorOutput:
         assert called_seeds == [0, 1, 2, 3]
 
     def test_default_n_seeds_is_five(self, solve_mip_func: Callable[..., Any]) -> None:
-        """Calling solve_mip with only mps_file must run exactly 5 seeds."""
+        """Calling solve_mip with only mps_file must run exactly 5 seeds.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         called_seeds: list[int] = []
 
         def capture_seed(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
@@ -517,7 +695,11 @@ class TestSolveMipVectorOutput:
     def test_parallel_true_requires_ray(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """parallel=True must raise if Ray is not initialized."""
+        """parallel=True must raise if Ray is not initialized.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         with (
             patch("ray.is_initialized", return_value=False),
             pytest.raises(ValueError, match="parallel=True requires"),
@@ -527,7 +709,11 @@ class TestSolveMipVectorOutput:
     def test_parallel_ray_seed_failure_returns_partial_results(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """parallel=True must return full vectors when some Ray seed tasks fail."""
+        """parallel=True must return full vectors when some Ray seed tasks fail.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         refs = [object(), object(), object()]
 
         def fake_ray_get(ref: object) -> dict[str, Any]:
@@ -561,7 +747,11 @@ class TestSolveMipVectorOutput:
     def test_progress_interval_produces_aligned_time_series(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """With progress_interval_s=60, output has aligned time-series."""
+        """With progress_interval_s=60, output has aligned time-series.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
 
         def make_result_with_progress(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
             seed = kw["seed"]
@@ -610,6 +800,9 @@ class TestCollectParallelSeedResults:
 
     def _success(self, seed: int) -> dict[str, Any]:
         """Build a minimal successful single-seed result.
+
+        Args:
+            seed: Seed index used to derive the result values.
 
         Returns:
             A minimal successful single-seed result dict.
@@ -898,7 +1091,11 @@ class TestCommunityEditionLimits:
         mock_model.solve.assert_not_called()
 
     def test_rejected_mip_start_aborts_solve(self, tmp_path: pathlib.Path) -> None:
-        """If CPLEX discards the MIP start, abort immediately instead of running to time limit."""
+        """If CPLEX discards the MIP start, abort immediately instead of running to time limit.
+
+        Args:
+            tmp_path: Temporary directory provided by pytest.
+        """
         import sys
 
         import cplex
@@ -960,7 +1157,11 @@ class TestCommunityEditionLimits:
     def test_chunked_mip_start_reject_warning_still_aborts(
         self, tmp_path: pathlib.Path
     ) -> None:
-        """CPLEX may flush the reject warning in pieces; still abort."""
+        """CPLEX may flush the reject warning in pieces; still abort.
+
+        Args:
+            tmp_path: Temporary directory provided by pytest.
+        """
         import sys
 
         import cplex
@@ -1159,7 +1360,11 @@ class TestAppendTerminalProgressSample:
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
         """For a time-limited run, best_bounds must reflect the LP-relaxation bound
-        from the last callback sample, not the incumbent objective value."""
+        from the last callback sample, not the incumbent objective value.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         last_callback_bound = 0.003623
 
         def make_time_limited_result(**kw: object) -> dict[str, Any]:
@@ -1313,7 +1518,11 @@ class TestRunSingleSeedIntegration:
         assert "CPLEXSolution" in result["best_solution_mst"]
 
     def test_warm_start_round_trip(self, tmp_path: pathlib.Path) -> None:
-        """Exported MST must be loadable as a warm start for a second solve."""
+        """Exported MST must be loadable as a warm start for a second solve.
+
+        Args:
+            tmp_path: Temporary directory provided by pytest.
+        """
         from cplex_mip_experiments.solve_mip import _run_single_seed
 
         first = _run_single_seed(
@@ -1507,7 +1716,11 @@ class TestSolveMipWorkmemPropagation:
     def test_serial_path_passes_workmem_mb_to_run_single_seed(
         self, solve_mip_func: Callable[..., Any]
     ) -> None:
-        """Serial solve_mip must pass workmem_mb=80% of estimate to _run_single_seed."""
+        """Serial solve_mip must pass workmem_mb=80% of estimate to _run_single_seed.
+
+        Args:
+            solve_mip_func: The ``solve_mip`` function under test.
+        """
         captured_workmem: list[int] = []
 
         def capture(**kw: Any) -> dict[str, Any]:  # noqa: ANN401
@@ -1534,7 +1747,11 @@ class TestSolveMipWorkmemPropagation:
 
 
 def _write_tolerance_knapsack(path: pathlib.Path) -> None:
-    """Write a 40-item knapsack that CPLEX stops at the relative gap tolerance."""
+    """Write a 40-item knapsack that CPLEX stops at the relative gap tolerance.
+
+    Args:
+        path: Path of the LP file to write.
+    """
     import random
 
     rng = random.Random(1)  # noqa: S311 - fixed test data
@@ -1555,7 +1772,12 @@ class TestFinalBoundAtGapTolerance:
     def test_best_bound_matches_final_gap(
         self, tmp_path: pathlib.Path, progress_interval_s: float
     ) -> None:
-        """A solve stopped at the gap tolerance reports CPLEX's final bound."""
+        """A solve stopped at the gap tolerance reports CPLEX's final bound.
+
+        Args:
+            tmp_path: Temporary directory provided by pytest.
+            progress_interval_s: Progress sampling interval in seconds.
+        """
         from cplex_mip_experiments.solve_mip import _run_single_seed
 
         lp = tmp_path / "knapsack.lp"
@@ -1586,6 +1808,10 @@ class TestFinalBoundAtGapTolerance:
 def _cplex_parameter(root: Any, path: str) -> Any:  # noqa: ANN401
     """Look up the CPLEX parameter at a dotted path such as ``mip.strategy.search``.
 
+    Args:
+        root: Root CPLEX parameters object.
+        path: Dotted attribute path of the parameter relative to ``root``.
+
     Returns:
         The CPLEX parameter object found at the dotted path.
     """
@@ -1614,7 +1840,11 @@ CPLEX_CONTROL_PROPERTIES: list[
 
 
 def _write_tiny_lp(path: pathlib.Path) -> None:
-    """Write a two-binary LP whose optimum is -1."""
+    """Write a two-binary LP whose optimum is -1.
+
+    Args:
+        path: Path of the LP file to write.
+    """
     path.write_text(
         "Minimize\n obj: - x - y\nSubject To\n c1: x + y <= 1\nBinaries\n x y\nEnd\n"
     )
@@ -1652,7 +1882,14 @@ class TestCplexControlProperties:
         values: list[int] | None,
         low: float | None,
     ) -> None:
-        """Each property domain matches the CPLEX values or range it exposes."""
+        """Each property domain matches the CPLEX values or range it exposes.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+            identifier: Identifier of the CPLEX control property under test.
+            values: Expected discrete domain values, or ``None`` if the domain is a range.
+            low: Expected lower bound of the range domain, or ``None`` if the domain is discrete.
+        """
         prop = next(
             p for p in experiment.optionalProperties if p.identifier == identifier
         )
@@ -1681,7 +1918,14 @@ class TestCplexControlProperties:
         identifier: str,
         path: str,
     ) -> None:
-        """Each property default equals the CPLEX parameter default."""
+        """Each property default equals the CPLEX parameter default.
+
+        Args:
+            experiment: The Experiment object attached to ``solve_mip``.
+            cplex_model: Silenced CPLEX model used to query parameter defaults.
+            identifier: Identifier of the CPLEX control property under test.
+            path: Dotted CPLEX parameter path of the property under test.
+        """
         param_map = {
             p.property.identifier: p.value for p in experiment.defaultParameterization
         }
@@ -1704,7 +1948,15 @@ class TestCplexControlProperties:
         path: str,
         value: float,
     ) -> None:
-        """solve_mip sets the CPLEX parameter before the serial solve."""
+        """solve_mip sets the CPLEX parameter before the serial solve.
+
+        Args:
+            tmp_path: Temporary directory provided by pytest.
+            solve_mip_func: The ``solve_mip`` function under test.
+            identifier: Identifier of the CPLEX control property under test.
+            path: Dotted CPLEX parameter path of the property under test.
+            value: Value passed to ``solve_mip`` for the property and expected on the CPLEX parameter.
+        """
         import cplex
 
         lp = tmp_path / "tiny.lp"

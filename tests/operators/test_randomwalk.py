@@ -26,6 +26,9 @@ from ado.schema.property import ConstitutiveProperty
 def _entity_space(domain: PropertyDomain) -> EntitySpaceRepresentation:
     """Build a one-property entity space from a domain fixture.
 
+    Args:
+        domain: Domain of the single constitutive property.
+
     Returns:
         An entity space with a single constitutive property "x" using the domain.
     """
@@ -261,6 +264,11 @@ def _configure_selector(
 ) -> DiscoveryOperationResourceConfiguration:
     """Point an existing random-walk operation at a sequential selector.
 
+    Args:
+        config: Random walk operation configuration to modify.
+        number_entities: Number of entities the selector samples.
+        filter_mode: Entity filter mode to use.
+
     Returns:
         The same configuration, modified in place to use a sequential selector.
     """
@@ -279,7 +287,12 @@ def test_random_walk_selector_raises_when_count_exceeds_matching_entities(
     ml_multi_cloud_space: DiscoverySpace,
     ml_multi_cloud_operation_configuration: DiscoveryOperationResourceConfiguration,
 ) -> None:
-    """An unfiltered selector cannot request more entities than the store can supply."""
+    """An unfiltered selector cannot request more entities than the store can supply.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+        ml_multi_cloud_operation_configuration: Random walk operation configuration fixture for the ml-multi-cloud example.
+    """
 
     matching = len(ml_multi_cloud_space.matchingEntities())
     assert matching < ml_multi_cloud_space.entitySpace.size
@@ -315,7 +328,12 @@ def test_random_walk_selector_filter_succeeds_when_fewer_entities_pass(
     ml_multi_cloud_space: DiscoverySpace,
     ml_multi_cloud_operation_configuration: DiscoveryOperationResourceConfiguration,
 ) -> None:
-    """A filter that admits fewer than numberEntities still finishes successfully."""
+    """A filter that admits fewer than numberEntities still finishes successfully.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+        ml_multi_cloud_operation_configuration: Random walk operation configuration fixture for the ml-multi-cloud example.
+    """
 
     # One experiment cannot be partially measured, so every entity is rejected.
     assert len(ml_multi_cloud_space.measurementSpace.experiments) == 1

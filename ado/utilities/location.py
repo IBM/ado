@@ -99,6 +99,9 @@ class ResourceLocation(pydantic.BaseModel):
 
         https://github.com/pydantic/pydantic/issues/7186
 
+        Args:
+            hide_pw: Whether to mask passwords in the URL.
+
         Returns:
             The URL for this location, with the password masked if hide_pw is True.
         """
@@ -159,6 +162,9 @@ class FilePathLocation(ResourceLocation):
     def check_if_path_exists(cls, value: str) -> str:
         """Check if the path exists and emit a debug log if it does not
 
+        Args:
+            value: The file path string to validate and expand.
+
         Returns:
             The path with environment variables expanded.
         """
@@ -191,6 +197,9 @@ class FilePathLocation(ResourceLocation):
         e.g. https://localhost -> https://localhost/
 
         https://github.com/pydantic/pydantic/issues/7186
+
+        Args:
+            hide_pw: Whether to mask passwords in the URL.
 
         Returns:
             The file URL for this location.

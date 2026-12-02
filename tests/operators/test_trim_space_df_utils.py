@@ -48,7 +48,11 @@ CONSTITUTIVE_PROPERTIES = ["provider", "cpu_family", "vcpu_size", "nodes"]
 def test_get_df_all_entities_no_measurements(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should return one row per point of the entity space."""
+    """Should return one row per point of the entity space.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     df = get_df_all_entities_no_measurements(ml_multi_cloud_space)
 
     assert list(df.columns) == ["identifier", *CONSTITUTIVE_PROPERTIES]
@@ -63,7 +67,11 @@ def test_get_df_all_entities_no_measurements(
 def test_get_df_at_least_one_measured_value_names_target_column(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should expose the mean-aggregated target under its bare identifier."""
+    """Should expose the mean-aggregated target under its bare identifier.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     df = get_df_at_least_one_measured_value(
         ml_multi_cloud_space, [TARGET], add_measurement_id=True
     )
@@ -75,7 +83,11 @@ def test_get_df_at_least_one_measured_value_names_target_column(
 def test_get_df_at_least_one_measured_value_drops_entities_missing_target(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should drop entities measured only for other properties of the experiment."""
+    """Should drop entities measured only for other properties of the experiment.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     _, unmeasured = get_source_and_target(ml_multi_cloud_space, TARGET)
     point = {cp: unmeasured.iloc[0][cp] for cp in CONSTITUTIVE_PROPERTIES}
     entity = ml_multi_cloud_space.entity_for_point(point)
@@ -124,7 +136,14 @@ def test_get_df_at_least_one_measured_value_from_space_identifier(
     ],
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should resolve a space identifier through the active context."""
+    """Should resolve a space identifier through the active context.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context fixture for the test metastore.
+        create_active_ado_context: Factory fixture that writes the project context as the active ado context.
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     create_active_ado_context(
         runner=CliRunner(), path=tmp_path, project_context=valid_ado_project_context
     )
@@ -143,7 +162,11 @@ def test_get_df_at_least_one_measured_value_from_space_identifier(
 def test_get_df_at_least_one_measured_value_sees_new_measurements(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should reflect a measurement stored after the entity's measurements were cached."""
+    """Should reflect a measurement stored after the entity's measurements were cached.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     df_before = get_df_at_least_one_measured_value(
         ml_multi_cloud_space, [TARGET], add_measurement_id=True
     )
@@ -190,7 +213,11 @@ def test_get_df_at_least_one_measured_value_sees_new_measurements(
 def test_get_df_at_least_one_measured_value_unknown_target(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should omit a target that has no measurements in the space."""
+    """Should omit a target that has no measurements in the space.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     df = get_df_at_least_one_measured_value(ml_multi_cloud_space, ["not_measured"])
 
     assert list(df.columns) == CONSTITUTIVE_PROPERTIES
@@ -199,7 +226,11 @@ def test_get_df_at_least_one_measured_value_unknown_target(
 def test_get_source_and_target_partitions_space(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should split the entity space into measured and unmeasured entities."""
+    """Should split the entity space into measured and unmeasured entities.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     source_df, target_df = get_source_and_target(ml_multi_cloud_space, TARGET)
 
     assert TARGET in source_df.columns
@@ -212,7 +243,11 @@ def test_get_source_and_target_partitions_space(
 def test_get_source_and_target_never_measured_target(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should return an empty source and the full space as target."""
+    """Should return an empty source and the full space as target.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     source_df, target_df = get_source_and_target(ml_multi_cloud_space, "not_measured")
 
     assert source_df.empty
@@ -222,7 +257,11 @@ def test_get_source_and_target_never_measured_target(
 def test_get_list_of_entities_from_df_and_space(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Should convert unmeasured rows into entities of the space."""
+    """Should convert unmeasured rows into entities of the space.
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+    """
     _, target_df = get_source_and_target(ml_multi_cloud_space, TARGET)
 
     entities = get_list_of_entities_from_df_and_space(
@@ -241,6 +280,10 @@ def unmeasured_space(
 ) -> DiscoverySpace:
     """Discovery space on an empty sample store.
 
+    Args:
+        empty_sample_store: Sample store fixture with no entities.
+        create_space: Factory fixture that creates a discovery space from a configuration and a sample store identifier.
+
     Returns:
         Discovery space on an empty sample store.
     """
@@ -258,7 +301,11 @@ def unmeasured_space(
 def test_get_source_and_target_unmeasured_space(
     unmeasured_space: DiscoverySpace,
 ) -> None:
-    """Should return an empty source and every entity as target."""
+    """Should return an empty source and every entity as target.
+
+    Args:
+        unmeasured_space: Discovery space fixture with no measurements.
+    """
     source_df, target_df = get_source_and_target(unmeasured_space, "pressure")
 
     assert source_df.empty

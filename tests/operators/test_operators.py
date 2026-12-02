@@ -111,7 +111,11 @@ def test_explore_operator_function_configurations(
 def test_explore_operator_class_registration(
     expected_explore_operators: list[str],
 ) -> None:
-    """Each explore operator must have its actor class registered in the collection."""
+    """Each explore operator must have its actor class registered in the collection.
+
+    Args:
+        expected_explore_operators: Names of the explore operators expected to be registered.
+    """
     for name in expected_explore_operators:
         operator = ado.modules.operators.collections.explore.operators[name]
         cls = operator.cls
@@ -256,7 +260,11 @@ def test_raytune_operation_configuration(
 def test_random_walk_config(
     randomWalkConf: DiscoveryOperationResourceConfiguration,
 ) -> None:
-    """Test random walk configuration model"""
+    """Test random walk configuration model
+
+    Args:
+        randomWalkConf: Random walk operation configuration fixture.
+    """
 
     import pydantic
 
@@ -362,7 +370,11 @@ def test_random_walk_base_sampler_config(
 def test_ray_tune_config(
     raytuneConf: DiscoveryOperationResourceConfiguration,
 ) -> None:
-    """Test running a random_walk operation via the operation functions"""
+    """Test running a random_walk operation via the operation functions
+
+    Args:
+        raytuneConf: Ray Tune operation configuration fixture.
+    """
 
     import pydantic
     from ado_ray_tune.operator import RayTuneConfiguration
@@ -381,7 +393,12 @@ def test_run_random_walk_operation(
     ml_multi_cloud_space: DiscoverySpace,
     randomWalkConf: DiscoveryOperationResourceConfiguration,
 ) -> None:
-    """Test running a random_walk operation via the operation functions"""
+    """Test running a random_walk operation via the operation functions
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+        randomWalkConf: Random walk operation configuration fixture.
+    """
 
     discoverySpace = ml_multi_cloud_space
 
@@ -472,7 +489,12 @@ def test_random_walk_fail_invalid_config(
     ml_multi_cloud_space: DiscoverySpace,
     invalidRandomWalkConf: DiscoveryOperationResourceConfiguration,
 ) -> None:
-    """Test running a random_walk operation via the operation functions"""
+    """Test running a random_walk operation via the operation functions
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+        invalidRandomWalkConf: Random walk operation configuration fixture with invalid parameters.
+    """
 
     discoverySpace = ml_multi_cloud_space
 
@@ -527,7 +549,12 @@ def test_run_ray_tune_operation(
     ml_multi_cloud_space: DiscoverySpace,
     raytuneConf: DiscoveryOperationResourceConfiguration,
 ) -> None:
-    """Test running a ray_tune operation via the operation functions"""
+    """Test running a ray_tune operation via the operation functions
+
+    Args:
+        ml_multi_cloud_space: Discovery space fixture for the ml-multi-cloud example.
+        raytuneConf: Ray Tune operation configuration fixture.
+    """
 
     from ado_ray_tune.operator import RayTuneConfiguration
 
@@ -878,7 +905,11 @@ def test_ray_tune_registration() -> None:
 def test_warn_if_operator_name_reused_logs_for_duplicate(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Reusing an operator name logs a warning before the registry entry is replaced."""
+    """Reusing an operator name logs a warning before the registry entry is replaced.
+
+    Args:
+        caplog: Fixture that captures log records.
+    """
     from ado.core.operation.config import (
         DiscoveryOperationEnum,
         OperatorMetadata,

@@ -789,6 +789,9 @@ def search_space_from_explicit_entity_space(
 ) -> dict:
     """Returns a ray tune search space dictionary from an explicit entity space
 
+    Args:
+        entitySpace: The explicit entity space to convert.
+
     Returns:
         A dictionary mapping each constitutive property identifier to the
         ray tune distribution for its property domain.
@@ -803,7 +806,15 @@ def search_space_from_explicit_entity_space(
 
 @explore_operation
 class RayTune(Explore):
-    """Uses raytune optimization algorithm to search through entities in a space"""
+    """Uses raytune optimization algorithm to search through entities in a space
+
+    Args:
+        operationActorName: Name of the operation actor.
+        namespace: Ray namespace the operator actor is created in.
+        discovery_space_manager: Handle to the DiscoverySpaceManager actor of the space to search.
+        actuators: Dictionary of actuators available to execute experiments.
+        params: Configuration used to build the RayTuneConfiguration.
+    """
 
     @classmethod
     def description(cls) -> str:

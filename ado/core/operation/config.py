@@ -46,6 +46,9 @@ class DiscoveryOperationEnum(enum.Enum):
     def _missing_(cls, value: object) -> "DiscoveryOperationEnum | None":
         """Accept the legacy 'search' value and redirect it to EXPLORE.
 
+        Args:
+            value: The value that is not a member of the enumeration.
+
         Returns:
             DiscoveryOperationEnum.EXPLORE if the value is "search", otherwise None.
         """

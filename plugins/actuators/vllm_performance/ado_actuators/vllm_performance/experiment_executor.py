@@ -65,6 +65,9 @@ def _is_threadpool_requested(values: dict[str, Any]) -> bool:
     Threadpool is implied whenever renderer_num_workers is explicitly provided
     with an integer positive value. A value of 0 means "no threadpool".
 
+    Args:
+        values: Dictionary containing entity parameter values.
+
     Returns:
         True if threadpool functionality is requested, False otherwise.
 
@@ -85,7 +88,8 @@ def _is_threadpool_requested(values: dict[str, Any]) -> bool:
 
 
 def _build_entity_env(values: dict[str, str]) -> str:
-    """
+    """Build entity based environment parameters.
+
     This is the list of entity parameters that define the environment:
         * model name
         * image name
@@ -106,8 +110,9 @@ def _build_entity_env(values: dict[str, str]) -> str:
         * max_model_len
         * kv_cache_dtype
         * enable_prefix_caching
-    Build entity based environment parameters
-    :param values: experiment values
+
+    Args:
+        values: Experiment values dictionary.
 
     Returns:
         JSON string defining the environment parameters.
@@ -152,6 +157,15 @@ def _create_environment(
     The env_manager will not return an environment until there is one free
     to be used.
 
+    Args:
+        values: Entity parameters defining the environment.
+        actuator: Actuator configuration parameters.
+        node_selector: Kubernetes node selector dictionary.
+        request_id: The request identifier associated with this environment.
+        env_manager: Environment manager actor handle.
+        check_interval: Polling interval in seconds.
+        timeout: Timeout in seconds for environment creation and readiness.
+
     Returns:
         Tuple containing the Kubernetes environment name and the environment definition JSON string.
 
@@ -160,15 +174,6 @@ def _create_environment(
         UnsupportedThreadpoolConfigurationError: If threadpool configuration is unsupported.
         K8sEnvironmentCreationError: If environment creation fails.
         Exception: If waiting for the environment times out or fails.
-     :param request_id the request associated with this environment
-     :param env_manager: environment manager
-     :param check_interval: wait interval
-     :param timeout: timeout
-
-    :raises K8sEnvironmentCreationError if there was an issue
-    - If the creation step fails after three attempts
-    - If after creation the environment was not in ready state after timeout seconds (1200 default)
-
     """
     from ado.modules.operators.console_output import (
         RichConsoleSpinnerMessage,
@@ -469,19 +474,18 @@ def run_resource_and_workload_experiment(
     env_manager: ActorHandle,
     local_port: int,
 ) -> None:
-    """
-    Runs an experiment on a specific compute resource and inference workload configuration.
+    """Runs an experiment on a specific compute resource and inference workload configuration.
 
-    This requires spinning up a vLLM instance with the given compute resources
+    This requires spinning up a vLLM instance with the given compute resources.
 
-    :param request: measurement request
-    :param experiment: definition of experiment
-    :param state_update_queue: update queue
-    :param actuator_parameters: actuator parameters
-    :param node_selector: node selector
-    :param env_manager: environment manager
-    :param local_port: local port to use
-    :return:
+    Args:
+        request: Measurement request.
+        experiment: Definition of experiment.
+        state_update_queue: Update queue for reporting progress.
+        actuator_parameters: Actuator parameters.
+        node_selector: Node selector dictionary.
+        env_manager: Environment manager actor handle.
+        local_port: Local port to use for port forwarding.
     """
 
     # This function
@@ -698,16 +702,15 @@ def run_workload_experiment(
     state_update_queue: MeasurementQueue,
     actuator_parameters: VLLMPerformanceTestParameters,
 ) -> None:
-    """
-    Runs an experiment with a specific inference workload configuration on a given endpoint.
+    """Runs an experiment with a specific inference workload configuration on a given endpoint.
 
     The compute resource associated with the end-point is not known.
 
-    :param request: measurement request
-    :param experiment: definition of experiment
-    :param state_update_queue: update queue
-    :param actuator_parameters: actuator parameters
-    :return:
+    Args:
+        request: Measurement request.
+        experiment: Definition of experiment.
+        state_update_queue: Update queue for reporting progress.
+        actuator_parameters: Actuator parameters.
     """
 
     # This function

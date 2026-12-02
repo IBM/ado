@@ -1118,6 +1118,10 @@ class SQLResourceStore(ResourceStore):
 
         This is because the others ids must already exist.
 
+        Args:
+            resource: The resource to add.
+            relatedIdentifiers: The identifiers of the existing resources to relate the resource to.
+
         Raises:
             ValueError: If any related resource identifier does not exist.
         """

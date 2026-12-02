@@ -158,13 +158,13 @@ class BenchmarkResult(pydantic.BaseModel):
     def to_observed_property_values(
         self, experiment: "Experiment | ParameterizedExperiment"
     ) -> list["ObservedPropertyValue"]:
-        """
-        Convert BenchmarkResult to a list of ObservedPropertyValue instances.
+        """Convert BenchmarkResult to a list of ObservedPropertyValue instances.
 
         This method extracts the results for the experiment and returns them as PropertyValues.
         Only properties in the result that are listed by the experiment are returned.
 
-        :param experiment: Experiment definition with observed properties
+        Args:
+            experiment: Experiment definition with observed properties.
 
         Returns:
             A list of ObservedPropertyValue instances.

@@ -107,6 +107,9 @@ class ValidMeasurementResult(MeasurementResult):
         This significantly reduces serialized size, with greater compression
         as the number of measurements increases.
 
+        Args:
+            _info: Serialization settings and metadata from Pydantic.
+
         Returns:
             A dictionary with the result's uid, entityIdentifier, metadata, the
             shared experimentReference and the serialized measurements.
@@ -166,6 +169,9 @@ class ValidMeasurementResult(MeasurementResult):
 
         This validator ensures backward compatibility - old serialized data can
         still be deserialized correctly.
+
+        Args:
+            data: Raw input dictionary to be deserialized into a model instance.
 
         Returns:
             The input data, with the top-level experimentReference moved into each

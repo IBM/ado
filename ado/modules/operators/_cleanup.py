@@ -59,8 +59,9 @@ class ResourceCleaner:
         """
         Add to clean up
         Can be used by any custom actor to add itself to clean up list. This class has to implement cleanup method
-        :param handle: handle of the actor to be cleaned
-        :return: None
+
+        Args:
+            handle: handle of the actor to be cleaned
         """
         self.to_clean.append(handle)
 

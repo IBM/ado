@@ -52,6 +52,12 @@ def trim_minimal_discovery_space(
 ) -> DiscoverySpace:
     """Discovery space with ideal-gas experiment (empty sample store — trim may run no-priors).
 
+    Args:
+        mysql_test_instance: Connection details of the MySQL test instance.
+        valid_ado_project_context: Project context fixture for the test metastore.
+        create_sample_store: Factory fixture that creates a sample store from a configuration.
+        create_space: Factory fixture that creates a discovery space from a configuration and a sample store identifier.
+
     Returns:
         The discovery space loaded from its stored configuration.
     """
@@ -109,7 +115,15 @@ def test_trim_example_operation_succeeds(
     max_points: int,
     expected_completed_operations: list[str],
 ) -> None:
-    """Run TRIM with exhausted and remaining post-characterization budgets."""
+    """Run TRIM with exhausted and remaining post-characterization budgets.
+
+    Args:
+        trim_minimal_discovery_space: Minimal discovery space fixture for TRIM.
+        tmp_path: Temporary directory unique to the test.
+        min_points: Minimum number of points in the sampling budget.
+        max_points: Maximum number of points in the sampling budget.
+        expected_completed_operations: Names of the operations expected to have completed.
+    """
     autogluon_args = AutoGluonArgs(
         fitArgs=_TRIM_TEST_AUTOGLUON_FIT_ARGS,
         tabularPredictorArgs={

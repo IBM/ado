@@ -260,7 +260,14 @@ class DiscoverySpaceSubscribingDiscoveryOperation(
     DiscoverySpaceUpdateSubscriber,
     metaclass=abc.ABCMeta,
 ):
-    """Instances of this class can receive notifications when measurements are added to a DiscoverySpace"""
+    """Instances of this class can receive notifications when measurements are added to a DiscoverySpace
+
+    Args:
+        operationActorName: The name of the actor running the operation, used to subscribe to space updates.
+        namespace: The Ray namespace the operation runs in.
+        discovery_space_manager: The manager of the discovery space the operation samples from.
+        actuators: Mapping from actuator identifier to the actuator used to run experiments.
+    """
 
     def __init__(
         self,
@@ -556,6 +563,10 @@ class InterruptedOperationError(KeyboardInterrupt):
 
     This exception inherits from KeyboardInterrupt and includes the operation identifier
     to provide context about which operation was interrupted.
+
+    Args:
+        operation_identifier: The identifier of the interrupted operation.
+        resources: The resources created by the operation.
     """
 
     def __init__(

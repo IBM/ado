@@ -270,6 +270,9 @@ class Metrics:
             """Utility method that returns min, avg, max of a list of floats
             If the array is empty then the method assumes that it's equal to [0.0]
 
+            Args:
+                vals: List of float values to aggregate.
+
             Returns:
                 A tuple of the minimum, average, and maximum of the values.
             """

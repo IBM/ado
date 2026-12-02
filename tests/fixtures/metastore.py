@@ -107,6 +107,9 @@ def valid_ado_mysql_project_context(
     calls `engine.dispose()` to close all pooled connections immediately
     rather than waiting for OS TCP TIME_WAIT to expire.
 
+    Args:
+        valid_ado_mysql_context_yaml: YAML definition of the MySQL project context.
+
     Yields:
         The MySQL ProjectContext for the test.
     """
@@ -134,6 +137,9 @@ def valid_ado_sqlite_project_context(
 ) -> ado.metastore.project.ProjectContext:
     """Fixture that provides SQLite project context
 
+    Args:
+        valid_ado_sqlite_context_yaml: YAML definition of the SQLite project context.
+
     Returns:
         The SQLite ProjectContext for the test.
     """
@@ -149,6 +155,11 @@ def valid_ado_project_context(
     request: pytest.FixtureRequest,
 ) -> ado.metastore.project.ProjectContext:
     """Fixture that provides both MySQL and SQLite project contexts via parametrization
+
+    Args:
+        valid_ado_mysql_project_context: MySQL project context returned for the "mysql" parameter.
+        valid_ado_sqlite_project_context: SQLite project context returned for the "sqlite" parameter.
+        request: Pytest fixture request; its parameter selects the MySQL or SQLite context.
 
     Returns:
         The SQLite ProjectContext when the parameter is "sqlite", otherwise
@@ -237,6 +248,9 @@ def discovery_space_resource_and_store(
     resource_store: SQLResourceStore,
 ) -> (DiscoverySpaceResource, SQLResourceStore):
     """Provide a DiscoverySpace resource that can be used to test additions
+
+    Args:
+        resource_store: SQL resource store fixture.
 
     Returns:
         A tuple of the first existing DiscoverySpace resource in the store

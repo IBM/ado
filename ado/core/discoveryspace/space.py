@@ -133,6 +133,26 @@ class DiscoverySpace:
 
     Note: A sampleGenerator requires an entitySpace.
     Note: You can use other samplers to sample from the EntitySpace. The ones provided here will act as defaults.
+
+    Args:
+        project_context: Contains information for connecting to backend databases.
+        identifier: The identifier of this space. If not specified the receiver will generate one
+        sample_store: Where to read entities from and store them to
+        entitySpace: A representation of the mathematical space the entities are
+            from. Can be None if this is not None i.e. it is implicit in the currently sampled entities.
+        measurementSpace: The measurement space of the discovery space
+        properties: A DiscoverySpaceProperties object containing information on the spaces characteristics
+        metadata: Metadata describing the discovery space
+        metadata_store: The metadata store used to store the space and its metadata
+
+    Attributes:
+        PropertyFormatType: The formats in which properties can be referred to
+
+    Raises:
+        SpaceInconsistencyError: If the MeasurementSpace does not contain an experiment
+            measuring an observed property required by another experiment in the space,
+            or if the EntitySpace is inconsistent with the measurement space
+        ValueError: If project_context is None
     """
 
     PropertyFormatType = typing.Literal["observed", "target"]
@@ -172,6 +192,8 @@ class DiscoverySpace:
                 registered globally. Use ``False`` for read-only paths (e.g. CLI show commands)
                 to avoid conflicting with experiments already registered in the same process.
 
+        Returns:
+            The created DiscoverySpace.
         """
 
         from ado.core.samplestore.base import SampleStore
@@ -265,6 +287,9 @@ class DiscoverySpace:
             samplestore_resource: Optional pre-fetched SampleStoreResource. Forwarded
                 to :meth:`from_configuration` to skip the samplestore round-trip.
             load_experiment_catalog: Forwarded to :meth:`from_configuration`.
+
+        Returns:
+            The DiscoverySpace built from the stored configuration.
         """
         from ado.metastore.sqlstore import SQLResourceStore
 
@@ -314,16 +339,12 @@ class DiscoverySpace:
         Creates a DiscoverySpace instance of the class from the given operation id and project context.
 
         Args:
-            operation_id (str): The operation id to be used for finding the space identifier.
-            project_context (ProjectContext): The project context to be used for creating the discovery space.
+            operation_id: The operation id to be used for finding the space identifier.
+            project_context: The project context to be used for creating the discovery space.
             metadata_store: Optional SQLResourceStore instance to reuse. If None, a new instance will be created.
 
         Returns:
             DiscoverySpace: The newly created discovery space instance.
-
-        Raises:
-            ResourceDoesNotExistError: If the specified operation or related space do not exist.
-            NoRelatedResourcesError: If no sample store is associated with the specified operation or related space.
         """
         from ado.metastore.sqlstore import SQLResourceStore
 
@@ -370,27 +391,6 @@ class DiscoverySpace:
         metadata: ado.core.metadata.ConfigurationMetadata | None = None,
         metadata_store: "ado.metastore.sqlstore.SQLResourceStore | None" = None,
     ) -> None:
-        """
-
-        Parameters:
-
-            identifier: The identifier of this space. If not specified the receiver will generate one
-            sample_store: Where to read entities from and store them to
-            entitySpace: A representation of the mathematical space the entities are
-            from. Can be None if this is not None i.e. it is implicit in the currently sampled entities.
-            measurementSpace:
-            properties: A DiscoverySpaceProperties object containing information on the spaces characteristics
-            project_context: Contains information for connecting to backend databases.
-                If None the backends try to initialise themselves based on env-vars
-                The project name will be "default"
-
-        Raises:
-            SpaceInconsistencyError if:
-            1. The MeasurementSpace does not contain an experiment measuring an observed property
-               required by another experiment in the space
-            2. The EntitySpace is inconsistent with the measurement space
-        """
-
         import uuid
 
         if not properties:
@@ -634,6 +634,10 @@ class DiscoverySpace:
                 are guaranteed to be attached to each entity.  Pass ``False`` to
                 load only constitutive properties (measurement results may still
                 be present if already loaded).
+
+        Returns:
+            The sampled entities that are in the entity space, or an empty list
+            if the space has no operations.
         """
 
         operation_ids = self.operations
@@ -656,15 +660,18 @@ class DiscoverySpace:
     def matchingEntities(self, *, require_measurements: bool = True) -> list[Entity]:
         """Returns all entities in the sample store that match the space.
 
+        If
+        - ExplicitEntitySpace defined -> filter on the space
+        - No space defined -> implies the space entities == all entities in the source.
+
         Args:
             require_measurements: When ``True`` (default), measurement results
                 are guaranteed to be attached to each entity.  Pass ``False`` to
                 load only constitutive properties (measurement results may still
                 be present if already loaded).
 
-        If
-        - ExplicitEntitySpace defined -> filter on the space
-        - No space defined -> implies the space entities == all entities in the source.
+        Returns:
+            The entities in the sample store that match the space.
         """
 
         # Get all entities in the store
@@ -718,6 +725,12 @@ class DiscoverySpace:
             experimentReferences: When supplied, only entities whose
                 ``experimentReferences`` contain at least one of these references
                 are included (OR semantics).
+
+        Returns:
+            A dataframe of the entities with at least one measured property.
+
+        Raises:
+            ValueError: If *property_type* is not 'observed' or 'target'.
         """
 
         from pandas import DataFrame
@@ -789,6 +802,13 @@ class DiscoverySpace:
             experimentReferences: When supplied, only entities whose
                 ``experimentReferences`` contain at least one of these references
                 are included (OR semantics).
+
+        Returns:
+            A dataframe of the entities in the sample store that match the space
+            definition.
+
+        Raises:
+            ValueError: If *property_type* is not 'observed' or 'target'.
         """
 
         from pandas import DataFrame
@@ -848,15 +868,18 @@ class DiscoverySpace:
         All entities returned will be strict members of this receivers entity space i.e. they will not have constitutive
         properties that are not in the discoveryspace's entity space.
 
+        Args:
+            values: The constitutive property values the returned entities must have.
+            mode: The matching mode. Only "strict" is supported.
+
+        Returns:
+            The entities in the space and sample store that have the given values.
+
         Raises:
-            If there is a ExplicitEntitySpace then the following exceptions may be raised:
-
-            ValueError: if any properties in constitutivePropertyValues are not part of the EntitySpace
-
-            InconsistencyError: if values for all constitutive properties in the EntitySpace are given
-            and more than one entity is found in the source that has exactly those constitutive properties.
-            In an ExplicitSpace each point can only have one entity associated with it so there should be only
-            one entity in the store that matches it
+            ValueError: If there is a ExplicitEntitySpace and any properties in values are not part of the EntitySpace.
+            SpaceInconsistencyError: If more than one entity with the same identifier is found in the source.
+                In an ExplicitSpace each point can only have one entity associated with it so there should be only
+                one entity in the store that matches it.
         """
 
         # If an entity-space is defined check that the request properties are actually in the space
@@ -907,8 +930,12 @@ class DiscoverySpace:
         Parameters:
             point: A point in the discovery space as a dictionary of "constitutive property identifier":"value" pairs
 
-        Exceptions:
-            Raise ValueError if the point is not in the discovery space
+        Returns:
+            The Entity for the point.
+
+        Raises:
+            ValueError: If the point is not in the discovery space.
+            SpaceInconsistencyError: If more than one entity in the sample store matches the point.
         """
 
         property_identifiers = {
@@ -1026,6 +1053,8 @@ class DiscoverySpace:
 
         Raises:
             RuntimeError: If the discovery space has no metadata store.
+            Exception: Any exception raised in the ``with`` block is re-raised
+                after the operation is marked FINISHED/FAIL.
         """
         if self._metadataStore is None:
             raise RuntimeError(

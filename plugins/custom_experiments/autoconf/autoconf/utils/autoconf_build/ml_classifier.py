@@ -336,7 +336,8 @@ def build_model(
 
     This is the programmatic equivalent of running ``autoconf_build_model``
     from the command line. It is called automatically by :func:`load_model`
-    when autogluon is installed but no trained model is present.
+    when autogluon is installed but no trained model is present. A
+    :class:`DatasetDownloadError` is raised if the dataset cannot be downloaded.
 
     Args:
         model_root: Root directory for the saved model.
@@ -352,7 +353,6 @@ def build_model(
         Path to the saved model directory (e.g. ``autoconf/models/v4-0-0/``).
 
     Raises:
-        DatasetDownloadError: If the dataset cannot be downloaded.
         FileExistsError: If a model already exists at the target path.
     """
     path = data_root_dir / file_name

@@ -200,14 +200,11 @@ class VirtualObservedProperty(pydantic.BaseModel):
         """
         Aggregate a list of values and return a VirtualObservedPropertyValue object.
 
-        Parameters:
-        values (typing.List): A list of values to be aggregated.
+        Args:
+            values: A list of values to be aggregated.
 
         Returns:
-        VirtualObservedPropertyValue: A VirtualObservedPropertyValue object containing the aggregated value and uncertainty.
-
-        Raises:
-        ValueError: If values is empty or none.
+            A VirtualObservedPropertyValue object containing the aggregated value and uncertainty.
         """
         value, uncertainty = self.aggregationMethod.function(values)
         return VirtualObservedPropertyValue(
@@ -220,15 +217,11 @@ class VirtualObservedProperty(pydantic.BaseModel):
         """
         Aggregate values from observed property values.
 
-        Parameters:
-        observed_property_values (list[PropertyValue]): A list of observed property values.
+        Args:
+            observed_property_values: A list of observed property values.
 
         Returns:
-        The aggregated value.
-
-        Raises:
-        ValueError: If there are no observed property values whose identifier matches that
-        of the VirtualObservedProperty.
+            The aggregated value.
         """
         # Filter observed_property_values for ones related to this virtual observed property
         values = [

@@ -301,10 +301,16 @@ def make_stub_discovery_space() -> Callable:
     from ado.metastore.project import ProjectContext
 
     class _StubSpace(DiscoverySpace):
-        """Minimal DiscoverySpace stub that skips full initialisation."""
+        """Minimal DiscoverySpace stub that skips full initialisation.
+
+        Initialisation skips the parent and stores only the context and identifier.
+
+        Args:
+            project_context: The project context of the stub.
+            identifier: The identifier of the stub.
+        """
 
         def __init__(self, project_context: ProjectContext, identifier: str) -> None:
-            """Skip parent initialisation; store only the context and identifier."""
             self._project_context = project_context
             self._identifier = identifier
 

@@ -25,9 +25,10 @@ def delete_sample_store(parameters: AdoDeleteCommandParameters) -> None:
     Raises:
         ResourceDoesNotExistError: If the sample store does not exist.
         ResourceHasChildrenError: If the sample store has dependent resources.
-        NonEmptySampleStorePreventingDeletionError: If the sample store contains data
-            and force deletion was not requested.
-        DeleteFromDatabaseError: If a database error occurs during deletion.
+        Exception: Any error raised while deleting from the database is
+            re-raised. This includes NonEmptySampleStorePreventingDeletionError
+            if the sample store contains data and force deletion was not
+            requested, and DeleteFromDatabaseError.
     """
     resource_id = parameters.resource_ids[0]
 

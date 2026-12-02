@@ -154,7 +154,6 @@ exclude = '\.git|\.tox|\.venv'
 arg-type-hints-in-docstring = false
 check-return-types = false
 check-yield-types = false
-baseline = "pydoclint-baseline.txt"
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

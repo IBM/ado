@@ -28,12 +28,12 @@ def record_unmeasured_entity(
 
     Args:
         entity_identifier: The entity whose measurement lacked the target output.
-        additional_info: Extra context to append to the log message.
         missing_target_measurements: Policy governing how missing target
             measurements are handled (mode, budget, defaultValue).
         total_unmeasured: Running count of entities seen so far that lacked the
             target output measurement (including this one).
         target_output: Bare identifier of the expected target output property.
+        additional_info: Extra context to append to the log message.
         logger: Logger to write the message to.
 
     Raises:

@@ -106,10 +106,14 @@ def orchestrate(
     Raises:
         ValueError: If a measurement space is inconsistent or the operator is
             not registered.
-        TypeError: If the operation module is of an unexpected type.
         OperationException: If there is an error during the operation.
         pydantic.ValidationError: If the operation parameters are not valid.
         ray.exceptions.ActorDiedError: If there was an error initializing actors.
+        ResourceDoesNotExistError: If a resource referenced by the operation
+            inputs does not exist.
+        KeyboardInterrupt: If the operation is interrupted by the user.
+        BaseException: Any other exception raised during setup or execution is
+            re-raised after being logged.
     """
 
     import ado.modules.operators.setup  # noqa: F401 — side-effect: registers Ray actors

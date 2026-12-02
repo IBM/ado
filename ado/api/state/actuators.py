@@ -34,7 +34,7 @@ class ActuatorDictionaryActor:
         directly.
 
         Args:
-            actuator_id (str): The unique identifier for the actuator.
+            actuator_id: The unique identifier for the actuator.
 
         Returns:
             ray.actor.ActorHandle: A handle that can be used to invoke

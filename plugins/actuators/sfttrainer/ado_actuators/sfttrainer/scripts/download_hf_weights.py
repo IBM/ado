@@ -62,6 +62,10 @@ def main(
 
     smollm2-135m:
         Vanilla: HuggingFaceTB/SmolLM2-135M
+
+    Args:
+        path_to_models: Path to YAML file containing the models dictionary.
+        hf_home: The path to use as the HuggingFace cache home.
     """
 
     with open(path_to_models) as f:

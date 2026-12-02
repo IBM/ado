@@ -90,6 +90,9 @@ def perform_stability_analysis(
     Args:
         df: DataFrame containing the benchmark data.
         column: Name of the column to analyze.
+
+    Raises:
+        typer.Exit: If no valid data is found in the specified column.
     """
     # Filter rows with valid data
     df = df[df[column].notnull()]

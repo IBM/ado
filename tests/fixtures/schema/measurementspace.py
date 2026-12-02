@@ -15,12 +15,29 @@ from ado.core.discoveryspace.config import DiscoverySpaceConfiguration
 from ado.core.samplestore.sql import SQLSampleStore
 from ado.modules.actuators.catalog import ExperimentCatalog
 from ado.modules.actuators.registry import ActuatorRegistry
-from ado.schema.experiment import ParameterizedExperiment
+from ado.schema.experiment import Experiment, ParameterizedExperiment
 from ado.schema.measurementspace import (
     MeasurementSpace,
     MeasurementSpaceConfiguration,
 )
 from ado.schema.reference import ExperimentReference
+
+
+def measurement_space_from_experiments(
+    *experiments: Experiment,
+) -> MeasurementSpace:
+    """Build a measurement space containing experiments.
+
+    Args:
+        experiments: Experiments in the space.
+
+    Returns:
+        A measurement space for those experiments.
+    """
+
+    return MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(experiments=list(experiments))
+    )
 
 
 @pytest.fixture

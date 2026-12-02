@@ -20,7 +20,7 @@ def _experiment(identifier: str, *requires: Experiment) -> Experiment:
 
     Args:
         identifier: Experiment identifier.
-        requires: Experiments whose first observed property is a required input.
+        *requires: Experiments whose first observed property is a required input.
 
     Returns:
         An experiment with one target property.

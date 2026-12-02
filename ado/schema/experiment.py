@@ -51,29 +51,7 @@ if typing.TYPE_CHECKING:  # pragma: nocover
 
 
 class Experiment(pydantic.BaseModel):
-    """Represents an experiment that can measure properties of an entities.
-
-    Attributes:
-        actuatorIdentifier: The id of the actuator that can execute this
-            experiment or parameterized versions of it.
-        identifier: The name of the experiment. Must be unique in the scope
-            of the catalog of this experiments actuator.
-        metadata: Metadata about the experiment. Sufficient to track its
-            source. Can be custom format per actuator.
-        targetProperties: The target properties this experiment aims to measure
-            (can be ConcreteProperty or AbstractProperty instances).
-        requiredProperties: The properties this experiment needs values of as
-            inputs (ObservedProperty or ConstitutiveProperty).
-        deprecated: Marks whether an experiment is deprecated or not. Defaults
-            to False.
-        optionalProperties: The optional properties this experiment can take as
-            input. Must have default values specified in parameterization.
-        defaultParameterization: Default values for the optional properties.
-        version: The version for this experiment following strict SemVer
-            (MAJOR.MINOR.PATCH).
-        constraints: Constraints on the values of the required and optional
-            constitutive properties of this experiment.
-    """  # noqa: DOC601, DOC603
+    """Represents an experiment that can measure properties of an entities."""  # noqa: DOC601, DOC603
 
     actuatorIdentifier: Annotated[
         str,
@@ -1086,10 +1064,6 @@ class ParameterizedExperiment(Experiment):
     """Represents an Experiment where default optional parameters have been overridden.
 
     Note: The parameterization cannot be empty or have any values which are the same as default values
-
-    Attributes:
-        parameterization: Values for optional properties.
-        mapping: Private attribute mapping.
     """  # noqa: DOC601, DOC603
 
     parameterization: Annotated[
@@ -1376,16 +1350,7 @@ class ExperimentInterfaceIssueKind(enum.StrEnum):
 
 
 class ExperimentInterfaceIssue(pydantic.BaseModel):
-    """A structured description of an experiment interface mismatch.
-
-    Attributes:
-        kind: The kind of interface mismatch detected.
-        identifier: Property identifier related to the mismatch. Refers to a
-            constitutive, observed, or target property depending on kind.
-        value: Parameterized value related to the mismatch.
-        expectedDefault: Default value declared by the expected experiment.
-        providedDefault: Default value declared by the provided experiment.
-    """  # noqa: DOC601, DOC603
+    """A structured description of an experiment interface mismatch."""  # noqa: DOC601, DOC603
 
     kind: Annotated[
         ExperimentInterfaceIssueKind,

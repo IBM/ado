@@ -44,15 +44,7 @@ class Environment(pydantic.BaseModel):
 
     The k8s_name is automatically generated from the model name and validated
     to be RFC 1123 compliant.
-
-    Attributes:
-        k8s_name: Kubernetes-compliant name for the deployment, automatically generated from the model name and validated to be RFC 1123 compliant.
-        state: Current state of the environment (NONE or READY).
-        configuration: Full deployment configuration as a JSON string containing model, image, GPU/CPU settings, and VLLM parameters.
-        model: LLM model name (e.g., 'meta-llama/Llama-2-7b-hf').
-        freed_at: Monotonic timestamp (time.monotonic()) of when the environment entered the free pool. None until the environment is freed.
-        delete_attempts: Number of GC cycles in which this environment was found still present in K8s after a delete was issued.
-    """
+    """  # noqa: DOC601, DOC603
 
     k8s_name: Annotated[
         str,

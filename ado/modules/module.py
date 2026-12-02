@@ -24,19 +24,7 @@ class ModuleTypeEnum(enum.Enum):
 
 
 class ModuleConf(pydantic.BaseModel):
-    """Represents a dynamically loadable python resource
-
-    Attributes:
-        moduleType: The type of resource the module contains.
-        moduleName: The name or module path of the python module with the resource.
-            If None a guess will be made based on the type.
-        modulePath: The location of the module on filesystem. Required if it is
-            not in sys.path.
-        moduleClass: A class in the module that provides the resource. Some modules
-            may not supply resources in a class. If None a guess will be made based
-            on moduleType.
-        moduleFunction: The function for the function actuators.
-    """  # noqa: DOC601, DOC603
+    """Represents a dynamically loadable python resource"""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 

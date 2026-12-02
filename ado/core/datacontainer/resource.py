@@ -190,13 +190,7 @@ class DataContainerResource(ADOResource):
 
     Note: Contained data must be a supported pydantic type.
     This model does not allow storage of arbitrary types
-
-    Attributes:
-        version: The version of the data container resource schema.
-        kind: The resource kind, always a data container.
-        config: A collection of data.
-        identifier: The identifier of the resource. Generated if not provided.
-    """
+    """  # noqa: DOC601, DOC603
 
     @staticmethod
     def _identifier_from_data(data: dict[str, typing.Any]) -> str:

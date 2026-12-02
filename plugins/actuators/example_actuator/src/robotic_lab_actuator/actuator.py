@@ -32,11 +32,7 @@ from ado.schema.experiment import Experiment
 
 
 class RoboticLabParameters(StandardActuatorParameters):
-    """Configuration parameters for the RoboticLab actuator.
-
-    Attributes:
-        my_parameter: Example parameter for the RoboticLab actuator.
-    """
+    """Configuration parameters for the RoboticLab actuator."""  # noqa: DOC601, DOC603
 
     my_parameter: Annotated[str, Field()] = "hello world"
 

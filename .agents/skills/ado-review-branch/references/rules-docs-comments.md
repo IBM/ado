@@ -25,15 +25,16 @@ the branch as a whole.
   entry points, `Raises:` contents, `pytest.raises` in tests).
   Verify: read the function body and compare it with the docstring. Fix:
   update the docstring.
-- `model-config-docstring` (`judged`, `docs`) — the `Attributes:` section of a
-  pydantic model's class docstring lists `model_config`. Pydantic serialises the
-  class docstring into the model's JSON schema `description`, so `model_config`
-  must stay out of it; the DOC601 and DOC603 violations this causes are
-  silenced with `# noqa: DOC601, DOC603` on the closing quotes
-  ([Linting](../../../../AGENTS.md#linting)).
-  Verify: `grep -n "model_config:" <changed Python files>` and check each hit
-  sits inside a class docstring. Fix: remove the entry and append
-  `# noqa: DOC601, DOC603` to the closing quotes of the docstring.
+- `model-config-docstring` (`judged`, `docs`) — the class docstring of a
+  pydantic model has an `Attributes:` section. Pydantic serialises the class
+  docstring into the model's JSON schema `description`, so the section
+  duplicates the field descriptions there; the DOC601 and DOC603 violations
+  its absence causes are silenced with `# noqa: DOC601, DOC603` on the closing
+  quotes ([Linting](../../../../AGENTS.md#linting)).
+  Verify: `grep -n "Attributes:" <changed Python files>` and check whether
+  each hit sits inside the docstring of a pydantic model. Fix: remove the
+  section and append `# noqa: DOC601, DOC603` to the closing quotes of the
+  docstring.
 - `comments` (`judged`, `docs`) — comments, docstrings, and prose describe only
   what the code does, not what it does not do, how other functions use it, or
   the conversation that produced it

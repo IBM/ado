@@ -49,14 +49,7 @@ class OperationExitStateEnum(enum.Enum):
 
 
 class OperationResourceStatus(ADOResourceStatus):
-    """Records information on the status of an operation resource - a life-cycle event that occurred or an exit status
-
-    Attributes:
-        event: An event that happened to an operation resource: created, added,
-            started, finished, updated.
-        exit_state: The exit state of the operation: success, failed, error.
-            Can only be set on a FINISHED event.
-    """
+    """Records information on the status of an operation resource - a life-cycle event that occurred or an exit status"""  # noqa: DOC601, DOC603
 
     event: Annotated[
         ADOResourceEventEnum | OperationResourceEventEnum,
@@ -84,16 +77,7 @@ class OperationResourceStatus(ADOResourceStatus):
 
 
 class OperationProvenanceInfo(ProvenanceInfo):
-    """Plugin provenance for an operation resource.
-
-    Attributes:
-        operators: Mapping of operator identifier to the Python distribution
-            that provided it at the time this operation was created.
-        experiments: Experiments used in the operation to satisfy the
-            requirements of the measurement space.
-        actuators: Mapping of actuator identifier to the Python distribution
-            that provided it at the time this operation was created.
-    """
+    """Plugin provenance for an operation resource."""  # noqa: DOC601, DOC603
 
     operators: Annotated[
         dict[str, PackageProvenance],

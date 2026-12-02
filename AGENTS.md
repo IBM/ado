@@ -153,20 +153,19 @@ These guidelines apply to all code development in the ado codebase.
     the test; do not add `Raises:` to test functions, and silence the resulting
     DOC501 by appending `# noqa: DOC501` to the closing quotes.
 - Pydantic uses the class docstring as the `description` of the model's JSON
-  schema, so everything in it is serialised. List the model's fields in the
-  `Attributes:` section, but do not list `model_config`. Silence the resulting
+  schema, so everything in it is serialised. Do not add an `Attributes:`
+  section to the class docstring of a pydantic model: the fields are already
+  described by their `pydantic.Field(description=...)`. Silence the resulting
   DOC601 and DOC603 by appending `# noqa: DOC601, DOC603` to the closing
   quotes of the class docstring:
 
   ```python
   class PackageProvenance(pydantic.BaseModel):
-      """Records the package that provided a plugin.
+      """Records the package that provided a plugin."""  # noqa: DOC601, DOC603
 
-      Attributes:
-          distributionName: The PyPI distribution name.
-      """  # noqa: DOC601, DOC603
-
-      model_config = ConfigDict(frozen=True)
+      distributionName: Annotated[
+          str, pydantic.Field(description="The PyPI distribution name")
+      ]
   ```
 
 ### Writing Documentation and Comments

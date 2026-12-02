@@ -13,12 +13,7 @@ from ado.utilities.pydantic import Defaultable
 
 
 class ActuatorConfigurationProvenanceInfo(ProvenanceInfo):
-    """Plugin provenance for an actuator configuration resource.
-
-    Attributes:
-        actuators: Mapping of actuator identifier to the Python distribution that
-            provided it at the time this configuration was created.
-    """
+    """Plugin provenance for an actuator configuration resource."""  # noqa: DOC601, DOC603
 
     actuators: Annotated[
         dict[str, PackageProvenance],

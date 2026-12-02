@@ -44,10 +44,6 @@ class ProjectContext(pydantic.BaseModel):
     - The project, user and sslVerify fields are used to set the related fields in metadataStore
       This overwrites any value given for those fields in metadataStore either explicitly or by default
     - If active is not explicitly set for metadataStore it will default to True
-
-    Attributes:
-        project: The name of the project for this context.
-        metadataStore: The SQL backend to use to store data.
     """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")

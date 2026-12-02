@@ -47,10 +47,7 @@ class MeasurementSpaceConfiguration(pydantic.BaseModel):
     """A standalone representation of a measurement space.
 
     This configuration does not require external actuators to provide experiment details.
-
-    Attributes:
-        experiments: List of experiments in the measurement space.
-    """
+    """  # noqa: DOC601, DOC603
 
     experiments: list[ExperimentType]
 

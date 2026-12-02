@@ -16,16 +16,7 @@ moduleLog = logging.getLogger("location")
 
 
 class ResourceLocation(pydantic.BaseModel):
-    """A model for URLs/URIs
-
-    Attributes:
-        scheme: The resource access scheme.
-        host: The host name for the resource, without the port.
-        port: The port number.
-        path: The path of the resource.
-        user: The user.
-        password: The password.
-    """  # noqa: DOC601, DOC603
+    """A model for URLs/URIs"""  # noqa: DOC601, DOC603
 
     @classmethod
     def locationFromURL(cls, string: str) -> "ResourceLocation":
@@ -217,10 +208,6 @@ class StorageDatabaseConfiguration(ResourceLocation):
 
     Note: The property 'active' is for specifying to consumers of this conf whether it should
     in fact be used. By: default it is True. Ability to set to False allows for debugging
-
-    Attributes:
-        sslVerify: Whether SSL verification is enabled.
-        database: The database to access.
     """  # noqa: DOC601, DOC603
 
     sslVerify: Annotated[
@@ -233,10 +220,6 @@ class StorageDatabaseConfiguration(ResourceLocation):
 class SQLStoreConfiguration(StorageDatabaseConfiguration):
     """
     - If created directly "active" will the True if not specifically set
-
-    Attributes:
-        scheme: The access scheme to the SQL database.
-        path: The SQL database name, set automatically from the database field.
     """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")

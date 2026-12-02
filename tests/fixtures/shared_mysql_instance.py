@@ -46,13 +46,7 @@ class MySqlConnectionDetails(pydantic.BaseModel):
     """Connection details of a running MySQL instance.
 
     Exposes the accessors of ``MySqlContainer`` that the tests rely on.
-
-    Attributes:
-        containerId: Identifier of the container running MySQL.
-        host: Host on which the instance is reachable.
-        port: Published port the instance listens on.
-        password: Password of the root user of the instance.
-    """
+    """  # noqa: DOC601, DOC603
 
     containerId: Annotated[
         str, pydantic.Field(description="Identifier of the container running MySQL")

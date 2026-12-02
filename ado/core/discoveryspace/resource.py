@@ -18,14 +18,7 @@ if typing.TYPE_CHECKING:
 
 
 class DiscoverySpaceProvenanceInfo(ProvenanceInfo):
-    """Plugin provenance for a discovery space resource.
-
-    Attributes:
-        actuators: Mapping of actuator identifier to the Python distribution that
-            provided it at the time this space was created.
-        customExperiments: Mapping of custom experiment identifier to the Python
-            distribution that provided it at the time this space was created.
-    """
+    """Plugin provenance for a discovery space resource."""  # noqa: DOC601, DOC603
 
     actuators: Annotated[
         dict[str, PackageProvenance],

@@ -521,34 +521,7 @@ def generate_parameterisable_finetune_experiment(
 
 
 class SFTTrainerCLIArgs(pydantic.BaseModel):
-    """These are Entity properties which map to a CLI arg.
-
-    Attributes:
-        model_name: The huggingface name or path to the model.
-        model_max_length: The maximum context size.
-        dataset_id: The identifier of the dataset to use for training.
-        batch_size: The total batch size to use.
-        peft_method: The tuning method. Set to "full" to perform full finetuning.
-        gradient_checkpointing: If True, use gradient checkpointing to save memory.
-        torch_dtype: The torch datatype to use.
-        gradient_accumulation_steps: Number of update steps to accumulate before performing a backward/update pass.
-        max_steps: The number of optimization steps to perform. Set to -1 to respect num_train_epochs instead.
-        num_train_epochs: How many epochs to run. Ignored if max_steps is greater than 0.
-        stop_after_seconds: If set, the optimizer will be asked to stop after the specified time elapses.
-        auto_stop_method: Defines the method used to automatically stop the fine-tuning job.
-        r: The LORA rank.
-        lora_alpha: LORA Alpha scales the learning weights.
-        fast_moe: Configures the amount of expert parallel sharding.
-        fast_kernels: Switches on fast kernels.
-        optim: The optimizer to use.
-        bf16: Whether to use bf16 (mixed) precision instead of 32-bit.
-        gradient_checkpointing_use_reentrant: Specify whether to use the activation checkpoint variant that requires reentrant autograd.
-        dataset_text_field: Training dataset text field containing single sequence.
-        dataset_image_field: Column name of the image data in the dataset for vision language model tuning.
-        remove_unused_columns: Remove columns not required by the model when using an nlp.Dataset.
-        dataset_kwargs_skip_prepare_dataset: When True, configures trl to skip preparing the dataset.
-        flash_attn: Use Flash attention v2 from transformers.
-    """  # noqa: DOC601, DOC603
+    """These are Entity properties which map to a CLI arg."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(
         extra="forbid", protected_namespaces=(), use_enum_values=True
@@ -819,21 +792,7 @@ DEPRECATED_MINIMUM_PROPS_MULTI_NODE = [
 
 
 class EntitySpace(SFTTrainerCLIArgs):
-    """This contains Entity properties which however do not map to a CLI argument.
-
-    Attributes:
-        number_gpus: The total number of GPUs to use.
-        gpu_model: The GPU model to use.
-        distributed_backend: Which pytorch backend to use when training with multiple GPU devices.
-        number_nodes: Number of nodes to distribute tasks on.
-        fms_hf_tuning_version: The version of fms-hf-tuning to use.
-        enable_roce: Whether RDMA over Converged Ethernet (RoCE) is switched on or not for multi-node runs.
-        fsdp_sharding_strategy: FSDP sharding strategy.
-        fsdp_state_dict_type: FSDP state dict type.
-        fsdp_use_orig_params: If True, allows non-uniform requires_grad during init.
-        accelerate_config_mixed_precision: Whether or not to use mixed precision training.
-        accelerate_config_fsdp_transformer_layer_cls_to_wrap: List of transformer layer class names to wrap when using FSDP.
-    """
+    """This contains Entity properties which however do not map to a CLI argument."""  # noqa: DOC601, DOC603
 
     # VV: If you're updating these, then make sure you also update domain_for_constitutive_property()
     # the code uses `examples` to populate the categorical values of the constitutive property's domain

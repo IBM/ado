@@ -71,14 +71,7 @@ CustomBytes = Annotated[
 
 
 class PropertyValue(pydantic.BaseModel):
-    """Represents the value of a property.
-
-    Attributes:
-        valueType: The type of the value. If not set it is set based on the value.
-        value: The measured value.
-        property: The Property with the value.
-        uncertainty: The uncertainty in the measured value. Can be None.
-    """
+    """Represents the value of a property."""  # noqa: DOC601, DOC603
 
     valueType: Annotated[
         ValueTypeEnum | None,
@@ -274,11 +267,7 @@ def _hashable_value(value: object) -> object:
 
 
 class ConstitutivePropertyValue(PropertyValue):
-    """Represents the value of a constitutive property.
-
-    Attributes:
-        property: The ConstitutiveProperty with the value.
-    """
+    """Represents the value of a constitutive property."""  # noqa: DOC601, DOC603
 
     property: Annotated[
         ConstitutivePropertyDescriptor,

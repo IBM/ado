@@ -16,14 +16,7 @@ from .benchmark_models import BenchmarkResult
 
 
 class MetricPercentiles(pydantic.BaseModel):
-    """Percentile statistics for a metric.
-
-    Attributes:
-        p25: 25th percentile value.
-        p50: 50th percentile (median) value.
-        p75: 75th percentile value.
-        p99: 99th percentile value.
-    """
+    """Percentile statistics for a metric."""  # noqa: DOC601, DOC603
 
     p25: Annotated[float, pydantic.Field()] = 0.0
     p50: Annotated[float, pydantic.Field()] = 0.0
@@ -32,16 +25,7 @@ class MetricPercentiles(pydantic.BaseModel):
 
 
 class MetricCategory(pydantic.BaseModel):
-    """Statistics for a metric category.
-
-    Attributes:
-        count: Number of data points.
-        mean: Mean value.
-        median: Median value.
-        std_dev: Standard deviation of values.
-        total_sum: Sum of all values.
-        percentiles: Percentile distribution of values.
-    """
+    """Statistics for a metric category."""  # noqa: DOC601, DOC603
 
     count: Annotated[int, pydantic.Field()] = 0
     mean: Annotated[float, pydantic.Field()] = 0.0
@@ -54,14 +38,7 @@ class MetricCategory(pydantic.BaseModel):
 
 
 class Metric(pydantic.BaseModel):
-    """A metric with successful, errored, incomplete, and total categories.
-
-    Attributes:
-        successful: Statistics for successful requests.
-        errored: Statistics for errored requests.
-        incomplete: Statistics for incomplete requests.
-        total: Statistics across all requests.
-    """
+    """A metric with successful, errored, incomplete, and total categories."""  # noqa: DOC601, DOC603
 
     successful: Annotated[
         MetricCategory, pydantic.Field(default_factory=MetricCategory)
@@ -80,14 +57,7 @@ class Metric(pydantic.BaseModel):
 
 
 class RequestTotals(pydantic.BaseModel):
-    """Request totals with successful, errored, incomplete, and total counts.
-
-    Attributes:
-        successful: Count or statistics for successful requests.
-        errored: Count or statistics for errored requests.
-        incomplete: Count or statistics for incomplete requests.
-        total: Count or statistics across all requests.
-    """
+    """Request totals with successful, errored, incomplete, and total counts."""  # noqa: DOC601, DOC603
 
     successful: Annotated[int | MetricCategory, pydantic.Field()] = 0
     errored: Annotated[
@@ -99,20 +69,7 @@ class RequestTotals(pydantic.BaseModel):
 
 
 class BenchmarkMetrics(pydantic.BaseModel):
-    """All metrics from a GuideLLM benchmark.
-
-    Attributes:
-        request_totals: Totals of requests categorized by status.
-        prompt_token_count: Prompt token count statistics.
-        output_token_count: Output token count statistics.
-        requests_per_second: Request throughput statistics.
-        output_tokens_per_second: Output token throughput statistics.
-        tokens_per_second: Total token throughput statistics.
-        time_to_first_token_ms: Time to first token statistics in milliseconds.
-        time_per_output_token_ms: Time per output token statistics in milliseconds.
-        inter_token_latency_ms: Inter-token latency statistics in milliseconds.
-        request_latency: End-to-end request latency statistics.
-    """
+    """All metrics from a GuideLLM benchmark."""  # noqa: DOC601, DOC603
 
     request_totals: Annotated[
         RequestTotals, pydantic.Field(default_factory=RequestTotals)
@@ -129,12 +86,7 @@ class BenchmarkMetrics(pydantic.BaseModel):
 
 
 class Benchmark(pydantic.BaseModel):
-    """A single benchmark result from GuideLLM.
-
-    Attributes:
-        duration: Benchmark duration in seconds.
-        metrics: Metrics collected during the benchmark run.
-    """
+    """A single benchmark result from GuideLLM."""  # noqa: DOC601, DOC603
 
     duration: Annotated[float, pydantic.Field()] = 0.0
     metrics: Annotated[
@@ -143,11 +95,7 @@ class Benchmark(pydantic.BaseModel):
 
 
 class GuideLLMOutput(pydantic.BaseModel):
-    """Root structure of GuideLLM JSON output.
-
-    Attributes:
-        benchmarks: List of benchmark results.
-    """
+    """Root structure of GuideLLM JSON output."""  # noqa: DOC601, DOC603
 
     benchmarks: Annotated[list[Benchmark], pydantic.Field(default_factory=list)]
 

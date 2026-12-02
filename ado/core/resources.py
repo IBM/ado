@@ -27,12 +27,7 @@ class CoreResourceKinds(enum.StrEnum):
 
 
 class ADOResourceReference(pydantic.BaseModel):
-    """A reference to a resource stored in the metastore.
-
-    Attributes:
-        identifier: Resource identifier (e.g. 'space-abc123').
-        kind: Resource kind.
-    """  # noqa: DOC601, DOC603
+    """A reference to a resource stored in the metastore."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -80,12 +75,7 @@ class ADOResourceStatus(pydantic.BaseModel):
     """Records information on the status of a resource - in the base case a life-cycle event that occurred
 
     Creation, Addition to DB, Update in DB. Other resources may have custom events or other status fields
-
-    Attributes:
-        message: An optional message giving information about this status.
-        recorded_at: When this status was recorded.
-        event: An event that happened to a resource: created, added or updated.
-    """
+    """  # noqa: DOC601, DOC603
 
     message: Annotated[
         str | None,
@@ -287,11 +277,7 @@ class ADOResourcePropertyDescriptor(PropertyDescriptor):
     """PropertyDescriptor for ADOResources.
 
     Model declaring that a property identifier (string) has a given ADOResource kind.
-
-    Attributes:
-        kind: ADO resource kind.
-        isList: True when the operator parameter is a list of this resource kind.
-    """
+    """  # noqa: DOC601, DOC603
 
     kind: Annotated[
         CoreResourceKinds,

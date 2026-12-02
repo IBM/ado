@@ -271,32 +271,7 @@ def validate_actuator_configuration_ids_against_space_ids(
 
 
 class OperatorMetadata(pydantic.BaseModel):
-    """Registry metadata for a registered operator.
-
-    Attributes:
-        name: Canonical name the operator is registered under.
-        function: The callable implementing the operator. ``None`` when returned
-            by ``operator_metadata()`` before the decorator injects it.
-        version: Versioning information for this operator (strict SemVer
-            MAJOR.MINOR.PATCH).
-        description: Human-readable description of the operator.
-        configuration_model: Pydantic model class used to validate operation
-            parameters.
-        example_configuration: Default instance of the configuration model.
-        cls: For explore operators, the unwrapped Python class implementing the
-            operator. ``None`` for function-only operators.
-        type: The discovery operation type this operator belongs to.
-        provenance: Python distribution that provides this operator, resolved
-            from the installed environment at registration time. ``None`` when
-            the operator module is not installed as a distribution package.
-        required_resource_inputs: Ordered list describing each operator
-            parameter whose type is an ADO resource. Empty until operator
-            registration records the signature. Empty metadata is treated as a
-            single discoverySpace input.
-        requiresRay: Whether running this operator requires a Ray cluster.
-            Explore operators always require Ray. Non-explore operators default
-            to ``False`` and may opt in when they use Ray APIs.
-    """
+    """Registry metadata for a registered operator."""  # noqa: DOC601, DOC603
 
     name: Annotated[
         str,
@@ -411,14 +386,6 @@ class OperatorReference(pydantic.BaseModel):
     A lightweight reference used to look up an operator from the registry and
     dispatch to its callable.  Paired with :class:`OperatorMetadata`, which
     holds the full operator metadata stored in the registry.
-
-    Attributes:
-        operationType: The type of the operation.
-        operatorName: The name of the operator.
-        operatorVersion: Versioning information of the referenced operator
-            (strict SemVer MAJOR.MINOR.PATCH). When omitted at creation time,
-            resolved from the operator registry and pinned on the stored
-            resource.
     """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
@@ -496,15 +463,7 @@ class OperatorReference(pydantic.BaseModel):
 
 
 class ScriptOperatorConf(pydantic.BaseModel):
-    """Identifies an inline script or custom operator not registered in any collection.
-
-    Attributes:
-        name: Human-readable script name.
-        version: The version of the script.
-        operationType: Semantic operation type (e.g. explore, characterize).
-            Script provenance is recorded separately via operation metadata
-            labels.
-    """  # noqa: DOC601, DOC603
+    """Identifies an inline script or custom operator not registered in any collection."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
     name: Annotated[str, pydantic.Field(description="Human-readable script name")]
@@ -565,14 +524,7 @@ class OperatorFunctionConf(OperatorReference):
 
 
 class DiscoveryOperationConfiguration(pydantic.BaseModel):
-    """Configuration for an operation agent
-
-    Attributes:
-        module: The registered operator or script providing the discovery
-            operation.
-        parameters: The parameters for the operation. Operation provider
-            dependent.
-    """  # noqa: DOC601, DOC603
+    """Configuration for an operation agent"""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -679,19 +631,7 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
 
 
 class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
-    """Pydantic model used to define an operation
-
-    Attributes:
-        operation: The configuration of the discovery operation.
-        metadata: Metadata about the configuration including optional name,
-            description, labels for filtering, and any additional custom fields.
-        actuatorConfigurationIdentifiers: Identifiers of the actuator
-            configuration resources used by the operation.
-        inputs: Details the resources in the metastore that will be passed as
-            values to the given operator parameters. A value is a single resource
-            reference, or a list of references when the operator parameter is a
-            list.
-    """  # noqa: DOC601, DOC603
+    """Pydantic model used to define an operation"""  # noqa: DOC601, DOC603
 
     operation: DiscoveryOperationConfiguration
     metadata: Annotated[
@@ -1030,17 +970,7 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
 
 
 class FunctionOperationInfo(pydantic.BaseModel):
-    """Class for providing information to operator functions
-
-    Attributes:
-        metadata: Metadata about the configuration including optional name,
-            description, labels for filtering, and any additional custom fields.
-        actuatorConfigurationIdentifiers: Identifiers of the actuator
-            configuration resources used by the operation.
-        ray_namespace: The namespace the operation should create ray
-            workers/actors in.
-        projectContext: Project this operation runs in.
-    """
+    """Class for providing information to operator functions"""  # noqa: DOC601, DOC603
 
     metadata: Annotated[
         ConfigurationMetadata,

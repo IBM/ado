@@ -142,11 +142,6 @@ class ProvenanceInfo(pydantic.BaseModel):
     Records the ``ado-core`` distribution at resource creation time and, in
     subclasses, named maps of plugin identifiers to the distribution that
     provided each plugin. Plugin map fields must be ``dict[str, PackageProvenance]``.
-
-    Attributes:
-        ado: ado-core distribution frozen at resource creation time. ``None``
-            for resources created before this field existed or when the
-            installed version could not be resolved.
     """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")

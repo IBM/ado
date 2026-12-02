@@ -14,14 +14,7 @@ if typing.TYPE_CHECKING:
 
 
 class RelatedResource(pydantic.BaseModel):
-    """A resource linked to a document as a parent or child.
-
-    Attributes:
-        id: Related resource identifier.
-        role: Relationship to the document. ``parent`` means the report is about
-            this resource; ``child`` means the resource was created in response
-            to this document.
-    """  # noqa: DOC601, DOC603
+    """A resource linked to a document as a parent or child."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -38,11 +31,7 @@ class RelatedResource(pydantic.BaseModel):
 
 
 class StudyDocumentMetadata(ConfigurationMetadata):
-    """Metadata for a document that tracks a study.
-
-    Attributes:
-        todo: Optional list of outstanding todo items.
-    """
+    """Metadata for a document that tracks a study."""  # noqa: DOC601, DOC603
 
     todo: Annotated[
         list[str] | None,
@@ -65,17 +54,7 @@ def _document_metadata_discriminator(value: typing.Any) -> str:  # noqa: ANN401
 
 
 class DocumentConfiguration(pydantic.BaseModel):
-    """Configuration for a document resource.
-
-    Attributes:
-        content: Body of the document (markdown or HTML).
-        contentType: Format of the content field.
-        relatedResources: Related ado resources with role parent (report is
-            about them) or child (created in response to this document).
-        metadata: Metadata about the document including optional name,
-            description, labels for filtering, and any additional custom fields.
-            Study documents additionally support a todo list.
-    """  # noqa: DOC601, DOC603
+    """Configuration for a document resource."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 

@@ -37,13 +37,7 @@ class MeasurementResultStateEnum(enum.StrEnum):
 
 
 class MeasurementResult(pydantic.BaseModel):
-    """Base class for measurement results.
-
-    Attributes:
-        uid: A unique identifier for this MeasurementResult.
-        entityIdentifier: The unique identifier of the entity.
-        metadata: Metadata about the MeasurementResult.
-    """
+    """Base class for measurement results."""  # noqa: DOC601, DOC603
 
     uid: Annotated[
         str,
@@ -79,12 +73,7 @@ class MeasurementResult(pydantic.BaseModel):
 
 
 class ValidMeasurementResult(MeasurementResult):
-    """Used to record a valid measurement.
-
-    Attributes:
-        measurements: A list of the observed property values measured. Cannot
-            be empty.
-    """  # noqa: DOC601, DOC603
+    """Used to record a valid measurement."""  # noqa: DOC601, DOC603
 
     measurements: Annotated[
         list[ObservedPropertyValue],
@@ -289,13 +278,7 @@ class ValidMeasurementResult(MeasurementResult):
 
 
 class InvalidMeasurementResult(MeasurementResult):
-    """Used to record an invalid measurement.
-
-    Attributes:
-        experimentReference: Reference to the experiment that attempted the
-            measurement.
-        reason: A string describing why the measurement was deemed invalid.
-    """  # noqa: DOC601, DOC603
+    """Used to record an invalid measurement."""  # noqa: DOC601, DOC603
 
     experimentReference: Annotated[
         ExperimentReference,
@@ -331,12 +314,7 @@ class InvalidMeasurementResult(MeasurementResult):
 
 
 class IntermediateMeasurementResult(ValidMeasurementResult):
-    """Used to record a measurement obtained before an experiment completed.
-
-    Attributes:
-        isIntermediate: Marks the measurements as obtained before the experiment
-            completed. Always True.
-    """
+    """Used to record a measurement obtained before an experiment completed."""  # noqa: DOC601, DOC603
 
     isIntermediate: Annotated[
         typing.Literal[True],

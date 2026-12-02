@@ -54,11 +54,7 @@ class NonMeasuredPropertyTypeEnum(enum.StrEnum):
 
 
 class PropertyDescriptor(pydantic.BaseModel):
-    """A named property - no domain.
-
-    Attributes:
-        identifier: The property identifier.
-    """  # noqa: DOC601, DOC603
+    """A named property - no domain."""  # noqa: DOC601, DOC603
 
     identifier: str
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -109,11 +105,7 @@ class PropertyDescriptor(pydantic.BaseModel):
 
 
 class AbstractPropertyDescriptor(PropertyDescriptor):
-    """Descriptor for an abstract property.
-
-    Attributes:
-        propertyType: Type of the measured property.
-    """
+    """Descriptor for an abstract property."""  # noqa: DOC601, DOC603
 
     propertyType: MeasuredPropertyTypeEnum = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE
@@ -140,11 +132,7 @@ class AbstractPropertyDescriptor(PropertyDescriptor):
 
 
 class ConstitutivePropertyDescriptor(PropertyDescriptor):
-    """Descriptor for a constitutive property.
-
-    Attributes:
-        propertyType: Type of the non-measured property.
-    """  # noqa: DOC601, DOC603
+    """Descriptor for a constitutive property."""  # noqa: DOC601, DOC603
 
     propertyType: Annotated[NonMeasuredPropertyTypeEnum, pydantic.Field()] = (
         NonMeasuredPropertyTypeEnum.CONSTITUTIVE_PROPERTY_TYPE
@@ -157,12 +145,7 @@ class ConstitutivePropertyDescriptor(PropertyDescriptor):
 
 
 class ConcretePropertyDescriptor(PropertyDescriptor):
-    """Descriptor for a concrete property.
-
-    Attributes:
-        propertyType: Type of the measured property.
-        abstractProperty: The abstract property descriptor this concrete property implements.
-    """  # noqa: DOC601, DOC603
+    """Descriptor for a concrete property."""  # noqa: DOC601, DOC603
 
     propertyType: Annotated[MeasuredPropertyTypeEnum, pydantic.Field()] = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE
@@ -175,14 +158,7 @@ class ConcretePropertyDescriptor(PropertyDescriptor):
 
 
 class Property(pydantic.BaseModel):
-    """A named property with a domain.
-
-    Attributes:
-        identifier: The property identifier.
-        metadata: Metadata on the property.
-        propertyDomain: Provides information on the variable type and the
-            valid values it can take.
-    """  # noqa: DOC601, DOC603
+    """A named property with a domain."""  # noqa: DOC601, DOC603
 
     identifier: Annotated[str, pydantic.Field()]
     metadata: Annotated[
@@ -274,13 +250,7 @@ class Property(pydantic.BaseModel):
 
 
 class AbstractProperty(Property):
-    """Represents an Abstract Property.
-
-    Attributes:
-        propertyType: Type of the measured property.
-        concretePropertyIdentifiers: List of concrete property identifiers
-            implementing this abstract property.
-    """  # noqa: DOC601, DOC603
+    """Represents an Abstract Property."""  # noqa: DOC601, DOC603
 
     propertyType: MeasuredPropertyTypeEnum = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE
@@ -315,11 +285,7 @@ class AbstractProperty(Property):
 
 
 class ConstitutiveProperty(Property):
-    """Represents a Constitutive Property.
-
-    Attributes:
-        propertyType: Type of the non-measured property.
-    """  # noqa: DOC601, DOC603
+    """Represents a Constitutive Property."""  # noqa: DOC601, DOC603
 
     propertyType: Annotated[NonMeasuredPropertyTypeEnum, pydantic.Field()] = (
         NonMeasuredPropertyTypeEnum.CONSTITUTIVE_PROPERTY_TYPE
@@ -345,12 +311,7 @@ class ConstitutiveProperty(Property):
 
 
 class ConcreteProperty(Property):
-    """Represents a Concrete Property.
-
-    Attributes:
-        propertyType: Type of the measured property.
-        abstractProperty: The abstract property this concrete property implements.
-    """  # noqa: DOC601, DOC603
+    """Represents a Concrete Property."""  # noqa: DOC601, DOC603
 
     propertyType: Annotated[MeasuredPropertyTypeEnum, pydantic.Field()] = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE

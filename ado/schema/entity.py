@@ -84,17 +84,6 @@ class Entity(pydantic.BaseModel):
     A ConstitutiveProperty does not have a target property and is not associated with an Experiment
 
     Some operations can process both types of properties, others depend on if the property is one type or another.
-
-    Attributes:
-        identifier: An id that uniquely defines this entity w.r.t others. If one
-            is not supplied it is generated from the constitutive properties.
-        generatorid: The id of the generator that created this entity.
-        constitutive_property_values: A list of ConstitutivePropertyValue objects
-            giving values for constitutive properties.
-        measurement_results: A list of ValidMeasurementResult objects giving
-            values for observed properties. InvalidMeasurementResults are not
-            supported.
-        metadata: Additional metadata on this entity.
     """  # noqa: DOC601, DOC603
 
     identifier: Annotated[

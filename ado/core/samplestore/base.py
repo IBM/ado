@@ -675,14 +675,7 @@ class ActiveSampleStore(SampleStore, ABC):
 
 
 class ExperimentReferencesByMeasurementValidity(pydantic.BaseModel):
-    """Experiment references of one entity, split by measurement validity.
-
-    Attributes:
-        with_valid_measurements: References for which the entity has >= 1 valid
-            measurement.
-        with_invalid_measurements: References for which the entity has >= 1
-            invalid measurement.
-    """
+    """Experiment references of one entity, split by measurement validity."""  # noqa: DOC601, DOC603
 
     with_valid_measurements: Annotated[
         set[ExperimentReference],
@@ -706,20 +699,7 @@ class MockParams(pydantic.BaseModel):
 
 
 class ExperimentDescription(pydantic.BaseModel):
-    """Base class for experiment descriptions in sample stores
-
-    Attributes:
-        experimentIdentifier: The name of the experiment.
-        actuatorIdentifier: The actuator that provides this experiment.
-        observedPropertyMap: Mapping of property names from the experiment to
-            column names in the sample store. Use a dictionary (e.g.,
-            ``{'experiment_prop': 'store_column'}``) when names differ, or a
-            simple list (e.g., ``['prop1', 'prop2']``) when names are identical
-            in both places.
-        constitutivePropertyMap: Mapping of property names from the experiment
-            to column names in the sample store, in the same formats as
-            ``observedPropertyMap``.
-    """
+    """Base class for experiment descriptions in sample stores"""  # noqa: DOC601, DOC603
 
     experimentIdentifier: Annotated[
         str, pydantic.Field(description="The name of the experiment")
@@ -805,12 +785,7 @@ class ExperimentDescription(pydantic.BaseModel):
 
 
 class ExternalExperimentDescription(ExperimentDescription):
-    """Experiment description for external (replay) experiments
-
-    Attributes:
-        actuatorIdentifier: External experiments always use the 'replay'
-            actuator.
-    """  # noqa: DOC601, DOC603
+    """Experiment description for external (replay) experiments"""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -823,21 +798,7 @@ class ExternalExperimentDescription(ExperimentDescription):
 
 
 class InternalExperimentDescription(ExperimentDescription):
-    """Experiment description for internal experiments with auto-inference
-
-    Attributes:
-        observedPropertyMap: Mapping of property names from the experiment to
-            column names in the sample store. Use a dictionary (e.g.,
-            ``{'experiment_prop': 'store_column'}``) when names differ, or a
-            simple list (e.g., ``['prop1', 'prop2']``) when names are identical
-            in both places.
-        constitutivePropertyMap: Mapping of property names from the experiment
-            to column names in the sample store, in the same formats as
-            ``observedPropertyMap``.
-        propertyFormat: Whether source names for observed properties map to the
-            experiment target property (default) or observed property
-            identifiers.
-    """  # noqa: DOC601, DOC603
+    """Experiment description for internal experiments with auto-inference"""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

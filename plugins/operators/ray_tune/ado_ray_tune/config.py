@@ -73,16 +73,7 @@ def create_general_ray_tune_config(
 
 
 class RayTuneOrchestratorConfiguration(pydantic.BaseModel):
-    """Model for specific ado options related to ray tune.
-
-    Attributes:
-        metric_format: Format for metric identifiers: 'target' (use target property identifiers)
-            or 'observed' (use observed property identifiers).
-        single_measurement_per_property: Indicate that each property (experiment)
-            should only be executed once.
-        failed_metric_value: Assign this value as the metric value for points if the measurements fail.
-        result_dump: Location to store the result of ray.tune() (Not Used).
-    """  # noqa: DOC601, DOC603
+    """Model for specific ado options related to ray tune."""  # noqa: DOC601, DOC603
 
     metric_format: Annotated[
         typing.Literal["target", "observed"],
@@ -215,12 +206,6 @@ class OrchTuneConfig(pydantic.BaseModel):
     Then instances of this class can use this information to create the object and use it to init the actual TuneConfig
 
     Any keyword args passed to this classes init will become a field and be used to create the TuneConfig
-
-    Attributes:
-        mode: Mode(s) to use for optimization.
-        metric: Metric(s) to optimize (str or list[str]).
-        max_concurrent_trials: The maximum number of trials to have running at a time. Default 1.
-        search_alg: Search algorithm configuration used to instantiate the searcher.
     """  # noqa: DOC601, DOC603
 
     # The following fields are required
@@ -290,9 +275,6 @@ class OrchRunConfig(pydantic.BaseModel):
     Then instances of this class can use this information to create the object and use it to init the actual TuneConfig
 
     Any keyword args passed to this classes init will become a field and be used to create the TuneConfig
-
-    Attributes:
-        stop: A list of stopper(s) to use. If more than one will be combined with CombinedStopper.
     """  # noqa: DOC601, DOC603
 
     # Here are the special fields that are used to create the inputs for RayConfig
@@ -367,13 +349,7 @@ class OrchRunConfig(pydantic.BaseModel):
 
 
 class RayTuneConfiguration(GenericOperatorParameters):
-    """Model for options related to using ray tune.
-
-    Attributes:
-        tuneConfig: ray tune configuration options.
-        runtimeConfig: ray tune runtime options.
-        orchestratorConfig: ado options.
-    """  # noqa: DOC601, DOC603
+    """Model for options related to using ray tune."""  # noqa: DOC601, DOC603
 
     tuneConfig: Annotated[
         OrchTuneConfig, pydantic.Field(description="ray tune configuration options")

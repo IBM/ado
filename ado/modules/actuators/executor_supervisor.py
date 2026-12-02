@@ -134,23 +134,7 @@ _RESOURCE_WAIT_STATES: frozenset[ExperimentExecutorState] = frozenset(
 
 
 class ExperimentExecutorSupervisorConfig(pydantic.BaseModel):
-    """Configuration for Ray experiment executor supervision.
-
-    Attributes:
-        taskFailedGraceSeconds: Grace period after Ray State API reports FAILED
-            before emitting an InvalidMeasurementResult for the MeasurementRequest
-            an executor was processing.
-        taskRunningTimeoutSeconds: Timeout for an experiment executor task to
-            reach RUNNING state after being started (scheduling/runtime_env failure).
-        supervisorPollIntervalSeconds: Interval between supervisor polls of
-            in-flight executor tasks.
-        taskPendingResourceTimeoutSeconds: Timeout for a task stuck in
-            PENDING_NODE_ASSIGNMENT or PENDING_OBJ_STORE_MEM_AVAIL before emitting
-            an InvalidMeasurementResult. None (default) disables this guard, which
-            is safe for fixed or shared clusters where resource contention is
-            expected. Set a value on autoscaling clusters where the scheduler
-            should eventually provision sufficient resources.
-    """  # noqa: DOC601, DOC603
+    """Configuration for Ray experiment executor supervision."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -205,17 +189,6 @@ class ExperimentExecutorSupervisorParameters(GenericActuatorParameters):
 
     Inherit in an actuator class to add these parameters if you
     want to use ExperimentExecutorSupervisor
-
-    Attributes:
-        taskFailedGraceSeconds: Grace period after Ray State API reports FAILED
-            before an InvalidMeasurementResult is emitted.
-        taskRunningTimeoutSeconds: Timeout for an executor task to reach RUNNING
-            state after being started.
-        supervisorPollIntervalSeconds: Interval between supervisor polls of
-            in-flight executor tasks.
-        taskPendingResourceTimeoutSeconds: Timeout for a task stuck waiting for
-            resources before an InvalidMeasurementResult is emitted. None disables
-            this guard.
     """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="allow")

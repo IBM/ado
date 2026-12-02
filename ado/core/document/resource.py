@@ -15,14 +15,7 @@ if typing.TYPE_CHECKING:
 
 
 class DocumentResource(ADOResource):
-    """A resource that stores markdown or HTML documents.
-
-    Attributes:
-        version: The version of the document resource schema.
-        kind: The resource kind, always a document.
-        config: The configuration of the document, including its content.
-        identifier: The identifier of the resource. Generated if not provided.
-    """
+    """A resource that stores markdown or HTML documents."""  # noqa: DOC601, DOC603
 
     version: Annotated[str, pydantic.Field()] = "v1"
     kind: Annotated[Literal[CoreResourceKinds.DOCUMENT], pydantic.Field()] = (

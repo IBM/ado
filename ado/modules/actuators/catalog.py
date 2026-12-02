@@ -26,12 +26,7 @@ ExperimentReferenceMatchMode = Literal[
 
 
 class ActuatorCatalogExtensionConf(pydantic.BaseModel):
-    """Represents a dynamically loadable set of experiments for an actuator
-
-    Attributes:
-        name: The name of the catalog extension.
-        location: The location of the catalog extension.
-    """
+    """Represents a dynamically loadable set of experiments for an actuator"""  # noqa: DOC601, DOC603
 
     name: Annotated[
         str, pydantic.Field(description="The name of the catalog extension")
@@ -52,10 +47,7 @@ class ActuatorCatalogExtension(pydantic.BaseModel):
 
     TODO: This should be combined with ExperimentCatalog so they are the same class.
     Holding off on this as ExperimentCatalog has internal data-structures that need to change
-
-    Attributes:
-        experiments: A list of experiments.
-    """
+    """  # noqa: DOC601, DOC603
 
     experiments: Annotated[
         list[Experiment], pydantic.Field(description="A list of experiments")

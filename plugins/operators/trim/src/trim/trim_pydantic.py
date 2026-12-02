@@ -56,13 +56,7 @@ class NoPriorsParameters(BaseModel):
         - 'random': selects random points from the beginning
         - 'clhs': refer to concatenated_latin_hypercube_sampling
         - 'sobol': sobol sampling
-
-    Attributes:
-        samples: Number of unique points to sample (must be >= 1).
-        batchSize: Batch size parameter used by certain samplers (e.g., randomWalk) via continuous batching;
-            by default set equal to iterationSize in those contexts. Must be >= 1.
-        sampling_strategy: Sampling subroutine ('random', 'clhs', or 'sobol').
-    """
+    """  # noqa: DOC601, DOC603
 
     samples: Annotated[
         int,
@@ -103,11 +97,7 @@ class NoPriorsParametersInternal(NoPriorsParameters):
 
     These fields are NOT on NoPriorsParameters because that model is serialised
     to YAML as the operation configuration.
-
-    Attributes:
-        targetOutput: The measured property you will treat as a target variable.
-        missingTargetMeasurements: Controls how the no-priors sampler handles measurements that have no targetOutput value.
-    """
+    """  # noqa: DOC601, DOC603
 
     targetOutput: Annotated[
         str,
@@ -324,12 +314,7 @@ class TrimSamplerParameters(TrimOperatorParameters):
 
     These fields are NOT on TrimParameters because
     that model is serialised to YAML as the operation configuration.
-
-    Attributes:
-        numberEntitiesIterativeModeling: Number of entities RandomWalk will draw during the
-            iterative modeling phase. Used by the sampler to detect the last yield and call
-            finalize_model() before RandomWalk stops consuming the generator.
-    """
+    """  # noqa: DOC601, DOC603
 
     numberEntitiesIterativeModeling: Annotated[
         int,
@@ -347,12 +332,7 @@ class TrimSamplerParametersInternal(TrimSamplerParameters):
 
     These fields are NOT on TrimSamplerParameters because that model is
     serialised into the RandomWalk operation configuration.
-
-    Attributes:
-        noPriorsOperationId: Operation identifier of the no-priors RandomWalk phase.
-            Used by TrimSampleSelector to query invalid measurement results from that
-            phase and pre-populate injected defaults before iterative modeling.
-    """
+    """  # noqa: DOC601, DOC603
 
     noPriorsOperationId: Annotated[
         str | None,

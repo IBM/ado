@@ -129,15 +129,7 @@ class EntityFilter(pydantic.BaseModel):
 
 
 class BaseSamplerConfiguration(pydantic.BaseModel):
-    """Allows specifying basic sampling options for a RandomWalk
-
-    Attributes:
-        samplerType: The type of sampler to use. A generator generates entities
-            based on the entityspace, selectors select from existing entities.
-        mode: How the walk should be performed: random, sequential, groupedrandom
-            or groupedsequential.
-        grouping: List of variable names that need to be grouped together.
-    """  # noqa: DOC601, DOC603
+    """Allows specifying basic sampling options for a RandomWalk"""  # noqa: DOC601, DOC603
 
     samplerType: Annotated[
         Literal["selector", "generator"],
@@ -278,12 +270,7 @@ class SamplerModuleConf(ModuleConf):
 
 
 class CustomSamplerConfiguration(pydantic.BaseModel):
-    """Allows using arbitrary samplers
-
-    Attributes:
-        module: Describes the sampling class to use.
-        parameters: Parameters for the sampler if any.
-    """  # noqa: DOC601, DOC603
+    """Allows using arbitrary samplers"""  # noqa: DOC601, DOC603
 
     module: Annotated[
         SamplerModuleConf,

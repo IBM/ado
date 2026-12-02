@@ -90,7 +90,7 @@ class RichConsoleQueue:
         Append a single RichConsoleMessageType instance (progress or spinner message) to the FIFO queue.
 
         Args:
-            message (RichConsoleMessageType): Message instance to append.
+            message: Message instance to append.
 
         Raises:
             ValueError: If message is not an allowed type.
@@ -110,7 +110,7 @@ class RichConsoleQueue:
         Pop and return the next queued RichConsoleMessage, or None if queue is empty.
 
         Args:
-            timeout (float|None): If None, block until a message is available. 0 for non-blocking, >0 for timed wait (currently ignored).
+            timeout: If None, block until a message is available. 0 for non-blocking, >0 for timed wait (currently ignored).
 
         Returns:
             RichConsoleSpinnerMessage | RichConsoleProgressMessage | None: The next message, or None if empty.
@@ -127,7 +127,7 @@ def rich_console_spinner_from_message(msg: RichConsoleSpinnerMessage) -> Progres
     Construct a Rich Spinner instance configured from the given spinner message.
 
     Args:
-        msg (RichConsoleSpinnerMessage): Spinner message to create Spinner from.
+        msg: Spinner message to create Spinner from.
     Returns:
         Spinner: Instance of rich Spinner for use in Live UI updates.
     """
@@ -146,7 +146,7 @@ def rich_console_progress_bar_from_message(msg: RichConsoleProgressMessage) -> P
     Construct a Rich Progress bar object from a given progress message.
 
     Args:
-        msg (RichConsoleProgressMessage): Message with progress percent and label.
+        msg: Message with progress percent and label.
     Returns:
         Progress: Rich Progress bar object for dynamic UI updates.
     """
@@ -168,8 +168,8 @@ def rich_console_progress_bar_update_from_message(
     Update an existing Rich Progress bar with the given progress message state.
 
     Args:
-        bar (Progress): Progress bar object to update.
-        msg (RichConsoleProgressMessage): Incoming message with updated percent.
+        bar: Progress bar object to update.
+        msg: Incoming message with updated percent.
     Returns:
         bool: True if progress is complete (progress >= 100), False otherwise.
     """
@@ -188,8 +188,8 @@ def rich_console_spinner_update_from_message(
     This only updates displayed label (spinner cannot mark completion directly).
 
     Args:
-        spinner (Spinner): Spinner object to update label/state for.
-        msg (RichConsoleSpinnerMessage): Message with state and label.
+        spinner: Spinner object to update label/state for.
+        msg: Message with state and label.
     Returns:
         bool: True if spinner update marks it finished (state is 'stop'), False otherwise.
     """
@@ -216,10 +216,10 @@ def output_operation_results(
     live console updates can continue.
 
     Args:
-        discovery_space (DiscoverySpace): Source of measurement/result timeseries.
-        operation_id (str): Operation ID/tag to extract measurements for.
-        row_limit (int|None): Maximum number of table rows to show (None = no limit).
-        fallback (Table|None): Last successfully rendered table to keep on failure.
+        discovery_space: Source of measurement/result timeseries.
+        operation_id: Operation ID/tag to extract measurements for.
+        row_limit: Maximum number of table rows to show (None = no limit).
+        fallback: Last successfully rendered table to keep on failure.
 
     Returns:
         Table: Rendered rich.Table object containing formatted measurement data.
@@ -337,7 +337,7 @@ def render_progress_indicators(progress_items: dict) -> Panel | Group:
     Used to visually group multiple progress/spinner items in the UI.
 
     Args:
-        progress_items (dict): Mapping from string id to Progress or Spinner objects.
+        progress_items: Mapping from string id to Progress or Spinner objects.
     Returns:
         Panel | Group: Panel with all renderables grouped together if items exist, otherwise empty Group.
     """
@@ -359,10 +359,10 @@ def run_operation_live_updates(
     last good table.
 
     Args:
-        discovery_space (DiscoverySpace): Measurement/orchestration context.
-        operation_id (str): Operation identifier (tag).
-        console_queue (ActorHandle): Ray actor handle for receiving rich UI message updates.
-        operation_future (ObjectRef): Ray object ref for the call being awaited (used to determine finish).
+        discovery_space: Measurement/orchestration context.
+        operation_id: Operation identifier (tag).
+        console_queue: Ray actor handle for receiving rich UI message updates.
+        operation_future: Ray object ref for the call being awaited (used to determine finish).
     """
     finished = []
     # Dict of message.id --> renderable (Spinner or Progress)

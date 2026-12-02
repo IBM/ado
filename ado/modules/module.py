@@ -146,6 +146,8 @@ def load_module(conf: ModuleConf) -> "ModuleType":
     Returns:
         The module
 
+    Raises:
+        ValueError: If the module spec cannot be loaded.
     """
 
     import importlib.util
@@ -205,8 +207,8 @@ def load_module_class_or_function(conf: ModuleConf) -> type | typing.Callable:
     Returns:
         The module class or function
 
-    Raises: ValueError if no class/function found matching conf
-
+    Raises:
+        ValueError: If no class or function matching conf can be loaded.
     """
 
     attribute = conf.moduleClass or conf.moduleFunction

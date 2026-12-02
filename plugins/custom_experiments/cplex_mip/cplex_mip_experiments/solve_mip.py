@@ -625,6 +625,9 @@ def _make_progress_callback(
         samples: List appended with progress dictionaries.
         abort_if: If provided and returns True, abort the current solve. Used to
             stop quickly when CPLEX has discarded every MIP start.
+
+    Returns:
+        The callback class, ready to be registered with a CPLEX instance.
     """
     import cplex
 
@@ -909,6 +912,11 @@ def _run_single_seed(
         variable_selection: Variable selection strategy (CPX_PARAM_VARSEL).
         heuristic_frequency: Heuristic frequency (CPX_PARAM_HEURFREQ).
         time_limit_s: Time limit in seconds (CPX_PARAM_TILIM).
+        n_threads: Number of parallel B&B threads (CPX_PARAM_THREADS).
+        rins_frequency: RINS heuristic frequency (CPX_PARAM_RINSHEUR). -1=disabled,
+            0=automatic, n=apply every n nodes.
+        cut_passes: Max cutting-plane passes at root (CPX_PARAM_CUTPASSES).
+            -1=no cuts, 0=automatic, n=at most n passes.
         cut_passes_all: Uniform MIP cut aggressiveness for all families, capped
             per family, or ``cplex_default`` to leave CPLEX defaults unchanged.
         mip_emphasis: MIP emphasis (CPX_PARAM_MIPEMPHASIS): 0-5, see property
@@ -945,6 +953,9 @@ def _run_single_seed(
         Dictionary with keys: solve_time_s, objective_value, best_bound, mip_gap,
         nodes_explored, solve_status, best_solution_mst, and progress_samples when
         progress_interval_s > 0.
+
+    Raises:
+        cplex.exceptions.CplexSolverError: If CPLEX limits are exceeded.
     """
     import cplex
 
@@ -1306,6 +1317,9 @@ def solve_mip(
           A terminal sample at solve completion is appended so forward-filled
           grid values can reflect the final incumbent and best bound, not only
           the last periodic callback.
+
+    Raises:
+        ValueError: If parallel is True but Ray is not initialized.
     """
     import ray
 

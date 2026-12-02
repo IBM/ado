@@ -38,6 +38,28 @@ if typing.TYPE_CHECKING:
     from ado.cli.core.config import AdoConfiguration
 
 
+DESCRIBE_RESOURCE_HELP = """
+Print a human-friendly description of a resource or an experiment.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-describe
+for detailed documentation and examples.
+
+Examples:
+
+# Describe an existing space
+ado describe space <space-id>
+
+# Describe a space from a space configuration file
+ado describe space -f <space.yaml>
+
+# Describe an experiment, optionally with actuator prefix
+ado describe experiment <actuator-id>.<experiment-id>
+
+# Describe a document (markdown via rich; HTML printed as source)
+ado describe document <document-id>
+"""
+
+
 def describe_resource(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -81,25 +103,20 @@ def describe_resource(
         ),
     ] = None,
 ) -> None:
-    """
-    Print a human-friendly description of a resource or an experiment.
+    """Print a human-friendly description of a resource or an experiment.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-describe
-    for detailed documentation and examples.
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to describe.
+        resource_id: The id of the resource to describe.
+        use_latest: Describe the resource using the latest identifier created. Not
+            supported for experiments. Ignored if a resource identifier is also
+            specified.
+        resource_configuration: Resource configuration details as YAML. Supported
+            only for spaces.
 
-    Examples:
-
-    # Describe an existing space
-    ado describe space <space-id>
-
-    # Describe a space from a space configuration file
-    ado describe space -f <space.yaml>
-
-    # Describe an experiment, optionally with actuator prefix
-    ado describe experiment <actuator-id>.<experiment-id>
-
-    # Describe a document (markdown via rich; HTML printed as source)
-    ado describe document <document-id>
+    Raises:
+        typer.Exit: If arguments are invalid or an unknown actuator is encountered.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -167,8 +184,14 @@ def describe_resource(
 
 
 def register_describe_command(app: typer.Typer) -> None:
+    """Register the 'describe' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="describe",
+        help=DESCRIBE_RESOURCE_HELP,
         no_args_is_help=True,
         options_metavar="[-f | --file <file.yaml>]",
     )(describe_resource)

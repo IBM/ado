@@ -32,6 +32,9 @@ def engine_for_sql_store(
 
     Returns:
         A (possibly cached) SQLAlchemy Engine.
+
+    Raises:
+        ValueError: If *configuration* is None.
     """
     if configuration is None:
         raise ValueError("engine_for_sql_store requires a valid SQLStoreConfiguration")

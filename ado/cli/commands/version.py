@@ -13,6 +13,11 @@ def print_version() -> None:
 
 
 def register_version_command(app: typer.Typer) -> None:
+    """Register the 'version' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="version",
         help="Display ado's version.",

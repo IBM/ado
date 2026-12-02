@@ -187,9 +187,6 @@ def _require_single_operand_field(
 
     Returns:
         The operand unchanged when it is a model or a single-field mapping.
-
-    Raises:
-        ValueError: If a mapping does not set exactly one operand field.
     """
 
     if isinstance(operand, dict):
@@ -210,10 +207,6 @@ def _comparison_operand_discriminator(
 
     Returns:
         The tag ``propertyIdentifier``, ``value``, or ``values``.
-
-    Raises:
-        ValueError: If a mapping does not set exactly one of those fields.
-        pydantic.ValidationError: If the value is not a recognised operand.
     """
 
     if isinstance(operand, PropertyOperand):
@@ -444,9 +437,6 @@ def _require_single_predicate_form(
 
     Returns:
         The predicate unchanged when it is a model or a single predicate form.
-
-    Raises:
-        ValueError: If a mapping mixes predicate forms or is not a predicate.
     """
 
     if isinstance(predicate, dict):
@@ -464,10 +454,6 @@ def _predicate_discriminator(
 
     Returns:
         The tag ``comparison``, ``allOf``, ``anyOf``, or ``not``.
-
-    Raises:
-        ValueError: If a mapping is not a predicate or mixes predicate forms.
-        pydantic.ValidationError: If the value is not a recognised predicate.
     """
 
     if isinstance(predicate, Comparison):

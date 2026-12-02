@@ -108,17 +108,17 @@ def order_df_for_sampling_with_no_priors(
     Orders a DataFrame for high-dimensional sampling without prior knowledge.
 
     Args:
-        df (pd.DataFrame):
+        df:
             The input dataset containing at least the columns specified in `constitutive_properties`.
             May contain duplicate configurations across the constitutive properties, which will
             be removed before sampling.
-        constitutive_properties (list[str]):
+        constitutive_properties:
             Column names that define the configuration space (axes of the high-dimensional grid).
             Uniqueness is enforced over the Cartesian product of these properties.
-        n (int):
+        n:
             Number of samples (orders) to generate. If larger than the deduplicated DataFrame length,
             it is reduced to fit and a warning is logged.
-        strategy (str):
+        strategy:
             Sampling subroutine identifier. Passed through to `get_order_list_nn_high_dimensional`;
             see that function's documentation for supported strategies and behavior.
 

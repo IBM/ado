@@ -117,12 +117,8 @@ values, yields, raised exceptions, and class attributes. It is installed in the
 uv run pydoclint .
 ```
 
-Violations that existed before `pydoclint` was adopted are recorded in
-`pydoclint-baseline.txt` and are not reported. When you fix some of them,
-`pydoclint` removes them from the baseline file the next time it runs; commit
-the updated file. Do not add new violations to the baseline. If a violation is a
-false positive, suppress it inline by adding `# noqa: DOCxxx` after the closing
-quotes of the docstring. See
+If a violation is a false positive, suppress it inline by adding
+`# noqa: DOCxxx` after the closing quotes of the docstring. See
 [how to ignore violations](https://jsh9.github.io/pydoclint/how_to_ignore.html).
 
 ## Linting markdown with markdownlint-cli2
@@ -353,8 +349,7 @@ highlighting any issues and preventing the commit if problems are found.
    re-run.
 9. **pydoclint failures**: update the docstring of the function or class
    reported so that it matches the code, as specified in
-   [Linting docstrings with pydoclint](#linting-docstrings-with-pydoclint). If
-   the hook only modified `pydoclint-baseline.txt`, commit the updated file.
+   [Linting docstrings with pydoclint](#linting-docstrings-with-pydoclint).
 
 ## Making changes to dependencies
 

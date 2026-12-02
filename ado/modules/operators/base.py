@@ -166,9 +166,6 @@ def validate_operator_registration(
         required_resource_inputs: Resource inputs deduced from *operator_function*.
         operation_type: Collection the operator is registered into.
         configuration_model: The operator's parameter model class.
-
-    Raises:
-        ValueError: If any validation check fails.
     """
     from ado.modules.operators.inputs import (
         validate_resource_inputs_for_operation_type,
@@ -306,7 +303,9 @@ def measure_or_replay(
     If an entity has been measured by referenced experiment and memoize is True:
         The existing measurement results for the experiment on that entity are reused i.e. the experiment is not performed again
     If an entity has not been measured by the referenced experiment and/or memoize is False:
-        The entity is submitted to the relevant actuator for measurement
+        The entity is submitted to the relevant actuator for measurement.
+        A ``KeyError`` is raised if there is no actuator in actuators that can
+        execute experimentReference.
 
     Params:
         requestIndex: The index of this request
@@ -322,9 +321,9 @@ def measure_or_replay(
         The identifiers of the MeasurementRequests created to perform (or reuse) the measurements
 
     Raises:
-        KeyError: If there is no actuator in actuators that can executed experimentReference
         MeasurementError: If the experimentReference cannot be executed by the actuator as it is
             deprecated w.r.t the actuator version being used.
+        ray.exceptions.RayTaskError: If the actuator submission fails for any other reason.
     """
     from ado.modules.actuators.errors import (
         DeprecatedExperimentError,

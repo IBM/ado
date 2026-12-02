@@ -38,6 +38,9 @@ def df_to_output(
             When writing table format to a file, columns are not truncated by default.
         no_trunc: Whether to avoid truncating columns in table output (console only).
             Ignored when output_file is provided as truncation is automatically disabled.
+
+    Raises:
+        ValueError: If *output_format* is not one of 'table', 'json', or 'csv'.
     """
     if df.empty:
         console_print(ADO_INFO_EMPTY_DATAFRAME, stderr=True)

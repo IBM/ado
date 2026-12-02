@@ -1356,8 +1356,12 @@ class PropertyDomain(pydantic.BaseModel):
 
         Parameters:
             other: A PropertyDomain to compare against
+
         Returns:
             True if the domains overlap (i.e. share at least one value)
+
+        Raises:
+            ValueError: If *other* has an unknown variable type.
         """
         if other.variableType == VariableTypeEnum.UNKNOWN_VARIABLE_TYPE:
             return overlaps_with_unknown_domain(unknownDomain=other, testDomain=self)

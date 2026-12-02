@@ -33,6 +33,19 @@ container_waiting_error_reasons = [
 class ComponentsManager:
     """
     This class manages K8s operations
+
+    Args:
+        namespace: cluster namespace to use
+        in_cluster: flag defining whether we are running in cluster
+        verify_ssl: flag to verify SSL (self-signed certificate)
+        init_pvc: flag to decide whether to initialize the PVC for the experiment
+        pvc_name: the name of the pvc to be created
+        pvc_template: the name of the template file for creating PVCs
+
+    Raises:
+        K8sConnectionError: If connecting to the Kubernetes cluster fails
+        ValueError: If pvc_name is given and the PVC does not exist in the namespace
+        Exception: If any other error occurs while connecting to Kubernetes
     """
 
     def __init__(
@@ -44,15 +57,6 @@ class ComponentsManager:
         pvc_name: str | None = None,
         pvc_template: str | None = None,
     ) -> None:
-        """
-        set up for configuration usage
-        :param namespace: cluster namespace to use
-        :param in_cluster: flag defining whether we are running in cluster
-        :param verify_ssl: flag to verify SSL (self-signed certificate)
-        :param init_pvc: flag to decide whether to initialize the PVC for the experiment
-        :param pvc_name: the name of the pvc to be created
-        :param pvc_template: the name of the template file for creating PVCs
-        """
         try:
             if in_cluster:
                 config.load_incluster_config()

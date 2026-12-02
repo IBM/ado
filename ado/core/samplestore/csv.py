@@ -151,6 +151,15 @@ class CSVSampleStore(PassiveSampleStore):
 
     Entities are assumed to be in rows, properties are column headers
 
+    Args:
+        storageLocation: The location of the CSV file
+        parameters: A description of how to parse the CSV file. It contains the following keys
+            - "identifierColumn" the column containing the entity identifier
+            - "experiments" An list of dicts. Each describing an "Experiment" defined by the CSV File contents.
+                    Each dict has two keys - experimentIdentifier and propertyMap
+            - "generatorIdentifier" an identifier for the source of the entities
+
+            If generatorIdentifier is not in parameters then the value of storage_location.file_hash is used
     """
 
     @staticmethod
@@ -202,6 +211,9 @@ class CSVSampleStore(PassiveSampleStore):
             constitutivePropertyColumns: List of columns containing constitutive properties
             propertyFormat: The naming format used for the observed property columns.
                 Only relevant when actuatorIdentifier is not 'replay'
+
+        Returns:
+            A CSVSampleStore backed by the CSV file.
         """
         import pandas as pd
 
@@ -254,17 +266,6 @@ class CSVSampleStore(PassiveSampleStore):
         storageLocation: ado.utilities.location.FilePathLocation,
         parameters: CSVSampleStoreDescription,
     ) -> None:
-        """
-
-        :param parameters: A dictionary that describes how parse the CSV file. It contains the following keys
-            - "identifierColumn" the column containing the entity identifier
-            - "experiments" An list of dicts. Each describing an "Experiment" defined by the CSV File contents.
-                    Each dict has two keys - experimentIdentifier and propertyMap
-            - "generatorIdentifier" an identifier for the source of the entities
-
-        If generatorIdentifier is not in parameters then the value of storage_location.file_hash is used
-        """
-
         self.log = logging.getLogger("CSVSampleStore")
         self.sourceDescription = parameters
         self.storageLocation = storageLocation
@@ -405,10 +406,16 @@ class CSVSampleStore(PassiveSampleStore):
     def _entity_from_csv_entry(self, row: "pd.Series") -> Entity:
         """Creates an entity from pandas Series (constitutive properties only)
 
-        :param row: A Series
+        A KeyError is raised if there is no entry in row related to a property in propertyNames.
+
+        Args:
+            row: A Series
+
+        Returns:
+            The entity described by row.
 
         Raises:
-            Raise a KeyError if there is no entry in row related to a property in propertyNames
+            pydantic.ValidationError: If an entity cannot be created from the values in row.
         """
 
         entity_id = row[self.sourceDescription.identifierColumn]

@@ -240,6 +240,12 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
 
         If no measurements have been set returns None
 
+        Args:
+            entity_identifier: The identifier of the entity to get the measurement for.
+
+        Returns:
+            The measurement for the entity, or None if no measurements have been set.
+
         Raises:
             ValueError: if entity_identifier is not the identifier of an entity in request entities
         """

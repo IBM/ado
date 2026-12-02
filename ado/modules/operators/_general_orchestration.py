@@ -85,6 +85,10 @@ def orchestrate_general_operation(
     """Orchestrate a general (non-explore) operation.
 
     Validates parameters, checks each discovery-space input, then runs the harness.
+    Errors from these steps propagate to the caller: ``pydantic.ValidationError``
+    if the operation parameters are not valid, ``OperationException`` if there is
+    an error during the operation, and ``ResourceDoesNotExistError`` if an
+    actuator configuration cannot be retrieved.
 
     Args:
         operator_metadata: Registered metadata for the operator.
@@ -100,9 +104,6 @@ def orchestrate_general_operation(
     Raises:
         ValueError: If a measurement space is inconsistent or actuator
             configurations are invalid.
-        pydantic.ValidationError: If the operation parameters are not valid.
-        OperationException: If there is an error during the operation.
-        ResourceDoesNotExistError: If an actuator configuration cannot be retrieved.
     """
 
     import uuid

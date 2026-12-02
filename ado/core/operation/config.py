@@ -141,7 +141,9 @@ def get_actuator_configurations(
 
     Fetches ActuatorConfiguration resources from the metastore using the provided
     identifiers, validates parameters against actuator plugins, and checks that
-    each actuator has at most one configuration. This is the use-path fetch;
+    each actuator has at most one configuration. A missing identifier raises
+    ``ResourceDoesNotExistError`` and a failed plugin validation raises
+    ``ValueError``. This is the use-path fetch;
     ``ado get`` and ``getResource`` do not call this function.
 
     Args:
@@ -154,9 +156,7 @@ def get_actuator_configurations(
 
     Raises:
         ValueError: If more than one ActuatorConfiguration references the same
-            actuator, or if actuator plugin validation fails.
-        ResourceDoesNotExistError: If any of the identifiers is not found in the
-            project.
+            actuator.
     """
 
     actuator_configurations = [
@@ -236,13 +236,6 @@ def validate_actuator_configuration_ids_against_space_ids(
 
     Returns:
         List of ActuatorConfiguration instances that were validated
-
-    Raises:
-        ValueError: If any actuator configuration is not compatible with any of the
-            discovery spaces, or if more than one ActuatorConfiguration references
-            the same actuator
-        ResourceDoesNotExistError: If any of the identifiers is not found in the project.
-
     """
     import ado.metastore.sqlstore
 
@@ -609,9 +602,6 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
 
         Returns:
             Self: The validated instance with downcast parameters.
-
-        Raises:
-            ValidationError: If parameter validation fails.
         """
         if ignore_plugin_validation(info):
             return self
@@ -749,8 +739,6 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
         Raises:
             TypeError: If ``operation.module`` is not an
                 :class:`OperatorReference` or :class:`ScriptOperatorConf`.
-            ValueError: If the :class:`OperatorReference` operation type is
-                unknown or the operator is not registered.
         """
         module = self.operation.module
         if isinstance(module, OperatorReference):
@@ -933,10 +921,8 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
             A list of ActuatorConfigurationResource instance. The list will be empty if
             there are no actuatorConfigurationIdentifiers.
 
-
-        Raises:
-            ValueError if there is more than one ActuatorConfigurationResource references the same actuator
-            ResourceDoesNotExistError if any actuator configuration identifier cannot be found in the project
+        A ValueError is raised if there is more than one ActuatorConfigurationResource referencing the same actuator.
+        A ResourceDoesNotExistError is raised if any actuator configuration identifier cannot be found in the project.
         """
 
         if not self.actuatorConfigurationIdentifiers:

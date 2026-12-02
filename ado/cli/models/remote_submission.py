@@ -31,7 +31,7 @@ class RemoteSubmissionFlagSpec(BaseModel):
         valueType: Type of value: "string", "file_path", or "key_value".
         stripFromRemote: Whether to remove this flag before remote execution.
         description: Human-readable description for documentation.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = {"frozen": True}
 
@@ -82,7 +82,7 @@ class RemoteSubmissionFlagMatch(BaseModel):
         value: The value associated with the flag, if any.
         value_position: Position of value in argv if separate from flag, else None.
         is_equals_form: True if flag was in --flag=value form.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = {"frozen": True}
 

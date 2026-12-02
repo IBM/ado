@@ -61,6 +61,9 @@ _PORT_FORWARD_READY_POLL_S = 0.1
 def _find_port_forward_tool() -> str:
     """Return the first available port-forward CLI tool (``oc`` or ``kubectl``).
 
+    Returns:
+        The name of the first tool found on PATH.
+
     Raises:
         RuntimeError: If neither ``oc`` nor ``kubectl`` is available on PATH.
     """
@@ -129,6 +132,9 @@ def _port_forward_context(
     Args:
         pf_config: Port-forward configuration from the remote execution context.
         cluster_url: The Ray cluster URL (used to extract the target service port).
+
+    Raises:
+        RuntimeError: If the port-forward process fails or times out.
     """
     parsed = urlparse(cluster_url)
     service_port = parsed.port or 8265
@@ -216,10 +222,6 @@ def _copy_files_and_rewrite_args(
 
     Returns:
         A new argument list with file paths replaced by basenames.
-
-    Raises:
-        ValueError: If two file arguments share the same basename.
-        FileNotFoundError: If a ``--with KEY=VALUE`` value looks like a path but doesn't exist.
     """
     copied_basenames: set[str] = set()
 
@@ -263,7 +265,6 @@ def _rewrite_with_value(kv: str, working_dir: Path, seen: set[str]) -> str:
 
     Raises:
         FileNotFoundError: If the value looks like a path but does not exist.
-        ValueError: If the file's basename collides with another already-copied file.
     """
     if "=" not in kv:
         # Malformed --with value — pass through unchanged and let ado validate it
@@ -373,6 +374,10 @@ def _build_source_wheels(
 
     Returns:
         Basenames of the wheel files copied to *working_dir*.
+
+    Raises:
+        FileNotFoundError: If a plugin directory does not exist.
+        RuntimeError: If building the wheel fails or produces no wheels.
     """
     wheel_names: list[str] = []
     for plugin_path_str in from_source:
@@ -692,10 +697,6 @@ def dispatch(
     Raises:
         NotImplementedError: If ``executionType`` is ``JobExecutionType`` (KubeRay - not yet
             implemented).
-        RuntimeError: On port-forward startup failures or wheel build errors.
-        ValueError: If two file arguments share the same basename.
-        FileNotFoundError: If a ``--with`` value looks like a path but does not exist,
-            or if an ``additionalFiles`` entry does not exist.
     """
     if isinstance(remote_context.executionType, JobExecutionType):
         raise NotImplementedError(

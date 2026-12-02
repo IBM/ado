@@ -81,10 +81,12 @@ class ComponentsYaml:
         parent_path = Path(__file__).parents[0]
         return parent_path / f
 
+    @staticmethod
     def _get_full_path_from_cwd(f: str) -> Path:
-        """
-        Adjust file name to cwd
-        :param f: file name
+        """Adjust file name to cwd.
+
+        Args:
+            f: File name.
 
         Returns:
             The file name resolved against the current working directory.

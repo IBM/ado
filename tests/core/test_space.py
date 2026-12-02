@@ -621,10 +621,7 @@ def test_operation_context_failure_lifecycle(pfas_space: DiscoverySpace) -> None
 
     Args:
         pfas_space: PFAS discovery space fixture.
-
-    Raises:
-        RuntimeError: To simulate an error during the operation context lifecycle.
-    """
+    """  # noqa: DOC501, DOC503
     from ado.core.operation.resource import (
         OperationExitStateEnum,
         OperationResource,

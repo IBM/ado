@@ -75,9 +75,6 @@ def test_avoid_oom_recommender_preserves_original_gpus_when_no_oom(
 ) -> None:
     """Test that avoid_oom_recommender returns the original number_gpus when it won't cause OOM.
 
-    Args:
-        use_generated_model: Fixture configuring recommender to use generated test model.
-
     This test uses a configuration where the user requests 16 GPUs:
     - model_name: llama-7b
     - method: lora
@@ -89,6 +86,9 @@ def test_avoid_oom_recommender_preserves_original_gpus_when_no_oom(
     With per_device_train_batch_size=2, the minimum GPUs needed is 4.
     Since the user requests 16 GPUs (more than the minimum 4),
     avoid_oom_recommender should return number_gpus=16 unchanged.
+
+    Args:
+        use_generated_model: Fixture configuring recommender to use generated test model.
     """
     from autoconf.min_gpu_recommender import avoid_oom_recommender
 

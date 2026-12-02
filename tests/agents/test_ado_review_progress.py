@@ -394,7 +394,7 @@ def test_verdict_pattern_accepts_ok_and_finding_ids(
 
     Args:
         review_progress: Module of the ado-review-branch progress tracker.
-        verdict: Verdict written in place of each placeholder.
+        verdict: Verdict text to match against the verdict pattern.
         valid: Whether the verdict is expected to match the verdict pattern.
     """
     assert bool(review_progress.VERDICT.match(verdict)) is valid

@@ -135,6 +135,23 @@ These guidelines apply to all code development in the ado codebase.
   and the pipe masks the command's exit status.
 - `pydoclint` checks that Google-style docstrings match the code. Fix every
   violation it reports.
+- Typer CLI commands use the function docstring as the user-facing `--help`
+  text. Do not add `Args:` or `Raises:` sections to Typer command entry points,
+  as this pollutes the help output with developer-internal details that
+  duplicate Typer's argument/option documentation. Silence the resulting
+  violations by appending `# noqa: DOC101, DOC103, DOC501, DOC502, DOC503` to
+  the closing quotes of the docstring.
+- `pydoclint` matches `Raises:` sections against explicit `raise` statements
+  in the AST of the function body:
+  - Exceptions raised by called functions or helpers should not be listed in
+    `Raises:`; describe them in the docstring prose instead, or append
+    `# noqa: DOC503` to the closing quotes if listed in `Raises:`.
+  - Exceptions caught inside the function (e.g. in `try...except`) that do not
+    propagate to the caller must not be listed in `Raises:`. Append
+    `# noqa: DOC503` to the closing quotes of the docstring.
+  - In tests, exceptions raised inside `pytest.raises` blocks do not escape
+    the test; do not add `Raises:` to test functions, and silence the resulting
+    DOC501 by appending `# noqa: DOC501` to the closing quotes.
 - Pydantic uses the class docstring as the `description` of the model's JSON
   schema, so everything in it is serialised. List the model's fields in the
   `Attributes:` section, but do not list `model_config`. Silence the resulting

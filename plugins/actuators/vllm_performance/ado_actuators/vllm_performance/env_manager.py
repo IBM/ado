@@ -222,7 +222,8 @@ class EnvironmentManager:
             and the caller should wait.
 
         Raises:
-            K8sEnvironmentCreationError: If creating the test environment fails.
+            K8sEnvironmentCreationError: If no free environment could be evicted
+                to make room and no environment is in use.
         """
 
         # check if there's an existing free environment satisfying the request

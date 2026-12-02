@@ -20,8 +20,11 @@ the branch as a whole.
   and raises; this rule covers changed behaviour, defaults, and side effects
   such as caching
   ([Writing Documentation and Comments](../../../../AGENTS.md#writing-documentation-and-comments)).
-  Verify: read the function body and compare it with the docstring. Fix: update
-  the docstring.
+  Also check that `Args:`/`Raises:` sections and `# noqa` annotations follow
+  the pydoclint rules in [Linting](../../../../AGENTS.md#linting) (Typer
+  entry points, `Raises:` contents, `pytest.raises` in tests).
+  Verify: read the function body and compare it with the docstring. Fix:
+  update the docstring.
 - `model-config-docstring` (`judged`, `docs`) — the `Attributes:` section of a
   pydantic model's class docstring lists `model_config`. Pydantic serialises the
   class docstring into the model's JSON schema `description`, so `model_config`

@@ -36,7 +36,7 @@ moduleLog = logging.getLogger("setup")
 def find_fully_qualified_identifier_mismatch(
     registry: ActuatorRegistry, measurement_space: MeasurementSpace
 ) -> list[tuple[Experiment, Experiment]]:
-    """Returns (registry experiment, measurement space experiment) pairs
+    """Returns (measurement space experiment, registry experiment) pairs
     with same major version identifier but different fully qualified identifiers.
 
     Args:

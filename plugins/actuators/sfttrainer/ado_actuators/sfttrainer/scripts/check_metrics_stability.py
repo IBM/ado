@@ -275,10 +275,6 @@ def main(
     The CSV file must contain a column with JSON-encoded arrays of repeated
     measurements. Each array represents multiple runs of the same benchmark.
 
-    Args:
-        csv_file: Path to CSV file containing benchmark metrics with JSON-encoded measurement arrays.
-        column: Name of the column to analyze for stability metrics.
-
     Example usage:
 
         \b
@@ -292,10 +288,7 @@ def main(
         \b
         # Show help
         python check_metrics_stability.py --help
-
-    Raises:
-        typer.Exit: If reading the CSV file fails or the specified column is not found.
-    """
+    """  # noqa: DOC101, DOC103, DOC501, DOC502, DOC503
     # Read CSV file
     try:
         df = pd.read_csv(csv_file)

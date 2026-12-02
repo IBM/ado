@@ -84,11 +84,8 @@ class MeasurementSpace:
         as it removes dependencies on the actuators.
 
         Args:
-            selectedExperiments: A list of Experiments.
-                All properties of experiments in this list are used for the measurement space.
-                If you only want to use some properties of use the observedProperties parameter
-                Note: If you pass the experiment and then a selection of its properties, all the properties will be
-                used
+            selectedExperiments: References to the experiments to include;
+                all properties of each referenced experiment are used.
             experimentCatalogs: Supplementary catalogs searched after the registered actuator
                 catalog for each reference. Each reference must name a registered actuator;
                 use this for replay-backed external catalogs (experiments stored under the

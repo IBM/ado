@@ -100,10 +100,8 @@ def _ado_lookup_cli_experiment(
         The experiment matching the CLI resource ID.
 
     Raises:
-        NoActuatorWithExperimentError: If no actuator contains the experiment.
-        TooManyActuatorsWithExperimentError: If multiple actuators contain the experiment.
         typer.Exit: If the resource ID is invalid or lookup fails.
-    """
+    """  # noqa: DOC503
     try:
         actuator_id, experiment_id, version = parse_cli_experiment_id(resource_id)
     except ValueError as error:

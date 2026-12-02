@@ -376,7 +376,8 @@ class ActuatorRegistry:
                 configuration and none has been provided.
             UnexpectedCatalogRetrievalError: If an unexpected error occurs while retrieving
                 the catalog.
-        """
+            UnknownActuatorError: If the actuator has not been registered.
+        """  # noqa: DOC503
 
         from ado.modules.actuators.base import (
             CatalogConfigurationRequirementEnum,

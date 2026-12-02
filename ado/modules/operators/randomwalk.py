@@ -561,6 +561,9 @@ class EntitySubmissionTracker:
         self._submitted: dict[int, set[ExperimentReference]] = {}
         self._finished: dict[int, set[ExperimentReference]] = {}
         self._queued: dict[int, set[ExperimentReference]] = {}
+        self._open: dict[int, bool] = {}
+        self._dirty: set[int] = set()
+        self._open_space: MeasurementSpace | None = None
 
     def note_queued(
         self, request_index: int, experiment_reference: ExperimentReference
@@ -578,6 +581,7 @@ class EntitySubmissionTracker:
         self._ensure_entity(request_index)
         self._queued[request_index].add(experiment_reference)
         self._submitted[request_index].discard(experiment_reference)
+        self._dirty.add(request_index)
 
     def note_submitted(
         self, request_index: int, experiment_reference: ExperimentReference
@@ -592,6 +596,7 @@ class EntitySubmissionTracker:
         self._ensure_entity(request_index)
         self._submitted[request_index].add(experiment_reference)
         self._queued[request_index].discard(experiment_reference)
+        self._dirty.add(request_index)
 
     def note_finished(
         self, request_index: int, experiment_reference: ExperimentReference
@@ -606,6 +611,7 @@ class EntitySubmissionTracker:
 
         self._ensure_entity(request_index)
         self._finished[request_index].add(experiment_reference)
+        self._dirty.add(request_index)
 
     def record_submission(
         self,
@@ -628,6 +634,10 @@ class EntitySubmissionTracker:
     def open_entity_count(self, measurement_space: MeasurementSpace) -> int:
         """Return how many tracked entities still occupy a batch slot.
 
+        Recomputes openness only for entities whose queued, submitted, or finished
+        experiments changed since the last count. A different measurement space
+        recomputes every tracked entity.
+
         Args:
             measurement_space: Experiments that can be applied to a sampled entity.
 
@@ -635,10 +645,15 @@ class EntitySubmissionTracker:
             The number of entities with a reachable experiment that is not submitted.
         """
 
-        return sum(
-            self._entity_is_open(request_index, measurement_space)
-            for request_index in self._submitted
-        )
+        if measurement_space is not self._open_space:
+            self._dirty.update(self._submitted)
+            self._open_space = measurement_space
+        for request_index in self._dirty:
+            self._open[request_index] = self._entity_is_open(
+                request_index, measurement_space
+            )
+        self._dirty.clear()
+        return sum(self._open.values())
 
     def has_room(self, batch_size: int, measurement_space: MeasurementSpace) -> bool:
         """Return whether another entity can be sampled into the batch.
@@ -1134,6 +1149,9 @@ class RandomWalk(Explore):
     ) -> bool:
         """Queue dependents or a retry for a finished measurement request.
 
+        On failure, creates or updates ``self._retriedExperimentRequests`` for
+        the request index with the retry count and final status.
+
         Args:
             measurement_request: Measurement request that finished.
             measurement_space: Experiments that may depend on the finished request.
@@ -1235,6 +1253,9 @@ class RandomWalk(Explore):
         submission_tracker: EntitySubmissionTracker,
     ) -> None:
         """Submit the next ready experiment, or log that the queue is empty.
+
+        Increments ``self._experimentsRequested`` by the number of measurement
+        requests created.
 
         Args:
             completedExperiments: Number of experiments already considered finished.

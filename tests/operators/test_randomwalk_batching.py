@@ -4,13 +4,13 @@
 from ado.modules.operators.randomwalk import EntitySubmissionTracker
 from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.experiment import Experiment, ParameterizedExperiment
-from ado.schema.measurementspace import MeasurementSpace, MeasurementSpaceConfiguration
 from ado.schema.property import (
     AbstractPropertyDescriptor,
     ConstitutiveProperty,
     ConstitutivePropertyDescriptor,
 )
 from ado.schema.property_value import ConstitutivePropertyValue
+from tests.fixtures.schema.measurementspace import measurement_space_from_experiments
 
 _ACTUATOR = "test_actuator"
 
@@ -36,21 +36,6 @@ def _experiment(identifier: str, *requires: Experiment) -> Experiment:
             requirement.observedProperties[0] for requirement in requires
         ),
         version="1.0.0",
-    )
-
-
-def _space(*experiments: Experiment) -> MeasurementSpace:
-    """Build a measurement space containing experiments.
-
-    Args:
-        experiments: Experiments in the space.
-
-    Returns:
-        A measurement space for those experiments.
-    """
-
-    return MeasurementSpace(
-        configuration=MeasurementSpaceConfiguration(experiments=list(experiments))
     )
 
 
@@ -96,7 +81,7 @@ def test_independent_experiments_free_the_slot_once_submitted() -> None:
     """Three submitted independent experiments free a batch-size-1 slot before any finish."""
 
     experiments = [_experiment("a"), _experiment("b"), _experiment("c")]
-    space = _space(*experiments)
+    space = measurement_space_from_experiments(*experiments)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, experiments[0].reference)
@@ -111,7 +96,7 @@ def test_requeued_experiment_keeps_the_slot_until_it_is_submitted_again() -> Non
     """A submitted experiment queued again for retry occupies the slot until resubmitted."""
 
     experiment = _experiment("a")
-    space = _space(experiment)
+    space = measurement_space_from_experiments(experiment)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, experiment.reference)
@@ -129,7 +114,7 @@ def test_single_dependent_holds_the_slot_until_it_is_submitted() -> None:
 
     prerequisite = _experiment("a")
     dependent = _experiment("b", prerequisite)
-    space = _space(prerequisite, dependent)
+    space = measurement_space_from_experiments(prerequisite, dependent)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, prerequisite.reference)
@@ -149,7 +134,7 @@ def test_dependent_blocked_on_inflight_prerequisite_holds_the_slot() -> None:
     finished = _experiment("a")
     prerequisite = _experiment("b")
     dependent = _experiment("c", prerequisite)
-    space = _space(finished, prerequisite, dependent)
+    space = measurement_space_from_experiments(finished, prerequisite, dependent)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, finished.reference)
@@ -171,7 +156,7 @@ def test_dependent_on_two_providers_holds_the_slot_until_both_finish() -> None:
     first = _experiment("a")
     second = _experiment("b")
     dependent = _experiment("c", first, second)
-    space = _space(first, second, dependent)
+    space = measurement_space_from_experiments(first, second, dependent)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, first.reference)
@@ -193,7 +178,7 @@ def test_chain_holds_the_slot_until_the_last_experiment_is_submitted() -> None:
     first = _experiment("a")
     second = _experiment("b", first)
     third = _experiment("c", second)
-    space = _space(first, second, third)
+    space = measurement_space_from_experiments(first, second, third)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, first.reference)
@@ -222,7 +207,7 @@ def test_diamond_holds_the_slot_while_the_join_is_blocked() -> None:
     left = _experiment("b", source)
     right = _experiment("c", source)
     join = _experiment("d", left, right)
-    space = _space(source, extra, left, right, join)
+    space = measurement_space_from_experiments(source, extra, left, right, join)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, source.reference)
@@ -247,7 +232,7 @@ def test_terminal_failure_frees_the_slot_when_the_dependent_cannot_run() -> None
 
     prerequisite = _experiment("b")
     dependent = _experiment("c", prerequisite)
-    space = _space(prerequisite, dependent)
+    space = measurement_space_from_experiments(prerequisite, dependent)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, prerequisite.reference)
@@ -261,7 +246,7 @@ def test_terminal_failure_of_a_chain_root_frees_the_slot() -> None:
     root = _experiment("a")
     middle = _experiment("b", root)
     dependent = _experiment("c", middle)
-    space = _space(root, middle, dependent)
+    space = measurement_space_from_experiments(root, middle, dependent)
     tracker = EntitySubmissionTracker()
 
     tracker.note_submitted(0, root.reference)
@@ -275,7 +260,7 @@ def test_batch_size_two_frees_one_slot_when_one_entity_is_fully_submitted() -> N
     finished = _experiment("a")
     prerequisite = _experiment("b")
     dependent = _experiment("c", prerequisite)
-    space = _space(finished, prerequisite, dependent)
+    space = measurement_space_from_experiments(finished, prerequisite, dependent)
     tracker = EntitySubmissionTracker()
 
     for request_index in (0, 1):
@@ -306,7 +291,7 @@ def test_second_parameterization_keeps_the_dependent_reachable_until_both_finish
         version="1.0.0",
     )
     dependent = _experiment("analyze", provider)
-    space = _space(mid, high, dependent)
+    space = measurement_space_from_experiments(mid, high, dependent)
 
     waiting_on_both = EntitySubmissionTracker()
     waiting_on_both.note_submitted(0, mid.reference)
@@ -329,7 +314,7 @@ def test_record_submission_with_no_request_finishes_the_experiment() -> None:
 
     provider = _experiment("a")
     dependent = _experiment("b", provider)
-    space = _space(provider, dependent)
+    space = measurement_space_from_experiments(provider, dependent)
     tracker = EntitySubmissionTracker()
 
     tracker.record_submission(
@@ -346,7 +331,7 @@ def test_sampling_waits_while_the_batch_has_no_room() -> None:
     finished = _experiment("a")
     prerequisite = _experiment("b")
     dependent = _experiment("c", prerequisite)
-    space = _space(finished, prerequisite, dependent)
+    space = measurement_space_from_experiments(finished, prerequisite, dependent)
     tracker = EntitySubmissionTracker()
     tracker.note_submitted(0, finished.reference)
     tracker.note_submitted(0, prerequisite.reference)

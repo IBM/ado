@@ -13,9 +13,9 @@ def reorder_dataframe_columns(
     Reorder the columns of a pandas DataFrame.
 
     Args:
-        df (pd.DataFrame): The DataFrame to reorder the columns of.
-        move_to_start (list[str]): A list of column names to move to the start of the DataFrame.
-        move_to_end (list[str]): A list of column names to move to the end of the DataFrame.
+        df: The DataFrame to reorder the columns of.
+        move_to_start: A list of column names to move to the start of the DataFrame.
+        move_to_end: A list of column names to move to the end of the DataFrame.
 
     Returns:
         pd.DataFrame: The DataFrame with the columns reordered.
@@ -33,8 +33,8 @@ def filter_dataframe_columns(
     Filters a pandas DataFrame based on a list of column names to keep.
 
     Args:
-        df (pd.DataFrame): The input DataFrame.
-        columns_to_keep (list[str]): A list of column names to keep.
+        df: The input DataFrame.
+        columns_to_keep: A list of column names to keep.
 
     Returns:
         pd.DataFrame: A new DataFrame with only the specified columns.

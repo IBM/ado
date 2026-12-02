@@ -8,11 +8,11 @@ def prepare_query_filters_for_db(query_filters: dict | list[dict]) -> list[dict]
     """
     Converts query filters to the JSON representation expected by MySQL.
 
-    Parameters:
-    query_filters (Union[dict, list[dict]]): Query filters to be prepared.
+    Args:
+        query_filters: Query filters to be prepared.
 
     Returns:
-    list[dict]: Prepared query filters.
+        Prepared query filters.
     """
 
     if not isinstance(query_filters, list):

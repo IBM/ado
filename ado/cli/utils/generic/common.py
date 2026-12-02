@@ -28,9 +28,9 @@ def get_effective_resource_id(
     given resource type. If no ID is found, the program exits with an error.
 
     Args:
-        explicit_resource_id (str | None): The resource ID explicitly provided by the user.
-        resource_type (str): The type of resource (i.e., a cli resource type).
-        project_context (ProjectContext): The project context for database access.
+        explicit_resource_id: The resource ID explicitly provided by the user.
+        resource_type: The type of resource (i.e., a cli resource type).
+        project_context: The project context for database access.
 
     Returns:
         str: The effective resource ID to use.

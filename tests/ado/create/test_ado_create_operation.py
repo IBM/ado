@@ -104,6 +104,37 @@ def test_create_operation_dry_run_failure(
     assert result.output.startswith(expected_output)
 
 
+def test_create_operation_dry_run_non_mapping_failure(
+    tmp_path: pathlib.Path,
+    mysql_test_instance: MySqlConnectionDetails,
+    valid_ado_project_context: ProjectContext,
+    create_active_ado_context: Callable[
+        [CliRunner, pathlib.Path, ProjectContext], None
+    ],
+) -> None:
+    runner = CliRunner()
+    create_active_ado_context(
+        runner=runner, path=tmp_path, project_context=valid_ado_project_context
+    )
+
+    non_mapping_file = tmp_path / "non_mapping_operation.yaml"
+    non_mapping_file.write_text("- item1\n- item2\n")
+
+    result = runner.invoke(
+        ado,
+        [
+            "create",
+            "operation",
+            "-f",
+            non_mapping_file,
+            "--dry-run",
+        ],
+    )
+
+    assert result.exit_code == 1
+    assert "must be a YAML mapping" in result.output
+
+
 def test_create_operation_success(
     tmp_path: pathlib.Path,
     mysql_test_instance: MySqlConnectionDetails,

@@ -151,11 +151,6 @@ class Experiment(pydantic.BaseModel):
 
         Returns:
             This experiment.
-
-        Raises:
-            ValueError: If two constraints share a name, or a constraint references
-                a property that is not a required constitutive property or an
-                optional property of the experiment.
         """
 
         check_constraints_against_properties(
@@ -210,6 +205,9 @@ class Experiment(pydantic.BaseModel):
         Experiments with the same base name and same major version are
         considered to perform the same science regardless of minor/patch
         version differences.
+
+        Args:
+            other: The object to compare with.
 
         Returns:
             True if both experiments have the same actuator and major version
@@ -658,8 +656,8 @@ class Experiment(pydantic.BaseModel):
         If the base property identifier matches a TargetProperty then a VirtualObservedProperty is created
         for each ObservedProperty that has that TargetProperty
 
-        Exceptions:
-            Raises ValueError if identifier is not a virtual property identifier
+        Args:
+            identifier: A virtual property identifier
 
         Returns:
             None if the receiver has no observed or target properties that match the base property ident.
@@ -668,6 +666,8 @@ class Experiment(pydantic.BaseModel):
             If the base property identifier matches a TargetProperty then a VirtualObservedProperty is created
             for each ObservedProperty that has that TargetProperty.
 
+        Raises:
+            ValueError: If identifier is not a virtual property identifier
         """
 
         if not VirtualObservedProperty.isVirtualPropertyIdentifier(identifier):
@@ -784,8 +784,15 @@ class Experiment(pydantic.BaseModel):
     ) -> ConstitutivePropertyValue:
         """Returns the parameterized value of the optional property property_identifier
 
+        Args:
+            property_identifier: The identifier of the optional property
+
+        Returns:
+            The parameterized value of the optional property
+
         Raises:
-            ValueError, If property_identifier is not the id of any optionalProperty"""
+            ValueError: If property_identifier is not the id of any optionalProperty
+        """
 
         values = [
             v
@@ -831,10 +838,10 @@ class Experiment(pydantic.BaseModel):
                      if target=True it will be 'x'.
                 In the later case if the experiment depends on A.x and B.x both values will be added to 'x'
 
-        Return:
+        Returns:
             A dictionary of property identifier: property value pairs
 
-        Raise:
+        Raises:
             ValueError: If entity does not have a value for a required property of the Experiment instance
         """
 
@@ -1184,8 +1191,15 @@ class ParameterizedExperiment(Experiment):
     ) -> ConstitutivePropertyValue:
         """Returns the parameterized value of the optional property property_identifier
 
+        Args:
+            property_identifier: The identifier of the optional property
+
+        Returns:
+            The parameterized value of the optional property
+
         Raises:
-            ValueError, If property_identifier is not the id of any optionalProperty"""
+            ValueError: If property_identifier is not the id of any optionalProperty
+        """
 
         try:
             retval = self.mapping[property_identifier]

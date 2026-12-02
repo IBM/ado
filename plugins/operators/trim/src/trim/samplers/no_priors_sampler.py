@@ -124,8 +124,12 @@ class NoPriorsSampleSelector(BaseSampler):
             remoteDiscoverySpace: Manager for the discovery space state
             batchsize: Number of entities to yield per iteration
 
-        Yields:
-            List of Entity objects to be measured, in the determined order
+        Returns:
+            An async generator yielding lists of Entity objects to be measured,
+            in the determined order
+
+        Raises:
+            ValueError: If batchsize is not 1.
         """
         if batchsize != 1:
             raise ValueError(
@@ -159,8 +163,12 @@ class NoPriorsSampleSelector(BaseSampler):
             discoverySpace: The discovery space to sample from
             batchsize: Number of entities to yield per iteration
 
-        Yields:
-            List of Entity objects to be measured, in the determined order
+        Returns:
+            A generator yielding lists of Entity objects to be measured, in the
+            determined order
+
+        Raises:
+            ValueError: If batchsize is not 1.
         """
         if batchsize != 1:
             raise ValueError(

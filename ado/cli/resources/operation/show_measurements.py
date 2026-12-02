@@ -28,6 +28,10 @@ def show_operation_measurements(
     Args:
         parameters: The command parameters including the operation identifier,
             output format, property format, and optional filters.
+
+    Raises:
+        NoRelatedResourcesError: If the operation is not related to any space.
+        ResourceDoesNotExistError: If the operation resource does not exist.
     """
     sql_store = get_sql_store(
         project_context=parameters.ado_configuration.project_context

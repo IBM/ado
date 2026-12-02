@@ -60,6 +60,12 @@ class MeasurementSpaceConfiguration(pydantic.BaseModel):
 
 
 class MeasurementSpace:
+    """Describes the experiments and observed properties that can be measured.
+
+    Args:
+        configuration: A MeasurementSpaceConfiguration object describing the space.
+    """
+
     @classmethod
     def measurementSpaceFromSelection(
         cls,
@@ -157,10 +163,6 @@ class MeasurementSpace:
         )
 
     def __init__(self, configuration: MeasurementSpaceConfiguration) -> None:
-        """
-        configuration: A MeasurementSpaceConfiguration object describing the space.
-        """
-
         self.log = logging.getLogger("measurement-space")
 
         self._observedProperties = configuration.observedProperties

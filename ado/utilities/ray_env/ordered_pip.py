@@ -192,6 +192,10 @@ class OrderedPipPlugin(RuntimeEnvPlugin):
         Args:
             runtime_env_dict: The user-supplied runtime environment dict.
 
+        Returns:
+            The validated runtime environment, with ``ordered_pip`` phases that
+            have no packages removed.
+
         Raises:
             ValueError: If the validation fails.
         """

@@ -96,9 +96,9 @@ def calculate_pressure_gas(
         P = (n R T) / (V - n b) - a (n / V)^2
 
     Args:
-      mol (n): Amount of substance of the gas in moles (mol)
-      temperature (T): Temperature of the gas in Kelvin (K)
-      volume (V): Volume of the gas in cubic meters (m³)
+      mol: Amount of substance (n) of the gas in moles (mol)
+      temperature: Temperature (T) of the gas in Kelvin (K)
+      volume: Volume (V) of the gas in cubic meters (m³)
       gas: Identifier of the gas (one of the literals: "ideal", "CO2", "N2", "O2", "CH4", "NH3", "H2", "He", "Ar").
            Used to determine the Van der Waals constants to be used.
 

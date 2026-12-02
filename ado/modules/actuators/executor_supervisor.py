@@ -300,6 +300,11 @@ class ExperimentExecutorSupervisor:
     """Monitors Ray executor ObjectRefs and emits Invalid results on unexpected failures.
 
     Intended for reuse by any actuator that fire-and-forgets Ray measurement tasks.
+
+    Args:
+        queue: Measurement queue for launch-failure invalid results.
+        config: Executor supervision timeouts and poll interval.
+        logger: Optional logger; defaults to module logger.
     """
 
     def __init__(
@@ -308,13 +313,6 @@ class ExperimentExecutorSupervisor:
         config: ExperimentExecutorSupervisorConfig,
         logger: logging.Logger | None = None,
     ) -> None:
-        """Initialize the supervisor.
-
-        Args:
-            queue: Measurement queue for launch-failure invalid results.
-            config: Executor supervision timeouts and poll interval.
-            logger: Optional logger; defaults to module logger.
-        """
         self._queue = queue
         self._config = config
         self._log = logger or logging.getLogger(__name__)

@@ -392,6 +392,7 @@ def _connect_to_vllm_server(
         k8s_name: The name of the vLLM service
         actuator_parameters: VLLMPerformanceTestParameters instance containing
             namespace and test location (in_cluster or not) information
+        port: The local port to use for the port-forward
 
     Returns:
         A tuple containing
@@ -399,8 +400,8 @@ def _connect_to_vllm_server(
         - If a port-forward is created the POpen object for the port-forward
           Otherwise None
 
-    Raise:
-        K8ConnectionError if a port-forward could not be created
+    Raises:
+        K8sConnectionError: If a port-forward could not be created.
     """
 
     # create environment

@@ -81,6 +81,17 @@ def _build_ray_runtime_env_with_extra(benchmark_tool: str) -> dict[str, list[Any
 # 2. Provide a way to run those experiments asynchronously - the submit method
 # 3. Provide the results of the experiments - via the Results Queue
 class VLLMPerformanceTest(ActuatorBase):
+    """Actuator that runs vLLM performance experiments.
+
+    Args:
+        queue: Queue where experiment results are put for consumers
+        params: This actuators configuration parameters (Note: Soon this will be a model defined by the Actuator)
+
+    Attributes:
+        identifier: The user-facing label of the actuator
+        parameters_class: The class of the parameters the actuator accepts
+    """
+
     identifier = "vllm_performance"  # The user-facing label you want this actuator to be called by
     parameters_class = (
         VLLMPerformanceTestParameters  # we tell ado what our parameters class is
@@ -124,11 +135,6 @@ class VLLMPerformanceTest(ActuatorBase):
         queue: MeasurementQueue,
         params: VLLMPerformanceTestParameters,
     ) -> None:
-        """
-        queue: Queue where experiment results are put for consumers
-        params: This actuators configuration parameters (Note: Soon this will be a model defined by the Actuator)
-        """
-
         # Set logging and the ivar self._stateUpdateQueue and self._parameters
         super().__init__(queue=queue, params=params)
         # Set parameters
@@ -186,19 +192,21 @@ class VLLMPerformanceTest(ActuatorBase):
         The result of running the experiment is expected to be returned asynchronously via the stateUpdateQueue
         as a MeasurementRequest instance
 
-        :param entities: A list of Entity instances representing the entities to be measured
-        :param experimentReference: An ExperimentReference defining the experiment to run on the entities.
-               Expected to come from the actuators catalog.
-        :param requesterid: Unique identifier of the requester of this measurement
-        :param requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
+        A DeprecatedExperimentError is raised if the experimentReference points to an experiment that is deprecated.
+
+        Args:
+            entities: A list of Entity instances representing the entities to be measured
+            experimentReference: An ExperimentReference defining the experiment to run on the entities.
+                Expected to come from the actuators catalog.
+            requesterid: Unique identifier of the requester of this measurement
+            requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
 
         Returns:
             A list with the ids of the experiments it submitted.
             NOTE: An actuator may not submit all entities in one batch.
 
         Raises:
-            DeprecatedExperimentError: if the experimentReference points to an experiment that is deprecated.
-            MissingConfigurationForExperimentError
+            MissingConfigurationForExperimentError: If the experiment requires an actuator configuration that is not present.
         """
 
         # The following steps MUST be done

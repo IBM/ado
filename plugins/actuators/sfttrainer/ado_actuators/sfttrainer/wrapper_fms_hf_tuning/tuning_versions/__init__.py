@@ -23,10 +23,6 @@ def semver_cmp(v1: tuple[int, ...], v2: tuple[int, ...]) -> int:
         * +1 if v1 >  v2
         * -1 if v1 <  v2
         *  0 if v1 == v2
-
-    Raises:
-        NotImplementedError:
-            If the two semver versions do not consist of the same number of integers
     """
     max_len = max(len(v1), len(v2))
 
@@ -75,6 +71,9 @@ def _select_compatible_version(
 
     Returns:
         The candidate which best matches the desired version
+
+    Raises:
+        NotImplementedError: If the requested version is older than the minimum supported version.
     """
     candidates = sorted(candidates, key=functools.cmp_to_key(semver_cmp), reverse=True)
 

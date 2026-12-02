@@ -241,9 +241,6 @@ def semver_major(version: StrictSemVerStr) -> int:
 
     Returns:
         The integer major version component.
-
-    Raises:
-        ValueError: If *version* is not a valid strict SemVer string.
     """
     validated = validate_strict_semver(version)
     return int(validated.split(".", maxsplit=1)[0])

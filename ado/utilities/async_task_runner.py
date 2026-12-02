@@ -40,6 +40,9 @@ from typing import Any
 class AsyncTaskRunner:
     """
     A singleton task runner that runs an asyncio event loop on a background thread.
+
+    Raises:
+        Exception: If an instance already exists.
     """
 
     # class instance
@@ -59,9 +62,6 @@ class AsyncTaskRunner:
         return AsyncTaskRunner.__instance
 
     def __init__(self) -> None:
-        """
-        Initialize
-        """
         # make sure it is a singleton
         if AsyncTaskRunner.__instance is not None:
             raise Exception("This class is a singleton!")

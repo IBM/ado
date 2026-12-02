@@ -65,7 +65,7 @@ def run_git(
 
     Args:
         repo: The repository directory.
-        arguments: The git subcommand and its arguments.
+        *arguments: The git subcommand and its arguments.
         check: Raise when git exits with a non-zero status.
 
     Returns:

@@ -440,9 +440,12 @@ def backdate_resource(
     """Return a callable that overwrites the ``created`` timestamp of any resource.
 
     Args:
-        identifier: The resource identifier to backdate.
-        kind: The ``CoreResourceKinds`` of the resource.
-        created: The new ``created`` timestamp to set.
+        valid_ado_project_context: The ProjectContext in which to backdate the
+            resource.
+
+    Returns:
+        A callable that takes an identifier, kind, and datetime, and overwrites
+        the created timestamp.
     """
 
     def _backdate_resource(
@@ -450,6 +453,13 @@ def backdate_resource(
         kind: CoreResourceKinds,
         created: dt.datetime,
     ) -> None:
+        """Overwrite the ``created`` timestamp of the specified resource.
+
+        Args:
+            identifier: The resource identifier to backdate.
+            kind: The ``CoreResourceKinds`` of the resource.
+            created: The new ``created`` timestamp to set.
+        """
         sql = SQLResourceStore(project_context=valid_ado_project_context)
         resource = sql.getResource(identifier=identifier, kind=kind)
         resource.created = created

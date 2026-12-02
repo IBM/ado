@@ -29,7 +29,7 @@ def measurement_space_from_experiments(
     """Build a measurement space containing experiments.
 
     Args:
-        experiments: Experiments in the space.
+        *experiments: Experiments in the space.
 
     Returns:
         A measurement space for those experiments.

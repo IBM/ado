@@ -837,6 +837,13 @@ class RandomWalk(Explore):
         self.update_queue.put_nowait(error)
 
     async def run(self) -> None:
+        """Sample entities and submit their experiments in batches.
+
+        Submits independent experiments for an initial batch of ``batchSize``
+        entities. Then waits for completions, queues dependents and retries, and
+        samples another entity when the ready queue is empty and a batch slot is
+        free. Leaves the loop when a critical error is received.
+        """
 
         from ado.modules.operators.console_output import (
             RichConsoleProgressMessage,

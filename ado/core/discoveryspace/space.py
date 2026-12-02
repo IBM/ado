@@ -567,6 +567,12 @@ class DiscoverySpace:
 
     @property
     def config(self) -> DiscoverySpaceConfiguration:
+        """Return the configuration of this space.
+
+        Returns:
+            The configuration with the entity space, its constraints, the
+            experiments and the metadata.
+        """
 
         # FIXME: entitySpace definition in config is explicit entity space ...
         entitySpaceConf = None

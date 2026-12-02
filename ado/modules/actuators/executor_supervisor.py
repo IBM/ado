@@ -215,7 +215,7 @@ class _SupervisedExperimentExecutor:
     executor_ref: ray.ObjectRef
     submitted_at: float
     seen_running: bool = False
-    """True once Ray State API has reported RUNNING for this task."""
+    # True once Ray State API has reported RUNNING for this task.
 
 
 @dataclass

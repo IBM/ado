@@ -52,40 +52,7 @@ class DiscoverySpaceStatistics(pydantic.BaseModel):
     Python-side computation) are ``None`` when ``lightweight_only=True`` was
     requested or when the field is not applicable (e.g. the entity space is
     continuous or not defined).
-
-    Attributes:
-        number_of_experiments: Number of experiments configured in the space's
-            measurement space.
-        number_of_operations: Total number of operations linked to this space.
-        number_of_explore_operations: Number of operations whose ``operationType``
-            is ``explore``.
-        number_measured_entities: DISTINCT entity IDs that appear in at least one
-            measurement result across all operations on this space.
-        size_of_entity_space: Total number of points in the entity space when the
-            space is discrete. ``None`` if the space is continuous, not defined,
-            or ``lightweight_only=True``.
-        number_unmeasured_entities: ``size_of_entity_space`` minus
-            ``number_measured_entities``. ``None`` when ``lightweight_only=True``.
-            May be ``math.inf`` for continuous spaces or ``math.nan`` when
-            ``size_of_entity_space`` could not be determined.
-        sampled_complete: Sampled entities that have a valid result for every
-            experiment in the measurement space. ``None`` when
-            ``lightweight_only=True``.
-        sampled_partial: Sampled entities that have at least one valid result
-            from the measurement space but not all experiments covered. ``None``
-            when ``lightweight_only=True``.
-        sampled_failed: Sampled entities with at least one invalid result and
-            no valid results for any experiment in the measurement space. ``None`` when
-            ``lightweight_only=True``.
-        matching_complete: Matching entities that have a valid result for every experiment in
-            the measurement space. ``None`` when ``lightweight_only=True``.
-        matching_partial: Matching entities with at least one valid result from
-            the measurement space but not all experiments. ``None`` when
-            ``lightweight_only=True``.
-        matching_failed: Matching entities with at least one invalid result and
-            no valid results for any experiment in the measurement space. ``None`` when
-            ``lightweight_only=True``.
-    """
+    """  # noqa: DOC601, DOC603
 
     # --- Lightweight fields (always populated) ---
     number_of_experiments: Annotated[

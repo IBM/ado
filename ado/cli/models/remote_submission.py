@@ -24,13 +24,6 @@ class RemoteSubmissionFlagSpec(BaseModel):
     a CLI command for remote execution (e.g., stripping, file path rewriting).
     This is NOT part of the remote execution mechanism itself, but rather describes
     flags that the submission preparation logic needs to recognize and handle.
-
-    Attributes:
-        names: All forms of the flag (e.g., {"-f", "--file"}).
-        hasValue: Whether the flag expects a value.
-        valueType: Type of value: "string", "file_path", or "key_value".
-        stripFromRemote: Whether to remove this flag before remote execution.
-        description: Human-readable description for documentation.
     """  # noqa: DOC601, DOC603
 
     model_config = {"frozen": True}
@@ -93,13 +86,6 @@ class RemoteSubmissionFlagMatch(BaseModel):
 
     This represents a matched occurrence of a flag explicitly defined in this module,
     not just any arbitrary command-line flag.
-
-    Attributes:
-        position: Index in original argv where the flag appears.
-        name: The actual flag string used (e.g., "-f" or "--file").
-        value: The value associated with the flag, if any.
-        value_position: Position of value in argv if separate from flag, else None.
-        is_equals_form: True if flag was in --flag=value form.
     """  # noqa: DOC601, DOC603
 
     model_config = {"frozen": True}
@@ -128,11 +114,7 @@ class ParsedRemoteSubmissionFlags(BaseModel):
     The handled_flags field contains only those flags matched against RemoteSubmissionFlagSpec
     definitions, while passthrough_args contains all other arguments that don't require
     special handling.
-
-    Attributes:
-        handled_flags: Flags matched against RemoteSubmissionFlagSpec requiring special processing.
-        passthrough_args: Arguments not requiring special processing, passed through unchanged.
-    """
+    """  # noqa: DOC601, DOC603
 
     handled_flags: Annotated[
         list[RemoteSubmissionFlagMatch],

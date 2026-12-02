@@ -39,10 +39,6 @@ class PackageProvenance(pydantic.BaseModel):
     Captures the PyPI distribution name and installed version so that the exact
     package used when a resource was created can be identified later for
     replication or debugging.
-
-    Attributes:
-        distributionName: The PyPI distribution name (e.g. ``"ado-ray-tune"``).
-        distributionVersion: The installed version of the distribution (e.g. ``"1.7.1"``).
     """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(frozen=True)

@@ -62,15 +62,20 @@ class OperatorCollection(pydantic.BaseModel):
     :class:`~ado.core.operation.config.OperatorMetadata` instance that
     carries the function, version, description, configuration model,
     example configuration, and optional actor class.
+    """  # noqa: DOC601, DOC603
 
-    Attributes:
-        type: The discovery operation type all operators in this collection belong to.
-        operators: Mapping of operator name to :class:`~ado.core.operation.config.OperatorMetadata` instance.
-    """
-
-    type: DiscoveryOperationEnum
+    type: Annotated[
+        DiscoveryOperationEnum,
+        pydantic.Field(
+            description="The discovery operation type all operators in this collection belong to."
+        ),
+    ]
     operators: Annotated[
-        dict[str, OperatorMetadata], pydantic.Field(default_factory=dict)
+        dict[str, OperatorMetadata],
+        pydantic.Field(
+            default_factory=dict,
+            description="Mapping of operator name to its OperatorMetadata.",
+        ),
     ]
 
     def list_operators(self) -> list[str]:
@@ -177,7 +182,7 @@ def _make_general_orchestration_wrapper(
             The output of the general orchestration of the operator.
 
         Raises:
-            ValueError: If required resource inputs are missing from the arguments.
+            ValueError: If required resource inputs are missing from the arguments or unexpected arguments are supplied.
         """
         bound = operator_signature.bind(*args, **kwargs)
         bound.apply_defaults()

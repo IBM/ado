@@ -215,7 +215,7 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
         return self
 
     def convert_experiments_to_reference_list(self) -> "DiscoverySpaceConfiguration":
-        """Converts the experiments field to a list of experiment references.
+        """Returns a copy with the experiments field as a list of experiment references.
 
         Returns:
             A copy of this configuration where the experiments field is a list of
@@ -236,7 +236,7 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
     def convert_experiments_to_measurement_space_config(
         self,
     ) -> "DiscoverySpaceConfiguration":
-        """Converts the experiments field to a MeasurementSpaceConfiguration.
+        """Returns a copy with the experiments field as a MeasurementSpaceConfiguration.
 
         Returns:
             A copy of this configuration where the experiments field is a

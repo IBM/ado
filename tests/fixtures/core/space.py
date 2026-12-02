@@ -76,10 +76,10 @@ def constitutive_property_configuration_smiles_yaml(
     """User this fixture for tests requiring matching measurement space.
 
     Args:
-        request: Pytest fixture request; its parameter selects the discrete or continuous configuration.
+        request: Pytest fixture request; not used, both parameters return the same configuration.
 
     Returns:
-        The constitutive property configuration dictionary.
+        The parsed YAML list with the configuration of the smiles constitutive property.
     """
     import yaml
 

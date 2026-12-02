@@ -360,7 +360,7 @@ def parameterizable_experiment(
         mock_parameterizable_experiment: Parameterizable experiment with required and optional properties.
         mock_parameterizable_experiment_no_required: Parameterizable experiment without required properties.
         mock_parameterizable_experiment_with_required_observed: Parameterizable experiment whose required properties are observed.
-        customParameterization: Custom parameterization values to apply to the experiment.
+        customParameterization: Not used by this fixture.
         request: Fixture request carrying the current parameter.
 
     Returns:

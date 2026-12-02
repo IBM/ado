@@ -262,9 +262,9 @@ def test_delete_operation_with_datacontainer_having_grandchildren_raises(
         data_container_resource: Data container resource used by the test.
         random_sql_sample_store: Factory returning a SQL sample store backed by a random
             sample store resource.
-        testTabularDataString: Tabular data held by the data container.
+        testTabularDataString: Tabular data held by the grandchild data container.
         test_sample_store_location: SQL store configuration used as location data of the
-            data container.
+            grandchild data container.
         discovery_space_configuration_no_replay: Discovery space configuration that does
             not use replayed experiments.
         create_space: Factory that creates and saves a discovery space from a

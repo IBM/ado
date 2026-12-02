@@ -190,7 +190,7 @@ class FilePathLocation(ResourceLocation):
         https://github.com/pydantic/pydantic/issues/7186
 
         Args:
-            hide_pw: Whether to mask passwords in the URL.
+            hide_pw: Not used; a file URL has no password.
 
         Returns:
             The file URL for this location.

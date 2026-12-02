@@ -279,8 +279,9 @@ def check_parameterization_validity(
 
     Raises:
         ValueError: If parameterizableProperties or customParameterization is None,
-            if parameterized properties are missing from optionalProperties, or if
-            duplicate properties are parameterized.
+            if parameterized properties are missing from optionalProperties, if
+            duplicate properties are parameterized, if a parameterized value is not in
+            the domain of its property, or if a parameterized value equals its default.
     """
 
     if parameterizableProperties is None:

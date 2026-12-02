@@ -272,6 +272,9 @@ def get_ray_environment(
             the version of ray by invoking the function ray_version_supports_pip_install_options()
     Returns:
         A dictionary representing a RuntimeContext for Ray jobs
+
+    Raises:
+        NotImplementedError: If no supported package installer (ordered_pip, pip, or uv) is available.
     """
     if is_ordered_pip_available():
         env_plugin_name = "ordered_pip"

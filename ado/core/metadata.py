@@ -43,7 +43,7 @@ class PackageProvenance(pydantic.BaseModel):
     Attributes:
         distributionName: The PyPI distribution name (e.g. ``"ado-ray-tune"``).
         distributionVersion: The installed version of the distribution (e.g. ``"1.7.1"``).
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(frozen=True)
 

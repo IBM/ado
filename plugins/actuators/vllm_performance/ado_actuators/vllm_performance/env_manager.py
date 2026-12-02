@@ -115,6 +115,26 @@ class EnvironmentsQueue:
 class EnvironmentManager:
     """
     This is a Ray actor (singleton) managing environments
+
+    Args:
+        namespace: deployment namespace
+        max_concurrent: maximum amount of concurrent environment
+        in_cluster: flag in cluster
+        verify_ssl: flag verify SSL
+        pvc_name: name of the PVC to be created / used
+        pvc_template: template of the PVC to be created
+        otlp_traces_endpoint: OpenTelemetry traces endpoint URL
+        free_environment_ttl: seconds a free environment may idle before
+            being garbage collected. 0 means delete immediately on release.
+        gc_force_delete: if True, issue a force-delete (finalizer
+            removal + grace_period=0) when a stuck deployment has been present
+            for ``gc_force_delete_threshold`` GC cycles after deletion. The
+            environment is then dropped from the watch list. When False the GC
+            keeps logging a warning every cycle until the deployment disappears.
+            Disabled by default.
+        gc_force_delete_threshold: number of GC cycles a deployment may
+            remain present in K8s after deletion before a force-delete is
+            issued. Only used when ``gc_force_delete`` is True.
     """
 
     def __init__(
@@ -130,27 +150,6 @@ class EnvironmentManager:
         gc_force_delete: bool = False,
         gc_force_delete_threshold: int = 3,
     ) -> None:
-        """
-        Initialize
-        :param namespace: deployment namespace
-        :param max_concurrent: maximum amount of concurrent environment
-        :param in_cluster: flag in cluster
-        :param verify_ssl: flag verify SSL
-        :param pvc_name: name of the PVC to be created / used
-        :param pvc_template: template of the PVC to be created
-        :param otlp_traces_endpoint: OpenTelemetry traces endpoint URL
-        :param free_environment_ttl: seconds a free environment may idle before
-            being garbage collected. 0 means delete immediately on release.
-        :param gc_force_delete: if True, issue a force-delete (finalizer
-            removal + grace_period=0) when a stuck deployment has been present
-            for ``gc_force_delete_threshold`` GC cycles after deletion. The
-            environment is then dropped from the watch list. When False the GC
-            keeps logging a warning every cycle until the deployment disappears.
-            Disabled by default.
-        :param gc_force_delete_threshold: number of GC cycles a deployment may
-            remain present in K8s after deletion before a force-delete is
-            issued. Only used when ``gc_force_delete`` is True.
-        """
         self.in_use_environments: dict[str, Environment] = {}
         self.free_environments: list[Environment] = []
         self.deleting_environments: list[Environment] = []

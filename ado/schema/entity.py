@@ -407,8 +407,10 @@ class Entity(pydantic.BaseModel):
         If the base property identifier matches a TargetProperty then a VirtualObservedProperty is created
         for each ObservedProperty that has that TargetProperty
 
-        Exceptions:
-            Raises ValueError if identifier is not a virtual property identifier
+        A ValueError is raised if identifier is not a virtual property identifier.
+
+        Args:
+            identifier: A virtual property identifier
 
         Returns:
             None if the receiver has no observed or target properties that match the base property ident.
@@ -656,8 +658,10 @@ class Entity(pydantic.BaseModel):
         Params:
             experimentReferences: The experiments to add results for. If empty, no series will be returned.
             virtualTargetPropertyIdentifiers: virtual properties that should be added to the output
-            aggregate: If True properties with multiple values are averaged if possible
+            aggregationMethod: Controls how properties with multiple values are aggregated
 
+        Returns:
+            A list of series, one per experiment reference that has results.
         """
 
         import pandas as pd

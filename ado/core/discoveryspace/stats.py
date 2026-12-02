@@ -203,6 +203,10 @@ def lightweight_space_statistics(
 
     Returns:
         ``dict[space_id, DiscoverySpaceStatistics]`` keyed by space URI.
+
+    Raises:
+        KeyError: If the metastore returns no statistics for some spaces.
+        TypeError: If the metastore statistics are not returned as a dictionary.
     """
     if not space_ids:
         return {}
@@ -262,6 +266,9 @@ def space_statistics_for_spaces(
     Returns:
         ``dict[space_id, DiscoverySpaceStatistics]`` keyed by
         :attr:`~ado.core.discoveryspace.space.DiscoverySpace.uri`.
+
+    Raises:
+        TypeError: If entity identifiers are not returned as a dictionary.
     """
     from ado.schema.entityspace import EntitySpaceRepresentation
 

@@ -280,6 +280,8 @@ def create_operation(parameters: AdoCreateCommandParameters) -> str | None:
     Raises:
         typer.Exit: If the configuration or a flag is invalid (code 1), the
             operation fails (code 1), or it is interrupted (code 3).
+        BaseException: Any other exception raised while running the operation
+            is re-raised.
     """
     import ado.modules.operators.orchestrate
     from ado.modules.operators.base import InterruptedOperationError
@@ -288,14 +290,20 @@ def create_operation(parameters: AdoCreateCommandParameters) -> str | None:
         raw_operation_configuration = yaml.load(
             parameters.resource_configuration_file.read_text(), Loader=SafeLoader
         )
-        if not isinstance(raw_operation_configuration, dict):
-            raise ValueError("Operation configuration must be a YAML mapping.")
     except (yaml.YAMLError, ValueError, OSError) as e:
         console_print(
             f"{ERROR}The operation configuration provided was not valid:\n{e}",
             stderr=True,
         )
         raise typer.Exit(1) from e
+
+    if not isinstance(raw_operation_configuration, dict):
+        console_print(
+            f"{ERROR}The operation configuration provided was not valid:\n"
+            "Operation configuration must be a YAML mapping.",
+            stderr=True,
+        )
+        raise typer.Exit(1)
 
     try:
         apply_resource_flags(raw_operation_configuration, parameters)

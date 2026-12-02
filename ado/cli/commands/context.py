@@ -22,6 +22,22 @@ if typing.TYPE_CHECKING:
     from ado.cli.core.config import AdoConfiguration
 
 
+MANAGE_CONTEXTS_HELP = """
+View or set the active context.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-context for
+detailed documentation and examples.
+
+Examples:
+
+# View the active context
+ado context
+
+# Set local as your active context
+ado context local
+"""
+
+
 def manage_contexts(
     ctx: typer.Context,
     context_name: Annotated[
@@ -32,19 +48,15 @@ def manage_contexts(
         ),
     ] = None,
 ) -> None:
-    """
-    View or set the active context.
+    """View or set the active context.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-context for
-    detailed documentation and examples.
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        context_name: Optional name of the context to activate. Leave blank to print
+            the current context.
 
-    Examples:
-
-    # View the active context
-    ado context
-
-    # Set local as your active context
-    ado context local
+    Raises:
+        typer.Exit: If no context name is provided and there is no active context.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -59,6 +71,31 @@ def manage_contexts(
     console_print(ado_configuration.active_context)
 
 
+LIST_CONTEXTS_HELP = """
+List available contexts.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-context
+for detailed documentation and examples.
+
+Examples:
+
+# View available contexts and active context
+ado contexts
+
+# List available context names only
+ado contexts -o name
+
+# Get contexts as CSV
+ado contexts -o csv
+
+# Get contexts as YAML
+ado contexts -o yaml
+
+# Get contexts as JSON
+ado contexts -o json
+"""
+
+
 def list_contexts(
     ctx: typer.Context,
     output_format: Annotated[
@@ -71,28 +108,11 @@ def list_contexts(
         ),
     ] = AdoGetSupportedOutputFormats.TABLE,
 ) -> None:
-    """
-    List available contexts.
+    """List available contexts.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-context
-    for detailed documentation and examples.
-
-    Examples:
-
-    # View available contexts and active context
-    ado contexts
-
-    # List available context names only
-    ado contexts -o name
-
-    # Get contexts as CSV
-    ado contexts -o csv
-
-    # Get contexts as YAML
-    ado contexts -o yaml
-
-    # Get contexts as JSON
-    ado contexts -o json
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        output_format: Output format. Use 'name' to display only context names.
     """
     ado_configuration: AdoConfiguration = ctx.obj
 
@@ -131,8 +151,14 @@ def list_contexts(
 
 
 def register_context_command(app: typer.Typer) -> None:
+    """Register the 'context' and 'ctx' commands onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="context",
+        help=MANAGE_CONTEXTS_HELP,
         options_metavar="",
     )(manage_contexts)
 
@@ -140,13 +166,20 @@ def register_context_command(app: typer.Typer) -> None:
     # NOT of "contexts" (list_contexts).
     app.command(
         name="ctx",
+        help=MANAGE_CONTEXTS_HELP,
         options_metavar="",
         hidden=True,
     )(manage_contexts)
 
 
 def register_contexts_command(app: typer.Typer) -> None:
+    """Register the 'contexts' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="contexts",
+        help=LIST_CONTEXTS_HELP,
         options_metavar="[--output | -o <format>]",
     )(list_contexts)

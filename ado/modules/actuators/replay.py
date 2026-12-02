@@ -44,8 +44,8 @@ def replay(
         experiment_reference: The experiment to perform
         measurement_queue: Used for forwarding already completed measurements
 
-
-    Returns: A list of the created ReplayedMeasurements
+    Returns:
+        A list of the created ReplayedMeasurements
     """
 
     moduleLog.debug(

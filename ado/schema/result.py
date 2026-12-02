@@ -334,10 +334,6 @@ class IntermediateMeasurementResult(ValidMeasurementResult):
         Returns:
             The series representation of ValidMeasurementResult with the "valid"
             field set to False.
-
-        Raises:
-            ValueError: If output_format is not "target" or "observed", or a
-                virtual target property identifier is not valid.
         """
 
         representation = super().series_representation(

@@ -17,10 +17,12 @@ if typing.TYPE_CHECKING:
 
 @ray.remote
 class _ErrorCapturingSubscriber:
-    """Ray actor that records the first error delivered via onError."""
+    """Ray actor that records the first error delivered via onError.
+
+    Initialisation starts with no captured error.
+    """
 
     def __init__(self) -> None:
-        """Initialise with no captured error."""
         self._error: Exception | None = None
 
     def onUpdate(self, measurement_request: object) -> None:

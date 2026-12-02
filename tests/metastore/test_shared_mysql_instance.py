@@ -8,7 +8,7 @@ import pathlib
 import time
 import uuid
 from collections.abc import Generator
-from typing import Any
+from typing import Any, NoReturn
 
 import docker
 import docker.errors
@@ -56,9 +56,7 @@ def recording_starter(
     )
 
 
-def failing_starter(
-    event_log: pathlib.Path, container_name: str
-) -> MySqlConnectionDetails:
+def failing_starter(event_log: pathlib.Path, container_name: str) -> NoReturn:
     """Create a fake container and fail before the instance is ready.
 
     Args:

@@ -21,7 +21,18 @@ if typing.TYPE_CHECKING:
 
 
 class VariableTypeEnum(enum.StrEnum):
-    """Used to denote if the values of a property are discrete, continuous etc."""
+    """Used to denote if the values of a property are discrete, continuous etc.
+
+    Attributes:
+        CONTINUOUS_VARIABLE_TYPE: The value of the variable is continuous.
+        DISCRETE_VARIABLE_TYPE: The value of the variable is discrete.
+        CATEGORICAL_VARIABLE_TYPE: The value of the variable is a category label.
+        OPEN_CATEGORICAL_VARIABLE_TYPE: The value of the variable is a category
+            label but all categories are not known in advance.
+        BINARY_VARIABLE_TYPE: The value of the variable is binary.
+        UNKNOWN_VARIABLE_TYPE: The type of value of the variable is unknown/unspecified.
+        IDENTIFIER_VARIABLE_TYPE: The value is some type of, possible unique, identifier.
+    """
 
     CONTINUOUS_VARIABLE_TYPE = (
         "CONTINUOUS_VARIABLE_TYPE"  # the value of the variable is continuous
@@ -39,6 +50,13 @@ class VariableTypeEnum(enum.StrEnum):
 
 
 class ProbabilityFunctionsEnum(enum.StrEnum):
+    """Supported probability distribution functions.
+
+    Attributes:
+        UNIFORM: A uniform distribution.
+        NORMAL: A normal distribution.
+    """
+
     UNIFORM = "uniform"  # A uniform distribution
     NORMAL = "normal"  # A normal distribution
     # Can easily add more
@@ -160,7 +178,12 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
 
     Coordinates are the original values multiplied by _DISCRETE_DOMAIN_SCALE_FACTOR,
     so range arithmetic is exact and free of floating-point error.
-    """
+
+    Attributes:
+        lower: Inclusive lower bound in scaled integer coordinates.
+        upper: Exclusive upper bound in scaled integer coordinates.
+        interval: Step size between values in scaled integer coordinates.
+    """  # noqa: DOC601, DOC603
 
     lower: Annotated[
         int,
@@ -835,6 +858,13 @@ def overlaps_with_open_categorical_domain(
 
 
 class ProbabilityFunction(pydantic.BaseModel):
+    """Specification of a probability distribution function and its parameters.
+
+    Attributes:
+        identifier: The probability distribution function type.
+        parameters: Parameters for the probability function.
+    """  # noqa: DOC601, DOC603
+
     identifier: Annotated[ProbabilityFunctionsEnum, pydantic.Field()] = (
         ProbabilityFunctionsEnum.UNIFORM
     )
@@ -881,7 +911,18 @@ class ProbabilityFunction(pydantic.BaseModel):
 
 
 class PropertyDomain(pydantic.BaseModel):
-    """Describes the domain of a property"""
+    """Describes the domain of a property.
+
+    Attributes:
+        values: The values for a discrete or categorical domain.
+        interval: The interval between discrete values variables. Do not set if
+            values is set.
+        domainRange: The range of the domain for discrete or continuous
+            variables. Inclusive of lower bound exclusive of upper bound.
+            Calculated automatically if values is given.
+        variableType: The type of variable.
+        probabilityFunction: The probability function defined over the domain.
+    """  # noqa: DOC601, DOC603
 
     values: Annotated[
         list[typing.Any] | None,

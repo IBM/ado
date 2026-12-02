@@ -32,7 +32,11 @@ from ado.schema.experiment import Experiment
 
 
 class RoboticLabParameters(StandardActuatorParameters):
-    """Configuration parameters for the RoboticLab actuator."""
+    """Configuration parameters for the RoboticLab actuator.
+
+    Attributes:
+        my_parameter: Example parameter for the RoboticLab actuator.
+    """
 
     my_parameter: Annotated[str, Field()] = "hello world"
 
@@ -65,6 +69,10 @@ class RoboticLab(StandardActuator):
     managers) should capture that state in closures or ``functools.partial``
     objects and return them from ``_experiment_implementations``, or override
     ``_get_request_executor`` for full control.
+
+    Attributes:
+        identifier: The identifier of the actuator.
+        parameters_class: The class of the parameters the actuator accepts.
     """
 
     identifier = "robotic_lab"

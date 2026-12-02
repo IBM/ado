@@ -23,12 +23,28 @@ if typing.TYPE_CHECKING:  # pragma: nocover
 
 
 class MeasurementResultStateEnum(enum.StrEnum):
+    """States of a measurement result.
+
+    Attributes:
+        VALID: Measurement result is valid.
+        INVALID: Measurement result is invalid.
+        INTERMEDIATE: Measurement result is intermediate.
+    """
+
     VALID = "Valid"
     INVALID = "Invalid"
     INTERMEDIATE = "Intermediate"
 
 
 class MeasurementResult(pydantic.BaseModel):
+    """Base class for measurement results.
+
+    Attributes:
+        uid: A unique identifier for this MeasurementResult.
+        entityIdentifier: The unique identifier of the entity.
+        metadata: Metadata about the MeasurementResult.
+    """
+
     uid: Annotated[
         str,
         pydantic.Field(
@@ -63,7 +79,12 @@ class MeasurementResult(pydantic.BaseModel):
 
 
 class ValidMeasurementResult(MeasurementResult):
-    """Used to record a valid measurement"""
+    """Used to record a valid measurement.
+
+    Attributes:
+        measurements: A list of the observed property values measured. Cannot
+            be empty.
+    """  # noqa: DOC601, DOC603
 
     measurements: Annotated[
         list[ObservedPropertyValue],
@@ -254,7 +275,13 @@ class ValidMeasurementResult(MeasurementResult):
 
 
 class InvalidMeasurementResult(MeasurementResult):
-    """Used to record an invalid measurement"""
+    """Used to record an invalid measurement.
+
+    Attributes:
+        experimentReference: Reference to the experiment that attempted the
+            measurement.
+        reason: A string describing why the measurement was deemed invalid.
+    """  # noqa: DOC601, DOC603
 
     experimentReference: Annotated[
         ExperimentReference,
@@ -290,7 +317,12 @@ class InvalidMeasurementResult(MeasurementResult):
 
 
 class IntermediateMeasurementResult(ValidMeasurementResult):
-    """Used to record a measurement obtained before an experiment completed"""
+    """Used to record a measurement obtained before an experiment completed.
+
+    Attributes:
+        isIntermediate: Marks the measurements as obtained before the experiment
+            completed. Always True.
+    """
 
     isIntermediate: Annotated[
         typing.Literal[True],
@@ -344,7 +376,8 @@ class IntermediateMeasurementResult(ValidMeasurementResult):
         return representation
 
 
-class DuplicateMeasurementResultError(ValueError): ...
+class DuplicateMeasurementResultError(ValueError):
+    """Raised when duplicate measurement results are encountered."""
 
 
 def measurement_result_type_discriminator(

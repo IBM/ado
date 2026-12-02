@@ -13,7 +13,12 @@ class PortForwardConfiguration(pydantic.BaseModel):
 
     When present in a ClusterExecutionType, ado will start the port-forward
     automatically before submitting the Ray job.
-    """
+
+    Attributes:
+        namespace: The OpenShift/Kubernetes namespace of the Ray cluster.
+        serviceName: The name of the Ray cluster service to forward to.
+        localPort: The local port to bind for the port-forward.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -45,7 +50,18 @@ class ClusterExecutionType(pydantic.BaseModel):
     The clusterUrl is always required. If portForward is provided, ado will
     automatically start a port-forward to make the cluster reachable at that URL
     before submitting.
-    """
+
+    Attributes:
+        type: Discriminator for the cluster execution type.
+        clusterUrl: URL of the Ray cluster dashboard (host required, default
+            port 8265). This is either an open route URL or an in-cluster URL.
+            When portForward is provided, this must be reachable via the
+            forwarded local port (e.g. http://localhost:8265).
+        portForward: If provided, ado will start a port-forward to the cluster
+            before submitting the Ray job and tear it down afterwards. Required
+            when the cluster is only reachable via port-forward (e.g. on
+            OpenShift without an open route).
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -81,7 +97,11 @@ class ClusterExecutionType(pydantic.BaseModel):
 
 
 class JobExecutionType(pydantic.BaseModel):
-    """Execution type for submitting a KubeRay job (planned, not yet implemented)."""
+    """Execution type for submitting a KubeRay job (planned, not yet implemented).
+
+    Attributes:
+        type: Discriminator for the KubeRay job execution type.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -110,7 +130,13 @@ class RuntimeEnvironmentConfiguration(pydantic.BaseModel):
     Maps to Ray's ``RuntimeEnvConfig`` (see Ray handling-dependencies docs).
     Field defaults match Ray's defaults and are always written when ``runtimeEnv``
     is present on the execution context.
-    """
+
+    Attributes:
+        setupTimeoutSeconds: Maximum seconds to create the job runtime
+            environment on a worker. Use -1 to disable the timeout.
+        eagerInstall: If true, install the job runtime environment on nodes when
+            the job starts. If false, install lazily when the first task runs.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -152,7 +178,14 @@ class RuntimeEnvironmentConfiguration(pydantic.BaseModel):
 
 
 class PackageConfiguration(pydantic.BaseModel):
-    """Configuration for Python packages to install in the Ray job environment."""
+    """Configuration for Python packages to install in the Ray job environment.
+
+    Attributes:
+        fromPyPI: PyPI package names (or version-pinned specs) to install in the
+            Ray job.
+        fromSource: Paths to in-tree plugin directories to build as wheels and
+            send with the job. Paths are relative to the ado repository root.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -188,7 +221,22 @@ class RemoteExecutionContext(pydantic.BaseModel):
 
     The project context must use a non-SQLite (remote) metastore when a
     remote execution context is provided.
-    """
+
+    Attributes:
+        executionType: How the remote execution should be performed.
+        packages: Python packages to install in the Ray job runtime environment.
+        wait: Whether to remain attached to the Ray job until it completes. If
+            ``False``, the job is submitted with ``--no-wait`` and ado exits
+            immediately.
+        envVars: Environment variables to set in the Ray job runtime environment.
+        runtimeEnv: Optional Ray runtime environment configuration (setup
+            timeout, eager install). Written to the ``config`` section of
+            runtime_env.yaml.
+        additionalFiles: Additional files or directories to send with the Ray
+            job. Paths may be absolute or relative to the directory where
+            ``ado --remote`` is executed. Symbolic links are created in the Ray
+            working directory to avoid unnecessary copies.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

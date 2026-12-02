@@ -14,7 +14,11 @@ if TYPE_CHECKING:
 
 
 class AdoStopperMixin:
-    """Status helpers for ado stoppers after a Ray Tune run ends."""
+    """Status helpers for ado stoppers after a Ray Tune run ends.
+
+    Attributes:
+        should_stop: Whether this stopper decided the experiment should stop.
+    """
 
     should_stop: bool
 
@@ -41,14 +45,25 @@ SAMPLING_BUDGET_STOP_REASON = (
 
 
 class StopperReport(NamedTuple):
-    """Name and optional final log for one stopper after a run."""
+    """Name and optional final log for one stopper after a run.
+
+    Attributes:
+        name: Name of the stopper.
+        log: Optional final log output from the stopper.
+    """
 
     name: str
     log: str | None
 
 
 class AggregateStopperReports(NamedTuple):
-    """Stop reason and per-stopper status after tuner.fit()."""
+    """Stop reason and per-stopper status after tuner.fit().
+
+    Attributes:
+        stop_reason: Explanation of why the run stopped.
+        triggered: Stoppers that triggered stopping.
+        not_triggered: Stoppers that did not trigger stopping.
+    """
 
     stop_reason: str
     triggered: list[StopperReport]

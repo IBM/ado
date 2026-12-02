@@ -47,8 +47,7 @@ class MissingTargetMeasurements(BaseModel):
 
 
 class NoPriorsParameters(BaseModel):
-    """
-    Parameters for sampling high-dimensional spaces without prior model structure.
+    """Parameters for sampling high-dimensional spaces without prior model structure.
 
     The `sampling_strategy` must be one of the Literals supported.
     Source of truth for supported strategies is the comment block right here:
@@ -57,6 +56,12 @@ class NoPriorsParameters(BaseModel):
         - 'random': selects random points from the beginning
         - 'clhs': refer to concatenated_latin_hypercube_sampling
         - 'sobol': sobol sampling
+
+    Attributes:
+        samples: Number of unique points to sample (must be >= 1).
+        batchSize: Batch size parameter used by certain samplers (e.g., randomWalk) via continuous batching;
+            by default set equal to iterationSize in those contexts. Must be >= 1.
+        sampling_strategy: Sampling subroutine ('random', 'clhs', or 'sobol').
     """
 
     samples: Annotated[
@@ -98,6 +103,10 @@ class NoPriorsParametersInternal(NoPriorsParameters):
 
     These fields are NOT on NoPriorsParameters because that model is serialised
     to YAML as the operation configuration.
+
+    Attributes:
+        targetOutput: The measured property you will treat as a target variable.
+        missingTargetMeasurements: Controls how the no-priors sampler handles measurements that have no targetOutput value.
     """
 
     targetOutput: Annotated[
@@ -312,6 +321,11 @@ class TrimSamplerParameters(TrimOperatorParameters):
 
     These fields are NOT on TrimParameters because
     that model is serialised to YAML as the operation configuration.
+
+    Attributes:
+        numberEntitiesIterativeModeling: Number of entities RandomWalk will draw during the
+            iterative modeling phase. Used by the sampler to detect the last yield and call
+            finalize_model() before RandomWalk stops consuming the generator.
     """
 
     numberEntitiesIterativeModeling: Annotated[
@@ -330,6 +344,11 @@ class TrimSamplerParametersInternal(TrimSamplerParameters):
 
     These fields are NOT on TrimSamplerParameters because that model is
     serialised into the RandomWalk operation configuration.
+
+    Attributes:
+        noPriorsOperationId: Operation identifier of the no-priors RandomWalk phase.
+            Used by TrimSampleSelector to query invalid measurement results from that
+            phase and pre-populate injected defaults before iterative modeling.
     """
 
     noPriorsOperationId: Annotated[

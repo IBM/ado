@@ -28,8 +28,11 @@ logger = logging.getLogger(__name__)
 
 
 class EnvironmentState(Enum):
-    """
-    Environment state
+    """Environment state.
+
+    Attributes:
+        NONE: Uninitialized or empty state.
+        READY: Ready deployment state.
     """
 
     NONE = "None"
@@ -37,11 +40,18 @@ class EnvironmentState(Enum):
 
 
 class Environment(pydantic.BaseModel):
-    """
-    Environment class representing a deployment environment for a model.
+    """Environment class representing a deployment environment for a model.
 
     The k8s_name is automatically generated from the model name and validated
     to be RFC 1123 compliant.
+
+    Attributes:
+        k8s_name: Kubernetes-compliant name for the deployment, automatically generated from the model name and validated to be RFC 1123 compliant.
+        state: Current state of the environment (NONE or READY).
+        configuration: Full deployment configuration as a JSON string containing model, image, GPU/CPU settings, and VLLM parameters.
+        model: LLM model name (e.g., 'meta-llama/Llama-2-7b-hf').
+        freed_at: Monotonic timestamp (time.monotonic()) of when the environment entered the free pool. None until the environment is freed.
+        delete_attempts: Number of GC cycles in which this environment was found still present in K8s after a delete was issued.
     """
 
     k8s_name: Annotated[

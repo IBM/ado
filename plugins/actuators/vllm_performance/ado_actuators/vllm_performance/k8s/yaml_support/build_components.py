@@ -27,8 +27,15 @@ DEFAULT_SERVICE_TEMPLATE = "service.yaml"
 
 
 class VLLMDtype(Enum):
-    """
-    Type for VLLM
+    """Data types supported by vLLM.
+
+    Attributes:
+        AUTO: Automatically select data type.
+        HALF: Half precision float (FP16).
+        FLOAT16: 16-bit floating point.
+        BFLOAT16: Brain floating point 16.
+        FLOAT: Standard single-precision float.
+        FLOAT32: 32-bit floating point.
     """
 
     AUTO = "auto"

@@ -104,6 +104,11 @@ class OrderedPipPlugin(RuntimeEnvPlugin):
 
     assert ray.get(try_import_torch.remote())
     ```
+
+    Attributes:
+        name: The name of the runtime environment key handled by this plugin.
+        priority: The plugin priority; Ray applies plugins with a higher value later.
+        ClassPath: The fully qualified import path of this plugin class.
     """
 
     name = "ordered_pip"

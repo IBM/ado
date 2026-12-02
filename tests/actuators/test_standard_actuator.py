@@ -115,7 +115,11 @@ def _custom_execute(request: MeasurementRequest) -> MeasurementRequest:
 
 
 class _DoubleXActuator(StandardActuator):
-    """Simple-path actuator: uses _experiment_implementations."""
+    """Simple-path actuator: uses _experiment_implementations.
+
+    Attributes:
+        identifier: The actuator identifier.
+    """
 
     identifier = _ACTUATOR_ID
 
@@ -132,7 +136,11 @@ class _DoubleXActuator(StandardActuator):
 
 
 class _DeprecatedExperimentActuator(StandardActuator):
-    """Catalog contains only a deprecated experiment."""
+    """Catalog contains only a deprecated experiment.
+
+    Attributes:
+        identifier: The actuator identifier.
+    """
 
     identifier = _ACTUATOR_ID
 
@@ -149,7 +157,11 @@ class _DeprecatedExperimentActuator(StandardActuator):
 
 
 class _EmptyImplementationsActuator(StandardActuator):
-    """Catalog lists double_x but no Python implementation is registered."""
+    """Catalog lists double_x but no Python implementation is registered.
+
+    Attributes:
+        identifier: The actuator identifier.
+    """
 
     identifier = _ACTUATOR_ID
 

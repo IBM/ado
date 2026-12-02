@@ -27,7 +27,12 @@ class CoreResourceKinds(enum.StrEnum):
 
 
 class ADOResourceReference(pydantic.BaseModel):
-    """A reference to a resource stored in the metastore."""
+    """A reference to a resource stored in the metastore.
+
+    Attributes:
+        identifier: Resource identifier (e.g. 'space-abc123').
+        kind: Resource kind.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -50,7 +55,13 @@ def VersionIsGreaterThan(v1: str, v2: str) -> bool:
 
 
 class ADOResourceEventEnum(enum.Enum):
-    """Events in resources lifecycle"""
+    """Events in resources lifecycle
+
+    Attributes:
+        CREATED: The resource was created.
+        ADDED: The resource was added to the metastore.
+        UPDATED: The resource was updated in the metastore.
+    """
 
     CREATED = "created"
     ADDED = "added"
@@ -61,6 +72,11 @@ class ADOResourceStatus(pydantic.BaseModel):
     """Records information on the status of a resource - in the base case a life-cycle event that occurred
 
     Creation, Addition to DB, Update in DB. Other resources may have custom events or other status fields
+
+    Attributes:
+        message: An optional message giving information about this status.
+        recorded_at: When this status was recorded.
+        event: An event that happened to a resource: created, added or updated.
     """
 
     message: Annotated[
@@ -252,6 +268,10 @@ class ADOResourcePropertyDescriptor(PropertyDescriptor):
     """PropertyDescriptor for ADOResources.
 
     Model declaring that a property identifier (string) has a given ADOResource kind.
+
+    Attributes:
+        kind: ADO resource kind.
+        isList: True when the operator parameter is a list of this resource kind.
     """
 
     kind: Annotated[

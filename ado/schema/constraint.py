@@ -32,6 +32,16 @@ class ComparisonOperator(enum.StrEnum):
 
     ``in`` and ``notIn`` test whether the left operand is a member of the
     right operand. Every other operator compares two single values.
+
+    Attributes:
+        eq: Equal comparison operator.
+        ne: Not equal comparison operator.
+        lt: Less than comparison operator.
+        le: Less than or equal comparison operator.
+        gt: Greater than comparison operator.
+        ge: Greater than or equal comparison operator.
+        in_: Set membership comparison operator.
+        notIn: Negated set membership comparison operator.
     """
 
     eq = "eq"
@@ -86,7 +96,11 @@ def _raise_discriminator_validation_error(
 
 
 class PropertyOperand(pydantic.BaseModel):
-    """An operand that reads the value of the property referenced by the identifier"""
+    """An operand that reads the value of the property referenced by the identifier.
+
+    Attributes:
+        propertyIdentifier: Identifier of the property whose value is compared.
+    """  # noqa: DOC601, DOC603
 
     propertyIdentifier: Annotated[
         str,
@@ -108,7 +122,11 @@ class PropertyOperand(pydantic.BaseModel):
 
 
 class SingleValueOperand(pydantic.BaseModel):
-    """An operand that is one literal value."""
+    """An operand that is one literal value.
+
+    Attributes:
+        value: A single literal value.
+    """  # noqa: DOC601, DOC603
 
     value: Annotated[
         ScalarLiteral,
@@ -130,7 +148,10 @@ class MultipleValuesOperand(pydantic.BaseModel):
     """An operand that is a set of literal values.
 
     Used as the right operand of ``in`` and ``notIn``.
-    """
+
+    Attributes:
+        values: Literal values for a membership comparison.
+    """  # noqa: DOC601, DOC603
 
     values: Annotated[
         tuple[ScalarLiteral, ...],
@@ -238,7 +259,12 @@ class Comparison(pydantic.BaseModel):
 
     At least one operand names a property. Both may name properties, in
     which case the current values of those properties are compared.
-    """
+
+    Attributes:
+        left: The left-hand operand.
+        operator: How the left operand is compared to the right.
+        right: The right-hand operand.
+    """  # noqa: DOC601, DOC603
 
     left: Annotated[
         ComparisonOperand,
@@ -317,7 +343,11 @@ class Comparison(pydantic.BaseModel):
 
 
 class AllOf(pydantic.BaseModel):
-    """A predicate that holds when every nested predicate holds."""
+    """A predicate that holds when every nested predicate holds.
+
+    Attributes:
+        allOf: Predicates that must all hold.
+    """  # noqa: DOC601, DOC603
 
     allOf: Annotated[
         tuple["Predicate", ...],
@@ -342,7 +372,11 @@ class AllOf(pydantic.BaseModel):
 
 
 class AnyOf(pydantic.BaseModel):
-    """A predicate that holds when at least one nested predicate holds."""
+    """A predicate that holds when at least one nested predicate holds.
+
+    Attributes:
+        anyOf: Predicates of which at least one must hold.
+    """  # noqa: DOC601, DOC603
 
     anyOf: Annotated[
         tuple["Predicate", ...],
@@ -367,7 +401,11 @@ class AnyOf(pydantic.BaseModel):
 
 
 class Not(pydantic.BaseModel):
-    """A predicate that holds when the nested predicate does not hold."""
+    """A predicate that holds when the nested predicate does not hold.
+
+    Attributes:
+        not_: Predicate that must not hold.
+    """  # noqa: DOC601, DOC603
 
     not_: Annotated[
         "Predicate",
@@ -493,7 +531,13 @@ class PropertyConstraint(pydantic.BaseModel):
 
     ``require`` must hold wherever ``when`` holds. Omit ``when`` to enforce
     ``require`` at every point.
-    """
+
+    Attributes:
+        name: Name of this constraint.
+        when: Gates the constraint. require is enforced only where when is true.
+            Omit to enforce require at every point.
+        require: Predicate that must hold wherever when holds.
+    """  # noqa: DOC601, DOC603
 
     name: Annotated[
         str,

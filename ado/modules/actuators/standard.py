@@ -241,7 +241,7 @@ def _enqueue_completed(
 
 
 class StandardActuatorParameters(ExperimentExecutorSupervisorParameters):
-    """Configuration parameters for the CustomExperiments actuator."""
+    """Configuration parameters for the CustomExperiments actuator."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

@@ -44,9 +44,12 @@ moduleLogger = logging.getLogger("SpaceModule")
 
 
 class MeasurementSpaceConfiguration(pydantic.BaseModel):
-    """A standalone representation of a measurement space
+    """A standalone representation of a measurement space.
 
-    This configuration does not require external actuators to provide experiment details
+    This configuration does not require external actuators to provide experiment details.
+
+    Attributes:
+        experiments: List of experiments in the measurement space.
     """
 
     experiments: list[ExperimentType]

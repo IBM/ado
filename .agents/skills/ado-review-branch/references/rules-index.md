@@ -16,7 +16,7 @@ identified by a lowercase ID, for example `private-helpers`.
 | `rules-pydantic.md` | Python files | `pydantic-fields`, `pydantic-conventions` |
 | `rules-helpers-structure.md` | Python files | `private-helpers`, `helpers`, `guard-clauses`, `structure` |
 | `rules-imports-yaml.md` | Python files | `relative-imports`, `yaml-loaders`, `serialization` |
-| `rules-docs-comments.md` | Python files, documentation, skills, YAML files, any other file | `docstrings`, `process-comments`, `docstring-accuracy`, `comments`, `docs-accuracy`, `docs-missing` |
+| `rules-docs-comments.md` | Python files, documentation, skills, YAML files, any other file | `docstrings`, `process-comments`, `docstring-accuracy`, `model-config-docstring`, `comments`, `docs-accuracy`, `docs-missing` |
 | `rules-test-fixtures-mocks.md` | test modules and `conftest.py` files | `test-mocks`, `fixture-placement`, `test-fixtures` |
 | `rules-test-value.md` | test modules | `test-assertions`, `test-redundancy`, `test-strength`, `test-lifecycle`, `test-scope`, `test-missing` |
 | `rules-behaviour.md` | Python files | `syntax`, `behaviour` |

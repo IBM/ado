@@ -31,7 +31,15 @@ app = typer.Typer(add_completion=False)
 
 
 class ReviewComment(pydantic.BaseModel):
-    """A new comment on a line, or a range of lines, of the PR diff."""
+    """A new comment on a line, or a range of lines, of the PR diff.
+
+    Attributes:
+        path: File path relative to the repository root.
+        line: Last line of the commented range in the new version of the file.
+        start_line: First line of the range, set only for multi-line comments.
+        body: Explanation of the issue, in markdown.
+        suggestion: Exact replacement text for the commented line(s), empty if none.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -108,7 +116,13 @@ class ReviewComment(pydantic.BaseModel):
 
 
 class CommentReply(pydantic.BaseModel):
-    """A reply to a comment that already exists on the PR."""
+    """A reply to a comment that already exists on the PR.
+
+    Attributes:
+        in_reply_to: Id of the existing review comment to reply to.
+        body: The reply, in markdown.
+        thread_state: State to leave the thread in after posting the reply.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -143,7 +157,14 @@ class CommentReply(pydantic.BaseModel):
 
 
 class Review(pydantic.BaseModel):
-    """A review: a summary, new line comments, and replies to existing comments."""
+    """A review: a summary, new line comments, and replies to existing comments.
+
+    Attributes:
+        commit_id: Full sha of the PR head commit that was reviewed.
+        summary: Overall summary of the review, in markdown.
+        comments: New comments that refer to a specific file and line.
+        replies: Replies to existing comments.
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

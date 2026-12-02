@@ -43,7 +43,14 @@ PROCESS_COMMENT_PATTERN = re.compile(
 
 @dataclasses.dataclass(frozen=True)
 class Deviation:
-    """A candidate finding: a rule, where it was broken, and what is wrong."""
+    """A candidate finding: a rule, where it was broken, and what is wrong.
+
+    Attributes:
+        rule: ID of the rule that was broken.
+        location: Path of the file where the rule was broken.
+        line: Line of the deviation, if it has one.
+        message: Description of what is wrong.
+    """
 
     rule: str
     location: str

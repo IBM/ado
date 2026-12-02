@@ -154,7 +154,20 @@ def retrieve_results(
 
 
 class OrchTrainableParameters(pydantic.BaseModel):
-    """Model for the information ado needs to pass to tune() and tune_trainable"""
+    """Model for the information ado needs to pass to tune() and tune_trainable.
+
+    Attributes:
+        operation_id: Identifier of the operation.
+        ray_tune_actor_name: Name of the Ray Tune actor.
+        ray_tune_actor_namespace: Ray namespace of the Ray Tune actor.
+        measurement_space: The measurement space for the operation.
+        entity_space: Representation of the entity space being searched.
+        actuators: Dictionary of actuators available to execute experiments.
+        state: Actor handle to the operation state actor used to access the sample store.
+        debugging: Whether debugging mode is enabled.
+        target_metric: Target metric or list of metrics to optimize.
+        orchestrator_config: Specific ado configuration options for Ray Tune.
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 

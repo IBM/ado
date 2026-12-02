@@ -47,7 +47,16 @@ class SampleStoreModuleConf(ModuleConf):
 
 
 class SampleStoreSpecification(pydantic.BaseModel):
-    """Model representing a SampleStore"""
+    """Model representing a SampleStore
+
+    Attributes:
+        module: The SampleStore module and class to use.
+        parameters: SampleStore specific parameters that configure its behaviour.
+        storageLocation: Defines where the SampleStore is stored. Must be
+            compatible with module and be an instance of ResourceLocation or a
+            subclass. Optional: if not provided the user of the class can later
+            add it.
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -145,7 +154,15 @@ class SampleStoreReference(SampleStoreSpecification):
 
 
 class SampleStoreConfiguration(pydantic.BaseModel):
-    """Object for configuring creation of a SampleStore"""
+    """Object for configuring creation of a SampleStore
+
+    Attributes:
+        specification: The specification of the sample store.
+        copyFrom: List of additional sample stores whose data is used to
+            initialise the main sample store.
+        metadata: Metadata about the configuration including optional name,
+            description, labels for filtering, and any additional custom fields.
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 

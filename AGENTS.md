@@ -135,6 +135,22 @@ These guidelines apply to all code development in the ado codebase.
   and the pipe masks the command's exit status.
 - `pydoclint` checks that Google-style docstrings match the code. Fix every
   violation it reports.
+- Pydantic uses the class docstring as the `description` of the model's JSON
+  schema, so everything in it is serialised. List the model's fields in the
+  `Attributes:` section, but do not list `model_config`. Silence the resulting
+  DOC601 and DOC603 by appending `# noqa: DOC601, DOC603` to the closing
+  quotes of the class docstring:
+
+  ```python
+  class PackageProvenance(pydantic.BaseModel):
+      """Records the package that provided a plugin.
+
+      Attributes:
+          distributionName: The PyPI distribution name.
+      """  # noqa: DOC601, DOC603
+
+      model_config = ConfigDict(frozen=True)
+  ```
 
 ### Writing Documentation and Comments
 

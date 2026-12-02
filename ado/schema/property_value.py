@@ -25,6 +25,15 @@ logger = logging.getLogger("property_value")
 
 
 class ValueTypeEnum(enum.StrEnum):
+    """Types of property values.
+
+    Attributes:
+        NUMERIC_VALUE_TYPE: The value is a numeric type (bool, int, float).
+        VECTOR_VALUE_TYPE: The value is a 1-D list or vector.
+        STRING_VALUE_TYPE: The value is a string.
+        BLOB_VALUE_TYPE: The value is a binary blob.
+    """
+
     NUMERIC_VALUE_TYPE = "NUMERIC_VALUE_TYPE"  # the value is a bool,int, float etc.
     VECTOR_VALUE_TYPE = "VECTOR_VALUE_TYPE"  # the value is a 1-D list or vector, possible of mixed other value types
     STRING_VALUE_TYPE = "STRING_VALUE_TYPE"  # the value is a string
@@ -62,7 +71,14 @@ CustomBytes = Annotated[
 
 
 class PropertyValue(pydantic.BaseModel):
-    """Represents the value of a property"""
+    """Represents the value of a property.
+
+    Attributes:
+        valueType: The type of the value. If not set it is set based on the value.
+        value: The measured value.
+        property: The Property with the value.
+        uncertainty: The uncertainty in the measured value. Can be None.
+    """
 
     valueType: Annotated[
         ValueTypeEnum | None,
@@ -258,6 +274,12 @@ def _hashable_value(value: object) -> object:
 
 
 class ConstitutivePropertyValue(PropertyValue):
+    """Represents the value of a constitutive property.
+
+    Attributes:
+        property: The ConstitutiveProperty with the value.
+    """
+
     property: Annotated[
         ConstitutivePropertyDescriptor,
         pydantic.Field(description="The ConstitutiveProperty with the value"),

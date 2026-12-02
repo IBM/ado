@@ -74,7 +74,7 @@ def entity_identifier_from_properties_and_values(point: dict[str, typing.Any]) -
 
 
 class Entity(pydantic.BaseModel):
-    """Represents an entity in a discovery space
+    """Represents an entity in a discovery space.
 
     Entities have properties which have values.
     An entities properties can be measured (ObservedProperty) or deduced from its identity (ConstitutiveProperty)
@@ -85,7 +85,17 @@ class Entity(pydantic.BaseModel):
 
     Some operations can process both types of properties, others depend on if the property is one type or another.
 
-    """
+    Attributes:
+        identifier: An id that uniquely defines this entity w.r.t others. If one
+            is not supplied it is generated from the constitutive properties.
+        generatorid: The id of the generator that created this entity.
+        constitutive_property_values: A list of ConstitutivePropertyValue objects
+            giving values for constitutive properties.
+        measurement_results: A list of ValidMeasurementResult objects giving
+            values for observed properties. InvalidMeasurementResults are not
+            supported.
+        metadata: Additional metadata on this entity.
+    """  # noqa: DOC601, DOC603
 
     identifier: Annotated[
         str | None,

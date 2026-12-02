@@ -88,6 +88,12 @@ class CombinedWalkModeEnum(enum.Enum):
     """Enum for flat and grouped walk variants
 
     It allows specifying the combination in one field rather than having to use two fields
+
+    Attributes:
+        RANDOM: Random walk over individual entities.
+        SEQUENTIAL: Sequential walk over individual entities.
+        RANDOMGROUPED: Random walk over groups of entities.
+        SEQUENTIALGROUPED: Sequential walk over groups of entities.
     """
 
     RANDOM = "random"
@@ -123,7 +129,15 @@ class EntityFilter(pydantic.BaseModel):
 
 
 class BaseSamplerConfiguration(pydantic.BaseModel):
-    """Allows specifying basic sampling options for a RandomWalk"""
+    """Allows specifying basic sampling options for a RandomWalk
+
+    Attributes:
+        samplerType: The type of sampler to use. A generator generates entities
+            based on the entityspace, selectors select from existing entities.
+        mode: How the walk should be performed: random, sequential, groupedrandom
+            or groupedsequential.
+        grouping: List of variable names that need to be grouped together.
+    """  # noqa: DOC601, DOC603
 
     samplerType: Annotated[
         Literal["selector", "generator"],
@@ -264,7 +278,12 @@ class SamplerModuleConf(ModuleConf):
 
 
 class CustomSamplerConfiguration(pydantic.BaseModel):
-    """Allows using arbitrary samplers"""
+    """Allows using arbitrary samplers
+
+    Attributes:
+        module: Describes the sampling class to use.
+        parameters: Parameters for the sampler if any.
+    """  # noqa: DOC601, DOC603
 
     module: Annotated[
         SamplerModuleConf,
@@ -324,7 +343,13 @@ def _is_selector_sampler(
 
 
 class AllCountSource(enum.Enum):
-    """Describes what value was used when ``all`` was requested for number of entities."""
+    """Describes what value was used when ``all`` was requested for number of entities.
+
+    Attributes:
+        MATCHING_ENTITIES: The number of matching entities in the sample store was used.
+        ENTITY_SPACE: The size of the entity space was used.
+        SAMPLE_STORE: The number of entities in the sample store was used.
+    """
 
     MATCHING_ENTITIES = "the number of matching entities in the sample store"
     ENTITY_SPACE = "the size of the entity space"
@@ -332,7 +357,12 @@ class AllCountSource(enum.Enum):
 
 
 class NumberEntitiesResolution(typing.NamedTuple):
-    """Number of entities a walk will try to sample, and where an ``all`` count came from."""
+    """Number of entities a walk will try to sample, and where an ``all`` count came from.
+
+    Attributes:
+        count: The number of entities the walk will try to sample.
+        source: What the count was derived from if ``all`` was requested, otherwise None.
+    """
 
     count: int
     source: AllCountSource | None

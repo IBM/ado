@@ -89,6 +89,7 @@ RULE_FILES: dict[str, Callable[[str], bool]] = {
     "docstrings": is_python,
     "process-comments": is_python,
     "docstring-accuracy": is_python,
+    "model-config-docstring": is_python,
     "docs-accuracy": is_documentation_like,
 }
 BRANCH_WIDE_TRIGGERS: dict[str, Callable[[list[str]], bool]] = {
@@ -103,7 +104,13 @@ BRANCH_WIDE_TRIGGERS: dict[str, Callable[[list[str]], bool]] = {
 
 @dataclasses.dataclass
 class GroupPlan:
-    """The files and rules of one rule group in a review."""
+    """The files and rules of one rule group in a review.
+
+    Attributes:
+        name: Name of the rule group.
+        file_rules: Rule IDs to check, keyed by file path.
+        branch_rules: Rule IDs that apply to the branch as a whole.
+    """
 
     name: str
     file_rules: dict[str, list[str]]
@@ -193,7 +200,14 @@ def render(branch: str, target: str, paths: list[str]) -> str:
 
 @dataclasses.dataclass(frozen=True)
 class Item:
-    """A checklist item of the progress file."""
+    """A checklist item of the progress file.
+
+    Attributes:
+        line_number: Line of the item in the progress file.
+        indent: Indentation of the item, in spaces.
+        ticked: Whether the item's checkbox is ticked.
+        text: Text of the item after the checkbox.
+    """
 
     line_number: int
     indent: int

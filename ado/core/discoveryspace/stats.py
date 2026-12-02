@@ -19,7 +19,23 @@ if TYPE_CHECKING:
 
 
 class _SpaceSamplingState(NamedTuple):
-    """Intermediate per-space values stashed at the end of Pass 1."""
+    """Intermediate per-space values stashed at the end of Pass 1.
+
+    Attributes:
+        sampled_ids: Identifiers of the entities sampled by operations on the
+            space that belong to it.
+        matching_ids: Identifiers of the entities in the sample store that match
+            the space.
+        size_of_entity_space: Total number of points in the entity space, or
+            ``None`` if it is not defined or not discrete.
+        number_unmeasured: Number of entities in the space with no measurements.
+            ``math.inf`` for continuous spaces and ``math.nan`` if the entity
+            space is not defined.
+        number_matching: Number of entities in the sample store that match the
+            space.
+        number_measured: Number of distinct entities with at least one
+            measurement result.
+    """
 
     sampled_ids: set[str]
     matching_ids: set[str]

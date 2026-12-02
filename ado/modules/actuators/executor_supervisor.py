@@ -72,6 +72,13 @@ class ExperimentExecutorState(enum.StrEnum):
     Ray's State API exposes many lifecycle states; the supervisor collapses them
     into five buckets: running, failed, resource-wait pending, and everything
     else (other transient pending, finished, unknown, or lookup failure).
+
+    Attributes:
+        RUNNING: The executor task is running.
+        FAILED: The executor task has failed.
+        PENDING_NODE_ASSIGNMENT: The executor task is waiting for a node assignment.
+        PENDING_OBJ_STORE_MEM_AVAIL: The executor task is waiting for object store memory.
+        OTHER: Any other state, including unknown or failed lookups.
     """
 
     RUNNING = "RUNNING"
@@ -123,7 +130,23 @@ _RESOURCE_WAIT_STATES: frozenset[ExperimentExecutorState] = frozenset(
 
 
 class ExperimentExecutorSupervisorConfig(pydantic.BaseModel):
-    """Configuration for Ray experiment executor supervision."""
+    """Configuration for Ray experiment executor supervision.
+
+    Attributes:
+        taskFailedGraceSeconds: Grace period after Ray State API reports FAILED
+            before emitting an InvalidMeasurementResult for the MeasurementRequest
+            an executor was processing.
+        taskRunningTimeoutSeconds: Timeout for an experiment executor task to
+            reach RUNNING state after being started (scheduling/runtime_env failure).
+        supervisorPollIntervalSeconds: Interval between supervisor polls of
+            in-flight executor tasks.
+        taskPendingResourceTimeoutSeconds: Timeout for a task stuck in
+            PENDING_NODE_ASSIGNMENT or PENDING_OBJ_STORE_MEM_AVAIL before emitting
+            an InvalidMeasurementResult. None (default) disables this guard, which
+            is safe for fixed or shared clusters where resource contention is
+            expected. Set a value on autoscaling clusters where the scheduler
+            should eventually provision sufficient resources.
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -177,7 +200,19 @@ class ExperimentExecutorSupervisorParameters(GenericActuatorParameters):
     """Actuator configuration parameters for experiment executor supervsions
 
     Inherit in an actuator class to add these parameters if you
-    want to use ExperimentExecutorSupervisor"""
+    want to use ExperimentExecutorSupervisor
+
+    Attributes:
+        taskFailedGraceSeconds: Grace period after Ray State API reports FAILED
+            before an InvalidMeasurementResult is emitted.
+        taskRunningTimeoutSeconds: Timeout for an executor task to reach RUNNING
+            state after being started.
+        supervisorPollIntervalSeconds: Interval between supervisor polls of
+            in-flight executor tasks.
+        taskPendingResourceTimeoutSeconds: Timeout for a task stuck waiting for
+            resources before an InvalidMeasurementResult is emitted. None disables
+            this guard.
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="allow")
 
@@ -213,7 +248,14 @@ class ExperimentExecutorSupervisorParameters(GenericActuatorParameters):
 
 @dataclass
 class _SupervisedExperimentExecutor:
-    """An in-flight executor Ray task registered with the supervisor."""
+    """An in-flight executor Ray task registered with the supervisor.
+
+    Attributes:
+        request: The measurement request the executor is processing.
+        executor_ref: Reference to the executor Ray task.
+        submitted_at: Time at which the executor was registered with the supervisor.
+        seen_running: True once Ray State API has reported RUNNING for this task.
+    """
 
     request: MeasurementRequest
     executor_ref: ray.ObjectRef
@@ -224,7 +266,12 @@ class _SupervisedExperimentExecutor:
 
 @dataclass
 class _SupervisorState:
-    """Mutable supervisor state guarded by a lock."""
+    """Mutable supervisor state guarded by a lock.
+
+    Attributes:
+        supervised_experiment_executors: In-flight executors keyed by request identifier.
+        completed_request_ids: Identifiers of requests whose results have been handled.
+    """
 
     supervised_experiment_executors: dict[str, _SupervisedExperimentExecutor] = field(
         default_factory=dict

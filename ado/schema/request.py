@@ -24,6 +24,14 @@ if typing.TYPE_CHECKING:  # pragma: nocover
 
 
 class MeasurementRequestStateEnum(enum.StrEnum):
+    """Status states for a measurement request.
+
+    Attributes:
+        UNKNOWN: The measurement status is unknown.
+        SUCCESS: The measurement succeeded.
+        FAILED: The measurement failed.
+    """
+
     UNKNOWN = "Unknown"
     SUCCESS = "Success"
     FAILED = "Failed"
@@ -36,7 +44,7 @@ def timestamp() -> dt.datetime:
 
 
 class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
-    """This class represents a request for a Measurement received by an Actuator
+    """This class represents a request for a Measurement received by an Actuator.
 
     Instances of the class should only be created by Actuators as a result of their `submit`
     method being called.
@@ -48,6 +56,18 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
     populate the Entity with values when the Measurement is completed and order measurements by when they were
     requested for timeseries calculations.
 
+    Attributes:
+        operation_id: The id of the operation that requested this measurement.
+        requestIndex: An integer set by requester. This can be used to denote
+            that this was the Nth Measurement requested by it.
+        experimentReference: An reference detailing the experiment to perform.
+        entities: An Entity instance representing the entity being measured.
+        requestid: The id associate with this request - created by the
+            actuator.
+        status: The status of the measurement.
+        timestamp: Timestamp when the measurement request was created.
+        measurements: The results of the measurement.
+        metadata: Metadata about the measurement request.
     """
 
     operation_id: Annotated[
@@ -326,11 +346,18 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
 
 
 class ReplayedMeasurement(MeasurementRequest):
-    """This class represents a completed measurement on an Entity
+    """This class represents a completed measurement on an Entity.
 
     Instances of the class can be used to replay an existing measurement rather than perform it again
 
     Downstream consumers can filter out instances of this class from MeasurementRequests if necessary
+
+    Attributes:
+        experimentReference: A reference detailing the experiment that was
+            performed.
+        entities: The Entity instances which are being forwarded.
+        status: The status of the measurement.
+        requestid: The id associate with this replayed measurement.
     """
 
     experimentReference: Annotated[

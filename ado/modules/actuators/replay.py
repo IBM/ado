@@ -98,6 +98,9 @@ class Replay(ActuatorBase):
     The submit method will be called when:
     - An explore operation needs to apply an external defined experiment to an entity but no pre-existing results exist (and memoization is on)
     - An explore operation needs to apply an external defined experiment to an entity and memoization is off
+
+    Attributes:
+        identifier: The identifier of the actuator
     """
 
     identifier = "replay"

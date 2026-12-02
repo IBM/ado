@@ -43,7 +43,11 @@ def mock_actuator_catalog() -> ExperimentCatalog:
 def setup_test_actuator(
     mock_actuator_catalog: ExperimentCatalog,
 ) -> Generator[ActuatorRegistry, None, None]:
-    """Registers a test actuator in the global registry"""
+    """Registers a test actuator in the global registry
+
+    Yields:
+        The global actuator registry containing the test actuator.
+    """
     registry = ActuatorRegistry.globalRegistry()
 
     # Store original state

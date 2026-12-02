@@ -74,7 +74,11 @@ def _temporary_characterize(
     requires_ray: bool,
     operator_function: Callable[..., OperationOutput] | None = None,
 ) -> Iterator[str]:
-    """Register a temporary characterize operator and remove it afterwards."""
+    """Register a temporary characterize operator and remove it afterwards.
+
+    Yields:
+        The unique name under which the operator is registered.
+    """
     name = f"test-ray-op-{uuid.uuid4().hex[:8]}"
     characterize_operation(
         name=name,

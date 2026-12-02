@@ -315,7 +315,11 @@ def test_failed_start_stops_the_container_and_allows_a_retry(
 
 @pytest.fixture
 def docker_client() -> Generator[docker.DockerClient, None, None]:
-    """Provide a Docker client with the MySQL test image available locally."""
+    """Provide a Docker client with the MySQL test image available locally.
+
+    Yields:
+        A Docker client that is closed on teardown.
+    """
     client = docker.from_env()
     try:
         client.images.get(TEST_CONTAINER_IMAGE)

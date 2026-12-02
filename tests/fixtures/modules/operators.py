@@ -55,7 +55,11 @@ def temporary_operator() -> Callable[..., AbstractContextManager[str]]:
             GenericOperatorParameters
         ] = GenericOperatorParameters,
     ) -> Iterator[str]:
-        """Register *operator_function* under a unique name until the context exits."""
+        """Register *operator_function* under a unique name until the context exits.
+
+        Yields:
+            The unique name under which the operator is registered.
+        """
         name = f"test-op-{uuid.uuid4().hex[:8]}"
         decorator(
             name=name,
@@ -143,7 +147,11 @@ def _summarize_containers(
 def summarize_operator_name(
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> Iterator[str]:
-    """Register a summarize operator with a list input and a scalar baseline."""
+    """Register a summarize operator with a list input and a scalar baseline.
+
+    Yields:
+        The name of the registered operator.
+    """
     with temporary_operator(
         summarize.operators, summarize_operation, _summarize_containers
     ) as name:

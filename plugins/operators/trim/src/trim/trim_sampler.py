@@ -193,6 +193,13 @@ class TrimSampleSelector(BaseSampler):
         entity we've yielded in the previous iteration is now measured.
         We cannot yield multiple entities because we might not know which of the
         entities got measured unless we do more checks.
+
+        Args:
+            discoverySpace: the discovery space being sampled
+            list_of_entities: the entities to select from
+
+        Yields:
+            A single-element list containing the next entity to measure.
         """
         expected_paths = {
             "autoGluonArgs": self.params.outputDirectory,

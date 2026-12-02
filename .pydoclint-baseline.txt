@@ -357,24 +357,6 @@ ado/core/discoveryspace/group_samplers.py
     DOC101: Function `_build_groups_list`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_build_groups_list`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [group: list[str], points: list[dict]].
     DOC201: Function `_build_groups_list` does not have a return section in docstring
-    DOC101: Function `_sequential_iterator_async`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_sequential_iterator_async`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [group: list[str], points: list[dict], remote_discovery_space: DiscoverySpaceManager].
-    DOC402: Function `_sequential_iterator_async` has "yield" statements, but the docstring does not have a "Yields" section
-    DOC101: Function `_sequential_iterator`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_sequential_iterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [discovery_space: DiscoverySpace, group: list[str], points: list[dict]].
-    DOC402: Function `_sequential_iterator` has "yield" statements, but the docstring does not have a "Yields" section
-    DOC101: Function `_random_iterator_async`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_random_iterator_async`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [group: list[str], points: list[dict], remote_discovery_space: DiscoverySpaceManager].
-    DOC402: Function `_random_iterator_async` has "yield" statements, but the docstring does not have a "Yields" section
-    DOC101: Function `_random_iterator`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_random_iterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [discovery_space: DiscoverySpace, group: list[str], points: list[dict]].
-    DOC402: Function `_random_iterator` has "yield" statements, but the docstring does not have a "Yields" section
-    DOC101: Function `_sequential_group_iterator`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_sequential_group_iterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [batch_size: int, generator: Generator[list[dict], None, None]].
-    DOC402: Function `_sequential_group_iterator` has "yield" statements, but the docstring does not have a "Yields" section
-    DOC101: Function `_sequential_group_iterator_async`: Docstring contains fewer arguments than in function signature.
-    DOC103: Function `_sequential_group_iterator_async`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [batch_size: int, generator: AsyncGenerator[list[dict], None]].
-    DOC402: Function `_sequential_group_iterator_async` has "yield" statements, but the docstring does not have a "Yields" section
     DOC101: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.remoteEntityGroupIterator`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.remoteEntityGroupIterator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [remoteDiscoverySpace: DiscoverySpaceManager].
     DOC201: Method `ExplicitEntitySpaceGroupedGridSampleGenerator.remoteEntityGroupIterator` does not have a return section in docstring
@@ -1878,9 +1860,6 @@ plugins/operators/trim/src/trim/trim_pydantic.py
     DOC603: Class `TrimSamplerParametersInternal`: Class docstring attributes are different from actual class attributes. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Attributes in the class definition but not in the docstring: [noPriorsOperationId: Annotated[str | None, Field(description='Operation identifier of the no-priors RandomWalk phase. Used by TrimSampleSelector to query invalid measurement results from that phase and pre-populate injected defaults before iterative modeling.')]]. (Please read https://jsh9.github.io/pydoclint/checking_class_attributes.html on how to correctly document class attributes.)
 --------------------
 plugins/operators/trim/src/trim/trim_sampler.py
-    DOC101: Method `TrimSampleSelector._core_iterator_logic`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `TrimSampleSelector._core_iterator_logic`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [discoverySpace: DiscoverySpace, list_of_entities: list[Entity]].
-    DOC402: Method `TrimSampleSelector._core_iterator_logic` has "yield" statements, but the docstring does not have a "Yields" section
     DOC501: Method `TrimSampleSelector._core_iterator_logic` has raise statements, but the docstring does not have a "Raises" section
     DOC503: Method `TrimSampleSelector._core_iterator_logic` exceptions in the "Raises" section in the docstring do not match those in the function body. Raised exceptions in the docstring: []. Raised exceptions in the body: ['ValueError'].
     DOC101: Method `TrimSampleSelector.remoteEntityIterator`: Docstring contains fewer arguments than in function signature.
@@ -2159,7 +2138,6 @@ tests/ado/create/test_ado_create_document.py
 tests/ado/create/test_ado_create_operation_input_flags.py
     DOC101: Function `compare_operator_name`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `compare_operator_name`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [temporary_operator: Callable[..., AbstractContextManager[str]]].
-    DOC402: Function `compare_operator_name` has "yield" statements, but the docstring does not have a "Yields" section
     DOC101: Function `_create_parameters`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_create_parameters`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [use_latest: list[CoreResourceKinds] | None, use_latest_inputs: list[OperationInputReference] | None, with_inputs: list[OperationInputResourceOption] | None, with_resources: dict | None].
     DOC201: Function `_create_parameters` does not have a return section in docstring
@@ -2733,7 +2711,6 @@ tests/core/test_csv_actuator_validation.py
     DOC201: Function `mock_actuator_catalog` does not have a return section in docstring
     DOC101: Function `setup_test_actuator`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `setup_test_actuator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [mock_actuator_catalog: ExperimentCatalog].
-    DOC402: Function `setup_test_actuator` has "yield" statements, but the docstring does not have a "Yields" section
     DOC101: Method `TestCSVActuatorValidation.test_validation_with_valid_actuator_and_experiment`: Docstring contains fewer arguments than in function signature.
     DOC103: Method `TestCSVActuatorValidation.test_validation_with_valid_actuator_and_experiment`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [setup_test_actuator: ActuatorRegistry].
     DOC101: Method `TestCSVActuatorValidation.test_validation_fails_with_unknown_actuator`: Docstring contains fewer arguments than in function signature.
@@ -2946,7 +2923,6 @@ tests/fixtures/core/space.py
 tests/fixtures/metastore.py
     DOC101: Function `valid_ado_mysql_project_context`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `valid_ado_mysql_project_context`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [valid_ado_mysql_context_yaml: str].
-    DOC402: Function `valid_ado_mysql_project_context` has "yield" statements, but the docstring does not have a "Yields" section
     DOC101: Function `valid_ado_sqlite_project_context`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `valid_ado_sqlite_project_context`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [valid_ado_sqlite_context_yaml: str].
     DOC201: Function `valid_ado_sqlite_project_context` does not have a return section in docstring
@@ -2970,10 +2946,8 @@ tests/fixtures/modules/operators.py
     DOC201: Function `temporary_operator` does not have a return section in docstring
     DOC101: Function `_temporary_operator`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_temporary_operator`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [collection_operators: dict, configuration_model: type[GenericOperatorParameters], decorator: Callable[..., Callable[..., OperationOutput]], operator_function: Callable[..., OperationOutput]].
-    DOC402: Function `_temporary_operator` has "yield" statements, but the docstring does not have a "Yields" section
     DOC101: Function `summarize_operator_name`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `summarize_operator_name`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [temporary_operator: Callable[..., AbstractContextManager[str]]].
-    DOC402: Function `summarize_operator_name` has "yield" statements, but the docstring does not have a "Yields" section
 --------------------
 tests/fixtures/schema/entity.py
     DOC101: Function `entity_for_parameterized_experiment`: Docstring contains fewer arguments than in function signature.
@@ -3211,7 +3185,6 @@ tests/metastore/test_shared_mysql_instance.py
     DOC103: Function `test_cleanup_stops_container_whose_start_never_finished`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [event_log: pathlib.Path, shared_directory: pathlib.Path].
     DOC101: Function `test_failed_start_stops_the_container_and_allows_a_retry`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `test_failed_start_stops_the_container_and_allows_a_retry`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [event_log: pathlib.Path, previous_instance_marker: pathlib.Path, shared_directory: pathlib.Path].
-    DOC402: Function `docker_client` has "yield" statements, but the docstring does not have a "Yields" section
     DOC101: Function `test_stale_removal_keeps_containers_owned_by_running_processes`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `test_stale_removal_keeps_containers_owned_by_running_processes`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [docker_client: docker.DockerClient].
 --------------------
@@ -3315,7 +3288,6 @@ tests/operators/test_optional_ray.py
     DOC201: Function `_one_space` does not have a return section in docstring
     DOC101: Function `_temporary_characterize`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_temporary_characterize`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [operator_function: Callable[..., OperationOutput] | None, requires_ray: bool].
-    DOC402: Function `_temporary_characterize` has "yield" statements, but the docstring does not have a "Yields" section
     DOC101: Function `_characterize_config`: Docstring contains fewer arguments than in function signature.
     DOC103: Function `_characterize_config`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [operator_name: str].
     DOC201: Function `_characterize_config` does not have a return section in docstring

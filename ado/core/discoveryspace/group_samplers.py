@@ -121,11 +121,15 @@ async def _sequential_iterator_async(
     group: list[str],
     remote_discovery_space: DiscoverySpaceManager,
 ) -> AsyncGenerator[list[Entity], None]:
-    """
-    Sequential iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Sequential iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        remote_discovery_space: the remote discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time.
     """
     group_list = _build_groups_list(points=points, group=group)
     for i in range(len(group_list)):
@@ -142,11 +146,15 @@ def _sequential_iterator(
     group: list[str],
     discovery_space: DiscoverySpace,
 ) -> Generator[list[Entity], None, None]:
-    """
-    Sequential iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Sequential iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        discovery_space: the discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time.
     """
     group_list = _build_groups_list(points=points, group=group)
     for i in range(len(group_list)):
@@ -161,11 +169,15 @@ async def _random_iterator_async(
     group: list[str],
     remote_discovery_space: DiscoverySpaceManager,
 ) -> AsyncGenerator[list[Entity], None]:
-    """
-    Random iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Random iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        remote_discovery_space: the remote discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time, in random group order.
     """
     group_list = _build_groups_list(points=points, group=group)
     randomized = np.random.default_rng().choice(
@@ -185,11 +197,15 @@ def _random_iterator(
     group: list[str],
     discovery_space: DiscoverySpace,
 ) -> Generator[list[Entity], None, None]:
-    """
-    Random iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Random iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        discovery_space: the discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time, in random group order.
     """
     group_list = _build_groups_list(points=points, group=group)
     randomized = np.random.default_rng().choice(
@@ -207,11 +223,14 @@ def _sequential_group_iterator(
     generator: Generator[list[dict], None, None],
     batch_size: int,
 ) -> Generator[list[Entity], None, None]:
-    """
-    Sequential group iterator
-    :param generator: grouped iterator
-    :param batch_size: batch size
-    :return:
+    """Sequential group iterator.
+
+    Args:
+        generator: grouped iterator
+        batch_size: batch size
+
+    Yields:
+        Non-empty batches of at most batch_size entities.
     """
     sample = []
     batch = []
@@ -243,11 +262,14 @@ async def _sequential_group_iterator_async(
     generator: AsyncGenerator[list[dict], None],
     batch_size: int,
 ) -> AsyncGenerator[list[Entity], None]:
-    """
-    Async sequential group iterator
-    :param generator: grouped iterator
-    :param batch_size: batch size
-    :return:
+    """Async sequential group iterator.
+
+    Args:
+        generator: grouped iterator
+        batch_size: batch size
+
+    Yields:
+        Non-empty batches of at most batch_size entities.
     """
     sample = []
     batch = []

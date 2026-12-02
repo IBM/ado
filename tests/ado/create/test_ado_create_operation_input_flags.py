@@ -58,7 +58,11 @@ def _two_spaces_and_container(
 def compare_operator_name(
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> Iterator[str]:
-    """Register a compare operator with two space inputs and a data container."""
+    """Register a compare operator with two space inputs and a data container.
+
+    Yields:
+        The name of the registered operator.
+    """
     with temporary_operator(
         compare.operators, compare_operation, _two_spaces_and_container
     ) as name:

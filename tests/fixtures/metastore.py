@@ -106,6 +106,9 @@ def valid_ado_mysql_project_context(
     URL in `_engine_cache` and `_reflected_metadata_cache`, removes them, and
     calls `engine.dispose()` to close all pooled connections immediately
     rather than waiting for OS TCP TIME_WAIT to expire.
+
+    Yields:
+        The MySQL ProjectContext for the test.
     """
     from ado.metastore.sql.utils import _engine_cache
     from ado.metastore.sqlstore import _reflected_metadata_cache

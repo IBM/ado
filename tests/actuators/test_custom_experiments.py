@@ -534,6 +534,11 @@ def test_init_skips_experiment_with_no_registered_function(
     """A catalog experiment with no registered function is logged and skipped.
 
     The actuator still starts, and the other catalog experiments stay loaded.
+
+    Args:
+        monkeypatch: Pytest fixture used to patch attributes and environment
+            variables.
+        caplog: Pytest fixture capturing log records.
     """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y"])
@@ -888,6 +893,11 @@ def test_execute_entity_missing_observed_value_is_invalid(
     """An entity with no value for an observed input gets an invalid result.
 
     Other entities in the same request are still measured.
+
+    Args:
+        observed_input_experiments: Upstream experiment function and downstream
+            experiment function that takes the upstream measurement as an observed
+            input.
     """
     upstream, downstream = observed_input_experiments
     upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(

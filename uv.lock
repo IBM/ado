@@ -37,6 +37,7 @@ members = [
     "ado-sfttrainer",
     "ado-vllm-performance",
     "density-test",
+    "ml-multi-cloud-custom-experiments",
     "optimization-test-functions",
     "pfas-custom-functions",
     "robotic-lab",
@@ -151,6 +152,7 @@ test = [
     { name = "ado-vllm-performance" },
     { name = "cloudpickle" },
     { name = "density-test" },
+    { name = "ml-multi-cloud-custom-experiments" },
     { name = "optimization-test-functions" },
     { name = "pfas-custom-functions" },
     { name = "psutil" },
@@ -220,8 +222,9 @@ test = [
     { name = "ado-vllm-performance", editable = "plugins/actuators/vllm_performance" },
     { name = "cloudpickle", specifier = ">=3.1.2" },
     { name = "density-test", editable = "examples/density_example" },
+    { name = "ml-multi-cloud-custom-experiments", editable = "examples/ml-multi-cloud/custom_experiment" },
     { name = "optimization-test-functions", editable = "examples/optimization_test_functions/custom_experiments" },
-    { name = "pfas-custom-functions", editable = "examples/pfas-generative-models/custom_actuator_function" },
+    { name = "pfas-custom-functions", editable = "examples/pfas-generative-models/custom_experiment" },
     { name = "psutil", specifier = "==7.2.2" },
     { name = "robotic-lab", editable = "plugins/actuators/example_actuator" },
     { name = "titration-custom-experiments", editable = "examples/titration/custom_experiments" },
@@ -3946,6 +3949,10 @@ wheels = [
 ]
 
 [[package]]
+name = "ml-multi-cloud-custom-experiments"
+source = { editable = "examples/ml-multi-cloud/custom_experiment" }
+
+[[package]]
 name = "mmh3"
 version = "5.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -5639,7 +5646,7 @@ wheels = [
 
 [[package]]
 name = "pfas-custom-functions"
-source = { editable = "examples/pfas-generative-models/custom_actuator_function" }
+source = { editable = "examples/pfas-generative-models/custom_experiment" }
 
 [[package]]
 name = "phik"

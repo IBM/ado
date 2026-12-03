@@ -1839,6 +1839,20 @@ CPLEX_CONTROL_PROPERTIES: list[
 ]
 
 
+#: (identifier, CPLEX parameter path, non-default value passed to solve_mip) for
+#: the search controls whose domains are tested elsewhere in this module.
+CPLEX_SEARCH_CONTROL_VALUES: list[tuple[str, str, float]] = [
+    ("n_threads", "threads", 2),
+    ("mip_emphasis", "emphasis.mip", 3),
+    ("node_selection", "mip.strategy.nodeselect", 2),
+    ("variable_selection", "mip.strategy.variableselect", 3),
+    ("heuristic_frequency", "mip.strategy.heuristicfreq", 10),
+    ("rins_frequency", "mip.strategy.rinsheur", 25),
+    ("cut_passes", "mip.limits.cutpasses", 2),
+    ("qtolin", "preprocessing.qtolin", 0),
+]
+
+
 def _write_tiny_lp(path: pathlib.Path) -> None:
     """Write a two-binary LP whose optimum is -1.
 
@@ -1937,8 +1951,14 @@ class TestCplexControlProperties:
     @pytest.mark.skipif(not HAS_CPLEX, reason="CPLEX Python API not installed")
     @pytest.mark.parametrize(
         ("identifier", "path", "value"),
-        [(i, path, value) for i, path, _, _, value in CPLEX_CONTROL_PROPERTIES],
-        ids=[row[0] for row in CPLEX_CONTROL_PROPERTIES],
+        [
+            *[(i, path, value) for i, path, _, _, value in CPLEX_CONTROL_PROPERTIES],
+            *CPLEX_SEARCH_CONTROL_VALUES,
+        ],
+        ids=[
+            *[row[0] for row in CPLEX_CONTROL_PROPERTIES],
+            *[row[0] for row in CPLEX_SEARCH_CONTROL_VALUES],
+        ],
     )
     def test_set_on_model(
         self,

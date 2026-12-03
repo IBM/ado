@@ -408,7 +408,8 @@ def custom_experiment(
             - No optional properties provided and they could not be derived from signature.
             - Function parameter names did not include the parameter name of every property.
             - Two properties map to the same function parameter.
-            - A constraint references a property that is not a required or optional property.
+            - A constraint references a property that is not a required constitutive or optional property.
+            - There are constraints with duplicate names
 
     Example:
 

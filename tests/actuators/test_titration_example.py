@@ -18,7 +18,12 @@ def test_titration_noise_is_independent_of_numeric_input_types(
     configuration: tuple[float, float, float],
     equivalent_configuration: tuple[float, float, float],
 ) -> None:
-    """Equivalent integer, float and signed-zero inputs give the same pH."""
+    """Equivalent integer, float and signed-zero inputs give the same pH.
+
+    Args:
+        configuration: Acid concentration, base concentration and base volume.
+        equivalent_configuration: The same inputs with different numeric types.
+    """
     reading = titrate_strong_acid(*configuration)["ph"]
     assert titrate_strong_acid(*equivalent_configuration)["ph"] == reading
 
@@ -36,6 +41,11 @@ def test_titration_noise_has_meter_standard_deviation() -> None:
     ("volume_ml", "expected_ph"), [(0.0, 1.0), (25.0, 7.0), (50.0, 12.52)]
 )
 def test_ph_across_equivalence(volume_ml: float, expected_ph: float) -> None:
-    """Equal acid and base concentrations reach equivalence at 25 mL."""
+    """Equal acid and base concentrations reach equivalence at 25 mL.
+
+    Args:
+        volume_ml: Volume of base added, in millilitres.
+        expected_ph: The pH expected at that volume.
+    """
     reading = titrate_strong_acid(0.1, 0.1, volume_ml)
     assert reading["ph"] == pytest.approx(expected_ph, abs=0.2)

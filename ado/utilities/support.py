@@ -25,11 +25,14 @@ def observed_property_values_from_dict(
     results: dict[str, Any],
     experiment: Experiment | ParameterizedExperiment,
 ) -> list[ObservedPropertyValue]:
-    """
-    Extracts the results for experiment from a dictionary of  measurements (property id:value pairs) and returns as PropertyValues
-    :param results: dictionary of observation results
-    :param experiment: Experiment definition. Only properties in result that are listed by the experiment are returned
-    :return: A list of PropertyValue instances
+    """Extracts the results for experiment from a dictionary of  measurements (property id:value pairs) and returns as PropertyValues.
+
+    Args:
+        results: Dictionary of observation results.
+        experiment: Experiment definition. Only properties in result that are listed by the experiment are returned.
+
+    Returns:
+        A list of ObservedPropertyValue instances, one for each observed property of the experiment.
     """
     measured_values = []
     # Get observed properties
@@ -68,13 +71,16 @@ def create_measurement_result(
     reference: ExperimentReference,
     error: str | None = None,
 ) -> MeasurementResult:
-    """
-    Creating measurement result
-    :param identifier: entity identifier
-    :param measurements: measurements
-    :param error: execution error
-    :param reference: experiment reference
-    :return: Measurements result
+    """Creating measurement result.
+
+    Args:
+        identifier: Entity identifier.
+        measurements: Measurements list.
+        reference: Experiment reference.
+        error: Execution error message, or None if successful.
+
+    Returns:
+        A ValidMeasurementResult if error is None, otherwise an InvalidMeasurementResult.
     """
     if error is None:
         # No errors
@@ -91,10 +97,13 @@ def create_measurement_result(
 def compute_measurement_status(
     measurements: list[MeasurementResult],
 ) -> MeasurementRequestStateEnum:
-    """
-    Compute execution status
-    :param measurements: list of measurements
-    :return: status
+    """Compute execution status.
+
+    Args:
+        measurements: List of measurements.
+
+    Returns:
+        SUCCESS if at least one measurement is valid, otherwise FAILED.
     """
     if len(measurements) <= 0:
         # No measurements collected
@@ -114,11 +123,14 @@ def compute_measurement_status(
 def get_experiment_input_values(
     experiment: Experiment, entity: Entity
 ) -> dict[str, Any]:
-    """
-    Get values from entity
-    :param experiment: experiment
-    :param entity: entity
-    :return: parameters
+    """Get values from entity.
+
+    Args:
+        experiment: Experiment definition.
+        entity: Entity from which to extract property values.
+
+    Returns:
+        A dictionary of the experiment's input parameter values taken from the entity.
     """
     return experiment.propertyValuesFromEntity(entity)
 
@@ -142,7 +154,12 @@ def prepare_dependent_experiment_input(
     The expectation is that the dependent experiment triggered by the measurementRequest should use value A
     just measured and not any of the other N values.
 
-    Returns: A list of DependentExperimentInput NamedTuples:
+    Args:
+        measurement_request: The measurement request to check for dependent experiment triggers.
+        measurement_space: The measurement space containing experiment dependencies.
+
+    Returns:
+        A list of DependentExperimentInput NamedTuples
     """
 
     logging.getLogger("prepare_dependent_experiment_input").debug(

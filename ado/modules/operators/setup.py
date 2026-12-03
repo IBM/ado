@@ -36,13 +36,19 @@ moduleLog = logging.getLogger("setup")
 def find_fully_qualified_identifier_mismatch(
     registry: ActuatorRegistry, measurement_space: MeasurementSpace
 ) -> list[tuple[Experiment, Experiment]]:
-    """Returns (registry experiment, measurement space experiment) pairs
+    """Returns (measurement space experiment, registry experiment) pairs
     with same major version identifier but different fully qualified identifiers.
 
-    Returns: A list of tuples with two elements. Each tuple is a FQI difference
+    Args:
+        registry: The actuator registry providing the experiments.
+        measurement_space: The measurement space whose experiments are compared against the registry.
+
+    Returns:
+        A list of tuples with two elements. Each tuple is a FQI difference.
         The first element in the tuple is an experiment from the measurement space.
         The second is the major version matching experiment from the registry which
-        does not have the same fully qualified identifier"""
+        does not have the same fully qualified identifier.
+    """
 
     differences = []
     for space_experiment in measurement_space.experiments:

@@ -82,7 +82,11 @@ def _write_point_file(
     [_DENSITY_POINT, _OPT_FUNCTIONS_POINT],
 )
 def test_run_experiment_point_yaml_succeeds(point_file: str) -> None:
-    """run_experiment <point.yaml> must exit 0 and report a valid measurement."""
+    """run_experiment <point.yaml> must exit 0 and report a valid measurement.
+
+    Args:
+        point_file: Path to the YAML file describing the point to measure.
+    """
     runner = CliRunner()
     result = runner.invoke(app, [point_file])
     assert result.exit_code == 0, result.output
@@ -98,7 +102,12 @@ def test_run_experiment_no_ray_point_yaml_succeeds() -> None:
 def test_run_experiment_no_ray_runs_in_calling_process(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """--no-ray runs the experiment in the calling process."""
+    """--no-ray runs the experiment in the calling process.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        monkeypatch: Pytest fixture used to patch attributes and environment variables.
+    """
     _isolate_custom_experiment_registry(monkeypatch)
 
     @custom_experiments.custom_experiment(output_property_identifiers=["pid"])
@@ -137,7 +146,11 @@ def test_run_experiment_no_ray_does_not_initialise_ray() -> None:
 
 
 def test_run_experiment_no_ray_rejects_non_standard_actuator(tmp_path: Path) -> None:
-    """--no-ray must refuse actuators that are not StandardActuator subclasses."""
+    """--no-ray must refuse actuators that are not StandardActuator subclasses.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+    """
     point_file = _write_point_file(tmp_path, {"x": 1.0}, "replay", "replay_experiment")
 
     runner = CliRunner()
@@ -150,7 +163,12 @@ def test_run_experiment_no_ray_rejects_non_standard_actuator(tmp_path: Path) -> 
 def test_run_experiment_no_ray_rejects_sandbox_venv_experiment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """--no-ray must refuse experiments that require a Ray sandbox venv."""
+    """--no-ray must refuse experiments that require a Ray sandbox venv.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        monkeypatch: Pytest fixture used to patch attributes and environment variables.
+    """
     _isolate_custom_experiment_registry(monkeypatch)
 
     @custom_experiments.custom_experiment(
@@ -176,7 +194,11 @@ def test_run_experiment_no_ray_rejects_sandbox_venv_experiment(
 def test_run_experiment_no_ray_reports_actuator_initialization_failure(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """--no-ray reports an actuator that cannot be constructed and skips it."""
+    """--no-ray reports an actuator that cannot be constructed and skips it.
+
+    Args:
+        monkeypatch: Pytest fixture used to patch attributes and environment variables.
+    """
 
     class RequiredFieldParameters(custom_experiments.CustomExperimentsParameters):
         required_value: str
@@ -195,7 +217,11 @@ def test_run_experiment_no_ray_reports_actuator_initialization_failure(
 
 
 def test_run_experiment_no_ray_reports_execute_failure(tmp_path: Path) -> None:
-    """--no-ray reports an exception from execute() and skips the experiment."""
+    """--no-ray reports an exception from execute() and skips the experiment.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+    """
     point_file = _write_point_file(
         tmp_path,
         {"x": 1.0},
@@ -239,7 +265,14 @@ def test_run_experiment_no_ray_missing_actuator_configuration(
     valid_ado_sqlite_project_context: ProjectContext,
     create_active_ado_context: Callable[[CliRunner, Path, ProjectContext], None],
 ) -> None:
-    """--no-ray must fail when the actuator configuration identifier is absent."""
+    """--no-ray must fail when the actuator configuration identifier is absent.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_project_context: SQLite project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+    """
 
     create_active_ado_context(CliRunner(), tmp_path, valid_ado_sqlite_project_context)
 

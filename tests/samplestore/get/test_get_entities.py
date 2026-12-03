@@ -23,7 +23,14 @@ def test_get_entities_returns_all_entities_without_measurements(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """get_entities() with no arguments returns all entities, no measurements."""
+    """get_entities() with no arguments returns all entities, no measurements.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Factory fixture that builds random measurement results for the ml-multi-cloud benchmark.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(4)
     for e in entities:
@@ -49,7 +56,13 @@ def test_get_entities_single_string_identifier(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """get_entities('id') with a single string returns exactly that entity."""
+    """get_entities('id') with a single string returns exactly that entity.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(3)
     add_entities_to_sample_store(store, entities)
@@ -69,7 +82,14 @@ def test_get_entities_require_measurements_attaches_results(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """get_entities(require_measurements=True) attaches measurements and updates tracking."""
+    """get_entities(require_measurements=True) attaches measurements and updates tracking.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Factory fixture that builds random measurement results for the ml-multi-cloud benchmark.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(3)
     for e in entities:
@@ -100,7 +120,14 @@ def test_get_entities_require_measurements_second_call_no_requery(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """Second get_entities(require_measurements=True) call does not re-attach measurements."""
+    """Second get_entities(require_measurements=True) call does not re-attach measurements.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Factory fixture that builds random measurement results for the ml-multi-cloud benchmark.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(2)
     for e in entities:
@@ -129,7 +156,13 @@ def test_get_entities_no_measurements_entity_still_marked_loaded(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Entity with no measurements in DB still appears in _entities_with_measurements_loaded."""
+    """Entity with no measurements in DB still appears in _entities_with_measurements_loaded.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(2)
     for e in entities:
@@ -150,7 +183,13 @@ def test_get_entities_refresh_subset_evicts_and_refetches(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """get_entities({'id'}, refresh=True) evicts only requested ids and re-fetches them."""
+    """get_entities({'id'}, refresh=True) evicts only requested ids and re-fetches them.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(3)
     add_entities_to_sample_store(store, entities)
@@ -178,7 +217,13 @@ def test_get_entities_refresh_all_evicts_everything(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """get_entities(refresh=True) with identifiers=None re-fetches everything."""
+    """get_entities(refresh=True) with identifiers=None re-fetches everything.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(3)
     add_entities_to_sample_store(store, entities)
@@ -203,7 +248,14 @@ def test_get_entities_refresh_true_require_measurements(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """get_entities(refresh=True, require_measurements=True) re-fetches entities and measurements."""
+    """get_entities(refresh=True, require_measurements=True) re-fetches entities and measurements.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Factory fixture that builds random measurement results for the ml-multi-cloud benchmark.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(2)
     for e in entities:
@@ -240,7 +292,14 @@ def test_get_entities_deprecated_entities_property(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """Accessing .entities emits DeprecationWarning and returns entities with measurements."""
+    """Accessing .entities emits DeprecationWarning and returns entities with measurements.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Factory fixture that builds random measurement results for the ml-multi-cloud benchmark.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(2)
     for e in entities:

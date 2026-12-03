@@ -14,7 +14,11 @@ from ado.modules.module import ModuleConf, ModuleTypeEnum
 def test_legacy_orchestrator_prefix_is_rewritten(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """orchestrator.* prefix is rewritten to ado.* and a warning is emitted."""
+    """orchestrator.* prefix is rewritten to ado.* and a warning is emitted.
+
+    Args:
+        caplog: Pytest fixture capturing log records.
+    """
     with caplog.at_level(logging.WARNING, logger="module"):
         conf = ModuleConf(
             moduleType=ModuleTypeEnum.SAMPLE_STORE,
@@ -51,7 +55,11 @@ def test_none_triggers_default_for_sample_store_type() -> None:
 def test_samplestore_subclass_emits_rich_warning(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """SampleStoreModuleConf emits the resource-specific rich WARN callout."""
+    """SampleStoreModuleConf emits the resource-specific rich WARN callout.
+
+    Args:
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     conf = SampleStoreModuleConf(
         moduleName="orchestrator.core.samplestore.sql",
         moduleClass="SQLSampleStore",

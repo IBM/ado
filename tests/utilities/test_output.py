@@ -49,6 +49,10 @@ def test_format_elided_list_truncated_min_max_items() -> None:
 def test_format_elided_list_raises_when_max_items_less_than_two(
     max_items: int,
 ) -> None:
-    """An item limit below two raises a ValueError."""
+    """An item limit below two raises a ValueError.
+
+    Args:
+        max_items: The maximum number of items to display.
+    """
     with pytest.raises(ValueError, match="max_items must be at least 2"):
         format_elided_list([1, 2, 3], max_items)

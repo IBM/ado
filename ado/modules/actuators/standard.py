@@ -241,7 +241,7 @@ def _enqueue_completed(
 
 
 class StandardActuatorParameters(ExperimentExecutorSupervisorParameters):
-    """Configuration parameters for the CustomExperiments actuator."""
+    """Configuration parameters for the CustomExperiments actuator."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -396,7 +396,11 @@ class StandardActuator(ActuatorBase):
         return implementations[experiment_id], experiment
 
     def mark_measurement_request_completed(self, requestid: str) -> None:
-        """Record that a measurement result was queued."""
+        """Record that a measurement result was queued.
+
+        Args:
+            requestid: The identifier of the measurement request that has queued a result.
+        """
         self._launch_supervisor.mark_measurement_request_completed(requestid)
 
     # ------------------------------------------------------------------

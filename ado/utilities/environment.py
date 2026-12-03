@@ -107,7 +107,11 @@ def enable_ray_actor_coverage(identifier: str) -> None:
     """For coverage to work with distributed ray actors they need to call this function in their init
 
     If coverage module is not installed or COVERAGE_PROCESS_START is not defined in the environment
-    this function does nothing"""
+    this function does nothing
+
+    Args:
+        identifier: Name or identifier of the Ray actor for logging purposes.
+    """
 
     if "COVERAGE_PROCESS_START" in os.environ:
         # Don't start multiple times in the same process

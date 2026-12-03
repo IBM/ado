@@ -154,7 +154,7 @@ def retrieve_results(
 
 
 class OrchTrainableParameters(pydantic.BaseModel):
-    """Model for the information ado needs to pass to tune() and tune_trainable"""
+    """Model for the information ado needs to pass to tune() and tune_trainable."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -774,7 +774,15 @@ def _validate_points_to_evaluate(
 def search_space_from_explicit_entity_space(
     entitySpace: EntitySpaceRepresentation,
 ) -> dict:
-    """Returns a ray tune search space dictionary from an explicit entity space"""
+    """Returns a ray tune search space dictionary from an explicit entity space
+
+    Args:
+        entitySpace: The explicit entity space to convert.
+
+    Returns:
+        A dictionary mapping each constitutive property identifier to the
+        ray tune distribution for its property domain.
+    """
 
     space = {}
     for cp in entitySpace.constitutiveProperties:
@@ -785,7 +793,15 @@ def search_space_from_explicit_entity_space(
 
 @explore_operation
 class RayTune(Explore):
-    """Uses raytune optimization algorithm to search through entities in a space"""
+    """Uses raytune optimization algorithm to search through entities in a space
+
+    Args:
+        operationActorName: Name of the operation actor.
+        namespace: Ray namespace the operator actor is created in.
+        discovery_space_manager: Handle to the DiscoverySpaceManager actor of the space to search.
+        actuators: Dictionary of actuators available to execute experiments.
+        params: Configuration used to build the RayTuneConfiguration.
+    """
 
     @classmethod
     def description(cls) -> str:
@@ -1011,7 +1027,11 @@ class RayTune(Explore):
 
     @classmethod
     def operator_metadata(cls) -> OperatorMetadata:
-        """Returns operator metadata for the ray_tune explore operator."""
+        """Returns operator metadata for the ray_tune explore operator.
+
+        Returns:
+            The OperatorMetadata describing the ray_tune explore operator.
+        """
         return OperatorMetadata(
             name="ray_tune",
             version="2.1.0",

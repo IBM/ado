@@ -121,7 +121,13 @@ def test_get_experiments_plural_alias(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Test that 'experiment' and 'experiments' both work"""
+    """Test that 'experiment' and 'experiments' both work
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
 
     runner = CliRunner()
     create_active_ado_context(

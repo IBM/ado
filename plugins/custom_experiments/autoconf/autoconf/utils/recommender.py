@@ -29,7 +29,15 @@ VALID_N_GPUS = [1, 2, 4, 8, 16, 32]
 def get_model_prediction_and_metadata(
     config: pd.DataFrame | dict | JobConfig, predictor: TabularPredictor
 ) -> tuple[int, dict]:
-    """Gets valid/invalid prediction and reason why"""
+    """Gets valid/invalid prediction and reason why.
+
+    Args:
+        config: Configuration record as DataFrame, dict, or JobConfig model.
+        predictor: Tabular predictor used to classify the configuration.
+
+    Returns:
+        Prediction indicator and metadata dictionary.
+    """
     if isinstance(config, dict):
         config = pd.DataFrame(config, index=[0])
     if isinstance(config, JobConfig):
@@ -61,9 +69,16 @@ def recommend_min_gpu(
     valid_n_gpu_list: list[int] | None = None,
 ) -> tuple[int, dict]:
     """Recommends the minimum number of GPUs required for a SFT job defined by the fields of the pydantic model :job_config:
-    Returns
-        min_n_gpu: the minimum number of valid gpus
-        -1 if no gpu number in the valid_n_gpu list is predicted to be valid"""
+
+    Args:
+        job_config: SFT job configuration containing model parameters.
+        predictor: TabularPredictor instance or path to load predictor from.
+        valid_n_gpu_list: Candidate GPU counts to evaluate, or None for defaults.
+
+    Returns:
+        Minimum number of valid GPUs (or -1 if no GPU count is predicted
+        to be valid) and prediction metadata.
+    """
     # We use list() here to copy VALID_N_GPUS and thus avoid any unintentional update to VALID_N_GPUS.
     if valid_n_gpu_list is None:
         valid_n_gpu_list = list(VALID_N_GPUS)

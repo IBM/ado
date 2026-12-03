@@ -28,7 +28,11 @@ def test_orchestrate_explore_rejects_zero_discovery_spaces() -> None:
 def test_orchestrate_explore_rejects_multiple_discovery_spaces(
     make_stub_discovery_space: Callable,
 ) -> None:
-    """Explore operations require exactly one discovery space; two raises ValueError."""
+    """Explore operations require exactly one discovery space; two raises ValueError.
+
+    Args:
+        make_stub_discovery_space: Factory that creates stub discovery spaces.
+    """
     metadata = explore.operators["random_walk"]
     with pytest.raises(ValueError, match="found 2"):
         orchestrate_explore_operation(

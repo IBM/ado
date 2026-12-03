@@ -23,12 +23,22 @@ if typing.TYPE_CHECKING:  # pragma: nocover
 
 
 class MeasurementResultStateEnum(enum.StrEnum):
+    """States of a measurement result.
+
+    Attributes:
+        VALID: Measurement result is valid.
+        INVALID: Measurement result is invalid.
+        INTERMEDIATE: Measurement result is intermediate.
+    """
+
     VALID = "Valid"
     INVALID = "Invalid"
     INTERMEDIATE = "Intermediate"
 
 
 class MeasurementResult(pydantic.BaseModel):
+    """Base class for measurement results."""  # noqa: DOC601, DOC603
+
     uid: Annotated[
         str,
         pydantic.Field(
@@ -63,7 +73,7 @@ class MeasurementResult(pydantic.BaseModel):
 
 
 class ValidMeasurementResult(MeasurementResult):
-    """Used to record a valid measurement"""
+    """Used to record a valid measurement."""  # noqa: DOC601, DOC603
 
     measurements: Annotated[
         list[ObservedPropertyValue],
@@ -85,6 +95,13 @@ class ValidMeasurementResult(MeasurementResult):
 
         This significantly reduces serialized size, with greater compression
         as the number of measurements increases.
+
+        Args:
+            _info: Serialization settings and metadata from Pydantic.
+
+        Returns:
+            A dictionary with the result's uid, entityIdentifier, metadata, the
+            shared experimentReference and the serialized measurements.
         """
         # Get serialization settings from info
         mode = _info.mode
@@ -141,6 +158,13 @@ class ValidMeasurementResult(MeasurementResult):
 
         This validator ensures backward compatibility - old serialized data can
         still be deserialized correctly.
+
+        Args:
+            data: Raw input dictionary to be deserialized into a model instance.
+
+        Returns:
+            The input data, with the top-level experimentReference moved into each
+            measurement's property if it was in the compressed format.
         """
         if not isinstance(data, dict):
             return data
@@ -254,7 +278,7 @@ class ValidMeasurementResult(MeasurementResult):
 
 
 class InvalidMeasurementResult(MeasurementResult):
-    """Used to record an invalid measurement"""
+    """Used to record an invalid measurement."""  # noqa: DOC601, DOC603
 
     experimentReference: Annotated[
         ExperimentReference,
@@ -290,7 +314,7 @@ class InvalidMeasurementResult(MeasurementResult):
 
 
 class IntermediateMeasurementResult(ValidMeasurementResult):
-    """Used to record a measurement obtained before an experiment completed"""
+    """Used to record a measurement obtained before an experiment completed."""  # noqa: DOC601, DOC603
 
     isIntermediate: Annotated[
         typing.Literal[True],
@@ -344,7 +368,8 @@ class IntermediateMeasurementResult(ValidMeasurementResult):
         return representation
 
 
-class DuplicateMeasurementResultError(ValueError): ...
+class DuplicateMeasurementResultError(ValueError):
+    """Raised when duplicate measurement results are encountered."""
 
 
 def measurement_result_type_discriminator(

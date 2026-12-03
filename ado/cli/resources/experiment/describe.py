@@ -17,7 +17,12 @@ from ado.modules.actuators.registry import (
 
 
 def describe_experiment(parameters: AdoDescribeCommandParameters) -> None:
-    """Print a human-readable description of a catalogued experiment."""
+    """Print a human-readable description of a catalogued experiment.
+
+    Args:
+        parameters: The parameters of the describe command, including the experiment
+            identifier.
+    """
     with Status(ADO_SPINNER_INITIALIZING_ACTUATOR_REGISTRY):
         registry = ActuatorRegistry.globalRegistry()
 

@@ -25,6 +25,15 @@ logger = logging.getLogger("property_value")
 
 
 class ValueTypeEnum(enum.StrEnum):
+    """Types of property values.
+
+    Attributes:
+        NUMERIC_VALUE_TYPE: The value is a numeric type (bool, int, float).
+        VECTOR_VALUE_TYPE: The value is a 1-D list or vector.
+        STRING_VALUE_TYPE: The value is a string.
+        BLOB_VALUE_TYPE: The value is a binary blob.
+    """
+
     NUMERIC_VALUE_TYPE = "NUMERIC_VALUE_TYPE"  # the value is a bool,int, float etc.
     VECTOR_VALUE_TYPE = "VECTOR_VALUE_TYPE"  # the value is a 1-D list or vector, possible of mixed other value types
     STRING_VALUE_TYPE = "STRING_VALUE_TYPE"  # the value is a string
@@ -62,7 +71,7 @@ CustomBytes = Annotated[
 
 
 class PropertyValue(pydantic.BaseModel):
-    """Represents the value of a property"""
+    """Represents the value of a property."""  # noqa: DOC601, DOC603
 
     valueType: Annotated[
         ValueTypeEnum | None,
@@ -258,6 +267,8 @@ def _hashable_value(value: object) -> object:
 
 
 class ConstitutivePropertyValue(PropertyValue):
+    """Represents the value of a constitutive property."""  # noqa: DOC601, DOC603
+
     property: Annotated[
         ConstitutivePropertyDescriptor,
         pydantic.Field(description="The ConstitutiveProperty with the value"),
@@ -275,7 +286,15 @@ class ConstitutivePropertyValue(PropertyValue):
 def constitutive_property_values_from_point(
     point: dict, properties: list[ConstitutiveProperty | ConstitutivePropertyDescriptor]
 ) -> list[ConstitutivePropertyValue]:
-    """Given a dict of {property id:property value}, and the Property instances, returns the PropertyValue instances"""
+    """Given a dict of {property id:property value}, and the Property instances, returns the PropertyValue instances
+
+    Args:
+        point: A mapping from property identifiers to values.
+        properties: The properties or property descriptors to construct values for.
+
+    Returns:
+        A list of ConstitutivePropertyValue instances, one per property, in the order of properties.
+    """
 
     return [
         ConstitutivePropertyValue(value=point[c.identifier], property=c)

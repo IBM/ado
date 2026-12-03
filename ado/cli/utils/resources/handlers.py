@@ -108,7 +108,13 @@ def resolve_related_to_identifiers(
 def _render_dataframe_table_output(
     df: "pd.DataFrame", parameters: "AdoGetCommandParameters"
 ) -> None:
-    """Render a DataFrame as a rich table or print the empty-data message."""
+    """Render a DataFrame as a rich table or print the empty-data message.
+
+    Args:
+        df: The DataFrame to render.
+        parameters: The parameters of the get command, including the output file and
+            truncation options.
+    """
     import rich.box
 
     if df.empty:
@@ -154,7 +160,18 @@ def _build_dataframe_from_resources(
     resources: "list[ADOResource] | ADOResource",
     fill_nan_with: str | None = None,
 ) -> "pd.DataFrame":
-    """Build a DataFrame from one or more pre-fetched resources."""
+    """Build a DataFrame from one or more pre-fetched resources.
+
+    Args:
+        parameters: The parameters of the get command, including the output options.
+        resources: The resource or resources to build the DataFrame from.
+        fill_nan_with: The value that replaces NaN values, or None to keep them.
+
+    Returns:
+        A DataFrame with one row per resource, including any requested
+        discovery space property columns; empty if no resources are given.
+        NaN values are replaced when ``fill_nan_with`` is provided.
+    """
     import pandas as pd
 
     resource_list = resources if isinstance(resources, list) else [resources]
@@ -187,7 +204,23 @@ def _build_table_output_dataframe(
     dataframe: "pd.DataFrame | None",
     resources: "list[ADOResource] | ADOResource | None",
 ) -> "pd.DataFrame":
-    """Build the DataFrame used by table-like get output formats."""
+    """Build the DataFrame used by table-like get output formats.
+
+    Args:
+        parameters: The parameters of the get command, including the resource
+            identifier.
+        resource_type: The kind of the resources to query from the metastore.
+        dataframe: A pre-built DataFrame to return as is.
+        resources: Pre-fetched resources to build the DataFrame from.
+
+    Returns:
+        The provided dataframe if given, otherwise a DataFrame built from the
+        provided resources or from the resources queried from the metastore.
+
+    Raises:
+        ResourceDoesNotExistError: If the specified resource does not exist.
+        typer.Exit: If resource_type is None when dataframe and resources are None.
+    """
     if dataframe is not None:
         return dataframe
 
@@ -448,7 +481,14 @@ def _handle_table_format(
     dataframe: "pd.DataFrame | None",
     resources: "list[ADOResource] | ADOResource | None",
 ) -> None:
-    """Handle TABLE output format - render DataFrame as table."""
+    """Handle TABLE output format - render DataFrame as table.
+
+    Args:
+        parameters: The parameters of the get command, including the output options.
+        resource_type: The kind of the resources to output.
+        dataframe: A pre-built DataFrame to render.
+        resources: Pre-fetched resources to render.
+    """
     output_df = _build_output_dataframe_with_stats(
         parameters=parameters,
         resource_type=resource_type,
@@ -464,7 +504,14 @@ def _handle_csv_format(
     dataframe: "pd.DataFrame | None",
     resources: "list[ADOResource] | ADOResource | None",
 ) -> None:
-    """Handle CSV output format - render the table DataFrame as CSV."""
+    """Handle CSV output format - render the table DataFrame as CSV.
+
+    Args:
+        parameters: The parameters of the get command, including the output options.
+        resource_type: The kind of the resources to output.
+        dataframe: A pre-built DataFrame to render.
+        resources: Pre-fetched resources to render.
+    """
     output_df = _build_output_dataframe_with_stats(
         parameters=parameters,
         resource_type=resource_type,
@@ -492,6 +539,18 @@ def _add_stats_columns(
 
     For any other resource type the handler prints an error message and exits
     with code 1.
+
+    Args:
+        base_df: The DataFrame to add the statistics columns to.
+        parameters: The parameters of the get command, including the output options.
+        resource_type: The kind of the resources in the DataFrame.
+
+    Returns:
+        The base DataFrame with the statistics columns added, or the base
+        DataFrame unchanged if it is empty.
+
+    Raises:
+        typer.Exit: If resource_type is not supported for statistics.
     """
     from ado.core import CoreResourceKinds
 
@@ -581,7 +640,16 @@ def _handle_raw_format(
     parameters: "AdoGetCommandParameters",
     resource_type: "CoreResourceKinds | None",
 ) -> None:
-    """Handle RAW output format - output raw dict representation."""
+    """Handle RAW output format - output raw dict representation.
+
+    Args:
+        parameters: The parameters of the get command, including the resource identifier
+            and output file.
+        resource_type: The kind of the resource to output.
+
+    Raises:
+        typer.Exit: If resource_id or resource_type is not provided.
+    """
     if not parameters.resource_id:
         console_print(
             f"{ERROR}Raw output mode is available only when specifying a resource_id",
@@ -614,7 +682,18 @@ def _handle_structured_formats(
     resource_type: "CoreResourceKinds | None",
     resources: "list[ADOResource] | ADOResource | None",
 ) -> None:
-    """Handle YAML, JSON, CONFIG formats."""
+    """Handle YAML, JSON, CONFIG formats.
+
+    Args:
+        parameters: The parameters of the get command, including the output format and
+            options.
+        resource_type: The kind of the resources to output.
+        resources: Pre-fetched resources to output.
+
+    Raises:
+        ResourceDoesNotExistError: If the specified resource does not exist.
+        typer.Exit: If format requirements are not met or resource_type is None.
+    """
     # Validate CONFIG format requirements
     if (
         parameters.output_format == AdoGetSupportedOutputFormats.CONFIG
@@ -763,6 +842,13 @@ def strategic_merge_configuration_metadata(
     """
     Strategic merge for metadata dicts: ``labels`` is merged; other top-level
     keys are replaced via ``dict.update`` (oc/kubectl style).
+
+    Args:
+        base: The metadata dictionary to merge into.
+        patch: The metadata dictionary whose entries are applied to the base.
+
+    Returns:
+        A new dict with the patch applied to the base; inputs are not modified.
     """
     merged = dict(base)
     overrides = dict(patch)

@@ -12,7 +12,11 @@ from ado.schema.property import ConstitutiveProperty
 
 
 def _pigeon10_entity_space() -> EntitySpaceRepresentation:
-    """Entity space matching cplex_mip_pigeon10: mps_file, node_selection, variable_selection."""
+    """Entity space matching cplex_mip_pigeon10: mps_file, node_selection, variable_selection.
+
+    Returns:
+        An entity space with mps_file, node_selection and variable_selection properties.
+    """
     mps_file = ConstitutiveProperty(
         identifier="mps_file",
         propertyDomain=PropertyDomain(values=["pigeon-10.mps.gz"]),
@@ -29,7 +33,11 @@ def _pigeon10_entity_space() -> EntitySpaceRepresentation:
 
 
 def _minimal_entity_space() -> EntitySpaceRepresentation:
-    """Minimal 2-property entity space for unit tests."""
+    """Minimal 2-property entity space for unit tests.
+
+    Returns:
+        An entity space with two constitutive properties, "a" and "b".
+    """
     cp1 = ConstitutiveProperty(
         identifier="a",
         propertyDomain=PropertyDomain(values=[1, 2, 3]),

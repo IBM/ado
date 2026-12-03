@@ -96,6 +96,9 @@ def test_describe_nonexistent_experiment_error_not_on_spinner_line(
     Rich Status occupies the current terminal line. Printing the lookup error
     while that spinner is still live concatenates the two, e.g.
     ``Initializing Actuator RegistryERROR:  Experiment solve_mip does not exist``.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
     """
     import pty
     import select
@@ -192,7 +195,15 @@ def test_describe_datacontainer_with_use_latest(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Test that ado describe datacontainer --use-latest resolves the latest datacontainer."""
+    """Test that ado describe datacontainer --use-latest resolves the latest datacontainer.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -230,7 +241,14 @@ def test_describe_document(
     ],
     sql_store: SQLResourceStore,
 ) -> None:
-    """Describe renders markdown with rich and includes resource metadata."""
+    """Describe renders markdown with rich and includes resource metadata.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        sql_store: Fixture providing the SQL resource store.
+    """
     from ado.core.document.config import DocumentConfiguration, RelatedResource
     from ado.core.document.resource import DocumentResource
 
@@ -275,7 +293,14 @@ def test_describe_document_html(
     ],
     sql_store: SQLResourceStore,
 ) -> None:
-    """Describe prints HTML document content without opening a browser."""
+    """Describe prints HTML document content without opening a browser.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        sql_store: Fixture providing the SQL resource store.
+    """
     from ado.core.document.config import DocumentConfiguration
     from ado.core.document.resource import DocumentResource
 

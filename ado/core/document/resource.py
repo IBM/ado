@@ -15,7 +15,7 @@ if typing.TYPE_CHECKING:
 
 
 class DocumentResource(ADOResource):
-    """A resource that stores markdown or HTML documents."""
+    """A resource that stores markdown or HTML documents."""  # noqa: DOC601, DOC603
 
     version: Annotated[str, pydantic.Field()] = "v1"
     kind: Annotated[Literal[CoreResourceKinds.DOCUMENT], pydantic.Field()] = (
@@ -30,7 +30,12 @@ class DocumentResource(ADOResource):
     ]
 
     def __rich__(self) -> "RenderableType":
-        """Render this document resource using rich."""
+        """Render this document resource using rich.
+
+        Returns:
+            A rich Group showing the document identifier followed by its
+            configuration.
+        """
         from rich.console import Group
         from rich.text import Text
 

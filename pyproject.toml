@@ -149,6 +149,7 @@ packages = ["ado"]
 [tool.pydoclint]
 style = "google"
 exclude = '\.git|\.tox|\.venv'
+skip-checking-short-docstrings = false
 # Types are taken from the signature, not repeated in docstrings.
 arg-type-hints-in-docstring = false
 check-return-types = false

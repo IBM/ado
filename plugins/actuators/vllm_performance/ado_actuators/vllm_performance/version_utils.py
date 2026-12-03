@@ -8,7 +8,11 @@ from packaging import version
 
 
 class VLLMVersionChecker:
-    """Utility class for checking vLLM version and threadpool support."""
+    """Utility class for checking vLLM version and threadpool support.
+
+    Attributes:
+        THREADPOOL_MIN_VERSION: Minimum vLLM version that supports threadpool execution.
+    """
 
     THREADPOOL_MIN_VERSION = "0.20.0"
 

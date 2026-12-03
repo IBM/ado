@@ -23,7 +23,7 @@ def none_if_negative(value: int | None) -> int | None:
 
 
 class BenchmarkParameters(pydantic.BaseModel):
-    """Model for common benchmark parameters extracted from experiment values."""
+    """Model for common benchmark parameters extracted from experiment values."""  # noqa: DOC601, DOC603
 
     model: Annotated[str, pydantic.Field()]
     endpoint: Annotated[str | None, pydantic.Field()] = None
@@ -47,12 +47,11 @@ class BenchmarkParameters(pydantic.BaseModel):
 
 
 class BenchmarkResult(pydantic.BaseModel):
-    """
-    Standardized benchmark results format
+    """Standardized benchmark results format.
 
     This model represents the output format used by both vLLM and GuideLLM benchmarks,
     ensuring consistency across different benchmark tools.
-    """
+    """  # noqa: DOC601, DOC603
 
     # Basic metrics
     duration: Annotated[float, pydantic.Field()] = 0.0
@@ -104,14 +103,16 @@ class BenchmarkResult(pydantic.BaseModel):
     def to_observed_property_values(
         self, experiment: "Experiment | ParameterizedExperiment"
     ) -> list["ObservedPropertyValue"]:
-        """
-        Convert BenchmarkResult to a list of ObservedPropertyValue instances.
+        """Convert BenchmarkResult to a list of ObservedPropertyValue instances.
 
         This method extracts the results for the experiment and returns them as PropertyValues.
         Only properties in the result that are listed by the experiment are returned.
 
-        :param experiment: Experiment definition with observed properties
-        :return: A list of ObservedPropertyValue instances
+        Args:
+            experiment: Experiment definition with observed properties.
+
+        Returns:
+            A list of ObservedPropertyValue instances.
         """
         from ado.schema.observed_property import ObservedPropertyValue
         from ado.schema.property_value import ValueTypeEnum

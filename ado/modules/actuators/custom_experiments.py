@@ -820,7 +820,7 @@ def _custom_experiment_executor_remote(
 
 
 class CustomExperimentsParameters(ExperimentExecutorSupervisorParameters):
-    """Configuration parameters for the CustomExperiments actuator."""
+    """Configuration parameters for the CustomExperiments actuator."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

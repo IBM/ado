@@ -19,7 +19,11 @@ from ado.utilities.location import SQLStoreConfiguration
 def test_get_datacontainer_stats_empty_set_returns_empty_dict(
     sql_store: SQLResourceStore,
 ) -> None:
-    """Passing an empty set returns {} immediately without any DB query."""
+    """Passing an empty set returns {} immediately without any DB query.
+
+    Args:
+        sql_store: SQL resource store fixture.
+    """
     result = sql_store.get_datacontainer_stats(set())
     assert result == {}
 
@@ -31,7 +35,15 @@ def test_get_datacontainer_stats_all_fields(
     test_sample_store_location: SQLStoreConfiguration,
     random_identifier: Callable[[], str],
 ) -> None:
-    """Container with tabularData, locationData, and data: all four counts match."""
+    """Container with tabularData, locationData, and data: all four counts match.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        create_resources: Fixture that persists resources in the metastore.
+        testTabularDataString: Tabular data fixture used as data container content.
+        test_sample_store_location: SQL store configuration for the test sample store.
+        random_identifier: Fixture returning a short random identifier.
+    """
     data = {"key1": {"nested": "value"}, "key2": [1, 2, 3]}
     dc = DataContainerResource(
         config=DataContainer(
@@ -57,7 +69,13 @@ def test_get_datacontainer_stats_partial_fields(
     create_resources: Callable[[list[ADOResource]], None],
     random_identifier: Callable[[], str],
 ) -> None:
-    """Container with only data set: tables and locations report 0."""
+    """Container with only data set: tables and locations report 0.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        create_resources: Fixture that persists resources in the metastore.
+        random_identifier: Fixture returning a short random identifier.
+    """
     dc = DataContainerResource(
         config=DataContainer(
             data={"only_key": "only_value"},
@@ -80,7 +98,13 @@ def test_get_datacontainer_stats_total_data_bytes_excludes_metadata(
     create_resources: Callable[[list[ADOResource]], None],
     random_identifier: Callable[[], str],
 ) -> None:
-    """total_data_bytes excludes the metadata field from the byte count."""
+    """total_data_bytes excludes the metadata field from the byte count.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        create_resources: Fixture that persists resources in the metastore.
+        random_identifier: Fixture returning a short random identifier.
+    """
     dc = DataContainerResource(
         config=DataContainer(
             data={"x": "y"},
@@ -104,7 +128,11 @@ def test_get_datacontainer_stats_total_data_bytes_excludes_metadata(
 def test_get_datacontainer_stats_unknown_id_returns_zeros(
     sql_store: SQLResourceStore,
 ) -> None:
-    """An ID not in the store is returned with all-zero stats."""
+    """An ID not in the store is returned with all-zero stats.
+
+    Args:
+        sql_store: SQL resource store fixture.
+    """
     unknown_id = "datacontainer-does-not-exist"
     result = sql_store.get_datacontainer_stats({unknown_id})
 

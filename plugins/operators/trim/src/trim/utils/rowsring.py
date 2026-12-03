@@ -18,6 +18,14 @@ class RowsRing:
     Optionally accepts a validator(prev_df, new_row_series) -> bool to enforce domain-level coherence.
     - prev_df: DataFrame composed of the current ring contents (before adding the new row)
     - new_row_series: the new row as a Series aligned to the established schema
+
+    Args:
+        maxlen: Maximum number of rows held by the ring.
+        validator: Optional callable that receives the current ring contents and the
+            new row and returns whether the new row is acceptable.
+
+    Raises:
+        ValueError: If maxlen is not a positive integer.
     """
 
     def __init__(
@@ -33,7 +41,19 @@ class RowsRing:
         self._validator = validator
 
     def _normalize_row(self, row: dict | pd.Series | pd.DataFrame) -> pd.Series:
-        """Convert input (dict / Series / single-row DataFrame) to a Series aligned to the schema."""
+        """Convert input (dict / Series / single-row DataFrame) to a Series aligned to the schema.
+
+        Args:
+            row: The row as a dict, Series or single-row DataFrame.
+
+        Returns:
+            The row as a Series with its index in the ring's canonical column order.
+
+        Raises:
+            ValueError: If a DataFrame input does not contain exactly one row, or if the
+                row columns do not match the established schema.
+            TypeError: If the row is not a dict, pd.Series, or single-row pd.DataFrame.
+        """
         if isinstance(row, pd.DataFrame):
             if len(row) != 1:
                 raise ValueError("pd.DataFrame input must contain exactly one row")
@@ -61,7 +81,14 @@ class RowsRing:
         return ser[self._columns]
 
     def append(self, row: dict | pd.Series | pd.DataFrame) -> None:
-        """Append a new row after schema and optional domain validation."""
+        """Append a new row after schema and optional domain validation.
+
+        Args:
+            row: The row as a dict, Series or single-row DataFrame.
+
+        Raises:
+            ValueError: If the validator rejects the new row.
+        """
         ser = self._normalize_row(row)
 
         # Domain-level validation (coherence) if provided
@@ -77,6 +104,12 @@ class RowsRing:
         """
         Enable in-place add: `ring += row`
         `row` can be a dict, pd.Series, or single-row pd.DataFrame.
+
+        Args:
+            row: The row to append.
+
+        Returns:
+            The same RowsRing instance, after appending the row.
         """
         self.append(row)
         return self  # important: keep `yielded_rows` as RowsRing
@@ -100,5 +133,9 @@ class RowsRing:
         return self._rows[idx]
 
     def to_list(self) -> list[pd.Series]:
-        """Return the rows as a list of Series (oldest → newest)."""
+        """Convert the ring to a list of rows.
+
+        Returns:
+            The rows as a list of Series (oldest → newest).
+        """
         return list(self._rows)

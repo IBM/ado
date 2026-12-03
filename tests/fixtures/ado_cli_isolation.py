@@ -18,6 +18,10 @@ def apply_isolated_ado_app_dir(
     Parallel pytest-xdist workers otherwise share the real ``~/.config/ado``
     directory. Concurrent ``store()`` calls can leave ``ado_cli_config.json``
     empty while another worker reads it.
+
+    Args:
+        tmp_path: Directory used as the ado configuration directory.
+        monkeypatch: Pytest fixture used to patch ``AdoConfiguration.load``.
     """
     original_load = AdoConfiguration.load.__func__
 
@@ -41,6 +45,14 @@ def apply_isolated_ado_app_dir(
 def isolated_ado_app_dir(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> pathlib.Path:
-    """Fixture wrapper around :func:`apply_isolated_ado_app_dir`."""
+    """Fixture wrapper around :func:`apply_isolated_ado_app_dir`.
+
+    Args:
+        tmp_path: Directory used as the ado configuration directory.
+        monkeypatch: Pytest fixture used to patch ``AdoConfiguration.load``.
+
+    Returns:
+        The temporary path used for isolated configuration.
+    """
     apply_isolated_ado_app_dir(tmp_path, monkeypatch)
     return tmp_path

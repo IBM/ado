@@ -32,7 +32,16 @@ def test_get_operation_related_to_samplestore(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """ado get operation --related-to samplestore=<id> returns the operation."""
+    """ado get operation --related-to samplestore=<id> returns the operation.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -78,7 +87,17 @@ def test_get_discoveryspace_related_to_samplestore(
     ml_multi_cloud_space: DiscoverySpace,
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """ado get discoveryspace --related-to samplestore=<id> returns the space."""
+    """ado get discoveryspace --related-to samplestore=<id> returns the space.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -122,7 +141,17 @@ def test_get_operation_related_to_samplestore_with_matching_filter(
     ml_multi_cloud_operation_configuration: DiscoveryOperationResourceConfiguration,
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """--related-to combined with --filter returns intersection: match → non-empty, no-match → empty."""
+    """--related-to combined with --filter returns intersection: match → non-empty, no-match → empty.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_operation_configuration: Fixture providing the ml_multi_cloud operation configuration.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -179,7 +208,13 @@ def test_get_operation_related_to_nonexistent_samplestore(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Non-existent anchor resource: non-zero exit code."""
+    """Non-existent anchor resource: non-zero exit code.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -205,7 +240,13 @@ def test_get_operation_related_to_bad_format(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Malformed --related-to value (no '='): exits with code 1."""
+    """Malformed --related-to value (no '='): exits with code 1.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -223,7 +264,13 @@ def test_get_operation_related_to_unknown_kind(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Unknown resource kind in --related-to: exits with code 1."""
+    """Unknown resource kind in --related-to: exits with code 1.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -243,7 +290,13 @@ def test_get_operation_related_to_with_explicit_resource_id(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """--related-to with explicit resource_id: exits with code 1."""
+    """--related-to with explicit resource_id: exits with code 1.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -280,6 +333,13 @@ def test_get_operation_related_to_same_kind(
 
     Two operations linked to the same space are transitively related; using one
     as the --related-to anchor should return the other.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
     """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
@@ -323,7 +383,16 @@ def test_get_operation_related_to_table_output(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """ado get operation --related-to ... -o table exits 0."""
+    """ado get operation --related-to ... -o table exits 0.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -365,7 +434,16 @@ def test_get_operation_related_to_yaml_output(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """ado get operation --related-to ... -o yaml exits 0 and outputs YAML."""
+    """ado get operation --related-to ... -o yaml exits 0 and outputs YAML.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_benchmark_performance_experiment: Fixture providing the ml_multi_cloud benchmark performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(

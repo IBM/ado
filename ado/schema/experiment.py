@@ -51,7 +51,7 @@ if typing.TYPE_CHECKING:  # pragma: nocover
 
 
 class Experiment(pydantic.BaseModel):
-    """Represents an experiment that can measure properties of an entities"""
+    """Represents an experiment that can measure properties of an entities."""  # noqa: DOC601, DOC603
 
     actuatorIdentifier: Annotated[
         str,
@@ -238,17 +238,21 @@ class Experiment(pydantic.BaseModel):
     ) -> "Experiment":
         """Factory method for creating an Experiment instance when you have a list of abstract property ids
 
-        :param identifier: The name of the measurement
-            Must be unique in the scope of this experiments actuator i.e. the actuator can use this id to identify
-            the experiment to run.
-        :param actuatorIdentifier: The id of the actuator that can execute this experiment.
-            This id and its format just need to be common between the Experiment and its Actuator.
-            The purpose is that an actuator can check if it "owns" this Experiment
-        :param targetProperties: A list of the (abstract) identifiers of the properties this experiment will attempt to measure
-        :param propertyType: The type of the properties.
-        :param requiredConstitutiveProperties: A list of the identifiers of the constitutive properties this experiment requires values for as inputs
-        :param metadata: Metadata about the experiment. Sufficient to track its source. Can be custom format per actuator
-        :param deprecated: Marks an experiment as deprecated.
+        Args:
+            identifier: The name of the measurement
+                Must be unique in the scope of this experiments actuator i.e. the actuator can use this id to identify
+                the experiment to run.
+            actuatorIdentifier: The id of the actuator that can execute this experiment.
+                This id and its format just need to be common between the Experiment and its Actuator.
+                The purpose is that an actuator can check if it "owns" this Experiment
+            targetProperties: A list of the (abstract) identifiers of the properties this experiment will attempt to measure
+            propertyType: The type of the properties.
+            requiredConstitutiveProperties: A list of the identifiers of the constitutive properties this experiment requires values for as inputs
+            metadata: Metadata about the experiment. Sufficient to track its source. Can be custom format per actuator
+            deprecated: Marks an experiment as deprecated.
+
+        Returns:
+            An Experiment with abstract target properties and constitutive required properties built from the given identifiers.
         """
 
         targetProperties = [
@@ -363,7 +367,12 @@ class Experiment(pydantic.BaseModel):
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this experiment using rich."""
+        """Render this experiment using rich.
+
+        Returns:
+            A rich renderable showing the experiment's identifier, version, description,
+            required and optional inputs, constraints and outputs.
+        """
         import rich.box
         from rich.console import Group
         from rich.panel import Panel
@@ -515,7 +524,14 @@ class Experiment(pydantic.BaseModel):
     def isValidParameterization(
         self, parameterization: list[ConstitutivePropertyValue]
     ) -> bool:
-        """Returns True if the list of values given by parameterization is valid, otherwise False"""
+        """Checks whether the list of values given by parameterization is valid.
+
+        Args:
+            parameterization: The list of constitutive property values to check.
+
+        Returns:
+            True if the list of values given by parameterization is valid, otherwise False.
+        """
 
         try:
             check_parameterization_validity(
@@ -559,7 +575,14 @@ class Experiment(pydantic.BaseModel):
     def observedPropertyForTargetIdentifier(
         self, targetIdentifier: str
     ) -> ObservedProperty | None:
-        """Returns an ObservedProperty instance for the given targetIdentifier or None if none exists"""
+        """Finds the observed property for a target property identifier.
+
+        Args:
+            targetIdentifier: The identifier of the target property.
+
+        Returns:
+            The ObservedProperty for the given targetIdentifier, or None if none exists.
+        """
 
         v = [
             p
@@ -570,38 +593,80 @@ class Experiment(pydantic.BaseModel):
         return None if len(v) == 0 else v[0]
 
     def hasTargetPropertyWithIdentifier(self, identifier: str) -> bool:
-        """Returns True if the receiver has a target property called identifier"""
+        """Checks whether a target property called identifier exists.
+
+        Args:
+            identifier: The identifier of the target property.
+
+        Returns:
+            True if the receiver has a target property called identifier, otherwise False.
+        """
 
         v = [p for p in self.targetProperties if p.identifier == identifier]
 
         return len(v) != 0
 
     def hasTargetProperty(self, prop: Property) -> bool:
-        """Returns True if  prop is one of the receivers target properties"""
+        """Checks whether prop is one of the target properties.
+
+        Args:
+            prop: The property to look for among the target properties.
+
+        Returns:
+            True if prop is one of the receiver's target properties, otherwise False.
+        """
 
         return self.hasTargetPropertyWithIdentifier(prop.identifier)
 
     def hasObservedPropertyWithIdentifier(self, identifier: str) -> bool:
-        """Returns True if the receiver has a target property called identifier"""
+        """Checks whether an observed property called identifier exists.
+
+        Args:
+            identifier: The identifier of the observed property.
+
+        Returns:
+            True if the receiver has an observed property called identifier, otherwise False.
+        """
 
         v = [p for p in self.observedProperties if p.identifier == identifier]
 
         return len(v) != 0
 
     def hasObservedProperty(self, prop: ObservedProperty) -> bool:
-        """Returns True if  prop is one of the receivers observed properties"""
+        """Checks whether prop is one of the observed properties.
+
+        Args:
+            prop: The property to look for among the observed properties.
+
+        Returns:
+            True if prop is one of the receiver's observed properties, otherwise False.
+        """
 
         return self.hasObservedPropertyWithIdentifier(prop.identifier)
 
     def has_same_base_as_experiment(self, otherExperiment: "Experiment") -> bool:
-        """Returns True if the base experiment is the same as the base experiment of otherExperiment"""
+        """Checks whether otherExperiment has the same base experiment.
+
+        Args:
+            otherExperiment: The experiment to compare with.
+
+        Returns:
+            True if the base experiment is the same as the base experiment of otherExperiment, otherwise False.
+        """
 
         return self.identifier == otherExperiment.identifier
 
     def has_same_base_as_experiment_reference(
         self, reference: "ExperimentReference"
     ) -> bool:
-        """Returns True if the base experiment is the same as the base experiment of reference"""
+        """Checks whether reference refers to the same base experiment.
+
+        Args:
+            reference: The experiment reference to compare with.
+
+        Returns:
+            True if the base experiment is the same as the base experiment of reference, otherwise False.
+        """
 
         return self.identifier == reference.experimentIdentifier
 
@@ -614,11 +679,15 @@ class Experiment(pydantic.BaseModel):
 
         This method handles required properties that are Observed or Abstract
 
-        params:
+        Args:
             experiment: The experiment to check against
-            exactMath: If True `experiment` must provide exactly the same property i.e. matching parameterization.
+            exactMatch: If True `experiment` must provide exactly the same property i.e. matching parameterization.
                 If False `experiment` must measure the same base experiment as each required
                 input (any version satisfies — the target metric is unchanged).
+
+        Returns:
+            True if experiment measures all required observed properties of the receiver, otherwise False.
+            False is always returned if the receiver has no required observed properties.
         """
 
         retval = True
@@ -757,7 +826,14 @@ class Experiment(pydantic.BaseModel):
     def constitutive_property_for_identifier(
         self, property_identifier: str
     ) -> ConstitutiveProperty | None:
-        """Return a declared constitutive property by identifier, if present."""
+        """Return a declared constitutive property by identifier, if present.
+
+        Args:
+            property_identifier: The identifier of the constitutive property.
+
+        Returns:
+            The required or optional ConstitutiveProperty with the given identifier, or None if none is declared.
+        """
 
         return next(
             (
@@ -905,6 +981,14 @@ class Experiment(pydantic.BaseModel):
          properties (required+optional) of the experiment
 
         If verbose=True if entity is not valid, the reason will be printed to stderr
+
+        Args:
+            entity: The entity to validate.
+            disallow_extra_properties: If True, the entity must not have properties other than the experiment's required and optional properties.
+            verbose: If True, the reason an entity is not valid is printed to stderr.
+
+        Returns:
+            True if the Experiment can be applied to entity, otherwise False.
         """
 
         point = {
@@ -977,10 +1061,10 @@ class Experiment(pydantic.BaseModel):
 
 
 class ParameterizedExperiment(Experiment):
-    """Represents an Experiment where default optional parameters have been overridden
+    """Represents an Experiment where default optional parameters have been overridden.
 
     Note: The parameterization cannot be empty or have any values which are the same as default values
-    """
+    """  # noqa: DOC601, DOC603
 
     parameterization: Annotated[
         list[ConstitutivePropertyValue],
@@ -1069,7 +1153,12 @@ class ParameterizedExperiment(Experiment):
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this parameterized experiment using rich."""
+        """Render this parameterized experiment using rich.
+
+        Returns:
+            A rich renderable showing the parameterized identifier, the base experiment rendering
+            and the parameterization values.
+        """
         from rich.console import Group
         from rich.panel import Panel
         from rich.text import Text
@@ -1113,7 +1202,18 @@ class ParameterizedExperiment(Experiment):
         parameterization: list[ConstitutivePropertyValue],
         values: "pydantic.ValidationInfo",
     ) -> list[ConstitutivePropertyValue]:
-        """Validate the parameterization is not empty."""
+        """Validate the parameterization is not empty.
+
+        Args:
+            parameterization: The parameterization to validate.
+            values: The validation info, providing the already validated fields of the model.
+
+        Returns:
+            The unchanged parameterization.
+
+        Raises:
+            ValueError: If custom parameterization is empty or optionalProperties is missing.
+        """
 
         # Check it's not empty - it is raise error as should use ParameterizedExperiment
         if not parameterization:
@@ -1212,7 +1312,28 @@ class ParameterizedExperiment(Experiment):
 
 
 class ExperimentInterfaceIssueKind(enum.StrEnum):
-    """Kinds of experiment interface mismatches detected by compatibility checks."""
+    """Kinds of experiment interface mismatches detected by compatibility checks.
+
+    Attributes:
+        MISSING_REQUIRED_CONSTITUTIVE_IN_PROVIDED: Missing required constitutive
+            property in provided experiment.
+        EXTRA_REQUIRED_CONSTITUTIVE_IN_PROVIDED: Extra required constitutive
+            property in provided experiment.
+        MISSING_REQUIRED_OBSERVED_IN_PROVIDED: Missing required observed property
+            in provided experiment.
+        EXTRA_REQUIRED_OBSERVED_IN_PROVIDED: Extra required observed property in
+            provided experiment.
+        PARAMETERIZED_OPTIONAL_NOT_IN_PROVIDED: Parameterized optional property
+            not declared in provided experiment.
+        OPTIONAL_NOT_DECLARED_IN_PROVIDED: Optional property not declared in
+            provided experiment.
+        DOMAIN_NOT_COMPATIBLE: Constitutive property domain is not compatible.
+        PARAMETERIZED_VALUE_OUT_OF_DOMAIN: Parameterized value is outside the
+            property domain.
+        OPTIONAL_DEFAULT_MISMATCH: Default value for optional property does not
+            match.
+        OUTPUT_NOT_IN_PROVIDED: Target output property is not provided.
+    """
 
     MISSING_REQUIRED_CONSTITUTIVE_IN_PROVIDED = (
         "missing_required_constitutive_in_provided"
@@ -1229,7 +1350,7 @@ class ExperimentInterfaceIssueKind(enum.StrEnum):
 
 
 class ExperimentInterfaceIssue(pydantic.BaseModel):
-    """A structured description of an experiment interface mismatch."""
+    """A structured description of an experiment interface mismatch."""  # noqa: DOC601, DOC603
 
     kind: Annotated[
         ExperimentInterfaceIssueKind,
@@ -1274,7 +1395,15 @@ def _create_issues_of_kind_for_ids(
     ids: Iterable[Property | PropertyDescriptor | ObservedProperty],
     kind: ExperimentInterfaceIssueKind,
 ) -> list[ExperimentInterfaceIssue]:
-    """Build interface issues with ``identifier`` set for each id."""
+    """Build interface issues with ``identifier`` set for each id.
+
+    Args:
+        ids: The properties to create issues for.
+        kind: The kind of the issues to create.
+
+    Returns:
+        One ExperimentInterfaceIssue of the given kind for each id.
+    """
     return [
         ExperimentInterfaceIssue(kind=kind, identifier=prop.identifier) for prop in ids
     ]
@@ -1289,6 +1418,13 @@ def _check_required_constitutive_interface(
     Missing required constitutive inputs are satisfied when the property is
     declared anywhere in the provided experiment (required or optional).
     Extra required inputs are those required by provided but not by expected.
+
+    Args:
+        expected: The experiment declaring the required interface.
+        provided: The experiment declaring the supported interface.
+
+    Returns:
+        Issues for missing and extra required constitutive inputs.
     """
 
     return [
@@ -1313,6 +1449,13 @@ def _check_required_observed_interface(
 
     Extra required observed inputs are those required by provided but not by
     expected.
+
+    Args:
+        expected: The experiment declaring the required interface.
+        provided: The experiment declaring the supported interface.
+
+    Returns:
+        Issues for missing and extra required observed inputs.
     """
     expected_required = set(expected.requiredObservedProperties)
     provided_required = set(provided.requiredObservedProperties)
@@ -1334,7 +1477,16 @@ def _check_parameterized_optional_presence(
     expected: Experiment | ParameterizedExperiment,
     provided: Experiment,
 ) -> list[ExperimentInterfaceIssue]:
-    """Check that parameterized optional inputs exist in the provided experiment."""
+    """Check that parameterized optional inputs exist in the provided experiment.
+
+    Args:
+        expected: The experiment declaring the required interface.
+        provided: The experiment declaring the supported interface.
+
+    Returns:
+        Issues for parameterized optional inputs not declared as optional in provided.
+        An empty list if expected is not a ParameterizedExperiment.
+    """
 
     if isinstance(expected, ParameterizedExperiment):
         missing_ids = {
@@ -1355,6 +1507,14 @@ def _check_constitutive_domains(
 
     Optional-not-declared is reported separately from parameterized-optional
     presence. Domain checks run only when the property is found in provided.
+
+    Args:
+        expected: The experiment declaring the required interface.
+        provided: The experiment declaring the supported interface.
+
+    Returns:
+        Issues for optional properties not declared in provided and for properties
+        whose expected domain is not a subdomain of the provided domain.
     """
     issues: list[ExperimentInterfaceIssue] = []
     constitutive_properties_to_check = list(
@@ -1389,7 +1549,16 @@ def _check_constitutive_domains(
 def _check_parameterized_values(
     expected: Experiment | ParameterizedExperiment, provided: Experiment
 ) -> list[ExperimentInterfaceIssue]:
-    """Check that parameterized values fall within provided property domains."""
+    """Check that parameterized values fall within provided property domains.
+
+    Args:
+        expected: The experiment declaring the required interface.
+        provided: The experiment declaring the supported interface.
+
+    Returns:
+        Issues for parameterized values outside the provided property domain.
+        An empty list if expected is not a ParameterizedExperiment.
+    """
     if not isinstance(expected, ParameterizedExperiment):
         return []
 
@@ -1420,6 +1589,13 @@ def _check_optional_defaults(
 
     Parameterized optionals are skipped because defaults come from
     parameterization instead.
+
+    Args:
+        expected: The experiment declaring the required interface.
+        provided: The experiment declaring the supported interface.
+
+    Returns:
+        Issues for optional properties whose default values differ between the experiments.
     """
     issues: list[ExperimentInterfaceIssue] = []
     optional_to_check = expected.optional_property_descriptors
@@ -1452,7 +1628,15 @@ def _check_optional_defaults(
 def _check_target_outputs(
     expected: Experiment | ParameterizedExperiment, provided: Experiment
 ) -> list[ExperimentInterfaceIssue]:
-    """Check that expected outputs are a subset of provided outputs."""
+    """Check that expected outputs are a subset of provided outputs.
+
+    Args:
+        expected: The experiment declaring the required interface.
+        provided: The experiment declaring the supported interface.
+
+    Returns:
+        Issues for expected target properties that provided does not produce.
+    """
     return _create_issues_of_kind_for_ids(
         set(expected.targetProperties) - set(provided.targetProperties),
         ExperimentInterfaceIssueKind.OUTPUT_NOT_IN_PROVIDED,

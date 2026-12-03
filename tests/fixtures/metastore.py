@@ -106,6 +106,12 @@ def valid_ado_mysql_project_context(
     URL in `_engine_cache` and `_reflected_metadata_cache`, removes them, and
     calls `engine.dispose()` to close all pooled connections immediately
     rather than waiting for OS TCP TIME_WAIT to expire.
+
+    Args:
+        valid_ado_mysql_context_yaml: YAML definition of the MySQL project context.
+
+    Yields:
+        The MySQL ProjectContext for the test.
     """
     from ado.metastore.sql.utils import _engine_cache
     from ado.metastore.sqlstore import _reflected_metadata_cache
@@ -129,7 +135,14 @@ def valid_ado_mysql_project_context(
 def valid_ado_sqlite_project_context(
     valid_ado_sqlite_context_yaml: str,
 ) -> ado.metastore.project.ProjectContext:
-    """Fixture that provides SQLite project context"""
+    """Fixture that provides SQLite project context
+
+    Args:
+        valid_ado_sqlite_context_yaml: YAML definition of the SQLite project context.
+
+    Returns:
+        The SQLite ProjectContext for the test.
+    """
     return ado.metastore.project.ProjectContext.model_validate(
         yaml.load(valid_ado_sqlite_context_yaml, Loader=SafeLoader)
     )
@@ -141,7 +154,17 @@ def valid_ado_project_context(
     valid_ado_sqlite_project_context: ado.metastore.project.ProjectContext,
     request: pytest.FixtureRequest,
 ) -> ado.metastore.project.ProjectContext:
-    """Fixture that provides both MySQL and SQLite project contexts via parametrization"""
+    """Fixture that provides both MySQL and SQLite project contexts via parametrization
+
+    Args:
+        valid_ado_mysql_project_context: MySQL project context returned for the "mysql" parameter.
+        valid_ado_sqlite_project_context: SQLite project context returned for the "sqlite" parameter.
+        request: Pytest fixture request; its parameter selects the MySQL or SQLite context.
+
+    Returns:
+        The SQLite ProjectContext when the parameter is "sqlite", otherwise
+        the MySQL ProjectContext.
+    """
     return (
         valid_ado_sqlite_project_context
         if request.param == "sqlite"
@@ -224,7 +247,15 @@ def resource_type(request: pytest.FixtureRequest) -> CoreResourceKinds:
 def discovery_space_resource_and_store(
     resource_store: SQLResourceStore,
 ) -> (DiscoverySpaceResource, SQLResourceStore):
-    """Returns a DiscoverySpace resource that can be used to test additions"""
+    """Provide a DiscoverySpace resource that can be used to test additions
+
+    Args:
+        resource_store: SQL resource store fixture.
+
+    Returns:
+        A tuple of the first existing DiscoverySpace resource in the store
+        and the resource store itself.
+    """
 
     # Return an existing discovery space conf
     identifiers = resource_store.getResourceIdentifiersOfKind(

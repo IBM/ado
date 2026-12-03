@@ -288,7 +288,7 @@ def main(
         \b
         # Show help
         python check_metrics_stability.py --help
-    """
+    """  # noqa: DOC101, DOC103, DOC501, DOC502, DOC503
     # Read CSV file
     try:
         df = pd.read_csv(csv_file)

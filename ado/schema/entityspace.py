@@ -126,7 +126,11 @@ class EntitySpaceRepresentation:
 
     @property
     def size(self) -> int:
-        """Returns the number of points in the space if it is defined, otherwise raises an AttributeError"""
+        """Returns the number of points in the space if it is defined.
+
+        Raises:
+            AttributeError: If the entity space has non-countable dimensions.
+        """
 
         import functools
         import math
@@ -152,7 +156,11 @@ class EntitySpaceRepresentation:
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this entity space using rich."""
+        """Render this entity space using rich.
+
+        Returns:
+            A rich renderable describing the entity space.
+        """
         import pandas as pd
         import rich.box
         from rich.console import Group
@@ -305,7 +313,14 @@ class EntitySpaceRepresentation:
         return Group(*content)
 
     def propertyWithIdentifier(self, identifier: str) -> ConstitutiveProperty | None:
-        """Returns the constitutive property with identifier or None if there is None"""
+        """Returns the constitutive property with identifier or None if there is None
+
+        Args:
+            identifier: The identifier of the constitutive property.
+
+        Returns:
+            The constitutive property with the given identifier, or None if there is none.
+        """
 
         return self._propertyLookup.get(identifier)
 
@@ -315,16 +330,18 @@ class EntitySpaceRepresentation:
         """
         Determines if a given point is within this space based on constitutive property matches.
 
-        :param point:
-            Dictionary representing the point with constitutive property identifiers as keys and
-            constitutive property values as values.
-        :param allow_partial_matches:
-            If True, all key:values in point must have a matching constitutive property in the
-            entity space and be in its domain.
-            If False (default), in addition to above, all constitutive properties in the entity space
-            must have a matching key in point
+        Args:
+            point:
+                Dictionary representing the point with constitutive property identifiers as keys and
+                constitutive property values as values.
+            allow_partial_matches:
+                If True, all key:values in point must have a matching constitutive property in the
+                entity space and be in its domain.
+                If False (default), in addition to above, all constitutive properties in the entity space
+                must have a matching key in point
 
-        :return: True if the point is in the space, False otherwise.
+        Returns:
+            True if the point is in the space, False otherwise.
         """
 
         return validate_point_against_properties(
@@ -338,6 +355,11 @@ class EntitySpaceRepresentation:
 
         Specifically False is returned if the entity's constitutive properties are not identical to the entityspaces
 
+        Args:
+            entity: The entity to check.
+
+        Returns:
+            True if the entity is in the space, False otherwise.
         """
 
         # If the set of entity property values are equal to the set of entityspace property values
@@ -451,6 +473,9 @@ class EntitySpaceRepresentation:
         The points are iterated sequentially starting with the innermost dimension
 
         Raises a ValueError if the EntitySpace contains a continuous dimension
+
+        Returns:
+            An iterator over all the points in the space in sequential order.
         """
 
         import itertools
@@ -468,6 +493,9 @@ class EntitySpaceRepresentation:
         The points are iterated  randomly
 
         Raises a ValueError if the EntitySpace contains a continuous dimension
+
+        Returns:
+            An iterator over all the points in the space in random order.
         """
 
         import random

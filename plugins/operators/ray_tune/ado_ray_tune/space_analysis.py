@@ -94,7 +94,22 @@ def calculate_mutual_information(
     debug: bool = False,
     verbose: bool = False,
 ) -> MutualInformationOutput:
-    "Returns a dict whose keys are data_columns and whose value is the MI for that column"
+    """Calculate mutual information scores for data columns.
+
+    Args:
+        df: DataFrame containing the data to analyze.
+        data_columns: Names of the feature columns whose mutual information is computed.
+        columns_to_mask: Names of columns whose values are replaced by integer codes before analysis.
+        columns_to_unlist: Names of columns whose list values are reduced to the element at ``unlist_index``.
+        unlist_index: Index of the element taken from each value of ``columns_to_unlist``.
+        targeted_value: Name of the column holding the target values that are clustered.
+        discrete_features: Whether the features are treated as discrete when computing mutual information.
+        debug: Whether to log debug information about the clustering.
+        verbose: Whether to print the silhouette score of each clustering attempt.
+
+    Returns:
+        Mutual information output containing scores, cluster labels, and entropy.
+    """
 
     X, _y, cluster_labels = get_clusters(
         df,

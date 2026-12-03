@@ -45,7 +45,15 @@ def test_from_experiment_samplestore_string_filter(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """Filter by known experiment identifier string returns a non-empty result."""
+    """Filter by known experiment identifier string returns a non-empty result.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -86,7 +94,15 @@ def test_from_experiment_samplestore_multiple_filters(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """Multiple --from-experiment values use OR semantics: one matching + one non-matching still returns results."""
+    """Multiple --from-experiment values use OR semantics: one matching + one non-matching still returns results.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -129,7 +145,15 @@ def test_from_experiment_samplestore_yaml_file_filter(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """Filter by YAML ExperimentReference file returns a non-empty result."""
+    """Filter by YAML ExperimentReference file returns a non-empty result.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -177,7 +201,15 @@ def test_from_experiment_samplestore_unqualified_experiment_name(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """Bare experiment name without actuator prefix exits non-zero."""
+    """Bare experiment name without actuator prefix exits non-zero.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -218,7 +250,15 @@ def test_from_experiment_samplestore_no_match(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """When a valid but non-matching experiment is supplied, exit 0 with informational message."""
+    """When a valid but non-matching experiment is supplied, exit 0 with informational message.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -260,7 +300,15 @@ def test_from_experiment_samplestore_invalid_yaml_file(
     ],
     ml_multi_cloud_sample_store: SQLSampleStore,
 ) -> None:
-    """A YAML file that cannot be parsed as ExperimentReference exits non-zero."""
+    """A YAML file that cannot be parsed as ExperimentReference exits non-zero.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -303,7 +351,15 @@ def test_from_experiment_space_string_filter(
     ],
     ml_multi_cloud_space: "DiscoverySpace",
 ) -> None:
-    """Filter by known experiment identifier string for a space returns non-empty result."""
+    """Filter by known experiment identifier string for a space returns non-empty result.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -343,7 +399,14 @@ def test_from_experiment_operation_string_filter(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """Filter by known experiment identifier string for an operation returns non-empty result."""
+    """Filter by known experiment identifier string for an operation returns non-empty result.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

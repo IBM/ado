@@ -12,7 +12,14 @@ from ado.schema.property import ConstitutiveProperty
 def constitutive_property_configuration_general_yaml(
     request: pytest.FixtureRequest,
 ) -> dict[str, Any]:
-    """User this fixture for general tests of constitutive properties not requiring matching to measurement space"""
+    """User this fixture for general tests of constitutive properties not requiring matching to measurement space
+
+    Args:
+        request: Pytest fixture request; its parameter selects the discrete or continuous configuration.
+
+    Returns:
+        The parsed YAML list of constitutive property configurations for the current discrete or continuous param.
+    """
 
     import yaml
 
@@ -67,6 +74,9 @@ def t4_batch_size_constraint() -> PropertyConstraint:
     """Return a constraint on the properties of constitutive_property_configuration_general.
 
     Requires BatchSize to be at most 64 when AcceleratorType is T4.
+
+    Returns:
+        The PropertyConstraint limiting BatchSize to at most 64 when AcceleratorType is T4.
     """
 
     return PropertyConstraint.model_validate(

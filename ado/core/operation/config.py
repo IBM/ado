@@ -44,7 +44,14 @@ class DiscoveryOperationEnum(enum.Enum):
 
     @classmethod
     def _missing_(cls, value: object) -> "DiscoveryOperationEnum | None":
-        """Accept the legacy 'search' value and redirect it to EXPLORE."""
+        """Accept the legacy 'search' value and redirect it to EXPLORE.
+
+        Args:
+            value: The value that is not a member of the enumeration.
+
+        Returns:
+            DiscoveryOperationEnum.EXPLORE if the value is "search", otherwise None.
+        """
         if value == "search":
             return cls.EXPLORE
         return None
@@ -128,7 +135,7 @@ class GenericOperatorParameters(pydantic.BaseModel):
 
     Operator-specific parameter classes should subclass this. Schemas are
     closed: unknown fields are rejected (``extra="forbid"``).
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -264,7 +271,7 @@ def validate_actuator_configuration_ids_against_space_ids(
 
 
 class OperatorMetadata(pydantic.BaseModel):
-    """Registry metadata for a registered operator."""
+    """Registry metadata for a registered operator."""  # noqa: DOC601, DOC603
 
     name: Annotated[
         str,
@@ -379,7 +386,7 @@ class OperatorReference(pydantic.BaseModel):
     A lightweight reference used to look up an operator from the registry and
     dispatch to its callable.  Paired with :class:`OperatorMetadata`, which
     holds the full operator metadata stored in the registry.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
     operationType: Annotated[
@@ -456,7 +463,7 @@ class OperatorReference(pydantic.BaseModel):
 
 
 class ScriptOperatorConf(pydantic.BaseModel):
-    """Identifies an inline script or custom operator not registered in any collection."""
+    """Identifies an inline script or custom operator not registered in any collection."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
     name: Annotated[str, pydantic.Field(description="Human-readable script name")]
@@ -517,7 +524,7 @@ class OperatorFunctionConf(OperatorReference):
 
 
 class DiscoveryOperationConfiguration(pydantic.BaseModel):
-    """Configuration for an operation agent"""
+    """Configuration for an operation agent"""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -624,7 +631,7 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
 
 
 class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
-    """Pydantic model used to define an operation"""
+    """Pydantic model used to define an operation"""  # noqa: DOC601, DOC603
 
     operation: DiscoveryOperationConfiguration
     metadata: Annotated[
@@ -963,7 +970,7 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
 
 
 class FunctionOperationInfo(pydantic.BaseModel):
-    """Class for providing information to operator functions"""
+    """Class for providing information to operator functions"""  # noqa: DOC601, DOC603
 
     metadata: Annotated[
         ConfigurationMetadata,

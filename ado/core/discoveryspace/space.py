@@ -66,6 +66,12 @@ def _perform_preflight_checks_for_sample_store_methods(
     Checks include:
     - Ensuring the DiscoverySpace.sample_store is of type SQLSampleStore
     - Ensuring the operation_id passed as a parameter belongs to the DiscoverySpace
+
+    Args:
+        f: The method to wrap with the preflight checks.
+
+    Returns:
+        Decorated method that performs preflight checks before executing the wrapped function.
     """
 
     @wraps(f)
@@ -448,7 +454,11 @@ class DiscoverySpace:
         self._verified_operation_ids: set[str] = set()
 
     def __rich__(self) -> "RenderableType":
-        """Rich console representation of the DiscoverySpace."""
+        """Rich console representation of the DiscoverySpace.
+
+        Returns:
+            Rich renderable representation of the discovery space.
+        """
         import rich.box
         from rich.console import Group
         from rich.panel import Panel
@@ -998,7 +1008,7 @@ class DiscoverySpace:
     def addOperation(self, operation: OperationResource) -> None:
         """Add information on a new operation on the space
 
-        Param:
+        Args:
             operation: The operation instance
         """
 
@@ -1185,7 +1195,15 @@ class DiscoverySpace:
     def entity_identifiers_in_operation(
         self, operation_ids: str | set[str]
     ) -> set[str]:
-        """Deprecated: use entity_identifiers_in_operations instead."""
+        """Deprecated: use entity_identifiers_in_operations instead.
+
+        Args:
+            operation_ids: A single operation identifier or a set of operation
+                identifiers.
+
+        Returns:
+            A set of entity identifier strings in the operation(s).
+        """
         warnings.warn(
             "entity_identifiers_in_operation is deprecated, use entity_identifiers_in_operations instead.",
             DeprecationWarning,
@@ -1218,7 +1236,11 @@ class DiscoverySpace:
         """
         Compute entity-level statistics for an operation using SQL aggregation.
 
-        Returns a dictionary with entity counts for the operation.
+        Args:
+            operation_id: The identifier of the operation.
+
+        Returns:
+            A dictionary containing entity counts for the operation.
         """
         import ado.core.samplestore.sql
 

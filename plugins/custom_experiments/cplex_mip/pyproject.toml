@@ -5,11 +5,18 @@ requires-python = ">=3.11,<3.15"
 dependencies = [
   "ado-core>=2.0.0",
   "cplex",
+  "numpy",
 ]
 dynamic = ["version"]
 
 [project.entry-points."ado.custom_experiments"]
 cplex_mip = "cplex_mip_experiments.solve_mip"
+
+[project.optional-dependencies]
+qcr = [
+  "clarabel",
+  "cvxpy",
+]
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]

@@ -18,6 +18,14 @@ def constrained_space_configuration(
     """A space over constrained_parameterizable_experiment with one user constraint.
 
     The user constraint requires test_req2 to be at least test_req3.
+
+    Args:
+        requiredProperties: Constitutive properties that form the entity space.
+        constrained_parameterizable_experiment: Experiment declared by the space.
+            Its constraints are not stored on the configuration.
+
+    Returns:
+        The discovery space configuration.
     """
 
     return DiscoverySpaceConfiguration(

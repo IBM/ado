@@ -407,7 +407,15 @@ def test_stored_space_keeps_only_user_constraints(
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
     constrained_space_configuration: DiscoverySpaceConfiguration,
 ) -> None:
-    """A stored and reloaded space holds the user constraints but not the experiment constraints."""
+    """A stored and reloaded space holds the user constraints but not the experiment constraints.
+
+    Args:
+        valid_ado_project_context: Project context used to reload the stored space.
+        ml_multi_cloud_sample_store: Sample store the space is created against.
+        create_space: Creates a discovery space from a configuration and a sample
+            store identifier.
+        constrained_space_configuration: Space configuration with one user constraint.
+    """
     space = create_space(
         constrained_space_configuration, ml_multi_cloud_sample_store.identifier
     )
@@ -427,7 +435,16 @@ def test_effective_constraints_include_experiment_constraints(
     constrained_space_configuration: DiscoverySpaceConfiguration,
     constrained_parameterizable_experiment: Experiment,
 ) -> None:
-    """effective_constraints lists the user constraints then each experiment's constraints."""
+    """effective_constraints lists the user constraints then each experiment's constraints.
+
+    Args:
+        ml_multi_cloud_sample_store: Sample store the space is created against.
+        create_space: Creates a discovery space from a configuration and a sample
+            store identifier.
+        constrained_space_configuration: Space configuration with one user constraint.
+        constrained_parameterizable_experiment: Experiment whose constraint appears
+            in the effective list.
+    """
     space = create_space(
         constrained_space_configuration, ml_multi_cloud_sample_store.identifier
     )
@@ -444,7 +461,12 @@ def test_effective_constraints_include_experiment_constraints(
 def test_space_resource_rich_print_includes_constraints(
     constrained_space_configuration: DiscoverySpaceConfiguration,
 ) -> None:
-    """Describe output for a space shows both user and experiment constraints."""
+    """Describe output for a space shows both user and experiment constraints.
+
+    Args:
+        constrained_space_configuration: Space configuration with a user constraint
+            and a constrained experiment.
+    """
     from rich.console import Console
 
     console = Console(width=200)

@@ -30,7 +30,18 @@ _AUTOGLUON_SEED_MODULUS = 2**31
 def validate_knn_prediction(
     parameters: PKHParameters, label_count: int, entity_space: EntitySpaceRepresentation
 ) -> None:
-    """Check an explicit KNN's features and default validation budget."""
+    """Check an explicit KNN's features and default validation budget.
+
+    Args:
+        parameters: The PKH parameters holding the AutoGluon settings.
+        label_count: The number of measured labels available for training.
+        entity_space: The entity space whose properties become features.
+
+    Raises:
+        ValueError: If a KNN variant has no numeric feature, an invalid
+            ``n_neighbors`` or ``ag_args_ensemble``, or needs more training rows
+            than the measurement budget provides.
+    """
     settings = parameters.autoGluon
     variants = (settings.hyperparameters or {}).get("KNN")
     if variants is None:
@@ -86,7 +97,15 @@ def validate_knn_prediction(
 def _minimum_training_rows(
     predictor: TabularPredictor, models: list[str]
 ) -> int | None:
-    """Return the smallest reported fit sample count among contributing regressors."""
+    """Return the smallest reported fit sample count among contributing regressors.
+
+    Args:
+        predictor: The fitted AutoGluon predictor.
+        models: Names of the base regressors contributing to the prediction.
+
+    Returns:
+        The smallest sample count, or None if any model does not report one.
+    """
     counts = []
     for name in models:
         info = predictor.model_info(name)
@@ -112,6 +131,19 @@ def predict_unmeasured(
 
     Compare the individual models and any weighted ensemble by validation score.
     Let AutoGluon finalize the winner and its contributing base models.
+
+    Args:
+        frame: Feature frame with one row per candidate.
+        labels: Target values aligned with ``frame``, NaN where unmeasured.
+        target_name: Column name used for the target when training.
+        parameters: The PKH parameters holding the AutoGluon settings.
+
+    Returns:
+        The predictions for the unmeasured rows and the selected model's
+        metadata labels.
+
+    Raises:
+        ValueError: If AutoGluon fits fewer models than were requested.
     """
     measured = labels.notna()
     training = frame.loc[measured].copy()

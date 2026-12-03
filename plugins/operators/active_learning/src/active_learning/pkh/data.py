@@ -32,7 +32,14 @@ _MAX_FOREST_COORDINATE = float(np.finfo(np.float32).max)
 
 
 def is_numeric_feature(domain: PropertyDomain) -> bool:
-    """Return whether a property domain supplies a numeric model feature."""
+    """Return whether a property domain supplies a numeric model feature.
+
+    Args:
+        domain: The domain of a constitutive property.
+
+    Returns:
+        True for binary domains and discrete domains with only numeric values.
+    """
     if domain.variableType == VariableTypeEnum.BINARY_VARIABLE_TYPE:
         return True
     return domain.variableType == VariableTypeEnum.DISCRETE_VARIABLE_TYPE and all(
@@ -41,7 +48,18 @@ def is_numeric_feature(domain: PropertyDomain) -> bool:
 
 
 def validate_candidate_space(entity_space: EntitySpaceRepresentation | None) -> int:
-    """Return the size of a nonempty grid with storable, model-compatible coordinates."""
+    """Return the size of a nonempty grid with storable, model-compatible coordinates.
+
+    Args:
+        entity_space: The entity space that defines the candidate grid.
+
+    Returns:
+        The number of points in the grid.
+
+    Raises:
+        ValueError: If the space is not an explicit, finite and nonempty grid, or
+            its coordinates cannot be stored unchanged or fit the forest's range.
+    """
     if not isinstance(entity_space, EntitySpaceRepresentation):
         raise ValueError("PKH requires an explicit finite entity space.")
     properties = entity_space.constitutiveProperties
@@ -92,7 +110,14 @@ def validate_candidate_space(entity_space: EntitySpaceRepresentation | None) -> 
 
 
 def coordinate_value_key(value: object) -> object:
-    """Make a coordinate hashable, retaining vector order and mapping equality."""
+    """Make a coordinate hashable, retaining vector order and mapping equality.
+
+    Args:
+        value: A coordinate value, possibly a list or a mapping.
+
+    Returns:
+        A hashable equivalent of the value.
+    """
     if isinstance(value, list):
         return tuple(coordinate_value_key(item) for item in value)
     if isinstance(value, dict):
@@ -103,7 +128,14 @@ def coordinate_value_key(value: object) -> object:
 
 
 def _point_key(entity: Entity) -> frozenset[tuple[str, object]]:
-    """Index an entity by named coordinates independently of property order."""
+    """Index an entity by named coordinates independently of property order.
+
+    Args:
+        entity: The entity to index.
+
+    Returns:
+        The set of property identifier and coordinate pairs of the entity.
+    """
     return frozenset(
         (entry.property.identifier, coordinate_value_key(entry.value))
         for entry in entity.constitutive_property_values
@@ -111,7 +143,18 @@ def _point_key(entity: Entity) -> frozenset[tuple[str, object]]:
 
 
 def candidate_entities(discovery_space: DiscoverySpace) -> list[Entity]:
-    """Enumerate the grid, refreshing stored entities to retain their identifiers."""
+    """Enumerate the grid, refreshing stored entities to retain their identifiers.
+
+    Args:
+        discovery_space: The space whose entity space defines the grid.
+
+    Returns:
+        The grid entities, using the stored entity where one exists.
+
+    Raises:
+        ValueError: If grid coordinates or entity identifiers are not unique, or
+            several stored entities match one grid point.
+    """
     generator = ExplicitEntitySpaceGridSampleGenerator(mode=WalkModeEnum.SEQUENTIAL)
     candidates = [
         entity
@@ -202,7 +245,15 @@ def validate_target_output(
 def target_label(
     measurements: Iterable[ObservedPropertyValue], target: ObservedProperty
 ) -> int | float | None:
-    """Return the first finite numeric measurement of the exact observed property."""
+    """Return the first finite numeric measurement of the exact observed property.
+
+    Args:
+        measurements: The measured values of one entity or result.
+        target: The observed property to read.
+
+    Returns:
+        The first finite numeric value of the target, or None if there is none.
+    """
     for value in measurements:
         if (
             value.property != target
@@ -223,6 +274,17 @@ def measured_labels(
     """Refresh and return finite labels of the observed property, by entity identifier.
 
     Pass the current candidate pool to reuse its identifiers and coordinates.
+
+    Args:
+        discovery_space: The space whose sample store holds the measurements.
+        target: The observed property to read.
+        entities: The candidate pool; enumerated from the space when omitted.
+
+    Returns:
+        The finite target value of each measured entity, keyed by identifier.
+
+    Raises:
+        ValueError: If a stored entity's coordinates differ from its candidate's.
     """
     if entities is None:
         entities = candidate_entities(discovery_space)
@@ -254,7 +316,17 @@ def walk_measurement_labels(
     *,
     entity_identifier: str | None = None,
 ) -> dict[str, int | float | None]:
-    """Read the walk's targets, with None for results lacking a finite target."""
+    """Read the walk's targets, with None for results lacking a finite target.
+
+    Args:
+        discovery_space: The space whose sample store holds the results.
+        target: The observed property to read.
+        operation_id: Identifier of the walk operation.
+        entity_identifier: Restrict the results to this entity when given.
+
+    Returns:
+        The target value of each entity measured by the walk, keyed by identifier.
+    """
     filters = (
         [{"entityIdentifier": json.dumps(entity_identifier)}]
         if entity_identifier is not None
@@ -274,7 +346,14 @@ def walk_measurement_labels(
 
 
 def candidate_coordinates(entities: list[Entity]) -> dict[str, list]:
-    """Collect coordinates in candidate order, encoding blobs in ADO's JSON format."""
+    """Collect coordinates in candidate order, encoding blobs in ADO's JSON format.
+
+    Args:
+        entities: The candidate entities.
+
+    Returns:
+        The coordinate values of each property, in candidate order.
+    """
     columns: dict[str, list] = {}
     for entity in entities:
         for coordinate in entity.constitutive_property_values:
@@ -291,7 +370,15 @@ def feature_frame(
     discovery_space: DiscoverySpace,
     coordinates: dict[str, list],
 ) -> pd.DataFrame:
-    """Build model inputs with one categorical code per distinct coordinate value."""
+    """Build model inputs with one categorical code per distinct coordinate value.
+
+    Args:
+        discovery_space: The space that defines the feature properties.
+        coordinates: The coordinate values of each property, in candidate order.
+
+    Returns:
+        A frame with one column per constitutive property.
+    """
     columns = {}
     for prop in discovery_space.entitySpace.constitutiveProperties:
         values = coordinates[prop.identifier]
@@ -309,7 +396,14 @@ def feature_frame(
 
 
 def encode_feature_matrix(frame: pd.DataFrame) -> np.ndarray | csr_matrix:
-    """One-hot encode features for a forest, using sparse storage when possible."""
+    """One-hot encode features for a forest, using sparse storage when possible.
+
+    Args:
+        frame: The feature frame, with categorical columns to encode.
+
+    Returns:
+        The encoded feature matrix as floats.
+    """
     categorical_columns = frame.select_dtypes(include="category").columns.tolist()
     encoder = ColumnTransformer(
         [("categorical", OneHotEncoder(), categorical_columns)],

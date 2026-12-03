@@ -56,7 +56,11 @@ class ForestSamplingState(ABC):
 
     @cached_property
     def _pilot_indices(self) -> Iterator[int]:
-        """Draw the missing pilot indices once, when selection first needs them."""
+        """Draw the missing pilot indices once, when selection first needs them.
+
+        Returns:
+            An iterator over the random candidate indices still to be measured.
+        """
         remaining = min(self._pilot_size, self.n_candidates) - self._is_measured.sum()
         if remaining <= 0:
             return iter(())
@@ -65,7 +69,11 @@ class ForestSamplingState(ABC):
         return iter(indices.tolist())
 
     def select_next(self) -> int | None:
-        """Draw from the pilot, then select from the remaining candidates."""
+        """Draw from the pilot, then select from the remaining candidates.
+
+        Returns:
+            The index of the next candidate, or None when all are measured.
+        """
         if (index := next(self._pilot_indices, None)) is not None:
             return index
         unmeasured = np.flatnonzero(~self._is_measured)
@@ -73,10 +81,22 @@ class ForestSamplingState(ABC):
 
     @abstractmethod
     def _select_after_pilot(self, unmeasured: np.ndarray) -> int:
-        """Choose an unmeasured candidate using the operator's scoring rule."""
+        """Choose an unmeasured candidate using the operator's scoring rule.
+
+        Args:
+            unmeasured: Indices of the candidates that have not been measured.
+
+        Returns:
+            The index of the chosen candidate.
+        """
 
     def record_measurement(self, index: int, label: float) -> None:
-        """Record a new target value and update its leaf count in each fitted tree."""
+        """Record a new target value and update its leaf count in each fitted tree.
+
+        Args:
+            index: Row index of the measured candidate.
+            label: The measured target value.
+        """
         if self._is_measured[index]:
             return
         self._is_measured[index] = True
@@ -87,7 +107,14 @@ class ForestSamplingState(ABC):
             self._sample_leaf_counts[np.arange(len(leaves)), leaves] += 1
 
     def fit_forest(self, forest: RandomForestRegressor) -> np.ndarray:
-        """Fit the forest, update measured leaf counts, and return full-pool counts."""
+        """Fit the forest and update the leaf counts of the measured candidates.
+
+        Args:
+            forest: The forest to fit on the measured candidates.
+
+        Returns:
+            The leaf counts of the full candidate pool, one row per tree.
+        """
         labels = np.asarray(self.measured_labels, dtype=float)
         forest.fit(self.features[self.measured_indices], labels)
         self.forest = forest
@@ -108,7 +135,19 @@ class ForestSamplingState(ABC):
         target: ObservedProperty,
         read_label: Callable[[str], int | float | None],
     ) -> Iterator[list[Entity]]:
-        """Yield one entity and record its target before selecting the next."""
+        """Yield one entity and record its target before selecting the next.
+
+        Args:
+            entities: The candidate entities, in feature-matrix row order.
+            target: The observed property whose measurement is the label.
+            read_label: Reads the measured target value for an entity identifier.
+
+        Yields:
+            A single-entity batch for each selected candidate.
+
+        Raises:
+            ValueError: If an entity has no finite target measurement.
+        """
         while (index := self.select_next()) is not None:
             entity = entities[index]
             yield [entity]

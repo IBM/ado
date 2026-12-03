@@ -65,7 +65,12 @@ from ado.schema.result import InvalidMeasurementResult, ValidMeasurementResult
 def test_grid_rejects_unusable_domains(
     domains: list[PropertyDomain], match: str
 ) -> None:
-    """Reject grids that PKH cannot enumerate, store unchanged, or fit."""
+    """Reject grids that PKH cannot enumerate, store unchanged, or fit.
+
+    Args:
+        domains: Property domains forming the grid.
+        match: Fragment of the expected error message.
+    """
     properties = [
         ConstitutiveProperty(identifier="x", propertyDomain=domain)
         for domain in domains
@@ -78,7 +83,11 @@ def test_grid_rejects_unusable_domains(
 def test_grid_requires_a_unique_identifier_for_each_coordinate(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
 ) -> None:
-    """Resolve colliding generated IDs when another writer supplies distinct IDs."""
+    """Resolve colliding generated IDs when another writer supplies distinct IDs.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+    """
     prop = ConstitutiveProperty(
         identifier="code",
         propertyDomain=PropertyDomain(values=[1, "1", [{"a": [2], "b": 3}]]),
@@ -112,7 +121,11 @@ def test_grid_requires_a_unique_identifier_for_each_coordinate(
 def test_label_id_must_match_candidate_coordinates(
     categorical_space: DiscoverySpace,
 ) -> None:
-    """A stored string must not supply the label for an integer with the same ID."""
+    """A stored string must not supply the label for an integer with the same ID.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+    """
     candidate = categorical_space.entitySpace.entity_for_point({"code": 1})
     target = validate_target_output("self", categorical_space)
     with pytest.raises(ValueError, match="different coordinates"):
@@ -122,7 +135,11 @@ def test_label_id_must_match_candidate_coordinates(
 def test_grid_rejects_duplicate_coordinates_before_measurement(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
 ) -> None:
-    """Distinct generated IDs cannot hide duplicate coordinates in an empty store."""
+    """Distinct generated IDs cannot hide duplicate coordinates in an empty store.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+    """
     prop = ConstitutiveProperty(
         identifier="code", propertyDomain=PropertyDomain(values=[1, 1.0])
     )
@@ -131,7 +148,11 @@ def test_grid_rejects_duplicate_coordinates_before_measurement(
 
 
 def test_qualified_target_takes_precedence(categorical_space: DiscoverySpace) -> None:
-    """Resolve a qualified name that is also another property's bare name."""
+    """Resolve a qualified name that is also another property's bare name.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+    """
     target = validate_target_output("selected-self", categorical_space)
     assert target.targetProperty.identifier == "self"
 
@@ -150,7 +171,13 @@ def test_rejects_conflicting_output_column_names(
     feature_name: str,
     target_name: str,
 ) -> None:
-    """Require distinct feature, target, and PKH metadata columns."""
+    """Require distinct feature, target, and PKH metadata columns.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+        feature_name: Name of the feature property.
+        target_name: Name of the target property.
+    """
     feature = ConstitutiveProperty(
         identifier=feature_name, propertyDomain=PropertyDomain(values=[1])
     )
@@ -159,7 +186,11 @@ def test_rejects_conflicting_output_column_names(
 
 
 def test_rejects_multiple_experiments(categorical_space: DiscoverySpace) -> None:
-    """Reject a space with two experiments even when the target is unambiguous."""
+    """Reject a space with two experiments even when the target is unambiguous.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+    """
     experiment = categorical_space.measurementSpace.experiments[0]
     other_experiment = experiment.model_copy(update={"identifier": "alternate"})
     space = DiscoverySpace(
@@ -175,7 +206,11 @@ def test_rejects_multiple_experiments(categorical_space: DiscoverySpace) -> None
 
 
 def test_rejects_duplicate_target_names(categorical_space: DiscoverySpace) -> None:
-    """Reject multiple outputs with the same name in one experiment."""
+    """Reject multiple outputs with the same name in one experiment.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+    """
     experiment = Experiment(
         identifier="selected",
         actuatorIdentifier="test",
@@ -201,7 +236,12 @@ def test_unsuitable_measurements_leave_candidate_unlabeled(
     categorical_space: DiscoverySpace,
     value: str | float | None,
 ) -> None:
-    """Exclude invalid targets from the measured labels and mark them in the walk."""
+    """Exclude invalid targets from the measured labels and mark them in the walk.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+        value: Measured value that is not a usable label.
+    """
     candidate = categorical_space.entitySpace.entity_for_point({"code": None})
     target = validate_target_output("self", categorical_space)
     if value is None:
@@ -239,7 +279,12 @@ def test_measured_labels_span_sqlite_bind_limit(
     categorical_space: DiscoverySpace,
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
 ) -> None:
-    """Read labels at both ends of a large grid and exclude stored points outside it."""
+    """Read labels at both ends of a large grid and exclude stored points outside it.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+    """
     prop = ConstitutiveProperty(
         identifier="code",
         propertyDomain=PropertyDomain(values=["1", *range(10, 1010), b"code"]),
@@ -260,7 +305,11 @@ def test_measured_labels_span_sqlite_bind_limit(
 def test_forest_input_uses_sparse_storage_when_possible(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
 ) -> None:
-    """Keep one-hot features for a categorical grid sparse."""
+    """Keep one-hot features for a categorical grid sparse.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+    """
     prop = ConstitutiveProperty(
         identifier="category", propertyDomain=PropertyDomain(values=list("abcdefghij"))
     )

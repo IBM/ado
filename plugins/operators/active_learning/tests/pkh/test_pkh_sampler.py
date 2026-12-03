@@ -23,7 +23,14 @@ from ado.schema.property import ConstitutiveProperty
 
 @contextmanager
 def _discovery_space_manager(space: DiscoverySpace) -> Iterator[DiscoverySpaceManager]:
-    """Start and clean up a Ray discovery space manager and its queue."""
+    """Start and clean up a Ray discovery space manager and its queue.
+
+    Args:
+        space: The space to serve.
+
+    Yields:
+        The running discovery space manager.
+    """
     with ExitStack() as cleanup:
         queue = MeasurementQueue()
         cleanup.callback(queue.shutdown, force=True)
@@ -137,7 +144,13 @@ def test_sampler_compatibility_with_remote_space(
     domain: PropertyDomain,
     expected: bool,
 ) -> None:
-    """Accept finite grids and reject unbounded domains through the remote API."""
+    """Accept finite grids and reject unbounded domains through the remote API.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+        domain: Domain of the single property.
+        expected: Whether the space is compatible.
+    """
     space = make_pkh_space(
         [ConstitutiveProperty(identifier="temperature", propertyDomain=domain)]
     )
@@ -155,7 +168,13 @@ async def test_live_target_changes_the_next_selection(
         [DiscoverySpace, Entity, str, ObservedProperty, int], None
     ],
 ) -> None:
-    """Use the child walk's newly measured target when fitting the first forest."""
+    """Use the child walk's newly measured target when fitting the first forest.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+        record_pkh_measurement: Function writing one measurement of a given operation to
+            the catalog.
+    """
     space = make_pkh_space(
         [
             ConstitutiveProperty(
@@ -202,7 +221,13 @@ async def test_sampler_requires_current_target_before_another_selection(
         [DiscoverySpace, Entity, str, ObservedProperty, int], None
     ],
 ) -> None:
-    """Require the selected point's target from the active walk."""
+    """Require the selected point's target from the active walk.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+        record_pkh_measurement: Function writing one measurement of a given operation to
+            the catalog.
+    """
     with _discovery_space_manager(categorical_space) as manager:
         sampler = PKHSampleSelector(
             PKHParameters(targetOutput="self", numberEntities=2)

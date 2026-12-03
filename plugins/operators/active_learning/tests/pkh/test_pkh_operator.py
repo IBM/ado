@@ -47,7 +47,15 @@ def test_failures_return_child_operation_and_cause(
     expected_state: OperationExitStateEnum,
     expected_message: str,
 ) -> None:
-    """PKH retains the child and reports the stage that failed."""
+    """PKH retains the child and reports the stage that failed.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+        child_walk: RandomWalk output associated with the categorical space.
+        walk_state: Final state of the child walk.
+        expected_state: Exit state PKH should report.
+        expected_message: Fragment of the expected status message.
+    """
     child_walk.exitStatus = OperationResourceStatus(
         event="finished", exit_state=walk_state, message="Child walk finished"
     )
@@ -70,7 +78,16 @@ def test_publication_uses_the_child_walks_measurement(
     ],
     child_result: Literal["missing", "sibling", "target"],
 ) -> None:
-    """Check that a concurrent measurement cannot supply or replace the child's target."""
+    """Check that a concurrent measurement cannot supply or replace the child's target.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+        child_walk: RandomWalk output associated with the categorical space.
+        record_pkh_measurement: Function writing one measurement of a given operation to
+            the catalog.
+        child_result: Whether the walk's own target is missing, or only a sibling or the
+            target is present.
+    """
     child_walk.operation.metadata["entities_submitted"] = 1
     entity = categorical_space.entitySpace.entity_for_point({"code": None})
     target, _, sibling = categorical_space.measurementSpace.observedProperties
@@ -118,7 +135,13 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         [DiscoverySpace, Entity, str, ObservedProperty, int], None
     ],
 ) -> None:
-    """Publish aligned predictions, predictor labels, and the forest discrepancy."""
+    """Publish aligned predictions, predictor labels, and the forest discrepancy.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+        record_pkh_measurement: Function writing one measurement of a given operation to
+            the catalog.
+    """
     coordinates = [0, 1, 2, 3, 100, 101, 102]
     observations = {0: 10, 2: 10, 100: 90, 102: 90}
     space = make_pkh_space(
@@ -184,7 +207,13 @@ def test_publication_rejects_nonfinite_predictions(
         [DiscoverySpace, Entity, str, ObservedProperty, int], None
     ],
 ) -> None:
-    """Reject predictions that overflow AutoGluon's float32 regression output."""
+    """Reject predictions that overflow AutoGluon's float32 regression output.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+        record_pkh_measurement: Function writing one measurement of a given operation to
+            the catalog.
+    """
     prop = ConstitutiveProperty(
         identifier="x", propertyDomain=PropertyDomain(values=list(range(5)))
     )
@@ -206,7 +235,11 @@ def test_publication_rejects_nonfinite_predictions(
 def test_published_mixed_coordinates_and_targets(
     categorical_space: DiscoverySpace,
 ) -> None:
-    """Keep distinct model inputs and exact observations alongside a prediction."""
+    """Keep distinct model inputs and exact observations alongside a prediction.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+    """
     candidates = candidate_entities(categorical_space)
     frame = feature_frame(categorical_space, candidate_coordinates(candidates))
     assert frame["code"][0] != frame["code"][1]
@@ -227,7 +260,11 @@ def test_published_mixed_coordinates_and_targets(
 def test_prediction_budget_counts_only_the_selected_target(
     categorical_space: DiscoverySpace,
 ) -> None:
-    """Exclude the identically named target from another actuator at both stages."""
+    """Exclude the identically named target from another actuator at both stages.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+    """
     parameters = PKHParameters(targetOutput="selected-selected-self", numberEntities=1)
     with pytest.raises(ValueError, match=r"at least 4.*at most 2"):
         operator.pkh.__wrapped__(categorical_space, parameters=parameters)

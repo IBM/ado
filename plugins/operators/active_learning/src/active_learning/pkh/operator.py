@@ -52,6 +52,20 @@ def _complete_dataset(
     """Complete the table with predictions and return it with the sample's MMD².
 
     The MMD² is None when fewer than two candidates have labels.
+
+    Args:
+        discovery_space: The finite space whose candidates the table covers.
+        parameters: The PKH parameters.
+        target: The observed property being predicted.
+        sampled_labels: Labels read from the child walk, with None where the walk
+            produced no finite target.
+
+    Returns:
+        The completed dataset and the sample's MMD².
+
+    Raises:
+        ValueError: If a sampled label is missing, the measurement budget is
+            incomplete while candidates remain, or a prediction is not finite.
     """
     entities = candidate_entities(discovery_space)
     labels = measured_labels(discovery_space, target, entities)
@@ -129,7 +143,17 @@ def _output_after_sampling(
     """Return the child operation, with the completed dataset and MMD² on success.
 
     Otherwise the output carries the failed status of the walk or of publication.
-    """
+
+    Args:
+        walk: The output of the child random walk.
+        discovery_space: The finite space that was sampled.
+        parameters: The PKH parameters.
+        target: The observed property being predicted.
+
+    Returns:
+        The child operation, plus the dataset and MMD² when the walk and the
+        publication both succeed.
+    """  # noqa: DOC501, DOC503 - the ValueErrors raised in the try block are caught
     result = OperationOutput(resources=[walk.operation], exitStatus=walk.exitStatus)
     if walk.exitStatus.exit_state != OperationExitStateEnum.SUCCESS:
         return result
@@ -173,7 +197,21 @@ def pkh(
     *,
     parameters: PKHParameters,
 ) -> OperationOutput:
-    """Measure entities with PKH and return the completed table for the finite space."""
+    """Measure entities with PKH and return the completed table for the finite space.
+
+    Args:
+        discoverySpace: The finite space to sample and complete.
+        operationInfo: Information about the running operation, if any.
+        parameters: The PKH parameters.
+
+    Returns:
+        The child random-walk operation and, on success, the completed dataset.
+
+    Raises:
+        ValueError: If the space or the budget cannot support the configured
+            predictor.
+        RuntimeError: If the ``random_walk`` operator is not available.
+    """
     # Import lazily to avoid a circular import during plugin loading.
     from ado.modules.operators.randomwalk import (
         CustomSamplerConfiguration,

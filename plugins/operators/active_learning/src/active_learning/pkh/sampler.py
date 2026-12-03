@@ -88,7 +88,11 @@ class PKHState(ForestSamplingState):
         )
 
     def _leaf_discrepancy(self) -> np.ndarray | None:
-        """Subtract the measured sample's leaf probabilities from the pool's."""
+        """Subtract the measured sample's leaf probabilities from the pool's.
+
+        Returns:
+            The per-tree, per-leaf discrepancy, or None before the first forest fit.
+        """
         if self._pool_leaf_mass is None or self._sample_leaf_counts is None:
             return None
         sample_mass = self._sample_leaf_counts / len(self.measured_indices)
@@ -101,6 +105,9 @@ class PKHState(ForestSamplingState):
         ``(1/T) * sum_t ||pool_mass_t - sample_mass_t||^2`` in the leaf space.
         Return None before the first forest fit. Each forest defines its own
         kernel. Compare values within the same epoch.
+
+        Returns:
+            The squared maximum mean discrepancy, or None before the first fit.
         """
         if (discrepancy := self._leaf_discrepancy()) is None:
             return None
@@ -113,6 +120,12 @@ class PKHState(ForestSamplingState):
         have arrived since the last refit. Break ties with the seeded generator.
         With fewer than two measured labels, draw uniformly from the unmeasured
         candidates instead.
+
+        Args:
+            unmeasured: Indices of the candidates that have not been measured.
+
+        Returns:
+            The index of the selected candidate.
         """
         new_measurements = len(self.measured_indices) - self._measured_at_last_refit
         if self.forest is None or new_measurements >= self.params.epochLength:
@@ -151,7 +164,14 @@ class PKHSampleSelector(BaseSampler):
         cls,
         remoteDiscoverySpace: "DiscoverySpaceManager",
     ) -> bool:
-        """Verify that the discovery space is finite and compatible."""
+        """Verify that the discovery space is finite and compatible.
+
+        Args:
+            remoteDiscoverySpace: The remote manager of the discovery space.
+
+        Returns:
+            True if the entity space is a finite grid PKH can sample.
+        """
         entity_space = ray.get(remoteDiscoverySpace.entitySpace.remote())
         try:
             validate_candidate_space(entity_space)
@@ -161,7 +181,11 @@ class PKHSampleSelector(BaseSampler):
 
     @classmethod
     def parameters_model(cls) -> type[PKHParameters]:
-        """Return the PKH parameter model."""
+        """Return the PKH parameter model.
+
+        Returns:
+            The parameter model class.
+        """
         return PKHParameters
 
     def entityIterator(
@@ -169,7 +193,15 @@ class PKHSampleSelector(BaseSampler):
         discoverySpace: DiscoverySpace,
         batchsize: int = 1,
     ) -> Generator[list[Entity], None, None]:
-        """Require the remote iterator for live measurement feedback."""
+        """Require the remote iterator for live measurement feedback.
+
+        Args:
+            discoverySpace: The space to sample, unused.
+            batchsize: The batch size, unused.
+
+        Raises:
+            NotImplementedError: Always, as only ``remoteEntityIterator`` is supported.
+        """
         raise NotImplementedError(
             "PKHSampleSelector only supports remoteEntityIterator"
         )
@@ -179,7 +211,18 @@ class PKHSampleSelector(BaseSampler):
         remoteDiscoverySpace: "DiscoverySpaceManager",
         batchsize: int = 1,
     ) -> AsyncGenerator[list[Entity], None]:
-        """Request one entity at a time so each measurement informs the next choice."""
+        """Request one entity at a time so each measurement informs the next choice.
+
+        Args:
+            remoteDiscoverySpace: The remote manager of the discovery space.
+            batchsize: The batch size, which must be 1.
+
+        Returns:
+            An async generator of single-entity batches.
+
+        Raises:
+            ValueError: If ``batchsize`` is not 1.
+        """
         if batchsize != 1:
             raise ValueError(f"PKHSampleSelector requires batchsize=1, got {batchsize}")
 
@@ -192,7 +235,15 @@ class PKHSampleSelector(BaseSampler):
         remote_discovery_space: "DiscoverySpaceManager",
         operation_id: str,
     ) -> AsyncGenerator[list[Entity], None]:
-        """Yield candidates according to their forest leaf discrepancies."""
+        """Yield candidates according to their forest leaf discrepancies.
+
+        Args:
+            remote_discovery_space: The remote manager of the discovery space.
+            operation_id: Identifier of the walk that measures the candidates.
+
+        Yields:
+            A single-entity batch for each selected candidate.
+        """
         discovery_space: DiscoverySpace = (
             await remote_discovery_space.discoverySpace.remote()
         )
@@ -218,7 +269,14 @@ class PKHSampleSelector(BaseSampler):
         )
 
         def read_label(identifier: str) -> int | float | None:
-            """Read the current walk's result for the selected entity."""
+            """Read the current walk's result for the selected entity.
+
+            Args:
+                identifier: The identifier of the selected entity.
+
+            Returns:
+                The finite target value, or None if the walk produced none.
+            """
             return walk_measurement_labels(
                 discovery_space, target, operation_id, entity_identifier=identifier
             ).get(identifier)

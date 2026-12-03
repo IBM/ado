@@ -32,7 +32,14 @@ _BASE_REGRESSORS = {"DUMMY", "KNN", "LR", "RF", "XT", *_MODEL_BACKENDS}
 
 
 class ActiveLearningAutoGluonParameters(BaseModel):
-    """Fit arguments for AutoGluon's final predictor."""
+    """Fit arguments for AutoGluon's final predictor.
+
+    Attributes:
+        model_config: Pydantic configuration that rejects unknown fields.
+        presets: AutoGluon training preset.
+        timeLimit: Time limit in seconds for the initial validation fit.
+        hyperparameters: AutoGluon hyperparameters by model family.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
@@ -51,7 +58,23 @@ class ActiveLearningAutoGluonParameters(BaseModel):
 
 
 class PKHParameters(GenericOperatorParameters):
-    """Configuration for PKH selection, measurement, and final prediction."""
+    """Configuration for PKH selection, measurement, and final prediction.
+
+    Attributes:
+        pilotSize: Total pilot labels, including existing measurements.
+        epochLength: Measurements between sampling forest refits.
+        nEstimators: Trees in the sampling forest.
+        minSamplesLeaf: Minimum training samples per sampling forest leaf.
+        maxFeatures: Features per split: count, fraction, sqrt, log2, or null.
+        criterion: Sampling forest split criterion.
+        seed: Random seed for pilot, forests, and ties.
+        nJobs: CPU jobs for the sampling forest and final predictor.
+        targetOutput: Unique target name or qualified observed property.
+        numberEntities: New entities to measure, including any pilot additions.
+        finalPredictor: Whether to use only Random Forest models or let
+            AutoGluon select a model by validation RMSE.
+        autoGluon: AutoGluon fit options for completing the prediction table.
+    """
 
     pilotSize: Annotated[
         PositiveInt,
@@ -122,7 +145,15 @@ class PKHParameters(GenericOperatorParameters):
 
     @model_validator(mode="after")
     def validate_predictor_configuration(self) -> Self:
-        """Require applicable regression variants for the selected predictor mode."""
+        """Require applicable regression variants for the selected predictor mode.
+
+        Returns:
+            The validated parameters.
+
+        Raises:
+            ValueError: If the configured model families or their variants cannot
+                serve as regression base models for the selected predictor.
+        """
         configured = self.autoGluon.hyperparameters
         if not configured:
             return self
@@ -155,7 +186,11 @@ class PKHParameters(GenericOperatorParameters):
         return self
 
     def prediction_hyperparameters(self) -> dict[str, ModelSettings] | None:
-        """Return explicit model settings, or None to use the preset's models."""
+        """Return explicit model settings, or None to use the preset's models.
+
+        Returns:
+            The model settings by family, or None when AutoGluon should choose.
+        """
         configured = self.autoGluon.hyperparameters
         if self.finalPredictor == "autogluon" and configured is None:
             return None
@@ -168,7 +203,11 @@ class PKHParameters(GenericOperatorParameters):
         return models
 
     def validate_autogluon_installation(self) -> None:
-        """Import the backend of each configured model family and AutoGluon."""
+        """Import the backend of each configured model family and AutoGluon.
+
+        Raises:
+            ValueError: If a backend or AutoGluon cannot be imported.
+        """
         families = self.prediction_hyperparameters() or {}
         backends = [
             _MODEL_BACKENDS[name] for name in families if name in _MODEL_BACKENDS
@@ -185,5 +224,9 @@ class PKHParameters(GenericOperatorParameters):
 
     @classmethod
     def example_configuration(cls) -> Self:
-        """Return a minimal example for operator discovery."""
+        """Return a minimal example for operator discovery.
+
+        Returns:
+            A minimal valid configuration.
+        """
         return cls(targetOutput="objective", numberEntities=20)

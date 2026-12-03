@@ -31,7 +31,15 @@ from ado.schema.result import ValidMeasurementResult
 
 
 def _ado_output(tmp_path: Path, *arguments: str) -> str:
-    """Read a result from this test's ADO catalog."""
+    """Read a result from this test's ADO catalog.
+
+    Args:
+        tmp_path: Pytest-provided temporary directory.
+        *arguments: Arguments of the ADO command line.
+
+    Returns:
+        The standard output of the command.
+    """
     result = CliRunner().invoke(
         app, ["--override-ado-app-dir", str(tmp_path), *arguments]
     )
@@ -41,7 +49,11 @@ def _ado_output(tmp_path: Path, *arguments: str) -> str:
 
 @pytest.mark.timeout(900)
 def test_pkh_ideal_gas_example(tmp_path: Path) -> None:
-    """PKH links its completed table and labels the rows measured by its walk."""
+    """PKH links its completed table and labels the rows measured by its walk.
+
+    Args:
+        tmp_path: Pytest-provided temporary directory.
+    """
     budget = 8 if sys.version_info >= (3, 14) else 6
     operation_file = Path(
         "plugins/operators/active_learning/examples/ideal_gas/operation_pkh.yaml"
@@ -93,7 +105,13 @@ def test_pkh_ideal_gas_example(tmp_path: Path) -> None:
 def test_oversized_budget_returns_failed_child_walk(
     tmp_path: Path, make_robotic_lab_space: Callable[[list[float]], DiscoverySpace]
 ) -> None:
-    """Preserve the child walk and its error when the budget exceeds the pool."""
+    """Preserve the child walk and its error when the budget exceeds the pool.
+
+    Args:
+        tmp_path: Pytest-provided temporary directory.
+        make_robotic_lab_space: Factory of example-actuator spaces over given
+            concentrations.
+    """
     space = make_robotic_lab_space([0.1])
     parameters = PKHParameters(
         targetOutput="adsorption_plateau_value", numberEntities=2
@@ -125,7 +143,14 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
     make_robotic_lab_space: Callable[[list[float]], DiscoverySpace],
     concentrations: list[float],
 ) -> None:
-    """Measure a target despite a stored sibling result, alone or filling the pool."""
+    """Measure a target despite a stored sibling result, alone or filling the pool.
+
+    Args:
+        tmp_path: Pytest-provided temporary directory.
+        make_robotic_lab_space: Factory of example-actuator spaces over given
+            concentrations.
+        concentrations: Peptide concentrations of the space.
+    """
     space = make_robotic_lab_space(concentrations)
     entity, *prior_entities = candidate_entities(space)
     sibling, target = space.measurementSpace.observedProperties

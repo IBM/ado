@@ -88,7 +88,12 @@ def test_default_preset_selects_a_predictor() -> None:
 def test_requested_model_fit_failure(
     additional_models: dict[str, dict[str, int]], message: str
 ) -> None:
-    """Report a failed fit even when another requested model was trained."""
+    """Report a failed fit even when another requested model was trained.
+
+    Args:
+        additional_models: Extra model families to request beside the default.
+        message: Fragment of the expected error message.
+    """
     frame = pd.DataFrame({"x": range(9)})
     labels = frame["x"].astype(float).mask(frame.index == 8)
     parameters = PKHParameters(
@@ -187,7 +192,15 @@ def test_knn_preflight_rejects_infeasible_settings(
     variant: dict,
     message: str,
 ) -> None:
-    """Reject infeasible KNN settings through PKH before dispatching any measurement."""
+    """Reject infeasible KNN settings through PKH before dispatching any measurement.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+        preset: AutoGluon preset.
+        coordinates: Values of the single feature, or a categorical shorthand.
+        variant: Settings of the KNN variant.
+        message: Fragment of the expected error message.
+    """
     space = make_pkh_space(
         [
             ConstitutiveProperty(
@@ -208,7 +221,11 @@ def test_knn_preflight_rejects_infeasible_settings(
 def test_knn_can_use_binary_coordinates(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
 ) -> None:
-    """Fit with a binary feature and categorical coordinates."""
+    """Fit with a binary feature and categorical coordinates.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+    """
     space = make_pkh_space(
         [
             ConstitutiveProperty(
@@ -239,7 +256,11 @@ def test_knn_can_use_binary_coordinates(
 def test_bagged_refit_reports_retained_training_rows(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Bagging accepts the largest PKH seed and reports the copied fold's size."""
+    """Bagging accepts the largest PKH seed and reports the copied fold's size.
+
+    Args:
+        caplog: Pytest log capture fixture.
+    """
     frame = pd.DataFrame({"x": range(40)})
     labels = frame["x"].astype(float)
     labels.iloc[-1] = np.nan

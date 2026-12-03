@@ -31,7 +31,14 @@ from ado.utilities.location import SQLiteStoreConfiguration
 
 @pytest.fixture
 def child_walk(categorical_space: DiscoverySpace) -> OperationOutput:
-    """Create the RandomWalk output associated with the categorical space."""
+    """Create the RandomWalk output associated with the categorical space.
+
+    Args:
+        categorical_space: Space with five distinct categorical coordinates.
+
+    Returns:
+        The RandomWalk output for the categorical space.
+    """
     return OperationOutput(
         operation=OperationResource(
             operationType="explore",
@@ -51,10 +58,24 @@ def child_walk(categorical_space: DiscoverySpace) -> OperationOutput:
 
 @pytest.fixture
 def make_robotic_lab_space(tmp_path: Path) -> Callable[[list[float]], DiscoverySpace]:
-    """Create example-actuator spaces over the requested peptide concentrations."""
+    """Create example-actuator spaces over the requested peptide concentrations.
+
+    Args:
+        tmp_path: Directory used as the ADO application directory.
+
+    Returns:
+        A factory taking peptide concentrations and returning the space.
+    """
 
     def create(concentrations: list[float]) -> DiscoverySpace:
-        """Create and load the configured space from the test catalog."""
+        """Create and load the configured space from the test catalog.
+
+        Args:
+            concentrations: Peptide concentrations of the entity space.
+
+        Returns:
+            The loaded discovery space.
+        """
         created = CliRunner().invoke(
             app,
             [
@@ -87,12 +108,26 @@ def make_robotic_lab_space(tmp_path: Path) -> Callable[[list[float]], DiscoveryS
 def make_pkh_space(
     tmp_path: Path,
 ) -> Callable[[list[ConstitutiveProperty]], DiscoverySpace]:
-    """Build finite spaces over one SQLite store per test."""
+    """Build finite spaces over one SQLite store per test.
+
+    Args:
+        tmp_path: Directory holding the SQLite store.
+
+    Returns:
+        A factory taking constitutive properties and returning the space.
+    """
     location = SQLiteStoreConfiguration(path=str(tmp_path / "pkh.db"), database="pkh")
     store = SQLSampleStore(identifier="labels", storageLocation=location, parameters={})
 
     def create(properties: list[ConstitutiveProperty]) -> DiscoverySpace:
-        """Use one experiment with a reserved name and overlapping target names."""
+        """Use one experiment with a reserved name and overlapping target names.
+
+        Args:
+            properties: Constitutive properties of the entity space.
+
+        Returns:
+            The discovery space over the properties.
+        """
         experiment = Experiment(
             identifier="selected",
             actuatorIdentifier="test",
@@ -118,7 +153,14 @@ def make_pkh_space(
 def categorical_space(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
 ) -> DiscoverySpace:
-    """Five distinct coordinates, four labeled by the selected experiment."""
+    """Five distinct coordinates, four labeled by the selected experiment.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+
+    Returns:
+        The space, with four of its five entities labeled.
+    """
     codes = [1, "1", b"code", 2**53 + 1, None]
     prop = ConstitutiveProperty(
         identifier="code", propertyDomain=PropertyDomain(values=codes)
@@ -156,7 +198,11 @@ def categorical_space(
 def record_pkh_measurement() -> Callable[
     [DiscoverySpace, Entity, str, ObservedProperty, int], None
 ]:
-    """Store a measurement with its originating operation in the SQLite catalog."""
+    """Store a measurement with its originating operation in the SQLite catalog.
+
+    Returns:
+        A function recording one measurement.
+    """
 
     def record(
         space: DiscoverySpace,
@@ -165,7 +211,15 @@ def record_pkh_measurement() -> Callable[
         target: ObservedProperty,
         value: int,
     ) -> None:
-        """Write one successful result for the specified operation and property."""
+        """Write one successful result for the specified operation and property.
+
+        Args:
+            space: The space to write to.
+            entity: The measured entity.
+            operation_id: Identifier of the operation that made the measurement.
+            target: The observed property that was measured.
+            value: The measured value.
+        """
         space.addMeasurement(
             MeasurementRequest(
                 operation_id=operation_id,

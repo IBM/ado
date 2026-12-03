@@ -24,7 +24,12 @@ BASE_PARAMETERS = {"targetOutput": "y", "numberEntities": 4}
 def test_catboost_settings_survive_serialization(
     variants: dict | list[dict], expected: list[dict]
 ) -> None:
-    """Supply the constant-target default and preserve an explicit override."""
+    """Supply the constant-target default and preserve an explicit override.
+
+    Args:
+        variants: CatBoost variants as configured.
+        expected: Variants expected after validation.
+    """
     parameters = PKHParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",
@@ -62,7 +67,13 @@ def test_catboost_settings_survive_serialization(
 def test_rejects_invalid_configuration(
     final_predictor: str, hyperparameters: dict, message: str
 ) -> None:
-    """Require base regressors suitable for the selected predictor mode."""
+    """Require base regressors suitable for the selected predictor mode.
+
+    Args:
+        final_predictor: The final predictor mode.
+        hyperparameters: AutoGluon hyperparameters by model family.
+        message: Fragment of the expected error message.
+    """
     with pytest.raises(ValueError, match=message):
         PKHParameters(
             **BASE_PARAMETERS,

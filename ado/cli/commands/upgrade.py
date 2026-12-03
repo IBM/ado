@@ -25,6 +25,20 @@ if typing.TYPE_CHECKING:
     from ado.cli.core.config import AdoConfiguration
 
 
+UPGRADE_RESOURCE_HELP = """
+Upgrade resources and contexts.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-upgrade
+for detailed documentation and examples.
+
+Examples:
+
+# Upgrade all operations
+
+ado upgrade operations
+"""
+
+
 def upgrade_resource(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -49,17 +63,13 @@ def upgrade_resource(
         ),
     ] = False,
 ) -> None:
-    """
-    Upgrade resources and contexts.
+    """Upgrade resources and contexts.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-upgrade
-    for detailed documentation and examples.
-
-    Examples:
-
-    # Upgrade all operations
-
-    ado upgrade operations
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to upgrade.
+        upgrade_entities_and_results: Whether to also upgrade stored entities and
+            measurement results in each sample store.
     """
 
     ado_configuration: AdoConfiguration = ctx.obj
@@ -81,8 +91,14 @@ def upgrade_resource(
 
 
 def register_upgrade_command(app: typer.Typer) -> None:
+    """Register the 'upgrade' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="upgrade",
+        help=UPGRADE_RESOURCE_HELP,
         no_args_is_help=True,
         options_metavar="",
     )(upgrade_resource)

@@ -185,7 +185,15 @@ def rewrite_flag_values(
     }
 
     def transformer(flag: RemoteSubmissionFlagMatch) -> str | None:
-        """Transform a single flag match."""
+        """Transform a single flag match.
+
+        Args:
+            flag: The matched flag to transform.
+
+        Returns:
+            The rewritten flag value, or None if the flag has no value or no
+            matching flag definition.
+        """
         if flag.value is None:
             return None
 

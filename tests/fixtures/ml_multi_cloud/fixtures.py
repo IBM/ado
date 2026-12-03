@@ -203,7 +203,7 @@ def ml_multi_cloud_invalid_actuatorconfiguration(
 def ml_multi_cloud_cost_experiment() -> Experiment:
     return ActuatorRegistry.globalRegistry().experimentForReference(
         ExperimentReference(
-            experimentIdentifier="ml-multicloud-cost",
+            experimentIdentifier="ml_multicloud_cost",
             actuatorIdentifier="custom_experiments",
             experimentVersion="1.0.0",
         )
@@ -440,9 +440,12 @@ def backdate_resource(
     """Return a callable that overwrites the ``created`` timestamp of any resource.
 
     Args:
-        identifier: The resource identifier to backdate.
-        kind: The ``CoreResourceKinds`` of the resource.
-        created: The new ``created`` timestamp to set.
+        valid_ado_project_context: The ProjectContext in which to backdate the
+            resource.
+
+    Returns:
+        A callable that takes an identifier, kind, and datetime, and overwrites
+        the created timestamp.
     """
 
     def _backdate_resource(
@@ -450,6 +453,13 @@ def backdate_resource(
         kind: CoreResourceKinds,
         created: dt.datetime,
     ) -> None:
+        """Overwrite the ``created`` timestamp of the specified resource.
+
+        Args:
+            identifier: The resource identifier to backdate.
+            kind: The ``CoreResourceKinds`` of the resource.
+            created: The new ``created`` timestamp to set.
+        """
         sql = SQLResourceStore(project_context=valid_ado_project_context)
         resource = sql.getResource(identifier=identifier, kind=kind)
         resource.created = created
@@ -460,7 +470,11 @@ def backdate_resource(
 
 @pytest.fixture
 def ml_multi_cloud_matching_point() -> SpacePoint:
-    """A SpacePoint that matches the ml_multi_cloud discoveryspace."""
+    """A SpacePoint that matches the ml_multi_cloud discoveryspace.
+
+    Returns:
+        A SpacePoint with provider A, two nodes and the benchmark_performance experiment.
+    """
     return SpacePoint(
         entity={
             "provider": "A",

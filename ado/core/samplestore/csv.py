@@ -33,6 +33,13 @@ def warn_deprecated_csv_sample_store_model_in_use(
     """Warn that a deprecated CSV sample store model format is being auto-upgraded
 
     Similar to warn_deprecated_actuator_parameters_model_in_use but for sample stores.
+
+    Args:
+        deprecated_from_version: The ADO version from which the format is deprecated.
+        removed_from_version: The ADO version in which the auto-upgrade behaviour will be removed.
+        deprecated_fields: The deprecated field name or names that triggered the warning.
+        latest_format_documentation_url: URL of the documentation describing the latest format.
+        include_entities_and_results_hint: Whether the upgrade hint should include the flag for upgrading entities and results.
     """
     from rich.console import Console
 
@@ -115,6 +122,13 @@ class CSVSampleStoreDescription(SampleStoreDescription):
         - Remove constitutivePropertyColumns from top level
         - For each experiment desc dict, add constitutivePropertyMap = constitutivePropertyColumns
         - For each experiment desc dict, rename propertyMap to observedPropertyMap
+
+        Args:
+            data: The raw sample store description to migrate.
+
+        Returns:
+            The migrated data if it was in the old format, otherwise the
+            unmodified input.
         """
 
         if not isinstance(data, dict):
@@ -151,6 +165,15 @@ class CSVSampleStore(PassiveSampleStore):
 
     Entities are assumed to be in rows, properties are column headers
 
+    Args:
+        storageLocation: The location of the CSV file
+        parameters: A description of how to parse the CSV file. It contains the following keys
+            - "identifierColumn" the column containing the entity identifier
+            - "experiments" An list of dicts. Each describing an "Experiment" defined by the CSV File contents.
+                    Each dict has two keys - experimentIdentifier and propertyMap
+            - "generatorIdentifier" an identifier for the source of the entities
+
+            If generatorIdentifier is not in parameters then the value of storage_location.file_hash is used
     """
 
     @staticmethod
@@ -166,8 +189,16 @@ class CSVSampleStore(PassiveSampleStore):
         cls,
         reference: ado.core.samplestore.config.SampleStoreReference = None,
     ) -> ExperimentCatalog:
-        """
-        :param reference: A SampleStoreReference instance
+        """Return the experiment catalog from a SampleStoreReference.
+
+        Args:
+            reference: The sample store reference whose parameters contain the experiment catalog.
+
+        Returns:
+            The experiment catalog contained in the reference parameters.
+
+        Raises:
+            ValueError: If reference.parameters is None.
         """
 
         if reference.parameters is None:
@@ -202,6 +233,9 @@ class CSVSampleStore(PassiveSampleStore):
             constitutivePropertyColumns: List of columns containing constitutive properties
             propertyFormat: The naming format used for the observed property columns.
                 Only relevant when actuatorIdentifier is not 'replay'
+
+        Returns:
+            A CSVSampleStore backed by the CSV file.
         """
         import pandas as pd
 
@@ -254,17 +288,6 @@ class CSVSampleStore(PassiveSampleStore):
         storageLocation: ado.utilities.location.FilePathLocation,
         parameters: CSVSampleStoreDescription,
     ) -> None:
-        """
-
-        :param parameters: A dictionary that describes how parse the CSV file. It contains the following keys
-            - "identifierColumn" the column containing the entity identifier
-            - "experiments" An list of dicts. Each describing an "Experiment" defined by the CSV File contents.
-                    Each dict has two keys - experimentIdentifier and propertyMap
-            - "generatorIdentifier" an identifier for the source of the entities
-
-        If generatorIdentifier is not in parameters then the value of storage_location.file_hash is used
-        """
-
         self.log = logging.getLogger("CSVSampleStore")
         self.sourceDescription = parameters
         self.storageLocation = storageLocation
@@ -324,7 +347,11 @@ class CSVSampleStore(PassiveSampleStore):
         return self.storageLocation.model_copy()
 
     def _validate_required_columns(self) -> None:
-        """Validates that all required columns exist in the CSV file"""
+        """Validates that all required columns exist in the CSV file.
+
+        Raises:
+            ValueError: If required columns are missing from the CSV file.
+        """
         # Collect all required columns
         required_columns = set()
 
@@ -405,10 +432,16 @@ class CSVSampleStore(PassiveSampleStore):
     def _entity_from_csv_entry(self, row: "pd.Series") -> Entity:
         """Creates an entity from pandas Series (constitutive properties only)
 
-        :param row: A Series
+        A KeyError is raised if there is no entry in row related to a property in propertyNames.
+
+        Args:
+            row: A Series
+
+        Returns:
+            The entity described by row.
 
         Raises:
-            Raise a KeyError if there is no entry in row related to a property in propertyNames
+            pydantic.ValidationError: If an entity cannot be created from the values in row.
         """
 
         entity_id = row[self.sourceDescription.identifierColumn]

@@ -14,7 +14,12 @@ from ado.core.resources import CoreResourceKinds
 def show_resources_related_to_document(
     parameters: AdoShowRelatedCommandParameters,
 ) -> None:
-    """Show resources related to a document."""
+    """Show resources related to a document.
+
+    Args:
+        parameters: The parameters of the show related command, including the resource
+            identifier.
+    """
     sql_store = get_sql_store(
         project_context=parameters.ado_configuration.project_context
     )

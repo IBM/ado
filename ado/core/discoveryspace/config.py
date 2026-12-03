@@ -215,7 +215,12 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
         return self
 
     def convert_experiments_to_reference_list(self) -> "DiscoverySpaceConfiguration":
-        """Returns a copy where the experiments field is a list of experiment references"""
+        """Returns a copy with the experiments field as a list of experiment references.
+
+        Returns:
+            A copy of this configuration where the experiments field is a list of
+            experiment references
+        """
 
         if not isinstance(self.experiments, MeasurementSpaceConfiguration):
             return self.model_copy()
@@ -231,7 +236,12 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
     def convert_experiments_to_measurement_space_config(
         self,
     ) -> "DiscoverySpaceConfiguration":
-        """Returns a copy where the experiments field is a MeasurementSpaceConfiguration instance"""
+        """Returns a copy with the experiments field as a MeasurementSpaceConfiguration.
+
+        Returns:
+            A copy of this configuration where the experiments field is a
+            MeasurementSpaceConfiguration instance
+        """
 
         from ado.modules.actuators.registry import ActuatorRegistry
 
@@ -469,13 +479,12 @@ class DiscoverySpaceConfiguration(pydantic.BaseModel):
         configuration and uses MeasurementSpace.checkEntitySpaceCompatible to validate
         compatibility.
 
-        Raises:
-            ValueError: If validation fails. The error message will describe the
-                incompatibility between the entity space and measurement space, or
-                if experiments cannot be resolved (e.g., experiments from sample store
-                catalogs are not available in dry-run mode).
-            UnknownExperimentError: If experiments cannot be resolved
-            (e.g., actuator is not installed).
+        A ValueError is raised if validation fails. The error message describes the
+        incompatibility between the entity space and measurement space, or
+        if experiments cannot be resolved (e.g., experiments from sample store
+        catalogs are not available in dry-run mode).
+        An UnknownExperimentError is raised if experiments cannot be resolved
+        (e.g., actuator is not installed).
         """
 
         from ado.schema.entityspace import EntitySpaceRepresentation

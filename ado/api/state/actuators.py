@@ -18,6 +18,9 @@ class ActuatorDictionaryActor:
     This actor maintains a dictionary mapping actuator identifiers to
     their corresponding Ray actor handles. The actors are lazily
     instantiated on first lookup and cached for future use.
+
+    Attributes:
+        actuators_actors: Cache mapping actuator identifiers to their Ray actor handles.
     """
 
     actuators_actors: dict[str, ActorHandle]
@@ -34,7 +37,7 @@ class ActuatorDictionaryActor:
         directly.
 
         Args:
-            actuator_id (str): The unique identifier for the actuator.
+            actuator_id: The unique identifier for the actuator.
 
         Returns:
             ray.actor.ActorHandle: A handle that can be used to invoke

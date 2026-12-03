@@ -24,7 +24,11 @@ from ado.modules.operators.inputs import validate_resource_inputs_for_operation_
 
 
 def _validate(fn: Callable[..., object]) -> None:
-    """Deduce resource inputs and check the call shape."""
+    """Deduce resource inputs and check the call shape.
+
+    Args:
+        fn: Operator function to validate.
+    """
     inputs = resource_inputs_from_operator_function(fn)
     validate_operator_call_shape(fn, inputs, configuration_model=_Params)
 
@@ -321,7 +325,14 @@ class TestInvalidSignatures:
 
 
 def _space(identifier: str) -> ADOResourcePropertyDescriptor:
-    """Return a discovery-space resource input named *identifier*."""
+    """Build a discovery-space resource input named *identifier*.
+
+    Args:
+        identifier: Identifier of the discovery space resource.
+
+    Returns:
+        A discovery-space resource property descriptor with the given identifier.
+    """
     return ADOResourcePropertyDescriptor(
         identifier=identifier,
         kind=CoreResourceKinds.DISCOVERYSPACE,

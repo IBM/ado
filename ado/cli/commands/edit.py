@@ -36,6 +36,29 @@ if typing.TYPE_CHECKING:
     from ado.cli.core.config import AdoConfiguration
 
 
+EDIT_RESOURCE_HELP = """
+Edit resources' metadata.
+
+See https://ibm.github.io/ado/latest/cli-reference/#ado-edit
+for detailed documentation and examples.
+
+Examples:
+
+# Edit the metadata of a sample store interactively
+ado edit samplestore <sample-store-id>
+
+# Edit the metadata of a space using vim
+ado edit space <space-id> --editor vim
+
+# Merge metadata with an inline patch (oc-style) or a file
+ado edit space <space-id> -p "labels: { team: core }"
+ado edit space <space-id> --patch-file meta.yaml
+
+# Bulk patch multiple resources in one atomic write
+ado edit space <space-id-1> <space-id-2> -p "labels: { team: core }"
+"""
+
+
 def edit_resource(
     ctx: typer.Context,
     resource_type: Annotated[
@@ -96,26 +119,22 @@ def edit_resource(
         ),
     ] = None,
 ) -> None:
-    """
-    Edit resources' metadata.
+    """Edit resources' metadata.
 
-    See https://ibm.github.io/ado/latest/cli-reference/#ado-edit
-    for detailed documentation and examples.
+    Args:
+        ctx: The Typer context; its ``obj`` holds the ado configuration.
+        resource_type: The kind of the resource to edit metadata of.
+        resource_ids: The id(s) of the resource(s) to edit metadata of. Multiple IDs
+            can be provided.
+        editor: The editor to use to edit metadata in interactive mode. Ignored when
+            --patch or --patch-file is specified.
+        patch: YAML/JSON to merge into metadata (strategic merge). Non-interactive
+            mode; --editor is ignored if specified.
+        patch_file: File with YAML/JSON to merge into metadata. Non-interactive
+            mode; --editor is ignored if specified.
 
-    Examples:
-
-    # Edit the metadata of a sample store interactively
-    ado edit samplestore <sample-store-id>
-
-    # Edit the metadata of a space using vim
-    ado edit space <space-id> --editor vim
-
-    # Merge metadata with an inline patch (oc-style) or a file
-    ado edit space <space-id> -p "labels: { team: core }"
-    ado edit space <space-id> --patch-file meta.yaml
-
-    # Bulk patch multiple resources in one atomic write
-    ado edit space <space-id-1> <space-id-2> -p "labels: { team: core }"
+    Raises:
+        typer.Exit: If options are invalid or specified resources do not exist.
     """
     if patch is not None and patch_file is not None:
         console_print(
@@ -167,8 +186,14 @@ def edit_resource(
 
 
 def register_edit_command(app: typer.Typer) -> None:
+    """Register the 'edit' command onto the given typer app.
+
+    Args:
+        app: The typer application to register the command on.
+    """
     app.command(
         name="edit",
+        help=EDIT_RESOURCE_HELP,
         no_args_is_help=True,
         options_metavar="[-p | --patch <yaml>] [--patch-file <file>] [--editor <name>]",
     )(edit_resource)

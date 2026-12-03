@@ -47,8 +47,7 @@ class MissingTargetMeasurements(BaseModel):
 
 
 class NoPriorsParameters(BaseModel):
-    """
-    Parameters for sampling high-dimensional spaces without prior model structure.
+    """Parameters for sampling high-dimensional spaces without prior model structure.
 
     The `sampling_strategy` must be one of the Literals supported.
     Source of truth for supported strategies is the comment block right here:
@@ -57,7 +56,7 @@ class NoPriorsParameters(BaseModel):
         - 'random': selects random points from the beginning
         - 'clhs': refer to concatenated_latin_hypercube_sampling
         - 'sobol': sobol sampling
-    """
+    """  # noqa: DOC601, DOC603
 
     samples: Annotated[
         int,
@@ -98,7 +97,7 @@ class NoPriorsParametersInternal(NoPriorsParameters):
 
     These fields are NOT on NoPriorsParameters because that model is serialised
     to YAML as the operation configuration.
-    """
+    """  # noqa: DOC601, DOC603
 
     targetOutput: Annotated[
         str,
@@ -274,6 +273,9 @@ class TrimOperatorParameters(GenericOperatorParameters):
         The copy is made when the final-model arguments are still the default,
         and when both fields hold the same AutoGluonArgs instance. Each stage
         then owns its own argument dictionaries.
+
+        Returns:
+            The validated parameters instance, with the final-model arguments set.
         """
         if (
             self.finalModelAutoGluonArgs is self.autoGluonArgs
@@ -312,7 +314,7 @@ class TrimSamplerParameters(TrimOperatorParameters):
 
     These fields are NOT on TrimParameters because
     that model is serialised to YAML as the operation configuration.
-    """
+    """  # noqa: DOC601, DOC603
 
     numberEntitiesIterativeModeling: Annotated[
         int,
@@ -330,7 +332,7 @@ class TrimSamplerParametersInternal(TrimSamplerParameters):
 
     These fields are NOT on TrimSamplerParameters because that model is
     serialised into the RandomWalk operation configuration.
-    """
+    """  # noqa: DOC601, DOC603
 
     noPriorsOperationId: Annotated[
         str | None,

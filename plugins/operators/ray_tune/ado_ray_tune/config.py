@@ -73,7 +73,7 @@ def create_general_ray_tune_config(
 
 
 class RayTuneOrchestratorConfiguration(pydantic.BaseModel):
-    """Model for specific ado options related to ray tune"""
+    """Model for specific ado options related to ray tune."""  # noqa: DOC601, DOC603
 
     metric_format: Annotated[
         typing.Literal["target", "observed"],
@@ -194,7 +194,7 @@ class OrchStopperAlgorithm(pydantic.BaseModel):
 
 
 class OrchTuneConfig(pydantic.BaseModel):
-    """Model for options that will initialize a ray.tune.TuneConfig instance
+    """Model for options that will initialize a ray.tune.TuneConfig instance.
 
     The aim of this class is to translate fields between ado's RayTune agent's
     config and RayTune "TuneConfig"
@@ -206,7 +206,7 @@ class OrchTuneConfig(pydantic.BaseModel):
     Then instances of this class can use this information to create the object and use it to init the actual TuneConfig
 
     Any keyword args passed to this classes init will become a field and be used to create the TuneConfig
-    """
+    """  # noqa: DOC601, DOC603
 
     # The following fields are required
     mode: Annotated[
@@ -263,7 +263,7 @@ class OrchTuneConfig(pydantic.BaseModel):
 
 
 class OrchRunConfig(pydantic.BaseModel):
-    """Model for options that will initialize a ray.tune.RunConfig instance
+    """Model for options that will initialize a ray.tune.RunConfig instance.
 
     The aim of this class is to translate fields between ado's RayTune agent's
     config and Ray Air "RunConfig"
@@ -275,7 +275,7 @@ class OrchRunConfig(pydantic.BaseModel):
     Then instances of this class can use this information to create the object and use it to init the actual TuneConfig
 
     Any keyword args passed to this classes init will become a field and be used to create the TuneConfig
-    """
+    """  # noqa: DOC601, DOC603
 
     # Here are the special fields that are used to create the inputs for RayConfig
     stop: Annotated[
@@ -349,7 +349,7 @@ class OrchRunConfig(pydantic.BaseModel):
 
 
 class RayTuneConfiguration(GenericOperatorParameters):
-    """Model for options related to using ray tune"""
+    """Model for options related to using ray tune."""  # noqa: DOC601, DOC603
 
     tuneConfig: Annotated[
         OrchTuneConfig, pydantic.Field(description="ray tune configuration options")

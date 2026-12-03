@@ -10,7 +10,11 @@ import typing
 
 @functools.cache
 def is_using_arm_cpu() -> bool:
-    """Returns True when device is using an ARM cpu"""
+    """Checks whether the device is using an ARM cpu
+
+    Returns:
+        True when the machine architecture is aarch64 or contains "arm", False otherwise
+    """
     import platform
 
     platform_machine = platform.machine().lower()
@@ -20,7 +24,11 @@ def is_using_arm_cpu() -> bool:
 
 @functools.cache
 def is_nvcc_available() -> bool:
-    """Returns True when nvcc is in $PATH"""
+    """Checks whether nvcc is in $PATH
+
+    Returns:
+        True when the nvcc executable is found in $PATH, False otherwise
+    """
     import shutil
 
     return shutil.which("nvcc") is not None
@@ -28,7 +36,11 @@ def is_nvcc_available() -> bool:
 
 @functools.cache
 def is_uv_available() -> bool:
-    """Returns True when uv is in $PATH"""
+    """Checks whether uv is in $PATH
+
+    Returns:
+        True when the uv executable is found in $PATH, False otherwise
+    """
     import shutil
 
     return shutil.which("uv") is not None
@@ -36,7 +48,11 @@ def is_uv_available() -> bool:
 
 @functools.cache
 def is_nvidia_smi_available() -> bool:
-    """Returns True when nvidia-smi is in $PATH"""
+    """Checks whether nvidia-smi is in $PATH
+
+    Returns:
+        True when the nvidia-smi executable is found in $PATH, False otherwise
+    """
     import shutil
 
     return shutil.which("nvidia-smi") is not None
@@ -44,7 +60,11 @@ def is_nvidia_smi_available() -> bool:
 
 @functools.cache
 def is_pip_available() -> bool:
-    """Returns True when pip is import-able"""
+    """Checks whether pip is import-able
+
+    Returns:
+        True when the pip module can be found and has a loader, False otherwise
+    """
     import importlib.util
 
     spec = importlib.util.find_spec("pip")
@@ -78,7 +98,12 @@ def _check_if_ray_will_load_ordered_pip_plugin(
 
 
 def is_ordered_pip_available() -> bool:
-    """Returns True when ray is configured to load the ordered_pip RuntimeEnvPlugin and pip is importable"""
+    """Checks whether ordered_pip is available
+
+    Returns:
+        True when ray is configured to load the ordered_pip RuntimeEnvPlugin and pip is importable,
+        False otherwise
+    """
     return _check_if_ray_will_load_ordered_pip_plugin(
         os.environ.get("RAY_RUNTIME_ENV_PLUGINS")
     )
@@ -272,6 +297,9 @@ def get_ray_environment(
             the version of ray by invoking the function ray_version_supports_pip_install_options()
     Returns:
         A dictionary representing a RuntimeContext for Ray jobs
+
+    Raises:
+        NotImplementedError: If no supported package installer (ordered_pip, pip, or uv) is available.
     """
     if is_ordered_pip_available():
         env_plugin_name = "ordered_pip"

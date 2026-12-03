@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: MIT
 
 
+from collections.abc import Iterator
+from typing import NoReturn
+
 import pytest
 
 import ado.core.samplestore.csv
@@ -16,19 +19,21 @@ from ado.schema.reference import ExperimentReference
 
 
 class TestActuator(ActuatorBase):
-    """Minimal actuator used only in tests."""
+    """Minimal actuator used only in tests.
+
+    Args:
+        queue: A measurement queue the actuator can use to put results.
+        params: Optional parameters dict.
+
+    Attributes:
+        identifier: The identifier of the actuator
+    """
 
     identifier = "test"
 
     def __init__(
         self, queue: MeasurementQueue | NullQueue, params: dict | None = None
     ) -> None:
-        """Initialize the TestActuator.
-
-        Args:
-            queue: A measurement queue the actuator can use to put results.
-            params: Optional parameters dict.
-        """
         super().__init__(queue=queue, params=params)
 
     def submit(
@@ -37,7 +42,7 @@ class TestActuator(ActuatorBase):
         experimentReference: ExperimentReference,
         requesterid: str,
         requestIndex: int,
-    ) -> list[str]:
+    ) -> NoReturn:
         """Not implemented — test actuator is never used for real submissions.
 
         Args:
@@ -67,7 +72,7 @@ class TestActuator(ActuatorBase):
 
 
 @pytest.fixture
-def test_actuator_catalog() -> ExperimentCatalog:
+def test_actuator_catalog() -> Iterator[ExperimentCatalog]:
     """Register TestActuator into the global registry and yield a fresh catalog.
 
     Registers the test actuator under identifier "test" (idempotent if already
@@ -97,7 +102,16 @@ def catalog_with_parameterizable_experiments(
     mock_parameterizable_experiment_no_required: Experiment,
     mock_parameterizable_experiment_with_required_observed: Experiment,
 ) -> ExperimentCatalog:
-    """Returns a catalog for the Mock actuator with a parameterized experiment"""
+    """Build a catalog for the Mock actuator with parameterized experiments.
+
+    Args:
+        mock_parameterizable_experiment: Mock parameterizable experiment fixture.
+        mock_parameterizable_experiment_no_required: Mock parameterizable experiment fixture without required properties.
+        mock_parameterizable_experiment_with_required_observed: Mock parameterizable experiment fixture with required observed properties.
+
+    Returns:
+        An ExperimentCatalog containing the three parameterizable experiments.
+    """
 
     return ExperimentCatalog(
         experiments={

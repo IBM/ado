@@ -76,7 +76,14 @@ def test_ado_edit_editor_ignored_with_patch_file(
     ],
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """Test that --editor flag is ignored (not rejected) when --patch-file is used."""
+    """Test that --editor flag is ignored (not rejected) when --patch-file is used.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -230,7 +237,12 @@ def test_apply_patch_to_resources_updates_all(
     valid_ado_project_context: ProjectContext,
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """Valid patch on two existing resources — both are updated in the store."""
+    """Valid patch on two existing resources — both are updated in the store.
+
+    Args:
+        valid_ado_project_context: Fixture providing a valid project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     sql = get_sql_store(project_context=valid_ado_project_context)
 
     store1 = random_sample_store_resource_from_file()
@@ -264,7 +276,12 @@ def test_apply_patch_to_resources_missing_id_raises_and_does_not_modify(
     valid_ado_project_context: ProjectContext,
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """Patch referencing one nonexistent ID — raises and existing resource is not modified."""
+    """Patch referencing one nonexistent ID — raises and existing resource is not modified.
+
+    Args:
+        valid_ado_project_context: Fixture providing a valid project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     sql = get_sql_store(project_context=valid_ado_project_context)
 
     store = random_sample_store_resource_from_file()
@@ -292,7 +309,13 @@ def test_apply_patch_to_resources_file_patch_updates_resource(
     valid_ado_project_context: ProjectContext,
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """Patch loaded from a file — resource is updated correctly."""
+    """Patch loaded from a file — resource is updated correctly.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     sql = get_sql_store(project_context=valid_ado_project_context)
 
     store = random_sample_store_resource_from_file()
@@ -321,7 +344,12 @@ def test_apply_patch_to_resources_invalid_yaml_raises_exit(
     valid_ado_project_context: ProjectContext,
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """Invalid (non-mapping) YAML patch — raises typer.Exit and no resource is modified."""
+    """Invalid (non-mapping) YAML patch — raises typer.Exit and no resource is modified.
+
+    Args:
+        valid_ado_project_context: Fixture providing a valid project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     sql = get_sql_store(project_context=valid_ado_project_context)
 
     store = random_sample_store_resource_from_file()
@@ -355,7 +383,14 @@ def test_ado_edit_bulk_patch_applies_to_all_ids(
     ],
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """Two resources, inline patch via CLI — both are updated."""
+    """Two resources, inline patch via CLI — both are updated.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -402,7 +437,14 @@ def test_ado_edit_bulk_all_or_nothing_on_missing_id(
     ],
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """One valid resource + one nonexistent ID — valid resource is NOT modified, exit 1."""
+    """One valid resource + one nonexistent ID — valid resource is NOT modified, exit 1.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -442,7 +484,14 @@ def test_ado_edit_bulk_requires_patch_when_multiple_ids(
     ],
     random_sample_store_resource_from_file: Callable[[], SampleStoreResource],
 ) -> None:
-    """Two IDs, no patch — exit 1 with informative error message."""
+    """Two IDs, no patch — exit 1 with informative error message.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        random_sample_store_resource_from_file: Fixture that creates a sample store resource from a file.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

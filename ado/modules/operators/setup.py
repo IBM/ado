@@ -36,13 +36,19 @@ moduleLog = logging.getLogger("setup")
 def find_fully_qualified_identifier_mismatch(
     registry: ActuatorRegistry, measurement_space: MeasurementSpace
 ) -> list[tuple[Experiment, Experiment]]:
-    """Returns (registry experiment, measurement space experiment) pairs
+    """Returns (measurement space experiment, registry experiment) pairs
     with same major version identifier but different fully qualified identifiers.
 
-    Returns: A list of tuples with two elements. Each tuple is a FQI difference
+    Args:
+        registry: The actuator registry providing the experiments.
+        measurement_space: The measurement space whose experiments are compared against the registry.
+
+    Returns:
+        A list of tuples with two elements. Each tuple is a FQI difference.
         The first element in the tuple is an experiment from the measurement space.
         The second is the major version matching experiment from the registry which
-        does not have the same fully qualified identifier"""
+        does not have the same fully qualified identifier.
+    """
 
     differences = []
     for space_experiment in measurement_space.experiments:
@@ -64,14 +70,19 @@ def setup_actuators(
     """
     Creates all the actuators required by discovery_space
 
-    Params:
-        discovery_space: The discovery space to create the actuators for
+    A ray.exceptions.ActorDiedError is raised if any actuator raised an exception in init.
+
+    Args:
         actuator_configuration_identifiers: A set of (optional) identifiers of configurations for actuators in the discoveryspace
-        queue: the measurement queue
+        discovery_space: The discovery space to create the actuators for
+        measurement_queue: the measurement queue
+
+    Returns:
+        A dictionary mapping actuator identifiers to the created actuators
 
     Raises:
-        ray.exceptions.ActorDiedError if any actuator
-        raised an exception in init
+        ValueError: If the measurement space is not supported by the known actuators
+        pydantic.ValidationError: If the default parameters of a required actuator are not valid
     """
 
     import ray

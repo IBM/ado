@@ -103,7 +103,11 @@ def test_provenance_info_load_context_leaves_ado_none_when_missing() -> None:
 def test_sample_store_resource_populates_ado_on_construction(
     sample_store_resource: SampleStoreResource,
 ) -> None:
-    """SampleStoreResource default provenance includes ado-core on construction."""
+    """SampleStoreResource default provenance includes ado-core on construction.
+
+    Args:
+        sample_store_resource: Sample store resource fixture.
+    """
     resource = SampleStoreResource(
         identifier=sample_store_resource.identifier,
         config=sample_store_resource.config,
@@ -116,7 +120,12 @@ def test_add_resource_persists_construction_time_ado(
     sql_store: SQLResourceStore,
     sample_store_resource: SampleStoreResource,
 ) -> None:
-    """addResource stores ado provenance set at construction time."""
+    """addResource stores ado provenance set at construction time.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        sample_store_resource: Sample store resource fixture.
+    """
     resource = SampleStoreResource(
         identifier=sample_store_resource.identifier,
         config=sample_store_resource.config,
@@ -135,7 +144,16 @@ def _legacy_sample_store_resource_json(
     identifier: str,
     configuration: SampleStoreConfiguration,
 ) -> dict:
-    """Build stored JSON for a legacy sample store without ado provenance."""
+    """Build stored JSON for a legacy sample store without ado provenance.
+
+    Args:
+        identifier: Identifier of the stored resource.
+        configuration: Sample store configuration to embed in the stored resource.
+
+    Returns:
+        A dictionary representing the stored sample store resource, with
+        its provenance ado entry set to None.
+    """
     return {
         "version": "v2",
         "kind": "samplestore",
@@ -151,7 +169,12 @@ def test_get_resource_load_context_preserves_missing_ado(
     sql_store: SQLResourceStore,
     ml_multi_cloud_sample_store_configuration: SampleStoreConfiguration,
 ) -> None:
-    """getResource leaves ado unset for legacy resources without ado provenance."""
+    """getResource leaves ado unset for legacy resources without ado provenance.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        ml_multi_cloud_sample_store_configuration: ML multi-cloud sample store configuration fixture.
+    """
     identifier = "legacy-sample-store"
     representation = _legacy_sample_store_resource_json(
         identifier=identifier,
@@ -183,7 +206,12 @@ def test_update_resource_does_not_inject_ado(
     sql_store: SQLResourceStore,
     ml_multi_cloud_sample_store_configuration: SampleStoreConfiguration,
 ) -> None:
-    """updateResource leaves ado unset for legacy resources without ado provenance."""
+    """updateResource leaves ado unset for legacy resources without ado provenance.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        ml_multi_cloud_sample_store_configuration: ML multi-cloud sample store configuration fixture.
+    """
     identifier = "legacy-sample-store-update"
     representation = _legacy_sample_store_resource_json(
         identifier=identifier,

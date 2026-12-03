@@ -89,7 +89,11 @@ def valid_operation_config_file(request: pytest.FixtureRequest) -> str:
 
 @pytest.fixture
 def random_walk_operation_configuration() -> DiscoveryOperationConfiguration:
-    """A random_walk explore operation with default parameters."""
+    """A random_walk explore operation with default parameters.
+
+    Returns:
+        A random_walk explore operation configuration with default parameters.
+    """
 
     return DiscoveryOperationConfiguration(
         module=OperatorReference(

@@ -60,6 +60,16 @@ class DiscoverySpaceManager:
     - Handles insertion of new entities and measurements into the space coming from a MeasurementQueue.
     - Notifies subscribers of update events.
     - Notifies subscribers of shutdown
+
+    Args:
+        queue: A MeasurementQueue instance for this operation
+            All actuators in the same operation must use this queue
+        space: The DiscoverySpace instance
+        namespace: The ray namespace of this instance. It must match the
+            namespace of the MeasurementQueue.
+
+    Raises:
+        ValueError: If the namespace of the MeasurementQueue does not match namespace.
     """
 
     @classmethod
@@ -124,13 +134,6 @@ class DiscoverySpaceManager:
         space: ado.core.discoveryspace.space.DiscoverySpace,
         namespace: str | None = None,
     ) -> None:
-        """
-        :param queue: A MeasurementQueue instance for this operation
-            All actuators in the same operation must use this queue
-        :param space: The DiscoverySpace instance
-
-        """
-
         enable_ray_actor_coverage("space_manager")
         self.log = logging.getLogger("space_manager")
         self.log.debug("Initialising DiscoverySpaceManager")
@@ -187,10 +190,12 @@ class DiscoverySpaceManager:
     ) -> list["Entity"]:
         """Returns an ordered list of all matchingEntities or a selected subset of them
 
-        :param: selection: A list of ints. If supplied the entities at these indexes are returned.
-            Default=None. Therefore, all matchingEntities are returned
+        Args:
+            selection: A list of ints. If supplied the entities at these indexes are returned.
+                Default=None. Therefore, all matchingEntities are returned
 
-        :return: A list of Entity instances"""
+        Returns:
+            A list of Entity instances"""
 
         entities = self._discoverySpace.matchingEntities()
         if selection is not None:

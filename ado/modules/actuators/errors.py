@@ -58,6 +58,12 @@ class ActuatorDoesNotHaveExperimentError(Exception):
     """
     This error is raised when the actuator id provided by the user does not
     implement the experiment the user was looking for.
+
+    Args:
+        actuators: The actuators that implement the experiment.
+
+    Attributes:
+        actuators_with_experiments: The actuators that do implement the experiment.
     """
 
     actuators_with_experiments: set
@@ -70,6 +76,12 @@ class TooManyActuatorsWithExperimentError(Exception):
     """
     This error is raised when multiple actuators are found with the experiment
     the user is looking for but the user did not specify which one to use.
+
+    Args:
+        actuators: The actuators that implement the experiment.
+
+    Attributes:
+        actuators_with_experiments: The actuators that implement the experiment.
     """
 
     actuators_with_experiments: set

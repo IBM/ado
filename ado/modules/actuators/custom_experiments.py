@@ -95,14 +95,17 @@ def _infer_domain_and_property(
     default: Any,  # noqa: ANN401
 ) -> ConstitutiveProperty:
     """This function infers the domain of a parameter from its type and default value.
-    Parameters:
-    - identifier: The name of the parameter
-    - annotation: The type of the parameter. Must be a valid python type
-    - default: The default value of the parameter
+
+    Args:
+        identifier: The name of the parameter
+        annotation: The type of the parameter. Must be a valid python type
+        default: The default value of the parameter
+
     Returns:
-    - A ConstitutiveProperty instance with the inferred domain
-    Exceptions:
-    - ValueError: If the parameter is not supported i.e. the domain cannot be inferred
+        A ConstitutiveProperty instance with the inferred domain
+
+    Raises:
+        ValueError: If the parameter is not supported i.e. the domain cannot be inferred
     """
     import logging
 
@@ -148,11 +151,12 @@ def derive_required_properties_from_signature(
 
     The required properties are the positional parameters of the function that are not in optional_property_identifiers.
 
-    Parameters:
-    - func: The function to derive the required properties from
-    - optional_property_identifiers: The identifiers of the optional properties
+    Args:
+        func: The function to derive the required properties from
+        optional_property_identifiers: The identifiers of the optional properties
+
     Returns:
-    - A list of ConstitutiveProperty instances
+        A list of ConstitutiveProperty instances
     """
 
     func_signature = inspect.signature(func)
@@ -182,13 +186,16 @@ def get_parameterization(
 
     The parameterization of a property is the default value of the corresponding parameter in func_signature
 
-    Parameters:
-    - properties: The properties to derive the parameterization for
-    - func_signature: The function signature to derive the parameterization from
+    Args:
+        properties: The properties to derive the parameterization for
+        func_signature: The function signature to derive the parameterization from
+
     Returns:
-    - A dictionary of property identifiers and their default values
-    Exceptions:
-    - ValueError: If a parameterization cannot be derived for a property"""
+        A dictionary of property identifiers and their default values
+
+    Raises:
+        ValueError: If a parameterization cannot be derived for a property
+    """
     param_map = {p.name: p for p in func_signature.parameters.values()}
     results = {}
     missing = []
@@ -204,24 +211,35 @@ def get_parameterization(
 
 
 def derive_optional_properties_and_parameterization(
-    func: Callable, required_properties: list[ConstitutiveProperty]
+    func: Callable,
+    required_properties: list[ConstitutiveProperty | ObservedProperty],
 ) -> tuple[list[ConstitutiveProperty], dict[str, Any]]:
-    """This function derives the optional properties and their parameterization from the function signature.
+    """Derive optional properties and their parameterization from a function.
 
-    The optional properties are the keyword parameters of the function that are not in required_properties.
-    The parameterization of an optional property is the default value of the corresponding parameter in func_signature.
+    The optional properties are the keyword parameters of the function that do
+    not receive a required property. The parameterization of an optional
+    property is the default value of the corresponding parameter.
 
-    Parameters:
-    - func: The function to derive the optional properties and parameterization from
-    - required_properties: The properties that are required input values.
+    Args:
+        func: The function to derive the optional properties and
+            parameterization from.
+        required_properties: The properties that are required input values.
+
     Returns:
-    - A tuple. The first element is a list of optional properties, the second element is a dictionary of property identifiers and their default values
-    Exceptions:
-    - ValueError: If a parameterization cannot be derived for any optional property (unexpected)
-    - ValueError: If a domain cannot be inferred for any optional property"""
+        A tuple of the optional properties and a dictionary of property
+        identifiers to their default values.
+    """
     optional_properties = []
+    required_parameter_names = {
+        (
+            prop.targetProperty.identifier
+            if isinstance(prop, ObservedProperty)
+            else prop.identifier
+        )
+        for prop in required_properties
+    }
     for param in inspect.signature(func).parameters.values():
-        if param.name in {prop.identifier for prop in required_properties}:
+        if param.name in required_parameter_names:
             continue
         if (
             param.kind
@@ -294,20 +312,52 @@ def check_parameters_valid(
     _required_properties: list[ConstitutiveProperty | ObservedProperty] | None,
     _optional_properties: list[ConstitutiveProperty] | None,
 ) -> None:
-    # Validate that the property identifiers match the function parameters
-    func_signature = inspect.signature(func)
-    func_param_names = set(func_signature.parameters.keys())
-    req_property_identifiers = {prop.identifier for prop in _required_properties}
-    opt_property_identifiers = (
-        {prop.identifier for prop in _optional_properties}
-        if _optional_properties
-        else set()
-    )
-    experiment_prop_identifiers = req_property_identifiers | opt_property_identifiers
-    if not experiment_prop_identifiers.issubset(func_param_names):
+    """Check each property maps to a distinct parameter of func.
+
+    An ObservedProperty maps to the parameter named by its target property
+    identifier. Other properties map to the parameter named by their identifier.
+
+    Args:
+        func: The decorated function.
+        _required_properties: The experiment's required properties.
+        _optional_properties: The experiment's optional properties.
+
+    Raises:
+        ValueError: If two properties map to the same parameter name, or a
+            property's parameter is not in func's signature.
+    """
+    func_param_names = set(inspect.signature(func).parameters.keys())
+    experiment_properties = [
+        *(_required_properties or []),
+        *(_optional_properties or []),
+    ]
+
+    properties_by_parameter_name: dict[str, list[str]] = {}
+    for prop in experiment_properties:
+        parameter_name = (
+            prop.targetProperty.identifier
+            if isinstance(prop, ObservedProperty)
+            else prop.identifier
+        )
+        properties_by_parameter_name.setdefault(parameter_name, []).append(
+            prop.identifier
+        )
+    colliding_properties = {
+        parameter_name: property_identifiers
+        for parameter_name, property_identifiers in properties_by_parameter_name.items()
+        if len(property_identifiers) > 1
+    }
+    if colliding_properties:
         raise ValueError(
-            f"{func.__name__} parameter names {func_param_names} must include all property identifiers {experiment_prop_identifiers}. "
-            f"Missing identifiers: {experiment_prop_identifiers - func_param_names}"
+            f"Properties of {func.__name__} map to the same function parameter: {colliding_properties}"
+        )
+
+    experiment_parameter_names = set(properties_by_parameter_name)
+    if not experiment_parameter_names.issubset(func_param_names):
+        raise ValueError(
+            f"{func.__name__} parameter names {func_param_names} must include the parameter names "
+            f"of all properties {experiment_parameter_names}. "
+            f"Missing parameters: {experiment_parameter_names - func_param_names}"
         )
 
 
@@ -327,10 +377,14 @@ def custom_experiment(
     """Decorator for custom experiment functions.
 
     Args:
-        required_properties: List of ConstitutiveProperty instances that are required input values.
         output_property_identifiers: List of strings identifying the output property names.
+        required_properties: List of ConstitutiveProperty and ObservedProperty instances
+            that are required input values. The value of a ConstitutiveProperty is passed
+            to the function parameter named by its identifier. The value of an
+            ObservedProperty is passed to the function parameter named by its target
+            property identifier.
         optional_properties: List of ConstitutiveProperty instances that are optional input values.
-        parameterization: Tuple of parameters for default parameterization.
+        parameterization: Dictionary mapping optional property identifiers to their default values.
         metadata: Metadata for the experiment.
         use_ray: If True the CustomExperiments actuator will launch the experiment as a ray remote task.
         ray_options: A dictionary containing ray remote task options.
@@ -346,7 +400,8 @@ def custom_experiment(
             - No required properties provided, and they could not be derived from signature.
             - Optional properties provided but parameterization could not be derived from signature.
             - No optional properties provided and they could not be derived from signature.
-            - Function parameter names did not include all property identifiers.
+            - Function parameter names did not include the parameter name of every property.
+            - Two properties map to the same function parameter.
 
     Example:
 
@@ -361,7 +416,7 @@ def custom_experiment(
 
     @custom_experiment(
         required_properties=[mass, volume],
-        output_properties=["density"],
+        output_property_identifiers=["density"],
         version="1.0.0",
     )
     def calculate_density(mass, volume):
@@ -587,9 +642,36 @@ def get_custom_experiments_catalog() -> ado.modules.actuators.catalog.Experiment
 def _call_decorated_custom_experiment(
     function: Callable, target_experiment: Experiment, entity: Entity
 ) -> list[ObservedPropertyValue]:
+    """Call a decorated custom experiment function on one entity.
+
+    Each input value is passed as a keyword argument. The value of a required
+    observed property is passed under its target property identifier.
+
+    Args:
+        function: The decorated custom experiment function.
+        target_experiment: The experiment the function implements.
+        entity: The entity to measure.
+
+    Returns:
+        The measured observed property values.
+
+    Raises:
+        ValueError: If the entity has more than one value for a required observed
+            property, is missing an input value, or the function returns no
+            target property values.
+    """
+
+    for observed_property in target_experiment.requiredObservedProperties:
+        number_of_values = len(entity.valuesForProperty(observed_property))
+        if number_of_values > 1:
+            raise ValueError(
+                f"Entity {entity.identifier} has {number_of_values} values for required "
+                f"observed property {observed_property.identifier}. "
+                f"Experiment '{target_experiment.identifier}' requires exactly one."
+            )
 
     # Build input dict using experiment values from entity
-    input_values = target_experiment.propertyValuesFromEntity(entity)
+    input_values = target_experiment.propertyValuesFromEntity(entity, target=True)
     # Call function with unpacked parameters
     result_dict = function(**input_values)
 
@@ -738,7 +820,7 @@ def _custom_experiment_executor_remote(
 
 
 class CustomExperimentsParameters(ExperimentExecutorSupervisorParameters):
-    """Configuration parameters for the CustomExperiments actuator."""
+    """Configuration parameters for the CustomExperiments actuator."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -753,6 +835,17 @@ class CustomExperiments(StandardActuator):
     process or as one Ray remote task configured with the experiment's
     ``ray_options``. ``execute`` selects between them with its ``use_ray``
     argument, and ``submit`` with the experiment's ``use_ray`` setting.
+
+    Initialisation loads the custom experiment implementations.
+
+    Args:
+        queue: MeasurementQueue for submit()-based async operation.
+            If None, a NullQueue is used — suitable for execute()-only use.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        identifier: The identifier of the actuator
+        parameters_class: The class of the parameters the actuator accepts
     """
 
     identifier = "custom_experiments"
@@ -763,14 +856,6 @@ class CustomExperiments(StandardActuator):
         queue: MeasurementQueue | NullQueue | None = None,
         params: dict | None = None,
     ) -> None:
-        """Initialise the actuator and load custom experiment implementations.
-
-        Args:
-            queue: MeasurementQueue for submit()-based async operation.
-                If None, a NullQueue is used — suitable for execute()-only use.
-            params: Actuator configuration parameters.
-        """
-
         enable_ray_actor_coverage("custom_experiments")
         super().__init__(queue=queue, params=params)
 

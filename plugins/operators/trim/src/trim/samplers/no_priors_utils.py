@@ -59,9 +59,6 @@ def _select_least_dense_index(
 
     Returns:
         The selected index.
-
-    Raises:
-        ValueError: If ``occupancy`` has no unsampled index.
     """
     last_position = len(occupancy) - 1
     cumulative_occupancy = np.concatenate(([0], np.cumsum(occupancy)))
@@ -313,6 +310,10 @@ def get_sampling_indices_multi_dimensional(
 
     Returns:
         List of sampled multi-dimensional coordinates
+
+    Raises:
+        NotImplementedError: If strategy is unknown.
+        ValueError: If space dimensions are inconsistent or n is an invalid string.
     """
     if seed is not None:
         random.seed(seed)
@@ -502,9 +503,6 @@ def order_df_for_sampling_with_no_priors(
 
     Returns:
         DataFrame with n sampled rows
-
-    Raises:
-        ValueError: If n <= 0 after adjustment or no samples available
     """
     len_original = len(df)
     df_unique = df.drop_duplicates(subset=constitutive_properties).reset_index(
@@ -575,7 +573,11 @@ def order_df_for_sampling_with_no_priors(
 
 
 def get_project_context() -> ProjectContext:
-    """Retrieve the current ADO project context from configuration."""
+    """Retrieve the current ADO project context from configuration.
+
+    Returns:
+        The project context of the loaded ADO configuration.
+    """
     import ado.cli.core.config
 
     ado_configuration = ado.cli.core.config.AdoConfiguration.load()
@@ -585,7 +587,15 @@ def get_project_context() -> ProjectContext:
 def get_space(
     space_or_space_id: DiscoverySpace | str,
 ) -> DiscoverySpace:
-    """Get a DiscoverySpace object from either a space object or identifier string."""
+    """Get a DiscoverySpace object from either a space object or identifier string.
+
+    Args:
+        space_or_space_id: A DiscoverySpace, or the identifier of a stored one.
+
+    Returns:
+        The given space if a DiscoverySpace was passed, otherwise the stored
+        space with the given identifier.
+    """
     if isinstance(space_or_space_id, DiscoverySpace):
         return space_or_space_id
 
@@ -606,9 +616,6 @@ def get_df_all_entities_no_measurements(
 
     Returns:
         DataFrame with columns: ['identifier', <constitutive properties>]
-
-    Raises:
-        ValueError: If the entity space has a non-discrete dimension.
     """
     space = get_space(space_or_space_id=discoverySpace)
     entity_space = space.entitySpace
@@ -816,6 +823,10 @@ def validate_points_in_space(
     """
     Validate point dictionaries against a Discovery Space.
 
+    Args:
+        points: The point dictionaries to validate.
+        space: The Discovery Space whose entity space the points must belong to.
+
     Returns:
         Tuple of (valid_points, invalid_indices)
     """
@@ -847,6 +858,9 @@ def df_to_points(
 
     Returns:
         List of point dictionaries
+
+    Raises:
+        KeyError: If requested columns are not present in the DataFrame.
     """
     if cols is None:
         cols = list(df.columns)
@@ -877,7 +891,19 @@ def df_to_points_parsing(
     dropna: bool = True,
     parse_values: bool = False,
 ) -> list[dict]:
-    """Convert DataFrame to points with optional string value parsing."""
+    """Convert DataFrame to points with optional string value parsing.
+
+    Args:
+        df: DataFrame to convert.
+        cols: Columns to include in each point; if None, all columns are used.
+        dropna: Whether to drop missing values from the points.
+        parse_values: Whether to parse string values with ``ast.literal_eval``.
+
+    Returns:
+        List of point dictionaries. If ``parse_values`` is True, string values
+        are parsed with ``ast.literal_eval`` and left unchanged when parsing
+        fails.
+    """
     import ast
 
     points = df_to_points(df, cols=cols, dropna=dropna)
@@ -918,6 +944,9 @@ def make_points_from_df(
 
     Returns:
         List of point dictionaries
+
+    Raises:
+        KeyError: If requested columns are not present in the DataFrame.
     """
     if cols is None:
         cols = [cp.identifier for cp in space.entitySpace.constitutiveProperties]

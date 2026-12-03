@@ -176,7 +176,11 @@ def test_set_manual_operation_identifier(
 def test_legacy_spaces_populate_discovery_space_input(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A legacy spaces list becomes the discoverySpace input, with kind filled in."""
+    """A legacy spaces list becomes the discoverySpace input, with kind filled in.
+
+    Args:
+        monkeypatch: Pytest fixture for patching attributes and environment.
+    """
     from ado.core.operation.config import OperatorReference
 
     warned: list[str] = []
@@ -210,7 +214,11 @@ def test_legacy_spaces_populate_discovery_space_input(
 def test_legacy_spaces_with_inputs_present_does_not_warn(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Redundant ``spaces`` alongside ``inputs`` is stripped without a deprecation warning."""
+    """Redundant ``spaces`` alongside ``inputs`` is stripped without a deprecation warning.
+
+    Args:
+        monkeypatch: Pytest fixture for patching attributes and environment.
+    """
     warned: list[str] = []
 
     def _record_warning(**kwargs: object) -> None:
@@ -266,7 +274,12 @@ def test_legacy_spaces_with_inputs_present_does_not_warn(
 def test_legacy_random_walk_module_is_upgraded_with_callout(
     legacy_module: dict, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A legacy RandomWalk module is upgraded to an operator reference and called out."""
+    """A legacy RandomWalk module is upgraded to an operator reference and called out.
+
+    Args:
+        legacy_module: Legacy module specification used in the operation configuration.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     configuration = DiscoveryOperationConfiguration.model_validate(
         {
             "module": legacy_module,
@@ -312,7 +325,12 @@ def test_legacy_ray_tune_module_is_upgraded_to_operator_reference() -> None:
 def test_legacy_operator_module_is_rejected_with_callout(
     legacy_module: dict, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A legacy moduleName/moduleClass module that cannot be upgraded fails validation."""
+    """A legacy moduleName/moduleClass module that cannot be upgraded fails validation.
+
+    Args:
+        legacy_module: Legacy module specification used in the operation configuration.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     with pytest.raises(pydantic.ValidationError, match="operatorName") as error:
         DiscoveryOperationConfiguration.model_validate({"module": legacy_module})
     assert "operationType" in str(error.value)
@@ -333,7 +351,11 @@ def test_operation_module_is_required() -> None:
 def test_operator_reference_operation_round_trip(
     random_walk_operation_configuration: DiscoveryOperationConfiguration,
 ) -> None:
-    """An OperatorReference operation survives create -> dump -> create from dump."""
+    """An OperatorReference operation survives create -> dump -> create from dump.
+
+    Args:
+        random_walk_operation_configuration: Random walk operation configuration fixture.
+    """
     configuration = DiscoveryOperationResourceConfiguration(
         operation=random_walk_operation_configuration,
         inputs={
@@ -463,7 +485,11 @@ def test_script_operator_conf_rejects_list_input() -> None:
 def test_operation_resource_wrong_kind_raises_validation_error(
     operation_resource: OperationResource,
 ) -> None:
-    """OperationResource rejects a kind value other than OPERATION."""
+    """OperationResource rejects a kind value other than OPERATION.
+
+    Args:
+        operation_resource: Operation resource whose serialised form is given an invalid kind.
+    """
     data = operation_resource.model_dump()
     data["kind"] = CoreResourceKinds.DISCOVERYSPACE
     with pytest.raises(pydantic.ValidationError):

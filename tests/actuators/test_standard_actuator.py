@@ -87,7 +87,14 @@ _DEPRECATED_REF = ExperimentReference(
 
 
 def _double_x(x: float) -> dict[str, Any]:
-    """Doubles the input x — used as the experiment function in tests."""
+    """Doubles the input x — used as the experiment function in tests.
+
+    Args:
+        x: Value to double.
+
+    Returns:
+        A dictionary with the key "result" mapped to x multiplied by 2.0.
+    """
     return {"result": x * 2.0}
 
 
@@ -95,6 +102,13 @@ def _custom_execute(request: MeasurementRequest) -> MeasurementRequest:
     """Picklable module-level function used by _CustomActuator._get_request_executor.
 
     Returns a fixed result of 99.0 regardless of entity property values.
+
+    Args:
+        request: Measurement request to execute.
+
+    Returns:
+        The same request, with its measurements set to one result of 99.0
+        per entity and its status computed from those measurements.
     """
     results = [
         create_measurement_result(
@@ -115,7 +129,11 @@ def _custom_execute(request: MeasurementRequest) -> MeasurementRequest:
 
 
 class _DoubleXActuator(StandardActuator):
-    """Simple-path actuator: uses _experiment_implementations."""
+    """Simple-path actuator: uses _experiment_implementations.
+
+    Attributes:
+        identifier: The actuator identifier.
+    """
 
     identifier = _ACTUATOR_ID
 
@@ -123,16 +141,31 @@ class _DoubleXActuator(StandardActuator):
     def catalog(
         cls, actuator_configuration: GenericActuatorParameters | None = None
     ) -> ExperimentCatalog:
-        """Return the test catalog."""
+        """Return the test catalog.
+
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
+
+        Returns:
+            The test experiment catalog.
+        """
         return _TEST_CATALOG
 
     def _experiment_implementations(self) -> dict[str, Callable[..., dict[str, Any]]]:
-        """Return the double_x experiment implementation."""
+        """Return the double_x experiment implementation.
+
+        Returns:
+            A mapping from the test experiment identifier to the double_x function.
+        """
         return {_EXPERIMENT_ID: _double_x}
 
 
 class _DeprecatedExperimentActuator(StandardActuator):
-    """Catalog contains only a deprecated experiment."""
+    """Catalog contains only a deprecated experiment.
+
+    Attributes:
+        identifier: The actuator identifier.
+    """
 
     identifier = _ACTUATOR_ID
 
@@ -140,16 +173,32 @@ class _DeprecatedExperimentActuator(StandardActuator):
     def catalog(
         cls, actuator_configuration: GenericActuatorParameters | None = None
     ) -> ExperimentCatalog:
-        """Return the catalog with a deprecated experiment."""
+        """Return the catalog with a deprecated experiment.
+
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
+
+        Returns:
+            The catalog containing only a deprecated experiment.
+        """
         return _DEPRECATED_CATALOG
 
     def _experiment_implementations(self) -> dict[str, Callable[..., dict[str, Any]]]:
-        """Unused — resolution raises DeprecatedExperimentError first."""
+        """Unused — resolution raises DeprecatedExperimentError first.
+
+        Returns:
+            A mapping from the deprecated experiment identifier to the
+            double_x function.
+        """
         return {_DEPRECATED_EXPERIMENT_ID: _double_x}
 
 
 class _EmptyImplementationsActuator(StandardActuator):
-    """Catalog lists double_x but no Python implementation is registered."""
+    """Catalog lists double_x but no Python implementation is registered.
+
+    Attributes:
+        identifier: The actuator identifier.
+    """
 
     identifier = _ACTUATOR_ID
 
@@ -157,16 +206,37 @@ class _EmptyImplementationsActuator(StandardActuator):
     def catalog(
         cls, actuator_configuration: GenericActuatorParameters | None = None
     ) -> ExperimentCatalog:
-        """Return the test catalog."""
+        """Return the test catalog.
+
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
+
+        Returns:
+            The test experiment catalog.
+        """
         return _TEST_CATALOG
 
     def _experiment_implementations(self) -> dict[str, Callable[..., dict[str, Any]]]:
-        """Deliberately omit double_x."""
+        """Deliberately omit double_x.
+
+        Returns:
+            An empty mapping, with no experiment implementations registered.
+        """
         return {}
 
 
 class _CustomActuator(StandardActuator):
-    """Custom-path actuator: overrides _get_request_executor to track calls."""
+    """Custom-path actuator: overrides _get_request_executor to track calls.
+
+    Initialisation adds a call counter for side-effect tracking.
+
+    Args:
+        queue: MeasurementQueue for submit()-based async operation.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        identifier: The identifier of the actuator
+    """
 
     identifier = _ACTUATOR_ID
 
@@ -175,7 +245,6 @@ class _CustomActuator(StandardActuator):
         queue: MeasurementQueue | NullQueue | None = None,
         params: dict | None = None,
     ) -> None:
-        """Initialise with a call counter for side-effect tracking."""
         super().__init__(queue=queue, params=params)
         self.build_fn_calls = 0
 
@@ -183,7 +252,14 @@ class _CustomActuator(StandardActuator):
     def catalog(
         cls, actuator_configuration: GenericActuatorParameters | None = None
     ) -> ExperimentCatalog:
-        """Return the test catalog."""
+        """Return the test catalog.
+
+        Args:
+            actuator_configuration: Optional actuator configuration for the catalog.
+
+        Returns:
+            The test experiment catalog.
+        """
         return _TEST_CATALOG
 
     def _get_request_executor(
@@ -191,7 +267,16 @@ class _CustomActuator(StandardActuator):
         request: MeasurementRequest,
         use_ray: bool = False,
     ) -> Callable[[], MeasurementRequest]:
-        """Increment call counter (side effect) and return a picklable callable."""
+        """Increment call counter (side effect) and return a picklable callable.
+
+        Args:
+            request: Measurement request to execute.
+            use_ray: Whether to execute with Ray.
+
+        Returns:
+            A picklable zero-argument callable that executes the request with
+            the module-level custom execution function.
+        """
         self.build_fn_calls += 1
         return functools.partial(_custom_execute, request)
 
@@ -202,7 +287,14 @@ class _CustomActuator(StandardActuator):
 
 
 def _entity(x: float = 3.0) -> Any:  # noqa: ANN401
-    """Create a test entity with constitutive property x."""
+    """Create a test entity with constitutive property x.
+
+    Args:
+        x: Value of the constitutive property x.
+
+    Returns:
+        An entity whose constitutive property x is set to the given value.
+    """
     return SpacePoint.model_validate({"entity": {"x": x}}).to_entity()
 
 

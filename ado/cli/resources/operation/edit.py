@@ -10,7 +10,12 @@ from ado.core.resources import CoreResourceKinds
 
 
 def edit_operation(parameters: AdoEditCommandParameters) -> None:
-    """Edit metadata on an operation resource."""
+    """Edit metadata on an operation resource.
+
+    Args:
+        parameters: The parameters of the edit command, including the resource
+            identifiers and the metadata patch.
+    """
     if parameters.metadata_patch is not None or parameters.metadata_path is not None:
         apply_patch_to_resources(
             resource_ids=parameters.resource_ids,

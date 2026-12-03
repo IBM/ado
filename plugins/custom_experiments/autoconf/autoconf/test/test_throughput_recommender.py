@@ -106,7 +106,14 @@ def test_unknown_model_warning_is_advisory() -> None:
 
 
 def _make_build_data(tmp_path: Path) -> Path:
-    """Write a minimal regression CSV under tmp_path/data/dataset.csv."""
+    """Write a minimal regression CSV under tmp_path/data/dataset.csv.
+
+    Args:
+        tmp_path: Temporary directory fixture used to locate the data directory.
+
+    Returns:
+        The data directory containing the written dataset.csv.
+    """
     rows = [
         {
             "model_name": "llama-7b",
@@ -133,6 +140,9 @@ def test_build_regressor_cleans_up_staging_on_failure(tmp_path: Path) -> None:
     clone_for_deployment creates the staging directory before the patch raises,
     so the cleanup path actually removes an existing directory. A retry after
     cleanup must succeed.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
     """
     from unittest.mock import patch
 
@@ -177,6 +187,9 @@ def test_build_regressor_second_caller_skips_training(tmp_path: Path) -> None:
 
     This covers the re-check-under-lock path: a second call with an already-
     present destination returns immediately without touching the model files.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
     """
     from autoconf.throughput_recommender import build_regressor, regressor_path
 
@@ -203,7 +216,15 @@ def test_build_regressor_second_caller_skips_training(tmp_path: Path) -> None:
 def trained_predictors(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> tuple[TabularPredictor, TabularPredictor, frozenset[str], Path]:
-    """Fit small real predictors without the full first-use training budget."""
+    """Fit small real predictors without the full first-use training budget.
+
+    Args:
+        tmp_path_factory: Pytest factory fixture for creating temporary directories.
+
+    Returns:
+        The fitted classifier, the loaded regressor, the known model names,
+        and the directory holding the trained models.
+    """
     from autoconf.throughput_recommender import build_regressor, load_regressor
 
     directory = tmp_path_factory.mktemp("throughput-models")
@@ -243,7 +264,11 @@ def trained_predictors(
 def test_regressor_uses_saved_model_on_later_calls(
     trained_predictors: tuple[TabularPredictor, TabularPredictor, frozenset[str], Path],
 ) -> None:
-    """Training persists model names and subsequent loads reuse the predictor."""
+    """Training persists model names and subsequent loads reuse the predictor.
+
+    Args:
+        trained_predictors: Fixture providing trained classifier, regressor, known models, and model directory.
+    """
     from autoconf.throughput_recommender import load_regressor, regressor_path
 
     _, regressor, known_models, directory = trained_predictors
@@ -257,7 +282,11 @@ def test_regressor_uses_saved_model_on_later_calls(
 def test_unseen_model_can_still_be_predicted(
     trained_predictors: tuple[TabularPredictor, TabularPredictor, frozenset[str], Path],
 ) -> None:
-    """AutoGluon accepts an unknown category after the advisory warning."""
+    """AutoGluon accepts an unknown category after the advisory warning.
+
+    Args:
+        trained_predictors: Fixture providing trained classifier, regressor, known models, and model directory.
+    """
     from autoconf.throughput_recommender import recommend_throughput
 
     classifier, regressor, known_models, _ = trained_predictors

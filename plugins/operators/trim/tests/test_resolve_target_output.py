@@ -17,7 +17,14 @@ from ado.schema.measurementspace import MeasurementSpace, MeasurementSpaceConfig
 # ---------------------------------------------------------------------------
 @custom_experiment(output_property_identifiers=["foo"])
 def foo_experiment(alpha: float) -> dict:
-    """Minimal custom experiment for testing _resolve_target_output."""
+    """Minimal custom experiment for testing _resolve_target_output.
+
+    Args:
+        alpha: Value that is doubled to give the "foo" property.
+
+    Returns:
+        A dictionary with the "foo" property set to twice the value of alpha.
+    """
     return {"foo": alpha * 2.0}
 
 
@@ -39,7 +46,14 @@ _BARE_ID = _MS.observedProperties[0].targetProperty.identifier  # "foo"
 
 
 def _make_space(num_exp_refs: int = 1) -> SimpleNamespace:
-    """Return a minimal discoverySpace stub with the given number of experimentReferences."""
+    """Build a minimal discoverySpace stub.
+
+    Args:
+        num_exp_refs: Number of experiment references in the stub.
+
+    Returns:
+        A minimal discoverySpace stub with the given number of experimentReferences.
+    """
     return SimpleNamespace(
         measurementSpace=SimpleNamespace(
             experimentReferences=list(_MS.experimentReferences) * num_exp_refs,

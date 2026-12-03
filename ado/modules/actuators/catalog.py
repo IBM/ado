@@ -26,7 +26,7 @@ ExperimentReferenceMatchMode = Literal[
 
 
 class ActuatorCatalogExtensionConf(pydantic.BaseModel):
-    """Represents a dynamically loadable set of experiments for an actuator"""
+    """Represents a dynamically loadable set of experiments for an actuator"""  # noqa: DOC601, DOC603
 
     name: Annotated[
         str, pydantic.Field(description="The name of the catalog extension")
@@ -47,7 +47,7 @@ class ActuatorCatalogExtension(pydantic.BaseModel):
 
     TODO: This should be combined with ExperimentCatalog so they are the same class.
     Holding off on this as ExperimentCatalog has internal data-structures that need to change
-    """
+    """  # noqa: DOC601, DOC603
 
     experiments: Annotated[
         list[Experiment], pydantic.Field(description="A list of experiments")
@@ -77,19 +77,17 @@ class BaseCatalog(abc.ABC):
 
 
 class ExperimentCatalog(BaseCatalog):
-    """Base class for class that provide information on the available experiments"""
+    """Base class for class that provide information on the available experiments
+
+    Args:
+        experiments: A dictionary whose keys are experiment identifiers
+            The values are ado.model.data.Experiment instances
+        catalogIdentifier: The identifier of the catalog
+    """
 
     def __init__(
         self, experiments: dict | None = None, catalogIdentifier: str = "UnnamedCatalog"
     ) -> None:
-        """
-        Parameters:
-            experiments: A dictionary whose keys are experiment identifiers
-                The values are ado.model.data.Experiment instances
-
-        :return: An ExperimentCatalog subclass
-        """
-
         import os
 
         LOGLEVEL = os.environ.get("LOGLEVEL", "WARNING").upper()
@@ -128,21 +126,6 @@ class ExperimentCatalog(BaseCatalog):
         """
         return [e.major_version_identifier for e in self.experiments]
 
-    def _ambiguous_experiment_identifier_error(
-        self, reference: ExperimentReference, matches: list[Experiment]
-    ) -> AmbiguousExperimentIdentifierError:
-        """Build an error when multiple catalog experiments share a base identifier."""
-        available_versions = ", ".join(
-            sorted({matched.version for matched in matches if matched.version})
-        )
-        return AmbiguousExperimentIdentifierError(
-            f"The given identifier, {reference.experimentIdentifier!r}, is ambiguous: "
-            f"catalog contains {len(matches)} versions "
-            f"({available_versions}). "
-            f"Specify a version suffix, e.g. "
-            f"{reference.experimentIdentifier}@<version>."
-        )
-
     def _check_and_parameterize_experiment(
         self,
         reference: ExperimentReference,
@@ -150,7 +133,20 @@ class ExperimentCatalog(BaseCatalog):
         *,
         resolve: bool,
     ) -> Experiment | ParameterizedExperiment:
-        """Apply resolve-time checks and parameterization wrapping."""
+        """Apply resolve-time checks and parameterization wrapping.
+
+        Args:
+            reference: The reference to the experiment, including any parameterization.
+            experiment: The experiment matched by the reference.
+            resolve: Whether to apply the deprecation check and parameterization.
+
+        Returns:
+            The experiment, wrapped in a ParameterizedExperiment if parameterization
+            is specified and resolve is True.
+
+        Raises:
+            DeprecatedExperimentError: If resolve is True and the experiment is deprecated.
+        """
         if resolve and experiment.deprecated:
             raise DeprecatedExperimentError(
                 f"{experiment.actuatorIdentifier}.{experiment.identifier} is deprecated."
@@ -176,8 +172,9 @@ class ExperimentCatalog(BaseCatalog):
         match. When ``match_on='base'``, matching uses the base experiment
         identifier only. When ``match_on='any'``, matching tries fully qualified,
         major, then base matching in order. When ``resolve=True``, deprecated
-        experiments cause an error to be raised and references with
-        parameterization are wrapped in :class:`ParameterizedExperiment`.
+        experiments cause a ``DeprecatedExperimentError`` to be raised and
+        references with parameterization are wrapped in
+        :class:`ParameterizedExperiment`.
 
         The catalog stores at most one experiment per major version identifier.
 
@@ -207,8 +204,6 @@ class ExperimentCatalog(BaseCatalog):
                 experiment's version does not match the reference's version.
             UnknownExperimentError: If no matching experiment is found and
                 ``resolve=True``.
-            DeprecatedExperimentError: If the resolved experiment is marked
-                deprecated and ``resolve=True``.
         """
         if match_on == "any":
             experiment: Experiment | None = None
@@ -237,7 +232,16 @@ class ExperimentCatalog(BaseCatalog):
                     )
                 return None
             if len(matches) > 1:
-                raise self._ambiguous_experiment_identifier_error(reference, matches)
+                available_versions = ", ".join(
+                    sorted({matched.version for matched in matches if matched.version})
+                )
+                raise AmbiguousExperimentIdentifierError(
+                    f"The given identifier, {reference.experimentIdentifier!r}, is ambiguous: "
+                    f"catalog contains {len(matches)} versions "
+                    f"({available_versions}). "
+                    f"Specify a version suffix, e.g. "
+                    f"{reference.experimentIdentifier}@<version>."
+                )
             return self._check_and_parameterize_experiment(
                 reference, matches[0], resolve=resolve
             )

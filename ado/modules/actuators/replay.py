@@ -44,8 +44,8 @@ def replay(
         experiment_reference: The experiment to perform
         measurement_queue: Used for forwarding already completed measurements
 
-
-    Returns: A list of the created ReplayedMeasurements
+    Returns:
+        A list of the created ReplayedMeasurements
     """
 
     moduleLog.debug(
@@ -98,6 +98,13 @@ class Replay(ActuatorBase):
     The submit method will be called when:
     - An explore operation needs to apply an external defined experiment to an entity but no pre-existing results exist (and memoization is on)
     - An explore operation needs to apply an external defined experiment to an entity and memoization is off
+
+    Args:
+        queue: The queue that measurement results are put on.
+        params: The parameters of the actuator.
+
+    Attributes:
+        identifier: The identifier of the actuator
     """
 
     identifier = "replay"

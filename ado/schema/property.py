@@ -15,6 +15,18 @@ if typing.TYPE_CHECKING:
 
 
 class MeasuredPropertyTypeEnum(enum.StrEnum):
+    """Types of measured properties.
+
+    Attributes:
+        REPRESENTATION_PROPERTY_TYPE: Numerical representation of the entity.
+        PHYSICAL_PROPERTY_TYPE: Physical properties of a physical entity.
+        CATEGORICAL_PROPERTY_TYPE: Categories the entity has been placed in.
+        MEASURED_PROPERTY_TYPE: A catch-all measured property type.
+        OBJECTIVE_FUNCTION_PROPERTY_TYPE: Properties calculated from other
+            properties with the purpose of providing a value w.r.t to some
+            objective.
+    """
+
     REPRESENTATION_PROPERTY_TYPE = "REPRESENTATION_PROPERTY_TYPE"  # These are a numerical representation of the entity they are associated with
     PHYSICAL_PROPERTY_TYPE = (
         "PHYSICAL_PROPERTY_TYPE"  # These are physical properties of a physical entity
@@ -25,6 +37,13 @@ class MeasuredPropertyTypeEnum(enum.StrEnum):
 
 
 class NonMeasuredPropertyTypeEnum(enum.StrEnum):
+    """Types of non-measured properties.
+
+    Attributes:
+        CONSTITUTIVE_PROPERTY_TYPE: Properties whose values are immediately known
+            when you define the entity.
+    """
+
     # Properties whose values don't require a measurement of the entity
     # Usually they are directly defined in the entities definition i.e. once have a uniquely specified the entity
     # you know these property value
@@ -35,7 +54,7 @@ class NonMeasuredPropertyTypeEnum(enum.StrEnum):
 
 
 class PropertyDescriptor(pydantic.BaseModel):
-    """A named property - no domain"""
+    """A named property - no domain."""  # noqa: DOC601, DOC603
 
     identifier: str
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -60,7 +79,14 @@ class PropertyDescriptor(pydantic.BaseModel):
 
         A PropertyDescriptor will be equal to a Property if it has the same identifier.
 
-        Metadata is not included"""
+        Metadata is not included.
+
+        Args:
+            other: The object to compare with.
+
+        Returns:
+            True if both objects have the same identifier, False otherwise.
+        """
 
         return (
             isinstance(other, (Property, PropertyDescriptor))
@@ -68,13 +94,19 @@ class PropertyDescriptor(pydantic.BaseModel):
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this property descriptor using rich."""
+        """Render this property descriptor using rich.
+
+        Returns:
+            A rich text representation of the property descriptor.
+        """
         from rich.text import Text
 
         return Text(self.identifier)
 
 
 class AbstractPropertyDescriptor(PropertyDescriptor):
+    """Descriptor for an abstract property."""  # noqa: DOC601, DOC603
+
     propertyType: MeasuredPropertyTypeEnum = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE
     )
@@ -100,6 +132,8 @@ class AbstractPropertyDescriptor(PropertyDescriptor):
 
 
 class ConstitutivePropertyDescriptor(PropertyDescriptor):
+    """Descriptor for a constitutive property."""  # noqa: DOC601, DOC603
+
     propertyType: Annotated[NonMeasuredPropertyTypeEnum, pydantic.Field()] = (
         NonMeasuredPropertyTypeEnum.CONSTITUTIVE_PROPERTY_TYPE
     )
@@ -111,6 +145,8 @@ class ConstitutivePropertyDescriptor(PropertyDescriptor):
 
 
 class ConcretePropertyDescriptor(PropertyDescriptor):
+    """Descriptor for a concrete property."""  # noqa: DOC601, DOC603
+
     propertyType: Annotated[MeasuredPropertyTypeEnum, pydantic.Field()] = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE
     )
@@ -122,7 +158,7 @@ class ConcretePropertyDescriptor(PropertyDescriptor):
 
 
 class Property(pydantic.BaseModel):
-    """A named property with a domain"""
+    """A named property with a domain."""  # noqa: DOC601, DOC603
 
     identifier: Annotated[str, pydantic.Field()]
     metadata: Annotated[
@@ -144,7 +180,14 @@ class Property(pydantic.BaseModel):
     def __eq__(self, other: object) -> bool:  # noqa: ANN401
         """Two properties are considered the same if they have the same identifier and domain.
 
-        Metadata is not included"""
+        Metadata is not included.
+
+        Args:
+            other: The object to compare with.
+
+        Returns:
+            True if both properties have the same identifier and domain, False otherwise.
+        """
 
         try:
             retval = (
@@ -157,7 +200,11 @@ class Property(pydantic.BaseModel):
         return retval
 
     def __rich__(self) -> "RenderableType":
-        """Render this property using rich."""
+        """Render this property using rich.
+
+        Returns:
+            A rich renderable group representing the property.
+        """
         import rich.box
         from rich.console import Group
         from rich.panel import Panel
@@ -203,7 +250,7 @@ class Property(pydantic.BaseModel):
 
 
 class AbstractProperty(Property):
-    """Represents an Abstract Property"""
+    """Represents an Abstract Property."""  # noqa: DOC601, DOC603
 
     propertyType: MeasuredPropertyTypeEnum = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE
@@ -238,6 +285,8 @@ class AbstractProperty(Property):
 
 
 class ConstitutiveProperty(Property):
+    """Represents a Constitutive Property."""  # noqa: DOC601, DOC603
+
     propertyType: Annotated[NonMeasuredPropertyTypeEnum, pydantic.Field()] = (
         NonMeasuredPropertyTypeEnum.CONSTITUTIVE_PROPERTY_TYPE
     )
@@ -262,6 +311,8 @@ class ConstitutiveProperty(Property):
 
 
 class ConcreteProperty(Property):
+    """Represents a Concrete Property."""  # noqa: DOC601, DOC603
+
     propertyType: Annotated[MeasuredPropertyTypeEnum, pydantic.Field()] = (
         MeasuredPropertyTypeEnum.MEASURED_PROPERTY_TYPE
     )

@@ -44,7 +44,14 @@ class DiscoveryOperationEnum(enum.Enum):
 
     @classmethod
     def _missing_(cls, value: object) -> "DiscoveryOperationEnum | None":
-        """Accept the legacy 'search' value and redirect it to EXPLORE."""
+        """Accept the legacy 'search' value and redirect it to EXPLORE.
+
+        Args:
+            value: The value that is not a member of the enumeration.
+
+        Returns:
+            DiscoveryOperationEnum.EXPLORE if the value is "search", otherwise None.
+        """
         if value == "search":
             return cls.EXPLORE
         return None
@@ -128,7 +135,7 @@ class GenericOperatorParameters(pydantic.BaseModel):
 
     Operator-specific parameter classes should subclass this. Schemas are
     closed: unknown fields are rejected (``extra="forbid"``).
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -141,7 +148,9 @@ def get_actuator_configurations(
 
     Fetches ActuatorConfiguration resources from the metastore using the provided
     identifiers, validates parameters against actuator plugins, and checks that
-    each actuator has at most one configuration. This is the use-path fetch;
+    each actuator has at most one configuration. A missing identifier raises
+    ``ResourceDoesNotExistError`` and a failed plugin validation raises
+    ``ValueError``. This is the use-path fetch;
     ``ado get`` and ``getResource`` do not call this function.
 
     Args:
@@ -154,9 +163,7 @@ def get_actuator_configurations(
 
     Raises:
         ValueError: If more than one ActuatorConfiguration references the same
-            actuator, or if actuator plugin validation fails.
-        ResourceDoesNotExistError: If any of the identifiers is not found in the
-            project.
+            actuator.
     """
 
     actuator_configurations = [
@@ -236,13 +243,6 @@ def validate_actuator_configuration_ids_against_space_ids(
 
     Returns:
         List of ActuatorConfiguration instances that were validated
-
-    Raises:
-        ValueError: If any actuator configuration is not compatible with any of the
-            discovery spaces, or if more than one ActuatorConfiguration references
-            the same actuator
-        ResourceDoesNotExistError: If any of the identifiers is not found in the project.
-
     """
     import ado.metastore.sqlstore
 
@@ -271,7 +271,7 @@ def validate_actuator_configuration_ids_against_space_ids(
 
 
 class OperatorMetadata(pydantic.BaseModel):
-    """Registry metadata for a registered operator."""
+    """Registry metadata for a registered operator."""  # noqa: DOC601, DOC603
 
     name: Annotated[
         str,
@@ -386,7 +386,7 @@ class OperatorReference(pydantic.BaseModel):
     A lightweight reference used to look up an operator from the registry and
     dispatch to its callable.  Paired with :class:`OperatorMetadata`, which
     holds the full operator metadata stored in the registry.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
     operationType: Annotated[
@@ -463,7 +463,7 @@ class OperatorReference(pydantic.BaseModel):
 
 
 class ScriptOperatorConf(pydantic.BaseModel):
-    """Identifies an inline script or custom operator not registered in any collection."""
+    """Identifies an inline script or custom operator not registered in any collection."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
     name: Annotated[str, pydantic.Field(description="Human-readable script name")]
@@ -524,7 +524,7 @@ class OperatorFunctionConf(OperatorReference):
 
 
 class DiscoveryOperationConfiguration(pydantic.BaseModel):
-    """Configuration for an operation agent"""
+    """Configuration for an operation agent"""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -609,9 +609,6 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
 
         Returns:
             Self: The validated instance with downcast parameters.
-
-        Raises:
-            ValidationError: If parameter validation fails.
         """
         if ignore_plugin_validation(info):
             return self
@@ -634,7 +631,7 @@ class DiscoveryOperationConfiguration(pydantic.BaseModel):
 
 
 class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
-    """Pydantic model used to define an operation"""
+    """Pydantic model used to define an operation"""  # noqa: DOC601, DOC603
 
     operation: DiscoveryOperationConfiguration
     metadata: Annotated[
@@ -749,8 +746,6 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
         Raises:
             TypeError: If ``operation.module`` is not an
                 :class:`OperatorReference` or :class:`ScriptOperatorConf`.
-            ValueError: If the :class:`OperatorReference` operation type is
-                unknown or the operator is not registered.
         """
         module = self.operation.module
         if isinstance(module, OperatorReference):
@@ -933,10 +928,8 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
             A list of ActuatorConfigurationResource instance. The list will be empty if
             there are no actuatorConfigurationIdentifiers.
 
-
-        Raises:
-            ValueError if there is more than one ActuatorConfigurationResource references the same actuator
-            ResourceDoesNotExistError if any actuator configuration identifier cannot be found in the project
+        A ValueError is raised if there is more than one ActuatorConfigurationResource referencing the same actuator.
+        A ResourceDoesNotExistError is raised if any actuator configuration identifier cannot be found in the project.
         """
 
         if not self.actuatorConfigurationIdentifiers:
@@ -977,7 +970,7 @@ class DiscoveryOperationResourceConfiguration(pydantic.BaseModel):
 
 
 class FunctionOperationInfo(pydantic.BaseModel):
-    """Class for providing information to operator functions"""
+    """Class for providing information to operator functions"""  # noqa: DOC601, DOC603
 
     metadata: Annotated[
         ConfigurationMetadata,

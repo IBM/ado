@@ -254,7 +254,11 @@ def test_operator_metadata_has_package_provenance() -> None:
 def test_discovery_space_resource_provenance_lifecycle(
     discovery_space_resource: DiscoverySpaceResource,
 ) -> None:
-    """DiscoverySpaceResource round-trips provenance through model_dump."""
+    """DiscoverySpaceResource round-trips provenance through model_dump.
+
+    Args:
+        discovery_space_resource: Discovery space resource fixture.
+    """
     prov = PackageProvenance(distributionName="ado-core", distributionVersion="9.9.9")
     custom_prov = PackageProvenance(
         distributionName="my-experiment-pkg", distributionVersion="1.0.0"
@@ -279,7 +283,11 @@ def test_discovery_space_resource_provenance_lifecycle(
 def test_discovery_space_resource_provenance_defaults_empty(
     discovery_space_resource: DiscoverySpaceResource,
 ) -> None:
-    """DiscoverySpaceResource created without provenance has empty dicts."""
+    """DiscoverySpaceResource created without provenance has empty dicts.
+
+    Args:
+        discovery_space_resource: Discovery space resource fixture.
+    """
     dumped = discovery_space_resource.model_dump()
     restored = DiscoverySpaceResource.model_validate(dumped)
     assert restored.provenance.actuators == {}
@@ -289,7 +297,11 @@ def test_discovery_space_resource_provenance_defaults_empty(
 def test_operation_resource_provenance_lifecycle(
     operation_resource: OperationResource,
 ) -> None:
-    """OperationResource round-trips nested provenance through model_dump."""
+    """OperationResource round-trips nested provenance through model_dump.
+
+    Args:
+        operation_resource: Operation resource fixture.
+    """
     from ado.schema.reference import ExperimentReference
 
     prov = PackageProvenance(
@@ -332,7 +344,11 @@ def test_operation_resource_provenance_lifecycle(
 def test_operation_resource_provenance_defaults_empty(
     operation_resource: OperationResource,
 ) -> None:
-    """OperationResource created without provenance has empty provenance collections."""
+    """OperationResource created without provenance has empty provenance collections.
+
+    Args:
+        operation_resource: Operation resource fixture.
+    """
     dumped = operation_resource.model_dump()
     restored = OperationResource.model_validate(dumped)
     assert restored.provenance.operators == {}
@@ -343,7 +359,11 @@ def test_operation_resource_provenance_defaults_empty(
 def test_actuator_configuration_resource_provenance_lifecycle(
     test_actuator_catalog: ExperimentCatalog,
 ) -> None:
-    """ActuatorConfigurationResource round-trips nested provenance through model_dump."""
+    """ActuatorConfigurationResource round-trips nested provenance through model_dump.
+
+    Args:
+        test_actuator_catalog: Experiment catalog fixture.
+    """
     from ado.core.actuatorconfiguration.config import ActuatorConfiguration
 
     config = ActuatorConfiguration(actuatorIdentifier="test")
@@ -363,7 +383,11 @@ def test_actuator_configuration_resource_provenance_lifecycle(
 def test_actuator_configuration_resource_provenance_defaults_empty(
     test_actuator_catalog: ExperimentCatalog,
 ) -> None:
-    """ActuatorConfigurationResource created without provenance has empty actuators dict."""
+    """ActuatorConfigurationResource created without provenance has empty actuators dict.
+
+    Args:
+        test_actuator_catalog: Experiment catalog fixture.
+    """
     from ado.core.actuatorconfiguration.config import ActuatorConfiguration
 
     config = ActuatorConfiguration(actuatorIdentifier="test")

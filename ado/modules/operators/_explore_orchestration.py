@@ -188,6 +188,13 @@ def orchestrate_explore_operation(
     It calls run_operation_harness to create, store, and update the operation resource,
     execute the operation, handle exceptions, and store the operation results.
 
+    Errors from the steps it delegates propagate to the caller:
+    ``pydantic.ValidationError`` if the operation parameters are not valid,
+    ``OperationException`` if there is an error during the operation,
+    ``ray.exceptions.ActorDiedError`` if there was an error initializing the
+    actuators, and ``ResourceDoesNotExistError`` if an actuator configuration
+    cannot be retrieved from the database.
+
     Params:
         operator_metadata: Registered metadata for the operator, carrying the class,
             configuration model, name, and type.
@@ -203,10 +210,6 @@ def orchestrate_explore_operation(
     Raises:
         ValueError: If the MeasurementSpace is not consistent with EntitySpace,
             actuator configurations are invalid, or no operator class is registered
-        pydantic.ValidationError: If the operation parameters are not valid
-        OperationException: If there is an error during the operation
-        ray.exceptions.ActorDiedError: If there was an error initializing the actuators
-        ResourceDoesNotExistError: If an actuator configuration cannot be retrieved from the database
     """
 
     import uuid

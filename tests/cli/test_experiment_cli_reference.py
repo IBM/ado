@@ -20,7 +20,12 @@ def test_describe_versioned_experiment_by_bare_name(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Unversioned CLI args resolve via experiments_matching_identifier."""
+    """Unversioned CLI args resolve via experiments_matching_identifier.
+
+    Args:
+        test_actuator_catalog: Experiment catalog of the test actuators.
+        global_registry: Global actuator registry containing the test actuators.
+    """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         test_actuator_catalog.addExperiment(
@@ -46,7 +51,12 @@ def test_describe_versioned_experiment_with_version_suffix(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Versioned CLI args resolve via experimentForReference."""
+    """Versioned CLI args resolve via experimentForReference.
+
+    Args:
+        test_actuator_catalog: Experiment catalog of the test actuators.
+        global_registry: Global actuator registry containing the test actuators.
+    """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         test_actuator_catalog.addExperiment(
@@ -72,7 +82,12 @@ def test_describe_ambiguous_when_multiple_versions(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Unversioned describe fails when multiple catalog versions exist."""
+    """Unversioned describe fails when multiple catalog versions exist.
+
+    Args:
+        test_actuator_catalog: Experiment catalog of the test actuators.
+        global_registry: Global actuator registry containing the test actuators.
+    """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         test_actuator_catalog.addExperiment(
@@ -142,6 +157,10 @@ def test_experimentForReference_bare_versioned_wrong_version(
 
     Uses a patch-level mismatch (1.0.1 vs catalog 1.0.0) so that the major-version
     lookup succeeds but the fully-qualified check then raises ExperimentVersionMismatchError.
+
+    Args:
+        test_actuator_catalog: Experiment catalog of the test actuators.
+        global_registry: Global actuator registry containing the test actuators.
     """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
@@ -168,7 +187,12 @@ def test_experimentForReference_bare_versioned_correct_version(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """The correct version is returned when the reference version matches the catalog."""
+    """The correct version is returned when the reference version matches the catalog.
+
+    Args:
+        test_actuator_catalog: Experiment catalog of the test actuators.
+        global_registry: Global actuator registry containing the test actuators.
+    """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         test_actuator_catalog.addExperiment(

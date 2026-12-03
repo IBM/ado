@@ -269,6 +269,12 @@ class Metrics:
         ) -> tuple[float, float, float]:
             """Utility method that returns min, avg, max of a list of floats
             If the array is empty then the method assumes that it's equal to [0.0]
+
+            Args:
+                vals: List of float values to aggregate.
+
+            Returns:
+                A tuple of the minimum, average, and maximum of the values.
             """
             vals = vals or [0.0]
             return min(vals), sum(vals) / len(vals), max(vals)
@@ -605,13 +611,14 @@ class ResourceSnapshot:
 
 
 class ResourceTracker:
-    def __init__(self, period: float = 10.0) -> None:
-        """Takes a snapshot of system metrics every @period seconds
+    """Takes a snapshot of system metrics every @period seconds
 
-        Args:
-            period:
-                Seconds between successive snapshots
-        """
+    Args:
+        period:
+            Seconds between successive snapshots
+    """
+
+    def __init__(self, period: float = 10.0) -> None:
         import psutil
 
         self._log = logging.getLogger("ResourceTracker")

@@ -25,7 +25,16 @@ moduleLog = logging.getLogger("actuatorsbase")
 
 
 class ActuatorBase(abc.ABC):
-    """Base class for actuators defining their interface"""
+    """Base class for actuators defining their interface
+
+    Args:
+        queue: A StateUpdateQueue the actuator can use to put results.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        identifier: The identifier of the actuator
+        parameters_class: The class of the parameters the actuator accepts
+    """
 
     identifier: str
     parameters_class: type[GenericActuatorParameters] = GenericActuatorParameters
@@ -33,11 +42,6 @@ class ActuatorBase(abc.ABC):
     def __init__(
         self, queue: MeasurementQueue | NullQueue, params: dict | None = None
     ) -> None:
-        """
-        :param queue: A StateUpdateQueue the actuator can use to put results.
-        :return: An ActuatorBase subclass
-        """
-
         import os
 
         LOGLEVEL = os.environ.get("LOGLEVEL", "WARNING").upper()
@@ -47,7 +51,11 @@ class ActuatorBase(abc.ABC):
         self._parameters = params if params is not None else {}
 
     def ready(self) -> bool:
-        """This method is used to determine if the Actuator died on init"""
+        """This method is used to determine if the Actuator died on init
+
+        Returns:
+            True, if the actuator is ready.
+        """
         return True
 
     @abc.abstractmethod
@@ -60,19 +68,16 @@ class ActuatorBase(abc.ABC):
     ) -> list[str]:
         """Submits the entities for measurement by experiment via the receiver
 
-        :param entities: A list of Entity representing the entities to be measured
-        :param experimentReference: An ExperimentReference defining the experiment to run on the entities
-        :param requesterid: Unique identifier of the requester of this measurement
-        :param requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
+        Args:
+            entities: A list of Entity representing the entities to be measured
+            experimentReference: An ExperimentReference defining the experiment to run on the entities
+            requesterid: Unique identifier of the requester of this measurement
+            requestIndex: The index of this request i.e. this is the ith request by the requester in the current run
 
         Returns:
 
             A list with the ids of the experiments it submitted.
             NOTE: An actuator may not submit all entities in one batch.
-
-        Raises:
-            DeprecatedExperimentError: if the experimentReference points to an experiment that is deprecated.
-            UnknownExperimentError: if the experimentReference points to an experiment that is deprecated.
         """
 
     @classmethod
@@ -82,7 +87,11 @@ class ActuatorBase(abc.ABC):
     ) -> ado.modules.actuators.catalog.ExperimentCatalog:
         """Returns the Actuators ExperimentCatalog
 
-        Keyword Parameters:
+        If cls.catalog_requires_actuator_configuration() returns REQUIRED this method should raise a ValueError if the
+        keyword parameter actuator_configuration is not present; or if its value is not the correct model; or if
+        the model does not contain the required information
+
+        Args:
             actuator_configuration:
                 If supplied the value of this parameter should be an instance of the Actuators configuration model
 
@@ -90,10 +99,8 @@ class ActuatorBase(abc.ABC):
 
                 You can determine if an Actuator subclass requires this parameter using the cls.catalog_requires_actuator_configuration method
 
-        Exceptions:
-            If cls.catalog_requires_actuator_configuration() returns REQUIRED this method should raise a ValueError if the
-            keyword parameter actuator_configuration is not present; or if its value is not the correct model; or if
-            the model does not contain the required information
+        Returns:
+            The ExperimentCatalog of the actuator
         """
 
     @classmethod
@@ -119,6 +126,10 @@ class ActuatorBase(abc.ABC):
         """
         Returns a default set of parameters for the actuator.
 
+        Args:
+            is_template: If True, the parameters are constructed without
+                validation, so that required fields may be left unset.
+
         Returns:
             An instance of ado.model.config.GenericActuatorParameters
         """
@@ -134,6 +145,12 @@ class ActuatorBase(abc.ABC):
     ) -> GenericActuatorParameters:
         """
         Validates parameters provided by an actuator configuration.
+
+        Args:
+            parameters: The actuator parameters to validate.
+
+        Returns:
+            The validated actuator parameters, as an instance of the actuator's parameters class.
         """
         return cls.parameters_class.model_validate(parameters, from_attributes=True)
 

@@ -74,7 +74,15 @@ def median(values: list) -> tuple[Any, Any]:
 
 
 def _min_no_none(values: list) -> tuple[Any, Any]:
-    """Minimum, ignoring None values."""
+    """Minimum, ignoring None values.
+
+    Args:
+        values: List of numeric values, possibly containing None.
+
+    Returns:
+        A tuple of the minimum as a float and None for the uncertainty, or
+        (None, None) if there are no non-None values.
+    """
     arr = _to_nan_array(values)
     if np.all(np.isnan(arr)):
         return None, None
@@ -82,7 +90,15 @@ def _min_no_none(values: list) -> tuple[Any, Any]:
 
 
 def _max_no_none(values: list) -> tuple[Any, Any]:
-    """Maximum, ignoring None values."""
+    """Maximum, ignoring None values.
+
+    Args:
+        values: List of numeric values, possibly containing None.
+
+    Returns:
+        A tuple of the maximum as a float and None for the uncertainty, or
+        (None, None) if there are no non-None values.
+    """
     arr = _to_nan_array(values)
     if np.all(np.isnan(arr)):
         return None, None
@@ -90,7 +106,15 @@ def _max_no_none(values: list) -> tuple[Any, Any]:
 
 
 def _std_no_none(values: list) -> tuple[Any, Any]:
-    """Standard deviation, ignoring None values."""
+    """Standard deviation, ignoring None values.
+
+    Args:
+        values: List of numeric values, possibly containing None.
+
+    Returns:
+        A tuple of the standard deviation as a float and None for the uncertainty, or
+        (None, None) if there are no non-None values.
+    """
     arr = _to_nan_array(values)
     if np.all(np.isnan(arr)):
         return None, None
@@ -98,7 +122,15 @@ def _std_no_none(values: list) -> tuple[Any, Any]:
 
 
 def _var_no_none(values: list) -> tuple[Any, Any]:
-    """Variance, ignoring None values."""
+    """Variance, ignoring None values.
+
+    Args:
+        values: List of numeric values, possibly containing None.
+
+    Returns:
+        A tuple of the variance as a float and None for the uncertainty, or
+        (None, None) if there are no non-None values.
+    """
     arr = _to_nan_array(values)
     if np.all(np.isnan(arr)):
         return None, None
@@ -200,14 +232,11 @@ class VirtualObservedProperty(pydantic.BaseModel):
         """
         Aggregate a list of values and return a VirtualObservedPropertyValue object.
 
-        Parameters:
-        values (typing.List): A list of values to be aggregated.
+        Args:
+            values: A list of values to be aggregated.
 
         Returns:
-        VirtualObservedPropertyValue: A VirtualObservedPropertyValue object containing the aggregated value and uncertainty.
-
-        Raises:
-        ValueError: If values is empty or none.
+            A VirtualObservedPropertyValue object containing the aggregated value and uncertainty.
         """
         value, uncertainty = self.aggregationMethod.function(values)
         return VirtualObservedPropertyValue(
@@ -220,15 +249,11 @@ class VirtualObservedProperty(pydantic.BaseModel):
         """
         Aggregate values from observed property values.
 
-        Parameters:
-        observed_property_values (list[PropertyValue]): A list of observed property values.
+        Args:
+            observed_property_values: A list of observed property values.
 
         Returns:
-        The aggregated value.
-
-        Raises:
-        ValueError: If there are no observed property values whose identifier matches that
-        of the VirtualObservedProperty.
+            The aggregated value.
         """
         # Filter observed_property_values for ones related to this virtual observed property
         values = [

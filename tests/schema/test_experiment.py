@@ -5,6 +5,12 @@ from typing import Any
 
 import pydantic
 import pytest
+import yaml
+
+try:
+    from yaml import CSafeLoader as SafeLoader
+except ImportError:  # pragma: nocover
+    from yaml import SafeLoader  # type: ignore[assignment]
 
 from ado.modules.actuators.catalog import ExperimentCatalog
 from ado.modules.actuators.registry import (
@@ -35,6 +41,7 @@ from ado.schema.reference import (
     check_parameterization_validity,
 )
 from ado.schema.result import ValidMeasurementResult
+from ado.utilities.output import pydantic_model_as_yaml
 from ado.utilities.support import get_experiment_input_values
 
 # test experiment from concrete property identifiers
@@ -46,14 +53,22 @@ from ado.utilities.support import get_experiment_input_values
 
 
 def experiment_equality_non_experiment(experiment: Experiment) -> None:
-    "Utility function for use in tests"
+    """Utility function for use in tests
+
+    Args:
+        experiment: Fixture providing the experiment under test.
+    """
 
     assert experiment != "string"
     assert experiment != experiment.model_dump()
 
 
 def experiment_is_hashable(experiment: Experiment) -> None:
-    "Utility function for use in tests"
+    """Utility function for use in tests
+
+    Args:
+        experiment: Fixture providing the experiment under test.
+    """
 
     # Check the instance can be used as dict key
     # Hash-ability is based on actuator identifier
@@ -130,6 +145,10 @@ def test_experiment_and_parameterized_experiment_equality_is_symmetric(
     ParameterizedExperiment.__eq__ only accepts other ParameterizedExperiment
     instances. Experiment.__eq__ must reject ParameterizedExperiment too so
     equality is symmetric and safe for sets and dicts.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        customParameterization: Fixture providing a custom parameterization of the experiment's optional properties.
     """
     base_exp = mock_parameterizable_experiment
     param_exp = ParameterizedExperiment(
@@ -183,7 +202,13 @@ def test_experiment_observed_properties(
     expected_observed_property_identifiers: list[str],
     target_property_list: list[str],
 ) -> None:
-    """Test that the observed properties created by an experiment are as expected"""
+    """Test that the observed properties created by an experiment are as expected
+
+    Args:
+        experiment: Fixture providing the experiment under test.
+        expected_observed_property_identifiers: Expected identifiers of the experiment's observed properties.
+        target_property_list: Fixture providing the identifiers of the target properties.
+    """
 
     for op in experiment.observedProperties:
         assert op.identifier in expected_observed_property_identifiers
@@ -261,7 +286,13 @@ def test_create_experiment_with_optional_params(
     optionalProperties: list[ConstitutiveProperty],
     defaultParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Test we can create an experiment with optional parameters"""
+    """Test we can create an experiment with optional parameters
+
+    Args:
+        experimentRawNoOptional: Fixture providing the experiment as a dictionary without optional properties or default parameterization.
+        optionalProperties: Fixture providing the experiment's optional constitutive properties.
+        defaultParameterization: Fixture providing the default parameterization of the experiment's optional properties.
+    """
 
     Experiment(
         optionalProperties=tuple(optionalProperties),
@@ -446,8 +477,112 @@ def test_experiment_rich_print_includes_fully_qualified_identifier() -> None:
     assert "1.2.3" in rendered
 
 
+def test_experiment_constraints_lifecycle(
+    constrained_parameterizable_experiment: Experiment,
+) -> None:
+    """Test constraints survive model dump and YAML load.
+
+    Args:
+        constrained_parameterizable_experiment: Fixture providing a parameterizable experiment that has a property constraint.
+    """
+    from_dump = Experiment.model_validate(
+        constrained_parameterizable_experiment.model_dump()
+    )
+    assert from_dump.model_dump() == constrained_parameterizable_experiment.model_dump()
+    assert from_dump.constraints == constrained_parameterizable_experiment.constraints
+
+    from_yaml = Experiment.model_validate(
+        yaml.load(
+            pydantic_model_as_yaml(constrained_parameterizable_experiment),
+            Loader=SafeLoader,
+        )
+    )
+    assert from_yaml.model_dump() == constrained_parameterizable_experiment.model_dump()
+    assert from_yaml.constraints == constrained_parameterizable_experiment.constraints
+
+
+def test_parameterized_reference_keeps_experiment_constraints(
+    constrained_parameterizable_experiment: Experiment,
+    customParameterization: list[ConstitutivePropertyValue],
+) -> None:
+    """Test resolving a parameterized reference keeps and renders constraints.
+
+    Args:
+        constrained_parameterizable_experiment: Fixture providing a parameterizable experiment that has a property constraint.
+        customParameterization: Fixture providing a custom parameterization of the experiment's optional properties.
+    """
+    from io import StringIO
+
+    from rich.console import Console
+
+    catalog = ExperimentCatalog(
+        experiments={
+            constrained_parameterizable_experiment.identifier: (
+                constrained_parameterizable_experiment
+            )
+        }
+    )
+    reference = ExperimentReference(
+        actuatorIdentifier=constrained_parameterizable_experiment.actuatorIdentifier,
+        experimentIdentifier=constrained_parameterizable_experiment.identifier,
+        parameterization=customParameterization,
+    )
+
+    resolved = catalog.experimentForReference(reference, resolve=True)
+
+    assert isinstance(resolved, ParameterizedExperiment)
+    assert resolved.constraints == constrained_parameterizable_experiment.constraints
+
+    output = StringIO()
+    Console(file=output, width=120).print(resolved)
+    rendered = output.getvalue()
+    assert "Constraints:" in rendered
+    assert "x_needs_non_negative_opt2" in rendered
+
+
+def test_experiment_rejects_constraint_on_property_it_does_not_take(
+    constrained_parameterizable_experiment: Experiment,
+) -> None:
+    """Test a constraint on a property the experiment does not take is rejected.
+
+    Args:
+        constrained_parameterizable_experiment: Fixture providing a parameterizable experiment that has a property constraint.
+    """
+    experiment_without_optional_properties = (
+        constrained_parameterizable_experiment.model_dump()
+    )
+    experiment_without_optional_properties.pop("optionalProperties")
+    experiment_without_optional_properties.pop("defaultParameterization")
+
+    with pytest.raises(pydantic.ValidationError, match="test_opt2"):
+        Experiment.model_validate(experiment_without_optional_properties)
+
+
+def test_experiment_rich_print_includes_constraints(
+    constrained_parameterizable_experiment: Experiment,
+) -> None:
+    """Test rendering an experiment includes its constraints.
+
+    Args:
+        constrained_parameterizable_experiment: Fixture providing a parameterizable experiment that has a property constraint.
+    """
+    from io import StringIO
+
+    from rich.console import Console
+
+    output = StringIO()
+    Console(file=output, width=120).print(constrained_parameterizable_experiment)
+    rendered = output.getvalue()
+    assert "Constraints:" in rendered
+    assert "x_needs_non_negative_opt2" in rendered
+
+
 def test_measurement_types(experiment: Experiment) -> None:
-    """Test that created experiments have the correct measurements types"""
+    """Test that created experiments have the correct measurements types
+
+    Args:
+        experiment: Fixture providing the experiment under test.
+    """
 
     assert (
         experiment.observedProperties[0].propertyType
@@ -600,7 +735,12 @@ def test_parameterized_experiment_equality_uses_values_not_string_encoding(
     experimentWithOptions: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Test that parameterizations with equal values of different Python types compare equal."""
+    """Test that parameterizations with equal values of different Python types compare equal.
+
+    Args:
+        experimentWithOptions: Fixture providing an experiment that has optional properties.
+        customParameterization: Fixture providing a custom parameterization of the experiment's optional properties.
+    """
 
     int_valued = [
         v.model_copy(update={"value": -1})
@@ -631,7 +771,12 @@ def test_parameterized_experiment_different_values_are_not_equal(
     experimentWithOptions: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Test that parameterizations with different values compare unequal and remain distinct in sets."""
+    """Test that parameterizations with different values compare unequal and remain distinct in sets.
+
+    Args:
+        experimentWithOptions: Fixture providing an experiment that has optional properties.
+        customParameterization: Fixture providing a custom parameterization of the experiment's optional properties.
+    """
 
     other = [
         v.model_copy(update={"value": 1}) if v.property.identifier == "test_opt2" else v
@@ -652,7 +797,12 @@ def test_parameterized_experiment_minor_version_is_irrelevant_major_is_not(
     experimentWithOptions: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Test equality and hashing of parameterized experiments across same and different major versions."""
+    """Test equality and hashing of parameterized experiments across same and different major versions.
+
+    Args:
+        experimentWithOptions: Fixture providing an experiment that has optional properties.
+        customParameterization: Fixture providing a custom parameterization of the experiment's optional properties.
+    """
 
     base = experimentWithOptions.model_dump()
     base["version"] = "1.0.0"
@@ -680,7 +830,11 @@ def test_parameterized_experiment_minor_version_is_irrelevant_major_is_not(
 def test_experiment_property_values_from_entity(
     entity_for_parameterized_experiment: tuple[Entity, ParameterizedExperiment],
 ) -> None:
-    """Test Experiment.propertyValuesFromEntity works"""
+    """Test Experiment.propertyValuesFromEntity works
+
+    Args:
+        entity_for_parameterized_experiment: Fixture providing an entity and the parameterized experiment it is compatible with.
+    """
 
     entity: Entity = entity_for_parameterized_experiment[0]
     exp: ParameterizedExperiment = entity_for_parameterized_experiment[1]
@@ -888,9 +1042,12 @@ def assert_field_is_readonly(
 def test_parameterized_experiment_fields_immutable(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Test we cannot change the values of requiredProperties, optionalProperties or defaultParameterization
+    """Test we cannot change requiredProperties, optionalProperties, defaultParameterization, or constraints.
 
-    Either by reassigning or modifying the container via a reference to the field
+    Either by reassigning or modifying the container via a reference to the field.
+
+    Args:
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
     """
 
     test_property_value = ConstitutivePropertyValue(
@@ -948,6 +1105,15 @@ def test_parameterized_experiment_fields_immutable(
         required_properties.append(test_property)  # type: ignore[assignment]
     assert len(mock_parameterizable_experiment.requiredProperties) == 3
 
+    # constraints
+
+    assert_field_is_readonly(
+        mock_parameterizable_experiment, field="constraints", value=()
+    )
+    constraints = mock_parameterizable_experiment.constraints
+    with pytest.raises(TypeError):
+        constraints[0] = None  # type: ignore[index]
+
 
 def test_cannot_set_parameterized_experiment_identifier_for_experiment(
     parameterizable_experiment: Experiment,
@@ -970,7 +1136,13 @@ def test_experiment_provides_requirements(
     mock_parameterizable_experiment: Experiment,
     mock_parameterizable_experiment_no_required: Experiment,
 ) -> None:
-    """Test the method experimentProvidesRequirements"""
+    """Test the method experimentProvidesRequirements
+
+    Args:
+        mock_parameterizable_experiment_with_required_observed: Fixture providing a parameterizable experiment with a required observed property.
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        mock_parameterizable_experiment_no_required: Fixture providing a parameterizable experiment with no required properties.
+    """
 
     # The "with_required_observed" experiment is constructed to require the mock_parameterizable_experiment
     assert mock_parameterizable_experiment_with_required_observed.experimentProvidesRequirements(

@@ -13,15 +13,14 @@ from . import metrics_tracker
 
 
 class ResourceMetricsCallbacks(TrainerCallback):
-    """Example implementation of a TrainerCallback that uses the ResourceTracker"""
+    """Example implementation of a TrainerCallback that uses the ResourceTracker
+
+    Args:
+        period:
+            Seconds between successive metric snapshots, or None for default.
+    """
 
     def __init__(self, period: float | None = None) -> None:
-        """Initializes the callback with a resource tracker.
-
-        Args:
-            period:
-                Seconds between successive metric snapshots, or None for default.
-        """
         if period is None:
             self.tracker = metrics_tracker.ResourceTracker()
         else:

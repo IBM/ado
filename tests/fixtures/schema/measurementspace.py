@@ -157,7 +157,15 @@ def measurement_space_from_multiple_parameterized_experiments(
     parameterized_experiments: list[ParameterizedExperiment],
     global_registry: ActuatorRegistry,
 ) -> MeasurementSpace:
-    """A MeasurementSpace created from multiple parameterized experiments"""
+    """A MeasurementSpace created from multiple parameterized experiments.
+
+    Args:
+        parameterized_experiments: Parameterized experiments to use.
+        global_registry: Actuator registry used to resolve experiments.
+
+    Returns:
+        The created measurement space.
+    """
 
     return MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(
@@ -170,7 +178,15 @@ def measurement_space_from_multiple_parameterized_experiments(
 def measurement_space_from_single_parameterized_experiment(
     parameterized_experiment: ParameterizedExperiment, global_registry: ActuatorRegistry
 ) -> MeasurementSpace:
-    """A MeasurementSpace created from a single parameterized experiment"""
+    """A MeasurementSpace created from a single parameterized experiment.
+
+    Args:
+        parameterized_experiment: Parameterized experiment to use.
+        global_registry: Actuator registry used to resolve experiments.
+
+    Returns:
+        The created measurement space.
+    """
 
     return MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(

@@ -32,7 +32,12 @@ class ResourceDoesNotExistError(ValueError):
 
 
 class ResourcesDoNotExistError(ValueError):
-    """Raised when one or more resources do not exist in the project."""
+    """Raised when one or more resources do not exist in the project.
+
+    Args:
+        missing_ids: The identifiers of the resources that do not exist.
+        kind: The kind of the missing resources, if they are all of the same kind.
+    """
 
     def __init__(
         self, missing_ids: set[str], kind: CoreResourceKinds | None = None
@@ -144,25 +149,28 @@ class ResourceStore(abc.ABC):
     ) -> ADOResource | None:
         """Returns the resource object with the given identifier
 
-        NOTE:
+        Implementations raise a SystemError if the backend is not active
+        and a ValueError if there is a problem retrieving the resource.
 
-         Parameters:
+        Args:
             identifier: A string. Identifier of a resource object
+            kind: The kind of the resource
+            raise_error_if_no_resource: If True, an error is raised when there is no
+                resource stored with the given identifier
             ignore_plugin_validation: When True (default), skip plugin registry
                 validation on nested operation and actuator configuration fields.
 
         Returns:
             A resource instance corresponding to the identifier
             or None if there is no resource stored with the given identifier
-
-        Exceptions:
-            Raises a SystemError if the backend is not active
-            Raises ValueError if there is a problem retrieving the resource
         """
 
     @abc.abstractmethod
     def getResources(self, identifiers: list[str]) -> dict[str, ADOResource]:
         """Returns a list of resource objects with the given identifiers
+
+        Implementations raise a SystemError if the backend is not active
+        and a ValueError if there is a problem retrieving an existing resource.
 
         Parameters:
             identifiers: A list. A set of identifier of resource objects
@@ -171,10 +179,6 @@ class ResourceStore(abc.ABC):
             A dictionary whose keys are identifiers and values are the resource objects.
             If there are no resources with any of the identifiers an empty dict is returned
             If there is no resource with the given identifier it will not be in the dict
-
-        Exceptions:
-            Raises a SystemError if the backend is not active
-            Raises ValueError if there is a problem retrieving an existing resource
         """
 
     @abc.abstractmethod
@@ -187,12 +191,13 @@ class ResourceStore(abc.ABC):
     ) -> "pd.DataFrame":
         """Returns a Pandas dataframe containing identifiers of the given resource type
 
-        Parameter:
+        Args:
             kind: A string. A resource object type as defined by CoreResourceKinds
             version: A version of the kind. If None all versions of the resource kind are returned
-            labels: A dictionary of key/value labels to filter the resources by.
+            field_selectors: A list of dictionaries mapping JSON field paths to the values the fields must contain.
+            details: If True, the dataframe contains extra columns in addition to the identifier.
 
-        Return:
+        Returns:
             A DataFrame with one column "IDENTIFIER"
             If there are no resources of the requested kind the dataframe will be empty
             If the backend is not active returns empty DataFrame
@@ -211,7 +216,11 @@ class ResourceStore(abc.ABC):
     ) -> dict[str, ADOResource]:
         """Returns all resource objects of a given kind
 
-        Parameter:
+        Implementations raise a ValueError if the kind is not ADOResource subclass,
+        or if ignore_validation_errors is False and a resource fails validation,
+        and a SystemError if the backend is not active.
+
+        Args:
             kind: A string. A resource object type as defined by CoreResourceKinds
             version: A version of the kind. If None all versions of the resource kind are returned
             field_selectors: A list of dictionaries of key/value selectors to filter the resources by.
@@ -220,24 +229,38 @@ class ResourceStore(abc.ABC):
 
         Returns:
             A dictionary whose keys are identifiers and values are the resource objects of the requested kind
-
-        Exceptions:
-            Raise a ValueError if the kind is not ADOResource subclass
-            Raises ValueError if ignore_validation_errors is False and a resource fails validation
-            Raises a SystemError if the backend is not active"""
+        """
 
     @abc.abstractmethod
     def getRelatedSubjectResourceIdentifiers(
         self, identifier: str, kind: str | None = None, version: str | None = None
     ) -> "pd.DataFrame":
         """Returns identifiers of resources that have a relationship with
-        "identifier" where "identifier" is the object"""
+        "identifier" where "identifier" is the object
+
+        Args:
+            identifier: The identifier of the resource that is the object of the relationships.
+            kind: If given, restrict the results to resources of this kind.
+            version: If given, restrict the results to resources of this version.
+
+        Returns:
+            A DataFrame of identifiers of the related resources
+        """
 
     @abc.abstractmethod
     def getRelatedObjectResourceIdentifiers(
         self, identifier: str, kind: str | None = None, version: str | None = None
     ) -> "pd.DataFrame":
-        """Returns identifiers of resources that have a relationship with "identifier" where "identifier" is the subject"""
+        """Returns identifiers of resources that have a relationship with "identifier" where "identifier" is the subject
+
+        Args:
+            identifier: The identifier of the resource that is the subject of the relationships.
+            kind: If given, restrict the results to resources of this kind.
+            version: If given, restrict the results to resources of this version.
+
+        Returns:
+            A DataFrame of identifiers of the related resources
+        """
 
     @abc.abstractmethod
     def containsResourceWithIdentifier(
@@ -247,6 +270,13 @@ class ResourceStore(abc.ABC):
         (optionally of a specific kind)
 
         False otherwise
+
+        Args:
+            identifier: The identifier of the resource to look for.
+            kind: If given, only resources of this kind are considered.
+
+        Returns:
+            True if a matching resource exists, False otherwise
         """
 
     @abc.abstractmethod
@@ -266,10 +296,6 @@ class ResourceStore(abc.ABC):
 
         Returns:
             A dictionary mapping each resource identifier to whether it exists.
-
-        Raises:
-            ResourcesDoNotExistError: If raise_if_missing is True and one or more
-                identifiers are missing.
         """
 
     @abc.abstractmethod
@@ -301,15 +327,21 @@ class ResourceStore(abc.ABC):
     ) -> None:
         """For the relationship, the resource id is stored as object and the other ids as subjects
 
-        This is because the others ids must already exist"""
+        This is because the others ids must already exist
+
+        Args:
+            resource: The resource to add.
+            relatedIdentifiers: The identifiers of the existing resources to relate the resource to.
+        """
 
     @abc.abstractmethod
     def updateResource(self, resource: ADOResource) -> None:
         """Replaces any data stored against "resource.identifier" with resource
 
-        Raises:
-            ValueError if resource is not already stored.
+        Implementations raise a ValueError if resource is not already stored.
 
+        Args:
+            resource: The resource whose stored data is replaced.
         """
 
     @abc.abstractmethod
@@ -323,11 +355,6 @@ class ResourceStore(abc.ABC):
         Args:
             resources: Resources to update. Each resource must already be
                 stored; its current stored representation is replaced.
-
-        Raises:
-            ResourcesDoNotExistError: If any resource in the list is not
-                already stored. No resource is modified in this case.
-
         """
 
     @abc.abstractmethod
@@ -339,7 +366,11 @@ class ResourceStore(abc.ABC):
     def deleteObjectRelationships(self, identifier: str) -> None:
         """Deletes all recorded relationships for identifier where it is the object
 
-        Only works if it is not the subject of another relationship"""
+        Only works if it is not the subject of another relationship
+
+        Args:
+            identifier: The identifier of the resource whose relationships, as object, are deleted.
+        """
 
     @abc.abstractmethod
     def delete_sample_store(
@@ -411,9 +442,6 @@ class ResourceStore(abc.ABC):
         Returns:
             A nested dict whose shape depends on whether a single or multiple
             identifiers were requested and whether ``identifiers_only`` is set.
-
-        Raises:
-            ValueError: If arguments are invalid or incompatible.
         """
 
     @abc.abstractmethod
@@ -491,7 +519,18 @@ def sample_store_load(
     sample_store_resource_dict: dict,
     storage_location: SQLiteStoreConfiguration | SQLStoreConfiguration,
 ) -> SampleStoreResource:
-    """Adds storage location information to SQL sample stores"""
+    """Adds storage location information to SQL sample stores.
+
+    Args:
+        sample_store_resource_dict: The dictionary representation of the sample store resource.
+        storage_location: The storage location to add to SQL sample stores.
+
+    Returns:
+        The validated SampleStoreResource, with storage location information added for SQL sample stores
+
+    Raises:
+        ValueError: If the sample store resource structure is invalid or missing required keys.
+    """
     # Check for required keys in the nested structure
     key_chain = ["config", "specification", "module", "moduleClass"]
     current_dict = sample_store_resource_dict

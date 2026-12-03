@@ -97,6 +97,14 @@ class SQLSampleStore(ActiveSampleStore):
 
     Each source is specific to a DiscoverySpace i.e. has a specific measurement space.
     You cannot add entities that do not conform to this space
+
+    Args:
+        identifier: The identifier of the sample store. If None, a new identifier is generated.
+        storageLocation: The configuration of the database that holds the sample store.
+        parameters: The parameters of the sample store.
+
+    Raises:
+        ValueError: If storageLocation is None when the store is initialized.
     """
 
     @classmethod
@@ -136,7 +144,11 @@ class SQLSampleStore(ActiveSampleStore):
         return sql_sample_store
 
     def __rich__(self) -> "RenderableType":
-        """Render this SQL sample store using rich."""
+        """Render this SQL sample store using rich.
+
+        Returns:
+            A rich renderable showing the store identifier and number of entities.
+        """
         from rich.console import Group
         from rich.text import Text
 
@@ -160,6 +172,16 @@ class SQLSampleStore(ActiveSampleStore):
         Delegates to :meth:`experimentCatalog` on a live ``SQLSampleStore``
         instance so that the fix, caching, and future improvements are
         inherited automatically.
+
+        Args:
+            reference: The reference to the sample store, with its identifier and storage location.
+
+        Returns:
+            The experiment catalog of the store, or None if no catalog could be
+            derived.
+
+        Raises:
+            ValueError: If reference has no identifier or storageLocation.
         """
         if reference.identifier is None:
             raise ValueError(
@@ -196,6 +218,9 @@ class SQLSampleStore(ActiveSampleStore):
             An :class:`~ado.modules.actuators.catalog.ExperimentCatalog` when
             replay results are present, or ``None`` when the store is empty or
             contains no replay results.
+
+        Raises:
+            SystemError: If querying replay entity IDs fails.
         """
         if self._experiment_catalog is not _UNSET:
             return self._experiment_catalog  # type: ignore[return-value]
@@ -359,7 +384,6 @@ class SQLSampleStore(ActiveSampleStore):
         ),
         parameters: dict,
     ) -> None:
-
         import uuid
 
         if identifier is None:
@@ -698,9 +722,6 @@ class SQLSampleStore(ActiveSampleStore):
         Returns:
             Tuple of (number of new entities fetched, number of new measurement results processed)
 
-        Raises:
-            SystemError: If database queries fail
-
         Example:
             >>> store = SQLSampleStore(...)
             >>> new_entities, new_results = store.refresh()
@@ -906,7 +927,14 @@ class SQLSampleStore(ActiveSampleStore):
         )
 
     def entities_in_operation(self, operation_ids: str | set[str]) -> list[Entity]:
-        """Deprecated: use entities_in_operations instead."""
+        """Deprecated: use entities_in_operations instead.
+
+        Args:
+            operation_ids: The identifier, or set of identifiers, of the operation(s) whose entities to return.
+
+        Returns:
+            The list of entities associated with the given operation(s).
+        """
         warnings.warn(
             "entities_in_operation is deprecated, use entities_in_operations instead.",
             DeprecationWarning,
@@ -945,11 +973,16 @@ class SQLSampleStore(ActiveSampleStore):
         return self._identifier
 
     def addEntities(self, entities: list[Entity]) -> None:
-        """
-        Add the entities to the sample store.
+        """Add the entities to the sample store.
 
         Entities that are added to the database are stripped of the observed property values.
         This does not affect the list that is passed to the function.
+
+        Args:
+            entities: The entities to add.
+
+        Raises:
+            SystemError: If inserting the entity batch fails.
         """
 
         for entity in entities:
@@ -1083,6 +1116,8 @@ class SQLSampleStore(ActiveSampleStore):
         Implementations of this method can require that the results have been already added to the
         Entities OR that measurementRequest.results is required instead.
 
+        Args:
+            measurementRequest: The measurement request whose entities and results are added.
         """
 
         for entity in measurementRequest.entities:
@@ -1125,7 +1160,11 @@ class SQLSampleStore(ActiveSampleStore):
     def entityWithIdentifier(self, entityIdentifier: str) -> Entity | None:
         """Deprecated: use :meth:`get_entities` instead.
 
-        Returns entity if it is in the store, otherwise returns ``None``.
+        Args:
+            entityIdentifier: The identifier of the entity to retrieve.
+
+        Returns:
+            The entity if it is in the store, otherwise ``None``.
         """
         warnings.warn(
             "entityWithIdentifier is deprecated, use get_entities instead.",
@@ -1446,6 +1485,9 @@ class SQLSampleStore(ActiveSampleStore):
             - 'entities_with_at_least_one_successful_measurement': count of entities
               with at least one successful measurement
             - 'total_entities': total distinct entities measured in the operation
+
+        Raises:
+            SystemError: If querying entity statistics fails.
         """
         from sqlalchemy import case, func, select
 
@@ -1647,6 +1689,7 @@ class SQLSampleStore(ActiveSampleStore):
 
         Raises:
             ValueError: If ``operation_ids`` is an empty set.
+            SystemError: If the statistics query fails.
         """
         if operation_ids is not None and len(operation_ids) == 0:
             raise ValueError("operation_ids must be a non-empty set or None")
@@ -1850,6 +1893,9 @@ class SQLSampleStore(ActiveSampleStore):
         Returns:
             A list of MeasurementRequest objects when passed a single operation ID,
             or a dict keyed by operation ID when passed a set of operation IDs
+
+        Raises:
+            SystemError: If querying measurement requests fails.
         """
         from sqlalchemy import and_, select
 
@@ -2005,6 +2051,9 @@ class SQLSampleStore(ActiveSampleStore):
 
         Returns:
             List of MeasurementResult objects matching the filters
+
+        Raises:
+            SystemError: If querying measurement results fails.
         """
         from sqlalchemy import and_, select
 
@@ -2243,6 +2292,9 @@ class SQLSampleStore(ActiveSampleStore):
             A flat set of entity identifier strings when group_by_operation is
             False, or a dict mapping operation ID to set of entity identifiers
             when group_by_operation is True.
+
+        Raises:
+            SystemError: If querying entity identifiers fails.
         """
         if isinstance(operation_ids, str):
             operation_ids = {operation_ids}
@@ -2290,7 +2342,14 @@ class SQLSampleStore(ActiveSampleStore):
     def entity_identifiers_in_operation(
         self, operation_ids: str | set[str]
     ) -> set[str]:
-        """Deprecated: use entity_identifiers_in_operations instead."""
+        """Deprecated: use entity_identifiers_in_operations instead.
+
+        Args:
+            operation_ids: The identifier, or set of identifiers, of the operation(s) whose entity identifiers to return.
+
+        Returns:
+            The set of entity identifiers associated with the given operation(s).
+        """
         warnings.warn(
             "entity_identifiers_in_operation is deprecated, use entity_identifiers_in_operations instead.",
             DeprecationWarning,

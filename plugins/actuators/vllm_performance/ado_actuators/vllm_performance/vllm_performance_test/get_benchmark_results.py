@@ -12,11 +12,17 @@ class VLLMBenchmarkResultReadError(Exception):
 
 
 def get_results(f_name: str = "random.json") -> BenchmarkResult:
-    """
-    Get benchmark results and validate with Pydantic model
+    """Get benchmark results and validate them with the Pydantic model.
 
-    :param f_name: file containing results
-    :return: BenchmarkResult instance
+    Args:
+        f_name: File containing results.
+
+    Returns:
+        The validated BenchmarkResult instance.
+
+    Raises:
+        VLLMBenchmarkResultReadError: If the results file cannot be read,
+            parsed, or removed.
     """
     try:
         with open(f_name) as f:

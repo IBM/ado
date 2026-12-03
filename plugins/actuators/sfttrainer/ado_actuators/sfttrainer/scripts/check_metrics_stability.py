@@ -90,6 +90,9 @@ def perform_stability_analysis(
     Args:
         df: DataFrame containing the benchmark data.
         column: Name of the column to analyze.
+
+    Raises:
+        typer.Exit: If no valid data is found in the specified column.
     """
     # Filter rows with valid data
     df = df[df[column].notnull()]
@@ -285,7 +288,7 @@ def main(
         \b
         # Show help
         python check_metrics_stability.py --help
-    """
+    """  # noqa: DOC101, DOC103, DOC501, DOC502, DOC503
     # Read CSV file
     try:
         df = pd.read_csv(csv_file)

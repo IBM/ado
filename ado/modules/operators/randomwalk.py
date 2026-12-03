@@ -90,6 +90,12 @@ class CombinedWalkModeEnum(enum.Enum):
     """Enum for flat and grouped walk variants
 
     It allows specifying the combination in one field rather than having to use two fields
+
+    Attributes:
+        RANDOM: Random walk over individual entities.
+        SEQUENTIAL: Sequential walk over individual entities.
+        RANDOMGROUPED: Random walk over groups of entities.
+        SEQUENTIALGROUPED: Sequential walk over groups of entities.
     """
 
     RANDOM = "random"
@@ -125,7 +131,7 @@ class EntityFilter(pydantic.BaseModel):
 
 
 class BaseSamplerConfiguration(pydantic.BaseModel):
-    """Allows specifying basic sampling options for a RandomWalk"""
+    """Allows specifying basic sampling options for a RandomWalk"""  # noqa: DOC601, DOC603
 
     samplerType: Annotated[
         Literal["selector", "generator"],
@@ -266,7 +272,7 @@ class SamplerModuleConf(ModuleConf):
 
 
 class CustomSamplerConfiguration(pydantic.BaseModel):
-    """Allows using arbitrary samplers"""
+    """Allows using arbitrary samplers"""  # noqa: DOC601, DOC603
 
     module: Annotated[
         SamplerModuleConf,
@@ -317,7 +323,14 @@ class CustomSamplerConfiguration(pydantic.BaseModel):
 def _is_selector_sampler(
     sampler_config: BaseSamplerConfiguration | CustomSamplerConfiguration,
 ) -> bool:
-    """Return whether the sampler draws existing matching entities."""
+    """Return whether the sampler draws existing matching entities.
+
+    Args:
+        sampler_config: The sampler configuration to check.
+
+    Returns:
+        True if the sampler is a selector sampler, False otherwise.
+    """
 
     return (
         isinstance(sampler_config, BaseSamplerConfiguration)
@@ -326,7 +339,13 @@ def _is_selector_sampler(
 
 
 class AllCountSource(enum.Enum):
-    """Describes what value was used when ``all`` was requested for number of entities."""
+    """Describes what value was used when ``all`` was requested for number of entities.
+
+    Attributes:
+        MATCHING_ENTITIES: The number of matching entities in the sample store was used.
+        ENTITY_SPACE: The size of the entity space was used.
+        SAMPLE_STORE: The number of entities in the sample store was used.
+    """
 
     MATCHING_ENTITIES = "the number of matching entities in the sample store"
     ENTITY_SPACE = "the size of the entity space"
@@ -334,7 +353,12 @@ class AllCountSource(enum.Enum):
 
 
 class NumberEntitiesResolution(typing.NamedTuple):
-    """Number of entities a walk will try to sample, and where an ``all`` count came from."""
+    """Number of entities a walk will try to sample, and where an ``all`` count came from.
+
+    Attributes:
+        count: The number of entities the walk will try to sample.
+        source: What the count was derived from if ``all`` was requested, otherwise None.
+    """
 
     count: int
     source: AllCountSource | None
@@ -789,7 +813,15 @@ class EntitySubmissionTracker:
 
 @explore_operation
 class RandomWalk(Explore):
-    """Performs a random walk through a set of known entities in a space"""
+    """Performs a random walk through a set of known entities in a space
+
+    Args:
+        operationActorName: The name of the actor running the operation.
+        namespace: The Ray namespace the operation runs in.
+        discovery_space_manager: The manager of the discovery space to sample from.
+        actuators: Mapping from actuator identifier to the actuator used to run experiments.
+        params: The parameters of the random walk. If None, the defaults are used.
+    """
 
     @classmethod
     def description(cls) -> str:
@@ -1379,7 +1411,11 @@ class RandomWalk(Explore):
 
     @classmethod
     def operator_metadata(cls) -> OperatorMetadata:
-        """Returns operator metadata for the random_walk explore operator."""
+        """Returns operator metadata for the random_walk explore operator.
+
+        Returns:
+            The metadata for the random_walk explore operator.
+        """
         samplerConfig = BaseSamplerConfiguration(samplerType="generator")
         return OperatorMetadata(
             name="random_walk",

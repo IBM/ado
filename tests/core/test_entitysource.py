@@ -45,7 +45,12 @@ def test_state_identifier(
     csv_sample_store: CSVSampleStore,
     csv_sample_store_identifier: str,
 ) -> None:
-    """Check the csv sample store id is what is expected"""
+    """Check the csv sample store id is what is expected
+
+    Args:
+        csv_sample_store: CSV sample store fixture.
+        csv_sample_store_identifier: Expected identifier of the CSV sample store.
+    """
 
     assert csv_sample_store.identifier == csv_sample_store_identifier
 
@@ -53,7 +58,11 @@ def test_state_identifier(
 def test_csv_sample_store_experiments(
     csv_sample_store: CSVSampleStore,
 ) -> None:
-    """Check the experiments created in the state are what is expected"""
+    """Check the experiments created in the state are what is expected
+
+    Args:
+        csv_sample_store: CSV sample store fixture.
+    """
 
     catalog = csv_sample_store.experimentCatalog()
     assert len(catalog.experiments) == 1
@@ -70,7 +79,11 @@ def test_csv_sample_store_experiments(
 def test_csv_sample_store_entities(
     csv_sample_store: CSVSampleStore,
 ) -> None:
-    """Tests if the first and last entities are what is expected"""
+    """Tests if the first and last entities are what is expected
+
+    Args:
+        csv_sample_store: CSV sample store fixture.
+    """
 
     assert (
         csv_sample_store.get_entities(require_measurements=True)[0].identifier
@@ -187,7 +200,12 @@ def test_csv_sample_store_from_reference(
     csv_sample_store_from_reference: CSVSampleStore,
     csv_sample_store_reference: SampleStoreReference,
 ) -> None:
-    """Test creating a single sample store based on a description"""
+    """Test creating a single sample store based on a description
+
+    Args:
+        csv_sample_store_from_reference: CSV sample store fixture created from a sample store reference.
+        csv_sample_store_reference: Sample store reference fixture pointing to a CSV sample store.
+    """
 
     assert (
         csv_sample_store_from_reference.sourceDescription.generatorIdentifier
@@ -211,7 +229,11 @@ def test_csv_sample_store_from_reference(
 
 
 def test_sample_store_smiles(pfas_sample_store: SQLSampleStore) -> None:
-    """Test creating a single sample store based on a description"""
+    """Test creating a single sample store based on a description
+
+    Args:
+        pfas_sample_store: PFAS SQL sample store fixture.
+    """
 
     # sample_store is directly created in the fixture - we expect it to be passive as
     # is created from a CSV file
@@ -225,7 +247,11 @@ def test_sample_store_specification(
         SampleStoreModuleConf, SQLStoreConfiguration
     ],
 ) -> None:
-    """Test we can create, dump and load a SampleStoreSpecification"""
+    """Test we can create, dump and load a SampleStoreSpecification
+
+    Args:
+        sample_store_module_and_storage_location: Tuple of the sample store module configuration and its SQL storage location.
+    """
 
     module, location = sample_store_module_and_storage_location
 
@@ -304,7 +330,11 @@ def test_base_entity_with_constitutive_property_values(
 def test_entities_with_constitutive_property_values_rejects_non_constitutive(
     ml_multi_cloud_csv_sample_store: CSVSampleStore,
 ) -> None:
-    """Passing a PropertyValue whose property is not a ConstitutivePropertyDescriptor raises ValueError."""
+    """Passing a PropertyValue whose property is not a ConstitutivePropertyDescriptor raises ValueError.
+
+    Args:
+        ml_multi_cloud_csv_sample_store: ML multi-cloud CSV sample store fixture.
+    """
     from ado.schema.property_value import PropertyValue
 
     non_constitutive_value = PropertyValue(
@@ -372,7 +402,11 @@ def test_csv_store_backward_compatibility_no_actuator_field(
         dict[str, str | list[str] | list[dict[str, str | dict[str, str]]]],
     ],
 ) -> None:
-    """Test that existing CSV configs without actuatorIdentifier field still work"""
+    """Test that existing CSV configs without actuatorIdentifier field still work
+
+    Args:
+        csv_sample_store_parameters: Tuple of CSV file location and CSV sample store parameters.
+    """
     _location, params = csv_sample_store_parameters
 
     # Verify the fixture doesn't have actuatorIdentifier (simulating legacy config)
@@ -535,6 +569,9 @@ def test_experiment_catalog_skips_entity_without_replay_and_caches(
     A store where the *first* entity has no replay measurement result must
     still find the replay experiment via the second entity.  Calling the
     method twice must return the exact same object (cache hit).
+
+    Args:
+        random_sql_sample_store: Fixture returning a SQL sample store with a random identifier.
     """
     from ado.schema.entity import Entity
     from ado.schema.observed_property import ObservedProperty, ObservedPropertyValue

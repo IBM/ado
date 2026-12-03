@@ -323,16 +323,19 @@ def generate_parameterisable_finetune_experiment(
             names of the required properties
         default_params:
             Key value pairs with default values of optional properties for experiment measurements
-        fms_hf_tuning_versions:
-            A list of supported versions of the fms-hf-tuning framework
         hardcoded_parameters:
             These are hardcoded parameters in the experiment which a user cannot change in any way
+        fms_hf_tuning_versions:
+            A list of supported versions of the fms-hf-tuning framework
         properties:
             the names of the properties that this experiment measures. When not provided they default to
             the output of get_default_measured_properties()
 
     Returns:
         An experiment
+
+    Raises:
+        ValueError: If default parameterisation or required properties fail validation.
     """
     import pydantic_core
 
@@ -518,7 +521,7 @@ def generate_parameterisable_finetune_experiment(
 
 
 class SFTTrainerCLIArgs(pydantic.BaseModel):
-    """These are Entity properties which map to a CLI arg"""
+    """These are Entity properties which map to a CLI arg."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(
         extra="forbid", protected_namespaces=(), use_enum_values=True
@@ -789,7 +792,7 @@ DEPRECATED_MINIMUM_PROPS_MULTI_NODE = [
 
 
 class EntitySpace(SFTTrainerCLIArgs):
-    """This contains Entity properties which however do not map to a CLI argument"""
+    """This contains Entity properties which however do not map to a CLI argument."""  # noqa: DOC601, DOC603
 
     # VV: If you're updating these, then make sure you also update domain_for_constitutive_property()
     # the code uses `examples` to populate the categorical values of the constitutive property's domain

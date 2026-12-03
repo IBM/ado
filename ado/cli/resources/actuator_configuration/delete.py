@@ -25,7 +25,8 @@ def delete_actuator_configuration(parameters: AdoDeleteCommandParameters) -> Non
     Raises:
         ResourceDoesNotExistError: If the actuator configuration does not exist.
         ResourceHasChildrenError: If the actuator configuration has dependent resources.
-        DeleteFromDatabaseError: If a database error occurs during deletion.
+        Exception: Any error raised while deleting from the database, such as
+            DeleteFromDatabaseError, is re-raised.
     """
     resource_id = parameters.resource_ids[0]
 

@@ -19,7 +19,11 @@ from ado.schema.result import MeasurementResultStateEnum, ValidMeasurementResult
 def test_max_json_column_bytes_sqlite(
     random_sql_sample_store: Callable[[], SQLSampleStore],
 ) -> None:
-    """SQLite dialect returns the compile-time default of 1 GB."""
+    """SQLite dialect returns the compile-time default of 1 GB.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+    """
     store = random_sql_sample_store()
     if store.engine.dialect.name != "sqlite":
         pytest.skip("SQLite-only test")
@@ -29,7 +33,11 @@ def test_max_json_column_bytes_sqlite(
 def test_max_json_column_bytes_mysql(
     random_sql_sample_store: Callable[[], SQLSampleStore],
 ) -> None:
-    """MySQL dialect returns a positive integer (max_allowed_packet)."""
+    """MySQL dialect returns a positive integer (max_allowed_packet).
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+    """
     store = random_sql_sample_store()
     if store.engine.dialect.name != "mysql":
         pytest.skip("MySQL-only test")
@@ -40,7 +48,11 @@ def test_max_json_column_bytes_mysql(
 def test_max_json_column_bytes_unknown_dialect_returns_none(
     random_sql_sample_store: Callable[[], SQLSampleStore],
 ) -> None:
-    """Unknown dialect path returns None (injected via cached_property slot)."""
+    """Unknown dialect path returns None (injected via cached_property slot).
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+    """
     store = random_sql_sample_store()
     # Verify that injecting None into the cached_property slot is respected
     # by add_measurement_results (the size check is skipped).
@@ -61,7 +73,14 @@ def test_add_measurement_results_raises_for_oversized_result(
         [Entity, int, MeasurementResultStateEnum | None], ValidMeasurementResult
     ],
 ) -> None:
-    """SystemError is raised when a result's serialised size exceeds the limit."""
+    """SystemError is raised when a result's serialised size exceeds the limit.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates measurement results for an entity.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(1)
     add_entities_to_sample_store(store, entities)

@@ -247,7 +247,16 @@ class ActuatorParameters(
         cls,
         values: dict[str, str | dict[WeightsFormat, str]],
     ) -> dict[str, dict[WeightsFormat, str]]:
-        """Auto converts model_map entries whose values are strings to {"Vanilla": <the str>}"""
+        """Auto converts model_map entries whose values are strings to {"Vanilla": <the str>}
+
+        Args:
+            values: Raw model_map dictionary to validate and normalize.
+
+        Returns:
+            The model_map with string values converted in place to
+            {WeightsFormat.Vanilla: <the str>}, or the input unchanged if it
+            is not a dict.
+        """
         if not isinstance(values, dict):
             return values
 
@@ -391,6 +400,9 @@ def dynamic_name_function(
             The original function
         new_name:
             The name for the new function
+
+    Returns:
+        A wrapper that calls the original function under the new name.
     """
 
     def wrapper(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
@@ -408,6 +420,30 @@ def dynamic_name_function(
 
 
 class FinetuneContext:
+    """Helper class that holds all information related to 1 measurement on 1 entity
+
+    Args:
+        args:
+            The per-worker arguments to the sfttrainer_wrapper.py for instantiating the tuning job worker(s)
+        runtime_env:
+            The Ray runtime environment to use for the measurement
+        exp:
+            The experiment to apply
+        exp_params:
+            The parameterisation of the experiment
+        entity_space:
+            The base entity definition
+        log_level:
+            The logging level to use during the measurement
+        extra:
+            Additional arguments to ray.remote() when instantiating the measurement
+        actuator_params:
+            The actuator parameters
+        request_id:
+            The identifier of the MeasurementRequest object that owns the execution of this experiment
+            on this entity
+    """
+
     def __init__(
         self,
         args: "finetune.FineTuneArgs",
@@ -420,29 +456,6 @@ class FinetuneContext:
         actuator_params: ActuatorParameters,
         request_id: str,
     ) -> None:
-        """Helper class that holds all information related to 1 measurement on 1 entity
-
-        Args:
-            args:
-                The per-worker arguments to the sfttrainer_wrapper.py for instantiating the tuning job worker(s)
-            runtime_env:
-                The Ray runtime environment to use for the measurement
-            exp:
-                The experiment to apply
-            exp_params:
-                The parameterisation of the experiment
-            entity_space:
-                The base entity definition
-            log_level:
-                The logging level to use during the measurement
-            extra:
-                Additional arguments to ray.remote() when instantiating the measurement
-            actuator_params:
-                The actuator parameters
-            request_id:
-                The identifier of the MeasurementRequest object that owns the execution of this experiment
-                on this entity
-        """
         self.runtime_env = runtime_env
         self.exp = exp
         self.exp_params = exp_params
@@ -637,6 +650,9 @@ class SFTTrainer(ActuatorBase):
     ) -> "finetune.FineTuneArgs":
         """Returns the arguments for the remote task that executes the actuator
 
+        An ``InvalidEntityError`` is raised if the entity should never be
+        evaluated (i.e. `is_valid=0`).
+
         Args:
             space:
                 The entity configuration to measure
@@ -653,8 +669,6 @@ class SFTTrainer(ActuatorBase):
             An instance of finetune.FineTuneArgs
 
         Raises:
-            InvalidEntityError:
-                If the entity should never be evaluated (i.e. `is_valid=0`)
             InternalInconsistencyError:
                 If there's some unexpected exception - this likely means there's a bug in this code
             NotImplementedError:
@@ -1197,6 +1211,11 @@ class SFTTrainer(ActuatorBase):
 
         Returns:
             Nothing
+
+        Raises:
+            InternalInconsistencyError: If experiment resolution or measurement fails inconsistently.
+            InvalidEntityError: If the entity definition is invalid.
+            NotImplementedError: If typed_parameters is None or evaluation is not supported.
         """
         exp_name = "*UnknownExperiment*"
 
@@ -1383,12 +1402,13 @@ class SFTTrainer(ActuatorBase):
     ) -> list[str]:
         """Submits the entities for measurement by experiment via the receiver
 
-        :param entities: A list of Entity representing the entities to be measured
-        :param experimentReference: An ExperimentReference defining the
-            experiment to run on the entities
-        :param requesterid: Unique identifier of the requester of this measurement
-        :param requestIndex: The index of this request i.e. this is the ith request by
-            the requester in the current run
+        Args:
+            entities: A list of Entity representing the entities to be measured
+            experimentReference: An ExperimentReference defining the
+                experiment to run on the entities
+            requesterid: Unique identifier of the requester of this measurement
+            requestIndex: The index of this request i.e. this is the ith request by
+                the requester in the current run
 
         Returns:
 

@@ -8,7 +8,7 @@ import pathlib
 import time
 import uuid
 from collections.abc import Generator
-from typing import Any
+from typing import Any, NoReturn
 
 import docker
 import docker.errors
@@ -56,9 +56,7 @@ def recording_starter(
     )
 
 
-def failing_starter(
-    event_log: pathlib.Path, container_name: str
-) -> MySqlConnectionDetails:
+def failing_starter(event_log: pathlib.Path, container_name: str) -> NoReturn:
     """Create a fake container and fail before the instance is ready.
 
     Args:
@@ -160,7 +158,14 @@ def started_container_names(event_log: pathlib.Path) -> list[str]:
 
 @pytest.fixture
 def shared_directory(tmp_path: pathlib.Path) -> pathlib.Path:
-    """Provide an empty directory for the lock file and the records."""
+    """Provide an empty directory for the lock file and the records.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+
+    Returns:
+        The path of the newly created empty directory.
+    """
     directory = tmp_path / "shared"
     directory.mkdir()
     return directory
@@ -168,13 +173,27 @@ def shared_directory(tmp_path: pathlib.Path) -> pathlib.Path:
 
 @pytest.fixture
 def event_log(tmp_path: pathlib.Path) -> pathlib.Path:
-    """Provide the path of the file in which starter calls are recorded."""
+    """Provide the path of the file in which starter calls are recorded.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+
+    Returns:
+        The path of the event log file.
+    """
     return tmp_path / "events.log"
 
 
 @pytest.fixture
 def previous_instance_marker(tmp_path: pathlib.Path) -> pathlib.Path:
-    """Provide the path of the file standing for a leftover instance."""
+    """Provide the path of the file standing for a leftover instance.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+
+    Returns:
+        The path of the marker file.
+    """
     return tmp_path / "previous_instance.marker"
 
 
@@ -199,7 +218,13 @@ def test_concurrent_processes_start_instance_exactly_once(
     event_log: pathlib.Path,
     previous_instance_marker: pathlib.Path,
 ) -> None:
-    """Concurrent processes start the instance once and receive equal details."""
+    """Concurrent processes start the instance once and receive equal details.
+
+    Args:
+        shared_directory: Directory holding the lock file and the records.
+        event_log: Path of the file in which starter calls are recorded.
+        previous_instance_marker: Path of the file standing for a leftover instance.
+    """
     context = multiprocessing.get_context("spawn")
     with context.Pool(processes=CONCURRENT_PROCESSES) as pool:
         results = pool.starmap(
@@ -219,7 +244,11 @@ def test_concurrent_processes_start_instance_exactly_once(
 def test_read_shared_instance_without_state_returns_none(
     shared_directory: pathlib.Path,
 ) -> None:
-    """Reading from a directory without a state file returns None."""
+    """Reading from a directory without a state file returns None.
+
+    Args:
+        shared_directory: Directory holding the lock file and the records.
+    """
     assert read_shared_instance(shared_directory) is None
 
 
@@ -228,7 +257,13 @@ def test_stale_instance_is_removed_before_starting(
     event_log: pathlib.Path,
     previous_instance_marker: pathlib.Path,
 ) -> None:
-    """A leftover instance is removed before the new one is started."""
+    """A leftover instance is removed before the new one is started.
+
+    Args:
+        shared_directory: Directory holding the lock file and the records.
+        event_log: Path of the file in which starter calls are recorded.
+        previous_instance_marker: Path of the file standing for a leftover instance.
+    """
     previous_instance_marker.write_text("left over from an aborted run")
 
     request_shared_instance(shared_directory, event_log, previous_instance_marker)
@@ -245,7 +280,13 @@ def test_cleanup_stops_recorded_instance_and_removes_records(
     event_log: pathlib.Path,
     previous_instance_marker: pathlib.Path,
 ) -> None:
-    """Cleanup stops the started container once and deletes the records."""
+    """Cleanup stops the started container once and deletes the records.
+
+    Args:
+        shared_directory: Directory holding the lock file and the records.
+        event_log: Path of the file in which starter calls are recorded.
+        previous_instance_marker: Path of the file standing for a leftover instance.
+    """
     request_shared_instance(shared_directory, event_log, previous_instance_marker)
     (started_name,) = started_container_names(event_log)
 
@@ -262,7 +303,12 @@ def test_cleanup_stops_recorded_instance_and_removes_records(
 def test_cleanup_without_records_is_a_noop(
     shared_directory: pathlib.Path, event_log: pathlib.Path
 ) -> None:
-    """Cleanup without a recorded container stops nothing."""
+    """Cleanup without a recorded container stops nothing.
+
+    Args:
+        shared_directory: Directory holding the lock file and the records.
+        event_log: Path of the file in which starter calls are recorded.
+    """
     cleanup_shared_instance(
         shared_directory=shared_directory,
         stopper=functools.partial(recording_stopper, event_log),
@@ -275,7 +321,12 @@ def test_cleanup_without_records_is_a_noop(
 def test_cleanup_stops_container_whose_start_never_finished(
     shared_directory: pathlib.Path, event_log: pathlib.Path
 ) -> None:
-    """A container name recorded without connection details is still stopped."""
+    """A container name recorded without connection details is still stopped.
+
+    Args:
+        shared_directory: Directory holding the lock file and the records.
+        event_log: Path of the file in which starter calls are recorded.
+    """
     (shared_directory / CONTAINER_NAME_FILE_NAME).write_text("interrupted-container")
 
     cleanup_shared_instance(
@@ -292,7 +343,13 @@ def test_failed_start_stops_the_container_and_allows_a_retry(
     event_log: pathlib.Path,
     previous_instance_marker: pathlib.Path,
 ) -> None:
-    """A start that fails stops its container, records nothing and can be retried."""
+    """A start that fails stops its container, records nothing and can be retried.
+
+    Args:
+        shared_directory: Directory holding the lock file and the records.
+        event_log: Path of the file in which starter calls are recorded.
+        previous_instance_marker: Path of the file standing for a leftover instance.
+    """
     with pytest.raises(RuntimeError, match="did not become ready"):
         get_or_start_shared_instance(
             shared_directory=shared_directory,
@@ -317,7 +374,11 @@ def test_failed_start_stops_the_container_and_allows_a_retry(
 
 @pytest.fixture
 def docker_client() -> Generator[docker.DockerClient, None, None]:
-    """Provide a Docker client with the MySQL test image available locally."""
+    """Provide a Docker client with the MySQL test image available locally.
+
+    Yields:
+        A Docker client that is closed on teardown.
+    """
     client = docker.from_env()
     try:
         client.images.get(TEST_CONTAINER_IMAGE)
@@ -330,7 +391,11 @@ def docker_client() -> Generator[docker.DockerClient, None, None]:
 def test_stale_removal_keeps_containers_owned_by_running_processes(
     docker_client: docker.DockerClient,
 ) -> None:
-    """Only the container whose owner pid no longer exists is removed."""
+    """Only the container whose owner pid no longer exists is removed.
+
+    Args:
+        docker_client: Docker client used to create and inspect containers.
+    """
     context = multiprocessing.get_context("spawn")
     exited_process = context.Process(target=time.sleep, args=(0,))
     exited_process.start()

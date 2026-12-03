@@ -23,7 +23,16 @@ if typing.TYPE_CHECKING:
 
 
 class EntitySpaceRepresentation:
-    """Provides explicit details of the dimensions of the space"""
+    """Provides explicit details of the dimensions of the space
+
+    Initialisation raises a ValueError if two constraints share a name, or a
+    constraint references a property that is not a dimension of the space.
+
+    Args:
+        constitutiveProperties: The constitutive properties defining the
+            dimensions of the space.
+        constraints: Constraints on the values of the dimensions.
+    """
 
     @classmethod
     def representationFromConfiguration(
@@ -39,9 +48,6 @@ class EntitySpaceRepresentation:
 
         Returns:
             The entity space.
-
-        Raises:
-            ValueError: If the constraints are invalid for the dimensions.
         """
 
         return cls(constitutiveProperties=conf, constraints=constraints)
@@ -51,18 +57,6 @@ class EntitySpaceRepresentation:
         constitutiveProperties: list[ConstitutiveProperty],
         constraints: list[PropertyConstraint] | None = None,
     ) -> None:
-        """Create an entity space from its dimensions and constraints.
-
-        Args:
-            constitutiveProperties: The constitutive properties defining the
-                dimensions of the space.
-            constraints: Constraints on the values of the dimensions.
-
-        Raises:
-            ValueError: If two constraints share a name, or a constraint
-                references a property that is not a dimension of the space.
-        """
-
         constraints = list(constraints or [])
         check_constraints_against_properties(
             constraints, [c.identifier for c in constitutiveProperties]
@@ -132,7 +126,11 @@ class EntitySpaceRepresentation:
 
     @property
     def size(self) -> int:
-        """Returns the number of points in the space if it is defined, otherwise raises an AttributeError"""
+        """Returns the number of points in the space if it is defined.
+
+        Raises:
+            AttributeError: If the entity space has non-countable dimensions.
+        """
 
         import functools
         import math
@@ -158,7 +156,11 @@ class EntitySpaceRepresentation:
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this entity space using rich."""
+        """Render this entity space using rich.
+
+        Returns:
+            A rich renderable describing the entity space.
+        """
         import pandas as pd
         import rich.box
         from rich.console import Group
@@ -301,31 +303,24 @@ class EntitySpaceRepresentation:
             )
 
         if self._constraints:
-            from ado.utilities.output import pydantic_model_as_yaml
-
             content.extend(
                 [
                     Text("Constraints:", style="bold"),
-                    Panel(
-                        Group(
-                            *[
-                                Text(
-                                    pydantic_model_as_yaml(
-                                        constraint, exclude_none=True
-                                    ).rstrip()
-                                )
-                                for constraint in self._constraints
-                            ]
-                        ),
-                        box=rich.box.SIMPLE_HEAD,
-                    ),
+                    Panel(Group(*self._constraints), box=rich.box.SIMPLE_HEAD),
                 ]
             )
 
         return Group(*content)
 
     def propertyWithIdentifier(self, identifier: str) -> ConstitutiveProperty | None:
-        """Returns the constitutive property with identifier or None if there is None"""
+        """Returns the constitutive property with identifier or None if there is None
+
+        Args:
+            identifier: The identifier of the constitutive property.
+
+        Returns:
+            The constitutive property with the given identifier, or None if there is none.
+        """
 
         return self._propertyLookup.get(identifier)
 
@@ -335,16 +330,18 @@ class EntitySpaceRepresentation:
         """
         Determines if a given point is within this space based on constitutive property matches.
 
-        :param point:
-            Dictionary representing the point with constitutive property identifiers as keys and
-            constitutive property values as values.
-        :param allow_partial_matches:
-            If True, all key:values in point must have a matching constitutive property in the
-            entity space and be in its domain.
-            If False (default), in addition to above, all constitutive properties in the entity space
-            must have a matching key in point
+        Args:
+            point:
+                Dictionary representing the point with constitutive property identifiers as keys and
+                constitutive property values as values.
+            allow_partial_matches:
+                If True, all key:values in point must have a matching constitutive property in the
+                entity space and be in its domain.
+                If False (default), in addition to above, all constitutive properties in the entity space
+                must have a matching key in point
 
-        :return: True if the point is in the space, False otherwise.
+        Returns:
+            True if the point is in the space, False otherwise.
         """
 
         return validate_point_against_properties(
@@ -358,6 +355,11 @@ class EntitySpaceRepresentation:
 
         Specifically False is returned if the entity's constitutive properties are not identical to the entityspaces
 
+        Args:
+            entity: The entity to check.
+
+        Returns:
+            True if the entity is in the space, False otherwise.
         """
 
         # If the set of entity property values are equal to the set of entityspace property values
@@ -372,6 +374,9 @@ class EntitySpaceRepresentation:
         """A point is compatible if the identifiers of all the entityspaces constitutive properties are keys in point
 
         Note: This means the point may have more dimensions (keys/constitutive properties) than the entityspace.
+
+        Args:
+            point: A dictionary of property identifier to value.
 
         Returns:
             - True if point is compatible with space otherwise false
@@ -396,6 +401,9 @@ class EntitySpaceRepresentation:
 
         Note: This means an entity may have more constitutive properties than the entityspace.
 
+        Args:
+            entity: The entity to check.
+
         Returns:
             - True if entity is compatible with space otherwise false
             - False if:
@@ -414,12 +422,14 @@ class EntitySpaceRepresentation:
         results: list[MeasurementResult] | None = None,
     ) -> Entity:
         """
+        A ValueError is raised if the point is not in the space.
+
         Parameters:
             point: A point in the space as a dictionary of "constitutive property identifier":"value" pairs
             results: An optional list of MeasurementResults to add to the entity
 
-        Exceptions:
-            Raise ValueError if the point is not in the space
+        Returns:
+            An Entity with the constitutive property values of the point and the given results.
         """
 
         constitutive_property_values = constitutive_property_values_from_point(
@@ -438,9 +448,11 @@ class EntitySpaceRepresentation:
         The keys are constitutive property identifiers and the values are list or numpy arrays
         containing all the values for that dimension.
 
-        Exceptions:
-        Raises a ValueError if any dimension is not-discrete
+        Returns:
+            A dict mapping each constitutive property identifier to the values of its dimension.
 
+        Raises:
+            ValueError: If any dimension is not-discrete
         """
 
         if not self.isDiscreteSpace:
@@ -461,6 +473,9 @@ class EntitySpaceRepresentation:
         The points are iterated sequentially starting with the innermost dimension
 
         Raises a ValueError if the EntitySpace contains a continuous dimension
+
+        Returns:
+            An iterator over all the points in the space in sequential order.
         """
 
         import itertools
@@ -478,6 +493,9 @@ class EntitySpaceRepresentation:
         The points are iterated  randomly
 
         Raises a ValueError if the EntitySpace contains a continuous dimension
+
+        Returns:
+            An iterator over all the points in the space in random order.
         """
 
         import random

@@ -10,10 +10,13 @@ of two operands, or a combination of predicates using allOf, anyOf, or not.
 
 import enum
 from collections.abc import Iterable
-from typing import Annotated, NoReturn, Self
+from typing import TYPE_CHECKING, Annotated, NoReturn, Self
 
 import pydantic
 from pydantic import ConfigDict
+
+if TYPE_CHECKING:  # pragma: nocover
+    from rich.console import RenderableType
 
 ScalarLiteral = (
     pydantic.StrictBool
@@ -29,6 +32,16 @@ class ComparisonOperator(enum.StrEnum):
 
     ``in`` and ``notIn`` test whether the left operand is a member of the
     right operand. Every other operator compares two single values.
+
+    Attributes:
+        eq: Equal comparison operator.
+        ne: Not equal comparison operator.
+        lt: Less than comparison operator.
+        le: Less than or equal comparison operator.
+        gt: Greater than comparison operator.
+        ge: Greater than or equal comparison operator.
+        in_: Set membership comparison operator.
+        notIn: Negated set membership comparison operator.
     """
 
     eq = "eq"
@@ -83,7 +96,7 @@ def _raise_discriminator_validation_error(
 
 
 class PropertyOperand(pydantic.BaseModel):
-    """An operand that reads the value of the property referenced by the identifier"""
+    """An operand that reads the value of the property referenced by the identifier."""  # noqa: DOC601, DOC603
 
     propertyIdentifier: Annotated[
         str,
@@ -105,7 +118,7 @@ class PropertyOperand(pydantic.BaseModel):
 
 
 class SingleValueOperand(pydantic.BaseModel):
-    """An operand that is one literal value."""
+    """An operand that is one literal value."""  # noqa: DOC601, DOC603
 
     value: Annotated[
         ScalarLiteral,
@@ -127,7 +140,7 @@ class MultipleValuesOperand(pydantic.BaseModel):
     """An operand that is a set of literal values.
 
     Used as the right operand of ``in`` and ``notIn``.
-    """
+    """  # noqa: DOC601, DOC603
 
     values: Annotated[
         tuple[ScalarLiteral, ...],
@@ -184,9 +197,6 @@ def _require_single_operand_field(
 
     Returns:
         The operand unchanged when it is a model or a single-field mapping.
-
-    Raises:
-        ValueError: If a mapping does not set exactly one operand field.
     """
 
     if isinstance(operand, dict):
@@ -207,10 +217,6 @@ def _comparison_operand_discriminator(
 
     Returns:
         The tag ``propertyIdentifier``, ``value``, or ``values``.
-
-    Raises:
-        ValueError: If a mapping does not set exactly one of those fields.
-        pydantic.ValidationError: If the value is not a recognised operand.
     """
 
     if isinstance(operand, PropertyOperand):
@@ -242,7 +248,7 @@ class Comparison(pydantic.BaseModel):
 
     At least one operand names a property. Both may name properties, in
     which case the current values of those properties are compared.
-    """
+    """  # noqa: DOC601, DOC603
 
     left: Annotated[
         ComparisonOperand,
@@ -321,7 +327,7 @@ class Comparison(pydantic.BaseModel):
 
 
 class AllOf(pydantic.BaseModel):
-    """A predicate that holds when every nested predicate holds."""
+    """A predicate that holds when every nested predicate holds."""  # noqa: DOC601, DOC603
 
     allOf: Annotated[
         tuple["Predicate", ...],
@@ -346,7 +352,7 @@ class AllOf(pydantic.BaseModel):
 
 
 class AnyOf(pydantic.BaseModel):
-    """A predicate that holds when at least one nested predicate holds."""
+    """A predicate that holds when at least one nested predicate holds."""  # noqa: DOC601, DOC603
 
     anyOf: Annotated[
         tuple["Predicate", ...],
@@ -371,7 +377,7 @@ class AnyOf(pydantic.BaseModel):
 
 
 class Not(pydantic.BaseModel):
-    """A predicate that holds when the nested predicate does not hold."""
+    """A predicate that holds when the nested predicate does not hold."""  # noqa: DOC601, DOC603
 
     not_: Annotated[
         "Predicate",
@@ -441,9 +447,6 @@ def _require_single_predicate_form(
 
     Returns:
         The predicate unchanged when it is a model or a single predicate form.
-
-    Raises:
-        ValueError: If a mapping mixes predicate forms or is not a predicate.
     """
 
     if isinstance(predicate, dict):
@@ -461,10 +464,6 @@ def _predicate_discriminator(
 
     Returns:
         The tag ``comparison``, ``allOf``, ``anyOf``, or ``not``.
-
-    Raises:
-        ValueError: If a mapping is not a predicate or mixes predicate forms.
-        pydantic.ValidationError: If the value is not a recognised predicate.
     """
 
     if isinstance(predicate, Comparison):
@@ -504,7 +503,7 @@ class PropertyConstraint(pydantic.BaseModel):
 
     ``require`` must hold wherever ``when`` holds. Omit ``when`` to enforce
     ``require`` at every point.
-    """
+    """  # noqa: DOC601, DOC603
 
     name: Annotated[
         str,
@@ -536,6 +535,19 @@ class PropertyConstraint(pydantic.BaseModel):
         if self.when is not None:
             identifiers |= self.when.property_identifiers()
         return identifiers
+
+    def __rich__(self) -> "RenderableType":
+        """Render this constraint as YAML.
+
+        Returns:
+            A rich Text containing the YAML form of this constraint.
+        """
+
+        from rich.text import Text
+
+        from ado.utilities.output import pydantic_model_as_yaml
+
+        return Text(pydantic_model_as_yaml(self, exclude_none=True).rstrip())
 
 
 def check_constraints_against_properties(

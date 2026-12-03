@@ -162,6 +162,8 @@ def _run_operation_harness(
         OperationOutput containing the results and status of the operation.
 
     Raises:
+        InterruptedOperationError: If the operation, or a nested operation, is
+            interrupted.
         OperationException: If there is an error during the operation execution.
     """
 

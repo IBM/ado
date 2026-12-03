@@ -161,9 +161,14 @@ def objective_value(
     Returns:
         The objective value ``c'x + x'Hx + offset``.
     """
-    x = column_values(model, values)
-    linear = float(np.dot(model.objective.get_linear(), x))
-    return linear + model.objective.get_offset() + float(x @ half_quadratic(model) @ x)
+    point = column_values(model, values)
+    total = float(np.dot(model.objective.get_linear(), point))
+    total += model.objective.get_offset()
+    if model.objective.get_num_quadratic_nonzeros():
+        for column, row in enumerate(model.objective.get_quadratic()):
+            if row.ind:
+                total += 0.5 * float(point[column] * np.dot(row.val, point[row.ind]))
+    return total
 
 
 def max_row_violation(

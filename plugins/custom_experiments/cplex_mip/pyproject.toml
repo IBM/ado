@@ -6,11 +6,13 @@ dependencies = [
   "ado-core>=2.0.0",
   "cplex",
   "numpy",
+  "scipy",
 ]
 dynamic = ["version"]
 
 [project.entry-points."ado.custom_experiments"]
 cplex_mip = "cplex_mip_experiments.solve_mip"
+cplex_mip_lns = "cplex_mip_experiments.lns_experiments"
 
 [project.optional-dependencies]
 qcr = [

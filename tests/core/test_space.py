@@ -205,13 +205,26 @@ def test_discovery_space_resource(
 
 def test_discovery_space_config_file_valid(
     valid_discovery_space_config_file: str,
+    global_registry: ActuatorRegistry,
 ) -> None:
+    """Example space files validate and their custom experiments resolve.
+
+    Args:
+        valid_discovery_space_config_file: Path to an example space YAML file.
+        global_registry: The actuator registry used to resolve experiments.
+    """
     import pathlib
 
     valid_discovery_space_config_file = pathlib.Path(valid_discovery_space_config_file)
-    ado.core.discoveryspace.config.DiscoverySpaceConfiguration.model_validate(
-        yaml.load(valid_discovery_space_config_file.read_text(), Loader=SafeLoader)
+    configuration = (
+        ado.core.discoveryspace.config.DiscoverySpaceConfiguration.model_validate(
+            yaml.load(valid_discovery_space_config_file.read_text(), Loader=SafeLoader)
+        )
     )
+
+    for reference in configuration.convert_experiments_to_reference_list().experiments:
+        if reference.actuatorIdentifier == "custom_experiments":
+            global_registry.experimentForReference(reference)
 
 
 def test_discovery_space_config_experiment_field_conversion_parameterized(

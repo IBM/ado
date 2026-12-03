@@ -334,7 +334,15 @@ def project_contexts_from_inputs(
 def _resolve_discoveryspace(
     reference: ADOResourceReference, metastore: SQLResourceStore
 ) -> DiscoverySpace:
-    """Load a discovery space referenced by *reference*."""
+    """Load a discovery space referenced by *reference*.
+
+    Args:
+        reference: The reference to the discovery space.
+        metastore: The metastore to load the discovery space from.
+
+    Returns:
+        The discovery space loaded from its stored configuration.
+    """
     return DiscoverySpace.from_stored_configuration(
         project_context=metastore.project_context,
         space_identifier=reference.identifier,
@@ -345,7 +353,15 @@ def _resolve_discoveryspace(
 def _resolve_datacontainer(
     reference: ADOResourceReference, metastore: SQLResourceStore
 ) -> DataContainerResource:
-    """Load a data container referenced by *reference*."""
+    """Load a data container referenced by *reference*.
+
+    Args:
+        reference: The reference to the data container.
+        metastore: The metastore to load the data container from.
+
+    Returns:
+        The data container resource retrieved from the metastore.
+    """
     return metastore.getResource(  # type: ignore[return-value]
         identifier=reference.identifier,
         kind=CoreResourceKinds.DATACONTAINER,

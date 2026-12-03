@@ -1,7 +1,8 @@
 # Rules: documentation and comments
 
-Applies to every changed file: `docstrings`, `process-comments`, and
-`docstring-accuracy` to Python files; `docs-accuracy` to documentation,
+Applies to every changed file: `docstrings`, `process-comments`,
+`docstring-accuracy`, and `model-config-docstring` to Python files;
+`docs-accuracy` to documentation,
 skills, and YAML files; `comments` to all of them. `docs-missing` applies to
 the branch as a whole.
 
@@ -19,8 +20,21 @@ the branch as a whole.
   and raises; this rule covers changed behaviour, defaults, and side effects
   such as caching
   ([Writing Documentation and Comments](../../../../AGENTS.md#writing-documentation-and-comments)).
-  Verify: read the function body and compare it with the docstring. Fix: update
-  the docstring.
+  Also check that `Args:`/`Raises:` sections and `# noqa` annotations follow
+  the pydoclint rules in [Linting](../../../../AGENTS.md#linting) (Typer
+  entry points, `Raises:` contents, `pytest.raises` in tests).
+  Verify: read the function body and compare it with the docstring. Fix:
+  update the docstring.
+- `model-config-docstring` (`judged`, `docs`) — the class docstring of a
+  pydantic model has an `Attributes:` section. Pydantic serialises the class
+  docstring into the model's JSON schema `description`, so the section
+  duplicates the field descriptions there; the DOC601 and DOC603 violations
+  its absence causes are silenced with `# noqa: DOC601, DOC603` on the closing
+  quotes ([Linting](../../../../AGENTS.md#linting)).
+  Verify: `grep -n "Attributes:" <changed Python files>` and check whether
+  each hit sits inside the docstring of a pydantic model. Fix: remove the
+  section and append `# noqa: DOC601, DOC603` to the closing quotes of the
+  docstring.
 - `comments` (`judged`, `docs`) — comments, docstrings, and prose describe only
   what the code does, not what it does not do, how other functions use it, or
   the conversation that produced it

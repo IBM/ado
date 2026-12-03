@@ -21,7 +21,11 @@ _FILENAME = "ado-sfttrainer.csv"
 
 
 def test_existing_file_returned_without_download(tmp_path: Path) -> None:
-    """When data_path already exists, hf_hub_download is never called."""
+    """When data_path already exists, hf_hub_download is never called.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     dest = tmp_path / "dataset.csv"
     dest.write_text("col\n1\n")
     with patch("huggingface_hub.hf_hub_download") as mock_dl:
@@ -30,7 +34,11 @@ def test_existing_file_returned_without_download(tmp_path: Path) -> None:
 
 
 def test_successful_download_copies_file_and_creates_parents(tmp_path: Path) -> None:
-    """hf_hub_download result is copied to data_path, creating missing parent dirs."""
+    """hf_hub_download result is copied to data_path, creating missing parent dirs.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+    """
     dest = tmp_path / "deep" / "nested" / "dataset.csv"
     cached = tmp_path / "cached.csv"
     cached.write_text("col\n1\n")
@@ -50,7 +58,12 @@ def test_successful_download_copies_file_and_creates_parents(tmp_path: Path) -> 
 def test_download_errors_raise_dataset_download_error(
     tmp_path: Path, error: Exception
 ) -> None:
-    """HfHubHTTPError and OSError from hf_hub_download become DatasetDownloadError."""
+    """HfHubHTTPError and OSError from hf_hub_download become DatasetDownloadError.
+
+    Args:
+        tmp_path: Pytest temporary directory fixture.
+        error: Exception instance simulating a download failure.
+    """
     with (
         patch("huggingface_hub.hf_hub_download", side_effect=error),
         pytest.raises(DatasetDownloadError, match="Could not download"),

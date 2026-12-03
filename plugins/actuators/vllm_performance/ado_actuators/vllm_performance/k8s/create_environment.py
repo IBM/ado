@@ -57,46 +57,50 @@ def create_test_environment(
     timeout: int = 1200,
     deletion_timeout: int = 30,
 ) -> None:
-    """
-    Create test deployment
-    :param k8s_name: unique K8s name
-    :param model: LLM model name
-    :param namespace: namespace to use for deployment
-    :param pvc_name: name of the pvc to be used
-    :param in_cluster: flag - running in cluster
-    :param verify_ssl:  flag - verify ssl
-    :param image: image to use in deployment
-    :param image_pull_secret_name: name of the image pull secret
-    :param deployment_template: deployment template
-    :param service_template: service template
-    :param n_gpus: number of GPUs
-    :param gpu_type: type of the GPU to use
-    :param node_selector: optional node selector
-    :param n_cpus: number of CPUs
-    :param memory: pod memory
-    :param max_batch_tokens: Vllm parameter - maximum number of batched tokens per iteration
-    :param gpu_memory_utilization: VLLM parameter - GPU memory utilization
-    :param dtype: VLLM parameter - data type for model weights and activations
-    :param cpu_offload: VLLM parameter - the space in GiB to offload to CPU, per GPU
-    :param max_num_seq: VLLM parameter - Maximum number of sequences per iteration.
-    :param hf_token: huggingface token
-    :param enforce_eager: flag to enforce using Pytorch eager mode
-    :param skip_tokenizer_init: flag to skip tokenizer initialization in vLLM
-    :param io_processor_plugin: name of the IO processor plugin to be used by vLLM
-    :param renderer_num_workers: number of renderer workers when threadpool is enabled
-        when provided
-    :param otlp_traces_endpoint: OpenTelemetry traces endpoint URL
-    :param reasoning_parser: vLLM reasoning parser to use (e.g. qwen3)
-    :param tool_call_parser: vLLM tool call parser to use (e.g. qwen3_coder)
-    :param language_model_only: flag to run vLLM in language-model-only mode
-    :param enable_auto_tool_choice: flag to enable automatic tool choice in vLLM
-    :param max_model_len: maximum number of tokens the model can process and remember at once
-    :param kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used
-    :param enable_prefix_caching: flag to enable prefix caching in vLLM
-    :param check_interval: wait interval in seconds
-    :param timeout: timeout in seconds for deployment readiness
-    :param deletion_timeout: timeout in seconds for Kubernetes to carry out the deployment deletion.
-    :return:
+    """Create test deployment.
+
+    Args:
+        k8s_name: Unique K8s name.
+        model: LLM model name.
+        pvc_name: Name of the PVC to be used.
+        in_cluster: Flag indicating whether running in cluster.
+        verify_ssl: Flag to verify SSL certificates.
+        image: Image to use in deployment.
+        image_pull_secret_name: Name of the image pull secret.
+        deployment_template: Deployment template.
+        service_template: Service template.
+        n_gpus: Number of GPUs.
+        gpu_type: Type of the GPU to use.
+        node_selector: Optional node selector.
+        n_cpus: Number of CPUs.
+        memory: Pod memory.
+        max_batch_tokens: VLLM parameter - maximum number of batched tokens per iteration.
+        gpu_memory_utilization: VLLM parameter - GPU memory utilization.
+        dtype: VLLM parameter - data type for model weights and activations.
+        cpu_offload: VLLM parameter - the space in GiB to offload to CPU, per GPU.
+        max_num_seq: VLLM parameter - Maximum number of sequences per iteration.
+        hf_token: HuggingFace token.
+        namespace: Namespace to use for deployment.
+        enforce_eager: Flag to enforce using PyTorch eager mode.
+        skip_tokenizer_init: Flag to skip tokenizer initialization in vLLM.
+        io_processor_plugin: Name of the IO processor plugin to be used by vLLM.
+        otlp_traces_endpoint: OpenTelemetry traces endpoint URL.
+        renderer_num_workers: Number of renderer workers when threadpool is enabled.
+        reasoning_parser: VLLM reasoning parser to use (e.g. qwen3).
+        tool_call_parser: VLLM tool call parser to use (e.g. qwen3_coder).
+        language_model_only: Flag to run vLLM in language-model-only mode.
+        enable_auto_tool_choice: Flag to enable automatic tool choice in vLLM.
+        max_model_len: Maximum number of tokens the model can process and remember at once.
+        kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used.
+        enable_prefix_caching: Flag to enable prefix caching in vLLM.
+        check_interval: Wait interval in seconds.
+        timeout: Timeout in seconds for deployment readiness.
+        deletion_timeout: Timeout in seconds for Kubernetes to carry out the deployment deletion.
+
+    Raises:
+        Exception: Any error from creating the deployment or service, or from
+            waiting for the deployment to become ready, re-raised after the
+            created resources are cleaned up.
     """
     if node_selector is None:
         node_selector = {}

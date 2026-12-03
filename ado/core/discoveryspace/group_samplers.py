@@ -25,8 +25,12 @@ def _get_space_points(discovery_space: DiscoverySpace) -> list[dict]:
     """
     Building list of points for a discovery space
 
-    :param discovery_space: discovery space
-    :return: list of points
+    Args:
+        discovery_space: The discovery space to build the points from.
+
+    Returns:
+        A list of points, one per point in the entity space, each mapping
+        constitutive property identifiers to their values.
     """
     entity_space = discovery_space.entitySpace
     property_names = [c.identifier for c in entity_space.constitutiveProperties]
@@ -40,8 +44,12 @@ def _get_space_matching_points(discovery_space: DiscoverySpace) -> list[dict]:
     """
     Building list of points from the matching entities for a discovery space
 
-    :param discovery_space: discovery space
-    :return: list of points
+    Args:
+        discovery_space: The discovery space whose matching entities are used.
+
+    Returns:
+        A list of points, one per matching entity, each mapping constitutive
+        property identifiers to their values.
     """
 
     return [
@@ -53,8 +61,15 @@ def _get_space_matching_points(discovery_space: DiscoverySpace) -> list[dict]:
 def _build_point_group_values(
     point: dict, group: list[str]
 ) -> frozenset[tuple[str, Any]]:
-    """
-    :return: A frozen set of (key,value) pairs
+    """Builds the group values of a point.
+
+    Args:
+        point: The point to compute the group values of.
+        group: The keys that define a group.
+
+    Returns:
+        A frozen set of (key, value) pairs for the entries of the point whose
+        keys are in the group, with list values converted to tuples.
     """
 
     def make_hashable(
@@ -64,6 +79,12 @@ def _build_point_group_values(
         Normalize data structures so they can be used in frozenset creation.
 
         Converts lists to tuples to make them hashable.
+
+        Args:
+            value: The value to make hashable.
+
+        Returns:
+            The value as a tuple if it is a list, otherwise the unchanged value.
         """
         if isinstance(value, list):
             return tuple(value)
@@ -77,8 +98,13 @@ def _build_groups_dict(
 ) -> dict[frozenset[tuple[str, Any]], list[dict]]:
     """
     builds a dict of lists of entities, combining entities based on group definitions
-    :param group: group definition
-    :return: A dictionary whose keys are groups and whose values are list of entities
+
+    Args:
+        points: The points to group.
+        group: The group definition, as the keys that define a group.
+
+    Returns:
+        A dictionary whose keys are groups and whose values are lists of points.
     """
     groups = defaultdict(list)
     for point in points:
@@ -91,9 +117,13 @@ def _build_groups_dict(
 def _build_groups_list(points: list[dict], group: list[str]) -> list[list[dict]]:
     """
     builds a list of lists of points, combining entities based on group definitions
-    :param points: list of points
-    :param group: group definition
-    :return:
+
+    Args:
+        points: The points to group.
+        group: The group definition, as the keys that define a group.
+
+    Returns:
+        A list of groups, each a list of the points sharing the same group values.
     """
     return list(_build_groups_dict(points=points, group=group).values())
 
@@ -121,11 +151,15 @@ async def _sequential_iterator_async(
     group: list[str],
     remote_discovery_space: DiscoverySpaceManager,
 ) -> AsyncGenerator[list[Entity], None]:
-    """
-    Sequential iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Sequential iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        remote_discovery_space: the remote discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time.
     """
     group_list = _build_groups_list(points=points, group=group)
     for i in range(len(group_list)):
@@ -142,11 +176,15 @@ def _sequential_iterator(
     group: list[str],
     discovery_space: DiscoverySpace,
 ) -> Generator[list[Entity], None, None]:
-    """
-    Sequential iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Sequential iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        discovery_space: the discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time.
     """
     group_list = _build_groups_list(points=points, group=group)
     for i in range(len(group_list)):
@@ -161,11 +199,15 @@ async def _random_iterator_async(
     group: list[str],
     remote_discovery_space: DiscoverySpaceManager,
 ) -> AsyncGenerator[list[Entity], None]:
-    """
-    Random iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Random iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        remote_discovery_space: the remote discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time, in random group order.
     """
     group_list = _build_groups_list(points=points, group=group)
     randomized = np.random.default_rng().choice(
@@ -185,11 +227,15 @@ def _random_iterator(
     group: list[str],
     discovery_space: DiscoverySpace,
 ) -> Generator[list[Entity], None, None]:
-    """
-    Random iterator through discovery space with grouping
-    :param points: list of points
-    :param group: group definition
-    :return:
+    """Random iterator through discovery space with grouping.
+
+    Args:
+        points: list of points
+        group: group definition
+        discovery_space: the discovery space used to resolve points
+
+    Yields:
+        A list of entities, one group at a time, in random group order.
     """
     group_list = _build_groups_list(points=points, group=group)
     randomized = np.random.default_rng().choice(
@@ -207,11 +253,14 @@ def _sequential_group_iterator(
     generator: Generator[list[dict], None, None],
     batch_size: int,
 ) -> Generator[list[Entity], None, None]:
-    """
-    Sequential group iterator
-    :param generator: grouped iterator
-    :param batch_size: batch size
-    :return:
+    """Sequential group iterator.
+
+    Args:
+        generator: grouped iterator
+        batch_size: batch size
+
+    Yields:
+        Non-empty batches of at most batch_size entities.
     """
     sample = []
     batch = []
@@ -243,11 +292,14 @@ async def _sequential_group_iterator_async(
     generator: AsyncGenerator[list[dict], None],
     batch_size: int,
 ) -> AsyncGenerator[list[Entity], None]:
-    """
-    Async sequential group iterator
-    :param generator: grouped iterator
-    :param batch_size: batch size
-    :return:
+    """Async sequential group iterator.
+
+    Args:
+        generator: grouped iterator
+        batch_size: batch size
+
+    Yields:
+        Non-empty batches of at most batch_size entities.
     """
     sample = []
     batch = []
@@ -498,7 +550,15 @@ class ExplicitEntitySpaceGroupedGridSampleGenerator(
     async def remoteEntityGroupIterator(
         self, remoteDiscoverySpace: DiscoverySpaceManager
     ) -> AsyncGenerator[list[Entity], None]:
-        """Returns an async iterator that returns groups of entities as defined by the instances group property"""
+        """Returns an async iterator that returns groups of entities as defined by the instances group property
+
+        Args:
+            remoteDiscoverySpace: The remote discovery space manager to sample entities
+                from.
+
+        Returns:
+            An async generator yielding lists of entities, one list per group.
+        """
 
         async def iterator_closure(
             remote_discovery_space: DiscoverySpaceManager,
@@ -539,7 +599,16 @@ class ExplicitEntitySpaceGroupedGridSampleGenerator(
     def entityIterator(
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> Generator[list[Entity], None, None]:
-        """Returns an iterator over a sequence of entities ordered by group"""
+        """Returns an iterator over a sequence of entities ordered by group
+
+        Args:
+            discoverySpace: The discovery space to sample entities from.
+            batchsize: The maximum number of entities in each batch.
+
+        Returns:
+            A generator yielding non-empty batches of at most batchsize entities,
+            ordered by group.
+        """
         grouped_iterator = self.entityGroupIterator(discoverySpace=discoverySpace)
         return _sequential_group_iterator(
             generator=grouped_iterator,

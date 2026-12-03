@@ -26,7 +26,12 @@ from ado.schema.property_value import ConstitutivePropertyValue
 def test_format_measurement_space_interface_issue(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Registry formatting adds measurement-space and actuator catalog context."""
+    """Registry formatting adds measurement-space and actuator catalog context.
+
+    Args:
+        mock_parameterizable_experiment: Experiment with required and optional
+            properties.
+    """
     issues = check_experiment_interface_compatible(
         expected_experiment=mock_parameterizable_experiment,
         provided_experiment=mock_parameterizable_experiment.model_copy(
@@ -45,7 +50,14 @@ def test_check_measurement_space_supported_reports_interface_mismatch(
     global_registry: ActuatorRegistry,
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Registry check reports interface mismatches for embedded measurement-space experiments."""
+    """Registry check reports interface mismatches for embedded measurement-space experiments.
+
+    Args:
+        global_registry: Global actuator registry with the test actuator and the
+            parameterizable experiments catalog registered.
+        mock_parameterizable_experiment: Experiment with required and optional
+            properties.
+    """
     expected_experiment = mock_parameterizable_experiment.model_copy(
         update={
             "targetProperties": [
@@ -69,7 +81,14 @@ def test_check_measurement_space_supported_skips_interface_on_lookup_failure(
     global_registry: ActuatorRegistry,
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Interface checks are skipped when the experiment cannot be resolved."""
+    """Interface checks are skipped when the experiment cannot be resolved.
+
+    Args:
+        global_registry: Global actuator registry with the test actuator and the
+            parameterizable experiments catalog registered.
+        mock_parameterizable_experiment: Experiment with required and optional
+            properties.
+    """
     expected_experiment = mock_parameterizable_experiment.model_copy(
         update={"identifier": "nonexistent_experiment_for_support_check"}
     )
@@ -85,7 +104,14 @@ def test_check_measurement_space_supported_compatible_measurement_space(
     global_registry: ActuatorRegistry,
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """A measurement space matching the catalog produces no issues."""
+    """A measurement space matching the catalog produces no issues.
+
+    Args:
+        global_registry: Global actuator registry with the test actuator and the
+            parameterizable experiments catalog registered.
+        mock_parameterizable_experiment: Experiment with required and optional
+            properties.
+    """
     measurement_space = MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(
             experiments=[mock_parameterizable_experiment]
@@ -99,7 +125,14 @@ def test_check_measurement_space_supported_allows_provided_optional_extension(
     global_registry: ActuatorRegistry,
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """Provided-only optional parameters remain compatible."""
+    """Provided-only optional parameters remain compatible.
+
+    Args:
+        global_registry: Global actuator registry with the test actuator and the
+            parameterizable experiments catalog registered.
+        mock_parameterizable_experiment: Experiment with required and optional
+            properties.
+    """
     catalog = global_registry.catalogForActuatorIdentifier("test")
     major_version_identifier = mock_parameterizable_experiment.major_version_identifier
     original_experiment = catalog._experiments[major_version_identifier]
@@ -137,7 +170,12 @@ def test_check_measurement_space_supported_allows_provided_optional_extension(
 def test_check_measurement_space_supported_unknown_experiment_error_prefix(
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Unknown experiment errors retain the existing prefix."""
+    """Unknown experiment errors retain the existing prefix.
+
+    Args:
+        global_registry: Global actuator registry with the test actuator and the
+            parameterizable experiments catalog registered.
+    """
     measurement_space = MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(
             experiments=[

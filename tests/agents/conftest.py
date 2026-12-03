@@ -149,7 +149,12 @@ BROKEN_MODULE = "def broken(:\n"
 
 
 def git(repo: pathlib.Path, *arguments: str) -> None:
-    """Run a git command in the repository with a fixed committer identity."""
+    """Run a git command in the repository with a fixed committer identity.
+
+    Args:
+        repo: Path to the git repository.
+        *arguments: The git arguments to run.
+    """
     result = subprocess.run(  # noqa: S603
         [  # noqa: S607
             "git",
@@ -173,7 +178,12 @@ def git(repo: pathlib.Path, *arguments: str) -> None:
 
 
 def write_files(repo: pathlib.Path, files: dict[str, str]) -> None:
-    """Write the files, by path, into the repository and stage them."""
+    """Write the files, by path, into the repository and stage them.
+
+    Args:
+        repo: Path to the git repository.
+        files: Mapping from file path, relative to the repository, to file content.
+    """
     for path, content in files.items():
         (repo / path).parent.mkdir(parents=True, exist_ok=True)
         (repo / path).write_text(content)
@@ -182,7 +192,14 @@ def write_files(repo: pathlib.Path, files: dict[str, str]) -> None:
 
 @pytest.fixture(scope="module")
 def check_guidelines(agents_dir: pathlib.Path) -> types.ModuleType:
-    """Load the guideline checker of the ado-review-branch skill as a module."""
+    """Load the guideline checker of the ado-review-branch skill as a module.
+
+    Args:
+        agents_dir: Path to the repository's agents directory.
+
+    Returns:
+        The loaded check_guidelines module.
+    """
     path = agents_dir / "skills/ado-review-branch/scripts/check_guidelines.py"
     spec = importlib.util.spec_from_file_location("check_guidelines", path)
     assert spec is not None
@@ -194,7 +211,14 @@ def check_guidelines(agents_dir: pathlib.Path) -> types.ModuleType:
 
 @pytest.fixture(scope="module")
 def review_progress(agents_dir: pathlib.Path) -> types.ModuleType:
-    """Load the progress script of the ado-review-branch skill as a module."""
+    """Load the progress script of the ado-review-branch skill as a module.
+
+    Args:
+        agents_dir: Path to the repository's agents directory.
+
+    Returns:
+        The loaded review_progress module.
+    """
     scripts_dir = str(agents_dir / "skills/ado-review-branch/scripts")
     with pytest.MonkeyPatch.context() as patch:
         patch.syspath_prepend(scripts_dir)
@@ -203,7 +227,14 @@ def review_progress(agents_dir: pathlib.Path) -> types.ModuleType:
 
 @pytest.fixture
 def branch_repo(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A repository with a ``main`` branch and a ``topic`` branch that breaks rules."""
+    """A repository with a ``main`` branch and a ``topic`` branch that breaks rules.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+
+    Returns:
+        The path to the created repository.
+    """
     git(tmp_path, "init", "--initial-branch", "main")
     (tmp_path / "module.py").write_text(BASE_MODULE)
     git(tmp_path, "add", ".")
@@ -235,7 +266,16 @@ def guideline_lines(
     tmp_path: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> Callable[..., list[str]]:
-    """Return a function that runs the guideline checker on a small branch."""
+    """Return a function that runs the guideline checker on a small branch.
+
+    Args:
+        check_guidelines: Module of the ado-review-branch guideline checker.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Pytest fixture capturing stdout and stderr.
+
+    Returns:
+        A function that runs the guideline checker on a small branch.
+    """
 
     def run(
         branch_files: dict[str, str], base_files: dict[str, str] | None = None
@@ -264,7 +304,14 @@ def guideline_lines(
 
 @pytest.fixture
 def topic_repo(tmp_path: pathlib.Path) -> pathlib.Path:
-    """A repository whose ``topic`` branch changes code, tests, and docs."""
+    """A repository whose ``topic`` branch changes code, tests, and docs.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+
+    Returns:
+        The path to the created repository.
+    """
     git(tmp_path, "init", "--initial-branch", "main")
     (tmp_path / "README.md").write_text("base\n")
     git(tmp_path, "add", ".")

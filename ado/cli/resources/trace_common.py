@@ -13,7 +13,23 @@ import enum
 
 
 class REQUEST_COLUMN(enum.Enum):
-    """Column names for request-level trace view."""
+    """Column names for request-level trace view.
+
+    Attributes:
+        REQUEST_ID: Column for the request identifier.
+        OPERATION_ID: Column for the operation identifier.
+        SPACE_ID: Column for the discovery space identifier.
+        REQUEST_INDEX: Column for the index of the request in the operation.
+        REQUEST_TYPE: Column for the type of the request.
+        TIMESTAMP: Column for the time the request was made.
+        EXPERIMENT_ID: Column for the experiment identifier.
+        ENTITY_IDS: Column for the identifiers of the entities in the request.
+        STATUS: Column for the request status.
+        MEASUREMENTS: Column for the measurements produced by the request.
+        VALID_MEASUREMENTS: Column for the valid measurements of the request.
+        INVALID_MEASUREMENTS: Column for the invalid measurements of the request.
+        METADATA: Column for the request metadata.
+    """
 
     REQUEST_ID = "Request ID"
     OPERATION_ID = "Operation ID"
@@ -31,7 +47,25 @@ class REQUEST_COLUMN(enum.Enum):
 
 
 class RESULT_COLUMN(enum.Enum):
-    """Column names for result-level (unrolled-entities) trace view."""
+    """Column names for result-level (unrolled-entities) trace view.
+
+    Attributes:
+        REQUEST_ID: Column for the request identifier.
+        OPERATION_ID: Column for the operation identifier.
+        SPACE_ID: Column for the discovery space identifier.
+        REQUEST_INDEX: Column for the index of the request in the operation.
+        REQUEST_TYPE: Column for the type of the request.
+        TIMESTAMP: Column for the time the request was made.
+        EXPERIMENT_ID: Column for the experiment identifier.
+        RESULT_INDEX: Column for the index of the result within the request.
+        RESULT_UID: Column for the unique identifier of the result.
+        ENTITY_ID: Column for the identifier of the entity the result is for.
+        VALID: Column indicating whether the result is valid.
+        NUMBER_OF_PROPERTIES: Column for the number of properties in the result.
+        INVALID_REASON: Column for the reason the result is invalid.
+        REQUEST_METADATA: Column for the metadata of the request.
+        RESULT_METADATA: Column for the metadata of the result.
+    """
 
     REQUEST_ID = "Request ID"
     OPERATION_ID = "Operation ID"

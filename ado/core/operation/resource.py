@@ -23,14 +23,25 @@ from ado.schema.reference import ExperimentReference
 
 
 class OperationResourceEventEnum(enum.Enum):
-    """Additional events in OperationResource lifecycle"""
+    """Additional events in OperationResource lifecycle
+
+    Attributes:
+        STARTED: The operation started.
+        FINISHED: The operation finished.
+    """
 
     STARTED = "started"
     FINISHED = "finished"
 
 
 class OperationExitStateEnum(enum.Enum):
-    """Enumerates the possible exit-states of an operation when it finishes"""
+    """Enumerates the possible exit-states of an operation when it finishes
+
+    Attributes:
+        SUCCESS: The operation returned with success.
+        FAIL: The operation returned with failure.
+        ERROR: Some exception was raised during the operation.
+    """
 
     SUCCESS = "success"  # The operation returned with success
     FAIL = "fail"  # The operation returned with failure
@@ -38,7 +49,7 @@ class OperationExitStateEnum(enum.Enum):
 
 
 class OperationResourceStatus(ADOResourceStatus):
-    """Records information on the status of an operation resource - a life-cycle event that occurred or an exit status"""
+    """Records information on the status of an operation resource - a life-cycle event that occurred or an exit status"""  # noqa: DOC601, DOC603
 
     event: Annotated[
         ADOResourceEventEnum | OperationResourceEventEnum,
@@ -66,7 +77,7 @@ class OperationResourceStatus(ADOResourceStatus):
 
 
 class OperationProvenanceInfo(ProvenanceInfo):
-    """Plugin provenance for an operation resource."""
+    """Plugin provenance for an operation resource."""  # noqa: DOC601, DOC603
 
     operators: Annotated[
         dict[str, PackageProvenance],

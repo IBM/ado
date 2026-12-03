@@ -84,7 +84,11 @@ def has_gathered_enough_samples(
 
 
 def get_cuda_uuid_to_index() -> dict[str, int]:
-    """Returns a dictionary mapping GPU device UUIDs to their index numbers"""
+    """Returns a dictionary mapping GPU device UUIDs to their index numbers.
+
+    Returns:
+        A dictionary mapping GPU device UUIDs to their index numbers.
+    """
     try:
         import pynvml
 
@@ -546,7 +550,14 @@ class CustomArgs:
 
 def main() -> None:
     """Utility method that invokes the main() method of sft_trainer.py, catches GPU OOM exceptions and logs them
-    to the --metrics_info_path JSON file as well as STDERR"""
+    to the --metrics_info_path JSON file as well as STDERR.
+
+    Raises:
+        ValueError: If --fms_hf_tuning_version or --metrics_info_path is not set.
+        torch.cuda.OutOfMemoryError: If a CUDA out of memory error occurs during execution.
+        RuntimeError: If a CUDA error or runtime exception occurs during execution.
+        BaseException: If any unhandled exception occurs during execution.
+    """
     import sys
 
     import transformers

@@ -8,7 +8,12 @@ from ado.core.document.config import DocumentConfiguration
 
 
 def template_document(parameters: AdoTemplateCommandParameters) -> None:
-    """Emit a starter document configuration YAML file."""
+    """Emit a starter document configuration YAML file.
+
+    Args:
+        parameters: The parameters of the template command, including the output
+            options.
+    """
     from ado.cli.utils.pydantic.serializers import (
         serialise_pydantic_model,
         serialise_pydantic_model_json_schema,

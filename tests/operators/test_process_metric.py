@@ -28,6 +28,14 @@ def _make_trainable_params(
     other fields of OrchTrainableParameters require live Ray actors so are left as mocks.
     Tests that exercise the virtual-property path should override
     params.measurement_space with a real MeasurementSpace instance.
+
+    Args:
+        metric_format: Value of orchestrator_config.metric_format.
+        failed_value: Value of orchestrator_config.failed_metric_value.
+
+    Returns:
+        A MagicMock standing in for OrchTrainableParameters, configured with the
+        given metric format and failed metric value.
     """
     params = MagicMock()
     params.orchestrator_config.metric_format = metric_format
@@ -37,7 +45,14 @@ def _make_trainable_params(
 
 
 def _measurement_space(experiment: Experiment) -> MeasurementSpace:
-    """Build a real MeasurementSpace from a single experiment."""
+    """Build a real MeasurementSpace from a single experiment.
+
+    Args:
+        experiment: Experiment the measurement space is built from.
+
+    Returns:
+        A MeasurementSpace configured with the given experiment.
+    """
     return MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(experiments=[experiment])
     )
@@ -47,7 +62,11 @@ class TestProcessMetricDirectHit:
     """Metrics present directly in all_results are returned without virtual property lookup."""
 
     def test_direct_metric_returns_last_value(self, entity: Entity) -> None:
-        """When the metric is in all_results, the last entry is returned."""
+        """When the metric is in all_results, the last entry is returned.
+
+        Args:
+            entity: Entity fixture.
+        """
         result = process_metric(
             metric="mip_gaps",
             all_results={"mip_gaps": [0.1, 0.2, 0.3]},
@@ -57,7 +76,11 @@ class TestProcessMetricDirectHit:
         assert result == 0.3
 
     def test_direct_metric_single_value(self, entity: Entity) -> None:
-        """Single-entry list returns that value."""
+        """Single-entry list returns that value.
+
+        Args:
+            entity: Entity fixture.
+        """
         result = process_metric(
             metric="mip_gaps",
             all_results={"mip_gaps": [0.05]},
@@ -78,6 +101,10 @@ class TestProcessMetricVirtualTargetFormat:
         The experiment fixture exposes "pka" as a target property.  With metric_format="target",
         all_results is keyed by the target property identifier "pka".
         mean([0.1, 0.2]) == 0.15.
+
+        Args:
+            entity: Entity fixture.
+            experiment: Experiment fixture.
         """
         params = _make_trainable_params(metric_format="target")
         params.measurement_space = _measurement_space(experiment)
@@ -98,6 +125,10 @@ class TestProcessMetricVirtualTargetFormat:
 
         The observed property identifier for target "pka" is "{experiment_id}-pka".
         mean([0.3, 0.3]) == 0.3.
+
+        Args:
+            entity: Entity fixture.
+            experiment: Experiment fixture.
         """
         params = _make_trainable_params(metric_format="observed")
         params.measurement_space = _measurement_space(experiment)
@@ -115,7 +146,12 @@ class TestProcessMetricVirtualTargetFormat:
     def test_virtual_metric_all_none_returns_failed_value(
         self, entity: Entity, experiment: Experiment
     ) -> None:
-        """When all measurements are None, aggregate returns None and failed_metric_value is used."""
+        """When all measurements are None, aggregate returns None and failed_metric_value is used.
+
+        Args:
+            entity: Entity fixture.
+            experiment: Experiment fixture.
+        """
         params = _make_trainable_params(failed_value=float("nan"))
         params.measurement_space = _measurement_space(experiment)
 
@@ -131,7 +167,12 @@ class TestProcessMetricVirtualTargetFormat:
     def test_virtual_metric_base_not_in_allresults_returns_failed_value(
         self, entity: Entity, experiment: Experiment
     ) -> None:
-        """When the base property key is absent from all_results, failed_metric_value is returned."""
+        """When the base property key is absent from all_results, failed_metric_value is returned.
+
+        Args:
+            entity: Entity fixture.
+            experiment: Experiment fixture.
+        """
         params = _make_trainable_params(failed_value=-1.0)
         params.measurement_space = _measurement_space(experiment)
 
@@ -147,7 +188,12 @@ class TestProcessMetricVirtualTargetFormat:
     def test_virtual_metric_properties_none_returns_failed_value(
         self, entity: Entity, experiment: Experiment
     ) -> None:
-        """When no property in measurement_space matches the virtual identifier, failed_metric_value is returned."""
+        """When no property in measurement_space matches the virtual identifier, failed_metric_value is returned.
+
+        Args:
+            entity: Entity fixture.
+            experiment: Experiment fixture.
+        """
         params = _make_trainable_params(failed_value=-1.0)
         params.measurement_space = _measurement_space(experiment)
 
@@ -162,7 +208,11 @@ class TestProcessMetricVirtualTargetFormat:
         assert result == -1.0
 
     def test_not_virtual_property_returns_failed_value(self, entity: Entity) -> None:
-        """When the metric identifier is not a valid virtual property, failed_metric_value is returned."""
+        """When the metric identifier is not a valid virtual property, failed_metric_value is returned.
+
+        Args:
+            entity: Entity fixture.
+        """
         result = process_metric(
             metric="unknown_metric",
             all_results={},
@@ -189,6 +239,11 @@ class TestProcessMetricVirtualTargetFormat:
         customParameterization uses test_opt1="C", test_opt2=-1.
         The second parameterization uses test_opt1="A", test_opt2=-5 — both differ from
         the experiment's defaults (B / -3) so the validator accepts them.
+
+        Args:
+            entity: Entity fixture.
+            mock_parameterizable_experiment: Parameterizable experiment fixture with required and optional properties.
+            customParameterization: Custom parameterization values for the experiment's optional properties.
         """
         pe1 = ParameterizedExperiment(
             parameterization=customParameterization[:-1],
@@ -228,6 +283,9 @@ class TestProcessMetricVirtualTargetFormat:
         A bare entity (no observed properties) would cause the old entity-based lookup
         to return None and fall back to failed_metric_value.  With the measurement_space-
         based lookup the virtual property is found correctly and the result is computed.
+
+        Args:
+            experiment: Experiment fixture.
         """
         bare_entity = Entity(
             identifier="bare-entity",

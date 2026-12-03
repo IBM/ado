@@ -28,7 +28,11 @@ from ado.modules.operators.randomwalk import RandomWalk
 
 @pytest.fixture
 def expected_characterize_operators() -> list[str]:
-    """Return characterize operators expected for the current Python version."""
+    """Provide the characterize operators expected for the current Python version.
+
+    Returns:
+        The names of the expected characterize operators.
+    """
 
     operators = ["detect_anomalous_series", "profile", "trim"]
     if sys.version_info >= (3, 14):
@@ -44,6 +48,9 @@ def temporary_operator() -> Callable[..., AbstractContextManager[str]]:
 
     The operator is registered with the given decorator and removed from its
     collection when the context exits.
+
+    Returns:
+        A context manager factory that registers a temporary operator.
     """
 
     @contextmanager
@@ -55,7 +62,17 @@ def temporary_operator() -> Callable[..., AbstractContextManager[str]]:
             GenericOperatorParameters
         ] = GenericOperatorParameters,
     ) -> Iterator[str]:
-        """Register *operator_function* under a unique name until the context exits."""
+        """Register *operator_function* under a unique name until the context exits.
+
+        Args:
+            collection_operators: Operator collection from which the operator is removed when the context exits.
+            decorator: Operator registration decorator used to register the operator.
+            operator_function: Function to register as the operator.
+            configuration_model: Configuration model class for the operator parameters.
+
+        Yields:
+            The unique name under which the operator is registered.
+        """
         name = f"test-op-{uuid.uuid4().hex[:8]}"
         decorator(
             name=name,
@@ -143,7 +160,14 @@ def _summarize_containers(
 def summarize_operator_name(
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> Iterator[str]:
-    """Register a summarize operator with a list input and a scalar baseline."""
+    """Register a summarize operator with a list input and a scalar baseline.
+
+    Args:
+        temporary_operator: Fixture returning a context manager factory that registers a temporary operator.
+
+    Yields:
+        The name of the registered operator.
+    """
     with temporary_operator(
         summarize.operators, summarize_operation, _summarize_containers
     ) as name:

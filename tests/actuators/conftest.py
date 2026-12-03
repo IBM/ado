@@ -27,7 +27,14 @@ def observed_input_experiments() -> tuple[Callable[..., Any], Callable[..., Any]
         output_property_identifiers=["upstream_value"]
     )
     def observed_input_upstream_exp(input_value: float) -> dict[str, float]:
-        """Measure ten times the constitutive input."""
+        """Measure ten times the constitutive input.
+
+        Args:
+            input_value: Value of the constitutive input.
+
+        Returns:
+            Dictionary with ``upstream_value`` set to ten times ``input_value``.
+        """
         return {"upstream_value": input_value * 10}
 
     upstream_value = (
@@ -49,7 +56,15 @@ def observed_input_experiments() -> tuple[Callable[..., Any], Callable[..., Any]
     def observed_input_downstream_exp(
         input_value: float, upstream_value: float
     ) -> dict[str, float]:
-        """Sum the constitutive input and the upstream measurement."""
+        """Sum the constitutive input and the upstream measurement.
+
+        Args:
+            input_value: Value of the constitutive input.
+            upstream_value: Value measured by the upstream experiment.
+
+        Returns:
+            Dictionary with ``total`` set to ``input_value + upstream_value``.
+        """
         return {"total": input_value + upstream_value}
 
     return observed_input_upstream_exp, observed_input_downstream_exp

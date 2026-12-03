@@ -107,7 +107,11 @@ _NUMBER_OF_MATCHING_ENTITIES = 42  # all CSV entities satisfy isEntityInSpace
 def test_space_statistics_lightweight_only(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """lightweight_only=True returns correct lightweight fields and None for heavy fields."""
+    """lightweight_only=True returns correct lightweight fields and None for heavy fields.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     stats = ml_multi_cloud_space.space_statistics(lightweight_only=True)
 
     assert isinstance(stats, DiscoverySpaceStatistics)
@@ -130,7 +134,11 @@ def test_space_statistics_lightweight_only(
 def test_space_statistics_full_no_operations(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Full stats on a space with no operations: entity space and matching counts are exact."""
+    """Full stats on a space with no operations: entity space and matching counts are exact.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     stats = ml_multi_cloud_space.space_statistics(lightweight_only=False)
 
     assert isinstance(stats, DiscoverySpaceStatistics)
@@ -166,7 +174,12 @@ def test_space_statistics_full_with_operation(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """Full stats reflect exact measured-entity counts after a single operation."""
+    """Full stats reflect exact measured-entity counts after a single operation.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ML multi-cloud space.
+    """
     number_entities = 3
     number_requests = 1
     measurements_per_result = 2
@@ -202,7 +215,14 @@ def test_space_statistics_failure_only_entities(
     ml_multi_cloud_operation_configuration: DiscoveryOperationResourceConfiguration,
     valid_ado_project_context: ProjectContext,
 ) -> None:
-    """sampled_failed equals the number of sampled entities when all results are failures."""
+    """sampled_failed equals the number of sampled entities when all results are failures.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+        ml_multi_cloud_sample_store: ML multi-cloud SQL sample store fixture.
+        ml_multi_cloud_operation_configuration: Operation configuration fixture for the ML multi-cloud space.
+        valid_ado_project_context: Project context fixture.
+    """
     # The ml_multi_cloud entity space has 48 points; the CSV store seeds 42.
     # Enumerate all entity-space points and collect those whose identifier is
     # not yet in the SQL store — these have no valid measurements of any kind.
@@ -287,7 +307,11 @@ def test_space_statistics_for_spaces_empty() -> None:
 def test_space_statistics_for_spaces_single(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Single-space helper matches per-space method."""
+    """Single-space helper matches per-space method.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     stats_direct = ml_multi_cloud_space.space_statistics(lightweight_only=True)
     stats_batch = space_statistics_for_spaces(
         [ml_multi_cloud_space], lightweight_only=True

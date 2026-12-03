@@ -161,7 +161,14 @@ def filter_valid_with_hard_logic(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def parse_arguments(arguments: list[str] | None = None) -> argparse.Namespace:
-    """Parse command line arguments."""
+    """Parse command line arguments.
+
+    Args:
+        arguments: Command-line arguments to parse, or None to use sys.argv.
+
+    Returns:
+        Parsed command-line arguments.
+    """
     parser = argparse.ArgumentParser(
         description="Train AutoGluon ML classifier for autoconf",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
@@ -450,7 +457,11 @@ def build_model(
 
 
 def main() -> None:
-    """Main execution function."""
+    """Main execution function.
+
+    Raises:
+        SystemExit: With exit code 1 if the dataset cannot be downloaded or is invalid.
+    """
     logging.basicConfig(level=logging.INFO)
     args = parse_arguments()
 

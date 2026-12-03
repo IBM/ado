@@ -26,7 +26,7 @@ ExperimentReferenceMatchMode = Literal[
 
 
 class ActuatorCatalogExtensionConf(pydantic.BaseModel):
-    """Represents a dynamically loadable set of experiments for an actuator"""
+    """Represents a dynamically loadable set of experiments for an actuator"""  # noqa: DOC601, DOC603
 
     name: Annotated[
         str, pydantic.Field(description="The name of the catalog extension")
@@ -47,7 +47,7 @@ class ActuatorCatalogExtension(pydantic.BaseModel):
 
     TODO: This should be combined with ExperimentCatalog so they are the same class.
     Holding off on this as ExperimentCatalog has internal data-structures that need to change
-    """
+    """  # noqa: DOC601, DOC603
 
     experiments: Annotated[
         list[Experiment], pydantic.Field(description="A list of experiments")
@@ -133,7 +133,20 @@ class ExperimentCatalog(BaseCatalog):
         *,
         resolve: bool,
     ) -> Experiment | ParameterizedExperiment:
-        """Apply resolve-time checks and parameterization wrapping."""
+        """Apply resolve-time checks and parameterization wrapping.
+
+        Args:
+            reference: The reference to the experiment, including any parameterization.
+            experiment: The experiment matched by the reference.
+            resolve: Whether to apply the deprecation check and parameterization.
+
+        Returns:
+            The experiment, wrapped in a ParameterizedExperiment if parameterization
+            is specified and resolve is True.
+
+        Raises:
+            DeprecatedExperimentError: If resolve is True and the experiment is deprecated.
+        """
         if resolve and experiment.deprecated:
             raise DeprecatedExperimentError(
                 f"{experiment.actuatorIdentifier}.{experiment.identifier} is deprecated."

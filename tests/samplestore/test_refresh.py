@@ -20,7 +20,13 @@ def test_fetch_entities_all(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test _fetch_entities() fetches all entities when entity_ids=None."""
+    """Test _fetch_entities() fetches all entities when entity_ids=None.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(5)
     add_entities_to_sample_store(store, entities)
@@ -39,7 +45,13 @@ def test_fetch_entities_filtered(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test _fetch_entities() fetches only specified entities."""
+    """Test _fetch_entities() fetches only specified entities.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(5)
     add_entities_to_sample_store(store, entities)
@@ -59,7 +71,13 @@ def test_fetch_entities_empty_set_fetches_all(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test _fetch_entities() treats empty set same as None."""
+    """Test _fetch_entities() treats empty set same as None.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(3)
     add_entities_to_sample_store(store, entities)
@@ -77,7 +95,13 @@ def test_fetch_entities_nonexistent(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test _fetch_entities() returns empty dict for nonexistent IDs."""
+    """Test _fetch_entities() returns empty dict for nonexistent IDs.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(2)
     add_entities_to_sample_store(store, entities)
@@ -96,7 +120,14 @@ def test_fetch_measurement_results_all(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test _fetch_measurement_results() fetches all results when min_insert_id=0."""
+    """Test _fetch_measurement_results() fetches all results when min_insert_id=0.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates measurement results for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(3)
 
@@ -135,7 +166,14 @@ def test_fetch_measurement_results_incremental(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test _fetch_measurement_results() fetches only new results."""
+    """Test _fetch_measurement_results() fetches only new results.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates measurement results for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
 
     # Add first batch of entities with measurements
@@ -191,7 +229,14 @@ def test_refresh_initial_load(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test refresh() with force_fetch_all_entities=True for initial load."""
+    """Test refresh() with force_fetch_all_entities=True for initial load.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates measurement results for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(5)
 
@@ -232,7 +277,14 @@ def test_refresh_incremental(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test refresh() fetches only new data in incremental mode."""
+    """Test refresh() fetches only new data in incremental mode.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates measurement results for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
 
     # Initial load
@@ -309,7 +361,13 @@ def test_refresh_no_new_data(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test refresh() returns (0, 0) when no new data."""
+    """Test refresh() returns (0, 0) when no new data.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(2)
     add_entities_to_sample_store(store, entities)
@@ -332,7 +390,14 @@ def test_refresh_adds_measurements_to_existing_entities(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """Test refresh() adds new measurements to existing entities."""
+    """Test refresh() adds new measurements to existing entities.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates measurement results for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
 
     # Add entities without measurements
@@ -375,6 +440,10 @@ def test_entities_after_partial_cache_population(
     Regression test for issue 733: if addEntities() had already populated
     _entities with some rows, the old `if not self._entities:` guard would
     skip the full DB load, returning only the cached subset.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
     """
     store = random_sql_sample_store()
 

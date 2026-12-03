@@ -31,7 +31,7 @@ app = typer.Typer(add_completion=False)
 
 
 class ReviewComment(pydantic.BaseModel):
-    """A new comment on a line, or a range of lines, of the PR diff."""
+    """A new comment on a line, or a range of lines, of the PR diff."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -108,7 +108,7 @@ class ReviewComment(pydantic.BaseModel):
 
 
 class CommentReply(pydantic.BaseModel):
-    """A reply to a comment that already exists on the PR."""
+    """A reply to a comment that already exists on the PR."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -143,7 +143,7 @@ class CommentReply(pydantic.BaseModel):
 
 
 class Review(pydantic.BaseModel):
-    """A review: a summary, new line comments, and replies to existing comments."""
+    """A review: a summary, new line comments, and replies to existing comments."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

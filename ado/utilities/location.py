@@ -16,7 +16,7 @@ moduleLog = logging.getLogger("location")
 
 
 class ResourceLocation(pydantic.BaseModel):
-    """A model for URLs/URIs"""
+    """A model for URLs/URIs"""  # noqa: DOC601, DOC603
 
     @classmethod
     def locationFromURL(cls, string: str) -> "ResourceLocation":
@@ -61,7 +61,11 @@ class ResourceLocation(pydantic.BaseModel):
         If it is it takes it from the host field and moves it to the port field
 
         The reason not to validate the host field and emit a ValidationError is we have existing stored data
-        where host includes port and if we raised such an error it could not be read"""
+        where host includes port and if we raised such an error it could not be read
+
+        Returns:
+            The validated instance, with any port found in host moved to the port field.
+        """
 
         if self.host is not None:
             url = pydantic.AnyUrl.build(scheme=self.scheme, host=self.host)
@@ -84,7 +88,14 @@ class ResourceLocation(pydantic.BaseModel):
 
         e.g. path = dir/ becomes /dir/
 
-        https://github.com/pydantic/pydantic/issues/7186"""
+        https://github.com/pydantic/pydantic/issues/7186
+
+        Args:
+            hide_pw: Whether to mask passwords in the URL.
+
+        Returns:
+            The URL for this location, with the password masked if hide_pw is True.
+        """
 
         urlClass = pydantic.FileUrl if self.scheme == "file" else pydantic.AnyUrl
 
@@ -107,7 +118,11 @@ class ResourceLocation(pydantic.BaseModel):
         )
 
     def baseUrl(self) -> pydantic.AnyUrl | pydantic.FileUrl:
-        """Returns URL without password or user components"""
+        """Returns URL without password or user components
+
+        Returns:
+            The URL for this location without the user and password.
+        """
 
         urlClass = pydantic.FileUrl if self.scheme == "file" else pydantic.AnyUrl
 
@@ -119,7 +134,11 @@ class ResourceLocation(pydantic.BaseModel):
         )
 
     def __rich__(self) -> "RenderableType":
-        """Render this location using rich."""
+        """Render this location using rich.
+
+        Returns:
+            A rich Text object containing the URL of this location.
+        """
         from rich.text import Text
 
         return Text(self.url().unicode_string())
@@ -132,7 +151,14 @@ class FilePathLocation(ResourceLocation):
 
     @pydantic.field_validator("path", mode="before")
     def check_if_path_exists(cls, value: str) -> str:
-        """Check if the path exists and emit a debug log if it does not"""
+        """Check if the path exists and emit a debug log if it does not
+
+        Args:
+            value: The file path string to validate and expand.
+
+        Returns:
+            The path with environment variables expanded.
+        """
         import os
 
         value = os.path.expandvars(value)
@@ -161,7 +187,14 @@ class FilePathLocation(ResourceLocation):
 
         e.g. https://localhost -> https://localhost/
 
-        https://github.com/pydantic/pydantic/issues/7186"""
+        https://github.com/pydantic/pydantic/issues/7186
+
+        Args:
+            hide_pw: Not used; a file URL has no password.
+
+        Returns:
+            The file URL for this location.
+        """
 
         return pydantic.FileUrl.build(
             scheme=self.scheme,
@@ -175,7 +208,7 @@ class StorageDatabaseConfiguration(ResourceLocation):
 
     Note: The property 'active' is for specifying to consumers of this conf whether it should
     in fact be used. By: default it is True. Ability to set to False allows for debugging
-    """
+    """  # noqa: DOC601, DOC603
 
     sslVerify: Annotated[
         bool, pydantic.Field(description="If False SSL verification is turned of")
@@ -187,7 +220,7 @@ class StorageDatabaseConfiguration(ResourceLocation):
 class SQLStoreConfiguration(StorageDatabaseConfiguration):
     """
     - If created directly "active" will the True if not specifically set
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -215,9 +248,7 @@ class SQLStoreConfiguration(StorageDatabaseConfiguration):
 
     @pydantic.model_validator(mode="after")
     def check_valid_dsn(self) -> "SQLStoreConfiguration":
-        """
-        Validates that the url produced by this class is a valid
-        MySQLDsn.
+        """Validates that the url produced by this class is a valid MySQLDsn.
 
         This makes sure:
         - scheme is one of the supported MySQL schemes
@@ -230,6 +261,11 @@ class SQLStoreConfiguration(StorageDatabaseConfiguration):
         For MySQL, we also require the following fields:
         - user
 
+        Returns:
+            The validated instance.
+
+        Raises:
+            ValueError: If user is not specified for MySQL.
         """
         # AP 02/09/2025:
         # We use a RootModel in case down the line we want to support more DSNs

@@ -48,13 +48,21 @@ def sleep_forever() -> None:
 
 @ray.remote
 def return_immediately() -> int:
-    """Task that completes successfully."""
+    """Task that completes successfully.
+
+    Returns:
+        The integer 1.
+    """
     return 1
 
 
 @ray.remote
 def raise_before_return() -> None:
-    """Task that fails with an uncaught exception (ref becomes ready)."""
+    """Task that fails with an uncaught exception (ref becomes ready).
+
+    Raises:
+        RuntimeError: Always, to simulate an uncaught executor failure.
+    """
     raise RuntimeError("simulated uncaught executor failure")
 
 
@@ -66,13 +74,21 @@ def never_scheduled() -> None:
 
 @pytest.fixture
 def measurement_queue() -> MeasurementQueue:
-    """Fresh measurement queue for a supervisor integration test."""
+    """Fresh measurement queue for a supervisor integration test.
+
+    Returns:
+        A new, empty measurement queue.
+    """
     return MeasurementQueue()
 
 
 @pytest.fixture
 def supervisor_config() -> ExperimentExecutorSupervisorConfig:
-    """Short timeouts for wall-clock integration tests."""
+    """Short timeouts for wall-clock integration tests.
+
+    Returns:
+        A supervisor config with short timeouts.
+    """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
         taskRunningTimeoutSeconds=1.0,
@@ -82,7 +98,11 @@ def supervisor_config() -> ExperimentExecutorSupervisorConfig:
 
 @pytest.fixture
 def supervisor_config_long_launch_timeout() -> ExperimentExecutorSupervisorConfig:
-    """Grace/launch timeouts for tasks that stay pending before RUNNING."""
+    """Grace/launch timeouts for tasks that stay pending before RUNNING.
+
+    Returns:
+        A supervisor config with a long running timeout.
+    """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
         taskRunningTimeoutSeconds=60.0,
@@ -99,6 +119,9 @@ def supervisor_config_with_pending_resource_timeout() -> (
     taskRunningTimeoutSeconds is long enough to outlast Ray State API visibility
     lag (~1s on a local cluster), so the task can transition from OTHER to
     PENDING_NODE_ASSIGNMENT before the general running timeout fires.
+
+    Returns:
+        A supervisor config with taskPendingResourceTimeoutSeconds enabled.
     """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
@@ -115,6 +138,9 @@ def supervisor_config_long_running_timeout() -> ExperimentExecutorSupervisorConf
     taskRunningTimeoutSeconds is long enough to outlast Ray State API visibility
     lag, allowing PENDING_NODE_ASSIGNMENT tasks to be identified before the
     general running timeout fires.
+
+    Returns:
+        A supervisor config with a long running timeout and no pending resource timeout.
     """
     return ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.5,
@@ -124,7 +150,15 @@ def supervisor_config_long_running_timeout() -> ExperimentExecutorSupervisorConf
 
 
 def drain_queue(queue: MeasurementQueue, timeout: float) -> MeasurementRequest | None:
-    """Return the next queued request or None if the queue is empty within ``timeout``."""
+    """Return the next queued request or None if the queue is empty within ``timeout``.
+
+    Args:
+        queue: Queue to read from.
+        timeout: Maximum number of seconds to wait for a request.
+
+    Returns:
+        The next queued request, or None if the queue is empty within the timeout.
+    """
     try:
         return queue.get(timeout=timeout)
     except RayQueueEmpty:
@@ -137,7 +171,13 @@ def test_supervisor_pending_resource_timeout_emits_invalid(
     measurement_queue: MeasurementQueue,
     supervisor_config_with_pending_resource_timeout: ExperimentExecutorSupervisorConfig,
 ) -> None:
-    """Unschedulable task triggers invalid result when taskPendingResourceTimeoutSeconds is set."""
+    """Unschedulable task triggers invalid result when taskPendingResourceTimeoutSeconds is set.
+
+    Args:
+        measurement_queue: Fresh measurement queue used by the supervisor.
+        supervisor_config_with_pending_resource_timeout: Supervisor configuration with
+            taskPendingResourceTimeoutSeconds enabled.
+    """
     supervisor = ExperimentExecutorSupervisor(
         measurement_queue, supervisor_config_with_pending_resource_timeout
     )
@@ -164,7 +204,13 @@ def test_supervisor_pending_node_assignment_not_timed_out_by_default(
     measurement_queue: MeasurementQueue,
     supervisor_config_long_running_timeout: ExperimentExecutorSupervisorConfig,
 ) -> None:
-    """PENDING_NODE_ASSIGNMENT task is not killed when taskPendingResourceTimeoutSeconds is None."""
+    """PENDING_NODE_ASSIGNMENT task is not killed when taskPendingResourceTimeoutSeconds is None.
+
+    Args:
+        measurement_queue: Fresh measurement queue used by the supervisor.
+        supervisor_config_long_running_timeout: Supervisor configuration with a long
+            running timeout and no pending resource timeout.
+    """
     supervisor = ExperimentExecutorSupervisor(
         measurement_queue, supervisor_config_long_running_timeout
     )
@@ -189,7 +235,13 @@ def test_supervisor_running_task_not_timed_out(
     measurement_queue: MeasurementQueue,
     supervisor_config_long_launch_timeout: ExperimentExecutorSupervisorConfig,
 ) -> None:
-    """Pending/RUNNING tasks are not subject to launch timeout before it elapses."""
+    """Pending/RUNNING tasks are not subject to launch timeout before it elapses.
+
+    Args:
+        measurement_queue: Fresh measurement queue used by the supervisor.
+        supervisor_config_long_launch_timeout: Supervisor configuration with a long
+            running timeout.
+    """
     supervisor = ExperimentExecutorSupervisor(
         measurement_queue,
         supervisor_config_long_launch_timeout,
@@ -213,7 +265,12 @@ def test_supervisor_completed_task_no_supervisor_put(
     measurement_queue: MeasurementQueue,
     supervisor_config: ExperimentExecutorSupervisorConfig,
 ) -> None:
-    """When the executor completes, the supervisor unregisters without queueing."""
+    """When the executor completes, the supervisor unregisters without queueing.
+
+    Args:
+        measurement_queue: Fresh measurement queue used by the supervisor.
+        supervisor_config: Supervisor configuration with short timeouts.
+    """
     supervisor = ExperimentExecutorSupervisor(measurement_queue, supervisor_config)
     supervisor.start()
     try:
@@ -259,7 +316,12 @@ def test_supervisor_executor_exception_emits_invalid(
     measurement_queue: MeasurementQueue,
     supervisor_config: ExperimentExecutorSupervisorConfig,
 ) -> None:
-    """Uncaught executor exception surfaces as invalid on the measurement queue."""
+    """Uncaught executor exception surfaces as invalid on the measurement queue.
+
+    Args:
+        measurement_queue: Fresh measurement queue used by the supervisor.
+        supervisor_config: Supervisor configuration with short timeouts.
+    """
     supervisor = ExperimentExecutorSupervisor(measurement_queue, supervisor_config)
     supervisor.start()
     try:
@@ -282,7 +344,11 @@ def test_supervisor_executor_exception_emits_invalid(
 def test_mark_completed_prevents_duplicate_launch_failure(
     measurement_queue: MeasurementQueue,
 ) -> None:
-    """mark_measurement_request_completed prevents launch-timeout invalid when a result was already queued."""
+    """mark_measurement_request_completed prevents launch-timeout invalid when a result was already queued.
+
+    Args:
+        measurement_queue: Fresh measurement queue used by the supervisor.
+    """
     config = ExperimentExecutorSupervisorConfig(
         taskFailedGraceSeconds=0.2,
         taskRunningTimeoutSeconds=0.5,

@@ -82,7 +82,11 @@ def test_datacontainer_rich_print(
 def test_datacontainer_resource_wrong_kind_raises_validation_error(
     data_container_resource: DataContainerResource,
 ) -> None:
-    """DataContainerResource rejects a kind value other than DATACONTAINER."""
+    """DataContainerResource rejects a kind value other than DATACONTAINER.
+
+    Args:
+        data_container_resource: Data container resource whose serialised form is given an invalid kind.
+    """
     data = data_container_resource.model_dump()
     data["kind"] = CoreResourceKinds.OPERATION
     with pytest.raises(pydantic.ValidationError):

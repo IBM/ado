@@ -25,7 +25,11 @@ class _RaisingDiscoverySpace:
 
 
 class _FlakyDiscoverySpace:
-    """Returns one successful timeseries frame, then raises SystemError."""
+    """Returns one successful timeseries frame, then raises SystemError.
+
+    Args:
+        dataframe: Timeseries dataframe returned on the first successful call.
+    """
 
     def __init__(self, dataframe: pd.DataFrame) -> None:
         self._dataframe = dataframe

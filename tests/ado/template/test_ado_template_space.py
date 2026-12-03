@@ -107,7 +107,12 @@ def test_template_space_from_vllm_experiment(
 def test_template_space_from_experiment_with_actuator_prefix(
     tmp_path: pathlib.Path, random_identifier: Callable[[], str]
 ) -> None:
-    """Actuator prefix in --from-experiment disambiguates multi-actuator ids."""
+    """Actuator prefix in --from-experiment disambiguates multi-actuator ids.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        random_identifier: Fixture providing a callable that generates random identifiers.
+    """
     runner = CliRunner()
     file_name = tmp_path / random_identifier()
     result = runner.invoke(
@@ -140,7 +145,12 @@ def test_template_space_from_experiment_with_actuator_prefix(
 def test_template_space_from_experiment_minified_domains(
     tmp_path: pathlib.Path, random_identifier: Callable[[], str]
 ) -> None:
-    """Template output omits variableType and null fields from each property domain."""
+    """Template output omits variableType and null fields from each property domain.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        random_identifier: Fixture providing a callable that generates random identifiers.
+    """
     runner = CliRunner()
     file_name = tmp_path / random_identifier()
     result = runner.invoke(

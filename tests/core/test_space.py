@@ -37,47 +37,15 @@ from ado.core.samplestore.config import (
 from ado.metastore.project import ProjectContext
 from ado.modules.actuators.catalog import ExperimentCatalog
 from ado.modules.actuators.registry import ActuatorRegistry
-from ado.schema.constraint import PropertyConstraint
 from ado.schema.entityspace import EntitySpaceRepresentation
 from ado.schema.experiment import Experiment
 from ado.schema.measurementspace import (
     MeasurementSpace,
     MeasurementSpaceConfiguration,
 )
-from ado.schema.property import ConstitutiveProperty
 from ado.schema.reference import (
     ExperimentReference,
 )
-
-
-@pytest.fixture
-def constrained_space_configuration(
-    requiredProperties: list[ConstitutiveProperty],
-    constrained_parameterizable_experiment: Experiment,
-) -> DiscoverySpaceConfiguration:
-    """A space over constrained_parameterizable_experiment with one user constraint.
-
-    The user constraint requires test_req2 to be at least test_req3.
-    """
-
-    return DiscoverySpaceConfiguration(
-        entitySpace=requiredProperties,
-        experiments=MeasurementSpaceConfiguration(
-            experiments=[constrained_parameterizable_experiment]
-        ),
-        constraints=[
-            PropertyConstraint.model_validate(
-                {
-                    "name": "req2_at_least_req3",
-                    "require": {
-                        "left": {"propertyIdentifier": "test_req2"},
-                        "operator": "ge",
-                        "right": {"propertyIdentifier": "test_req3"},
-                    },
-                }
-            )
-        ],
-    )
 
 
 def test_discovery_space(

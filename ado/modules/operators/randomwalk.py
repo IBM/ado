@@ -673,9 +673,18 @@ class EntitySubmissionTracker:
             self._dirty.update(self._submitted)
             self._open_space = measurement_space
         for request_index in self._dirty:
-            self._open[request_index] = self._entity_is_open(
-                request_index, measurement_space
-            )
+            submitted = self._submitted[request_index]
+            queued = self._queued[request_index]
+            occupies_slot = False
+            for experiment in measurement_space.experiments:
+                if experiment.reference in submitted:
+                    continue
+                if experiment.reference in queued or self._can_still_submit(
+                    request_index, experiment, measurement_space
+                ):
+                    occupies_slot = True
+                    break
+            self._open[request_index] = occupies_slot
         self._dirty.clear()
         return sum(self._open.values())
 
@@ -729,30 +738,6 @@ class EntitySubmissionTracker:
         self._submitted.setdefault(request_index, set())
         self._finished.setdefault(request_index, set())
         self._queued.setdefault(request_index, set())
-
-    def _entity_is_open(
-        self, request_index: int, measurement_space: MeasurementSpace
-    ) -> bool:
-        """Return whether request_index has a reachable unsubmitted experiment.
-
-        Args:
-            request_index: Index of the sampled entity.
-            measurement_space: Experiments that can be applied to the entity.
-
-        Returns:
-            True when the entity still occupies a batch slot.
-        """
-
-        submitted = self._submitted[request_index]
-        queued = self._queued[request_index]
-        for experiment in measurement_space.experiments:
-            if experiment.reference in submitted:
-                continue
-            if experiment.reference in queued or self._can_still_submit(
-                request_index, experiment, measurement_space
-            ):
-                return True
-        return False
 
     def _can_still_submit(
         self,
@@ -890,7 +875,11 @@ class RandomWalk(Explore):
         entities. Then waits for completions, queues dependents and retries, and
         samples another entity when the ready queue is empty and a batch slot is
         free. Leaves the loop when a critical error is received.
-        """
+
+        Raises:
+            Exception: Re-raised when the number of entities cannot be resolved,
+                after unsubscribing from updates.
+        """  # noqa: DOC503
 
         from ado.modules.operators.console_output import (
             RichConsoleProgressMessage,
@@ -1224,10 +1213,11 @@ class RandomWalk(Explore):
                     measurement_space=measurement_space,
                 )
 
-                for d in prepared_inputs:
-                    continuous_batching_queue.put(d._asdict())
+                for prepared_input in prepared_inputs:
+                    continuous_batching_queue.put(prepared_input._asdict())
                     submission_tracker.note_queued(
-                        d.requestIndex, d.experimentReference
+                        prepared_input.requestIndex,
+                        prepared_input.experimentReference,
                     )
         else:
             print(

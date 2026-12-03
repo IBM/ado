@@ -325,6 +325,56 @@ def test_record_submission_with_no_request_finishes_the_experiment() -> None:
     assert tracker.has_room(batch_size=1, measurement_space=space)
 
 
+def test_record_submission_with_request_ids_keeps_the_dependent_waiting() -> None:
+    """A submitted provider that created a request keeps the slot until it finishes."""
+
+    provider = _experiment("a")
+    dependent = _experiment("b", provider)
+    space = measurement_space_from_experiments(provider, dependent)
+    tracker = EntitySubmissionTracker()
+
+    tracker.record_submission(
+        request_index=0,
+        experiment_reference=provider.reference,
+        request_ids=["request-0"],
+    )
+    assert not tracker.has_room(batch_size=1, measurement_space=space)
+
+
+def test_sampling_waits_while_an_experiment_is_ready_to_submit() -> None:
+    """A free slot does not sample while an experiment is waiting in the queue."""
+
+    experiment = _experiment("a")
+    space = measurement_space_from_experiments(experiment)
+    tracker = EntitySubmissionTracker()
+    tracker.note_submitted(0, experiment.reference)
+
+    assert not tracker.should_sample(
+        batch_size=1,
+        measurement_space=space,
+        queue_is_empty=False,
+        entities_sampled=1,
+        number_entities=2,
+    )
+
+
+def test_sampling_stops_when_the_requested_number_of_entities_is_reached() -> None:
+    """A free slot does not sample once the requested number of entities is reached."""
+
+    experiment = _experiment("a")
+    space = measurement_space_from_experiments(experiment)
+    tracker = EntitySubmissionTracker()
+    tracker.note_submitted(0, experiment.reference)
+
+    assert not tracker.should_sample(
+        batch_size=1,
+        measurement_space=space,
+        queue_is_empty=True,
+        entities_sampled=2,
+        number_entities=2,
+    )
+
+
 def test_sampling_waits_while_the_batch_has_no_room() -> None:
     """An empty queue does not sample while a blocked dependent occupies the slot."""
 

@@ -18,7 +18,13 @@ def test_distribution_from_editable_file_uri(
     monkeypatch: pytest.MonkeyPatch,
     listed_top_level: bool,
 ) -> None:
-    """Resolve an editable distribution from a file URI containing spaces."""
+    """Resolve an editable distribution from a file URI containing spaces.
+
+    Args:
+        tmp_path: Temporary directory fixture.
+        monkeypatch: Pytest monkeypatch fixture.
+        listed_top_level: Whether to include top_level.txt in metadata.
+    """
     module_name = "ado_editable_distribution_fixture"
     source_root = tmp_path / "editable project"
     module_root = source_root / "src" / module_name

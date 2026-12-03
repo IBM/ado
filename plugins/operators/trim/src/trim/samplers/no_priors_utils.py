@@ -573,7 +573,11 @@ def order_df_for_sampling_with_no_priors(
 
 
 def get_project_context() -> ProjectContext:
-    """Retrieve the current ADO project context from configuration."""
+    """Retrieve the current ADO project context from configuration.
+
+    Returns:
+        The project context of the loaded ADO configuration.
+    """
     import ado.cli.core.config
 
     ado_configuration = ado.cli.core.config.AdoConfiguration.load()
@@ -583,7 +587,15 @@ def get_project_context() -> ProjectContext:
 def get_space(
     space_or_space_id: DiscoverySpace | str,
 ) -> DiscoverySpace:
-    """Get a DiscoverySpace object from either a space object or identifier string."""
+    """Get a DiscoverySpace object from either a space object or identifier string.
+
+    Args:
+        space_or_space_id: A DiscoverySpace, or the identifier of a stored one.
+
+    Returns:
+        The given space if a DiscoverySpace was passed, otherwise the stored
+        space with the given identifier.
+    """
     if isinstance(space_or_space_id, DiscoverySpace):
         return space_or_space_id
 
@@ -879,7 +891,19 @@ def df_to_points_parsing(
     dropna: bool = True,
     parse_values: bool = False,
 ) -> list[dict]:
-    """Convert DataFrame to points with optional string value parsing."""
+    """Convert DataFrame to points with optional string value parsing.
+
+    Args:
+        df: DataFrame to convert.
+        cols: Columns to include in each point; if None, all columns are used.
+        dropna: Whether to drop missing values from the points.
+        parse_values: Whether to parse string values with ``ast.literal_eval``.
+
+    Returns:
+        List of point dictionaries. If ``parse_values`` is True, string values
+        are parsed with ``ast.literal_eval`` and left unchanged when parsing
+        fails.
+    """
     import ast
 
     points = df_to_points(df, cols=cols, dropna=dropna)

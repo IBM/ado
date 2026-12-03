@@ -55,6 +55,15 @@ def property_value(
     """Returns PropertyValue instance of different types.
 
     Note: Does not set the valueType field explicitly in order to test that it is detected correctly
+
+    Args:
+        request: Pytest fixture request containing the value type parameter.
+
+    Returns:
+        A tuple of the constitutive property value and the Python type of its value.
+
+    Raises:
+        ValueError: If the fixture request parameter is not a recognized type.
     """
 
     prop = ConstitutiveProperty(identifier="cons_prop")
@@ -82,9 +91,13 @@ def property_value(
 def test_property_value_preserves_value_type(
     property_value: tuple[PropertyValue, type],
 ) -> None:
-    """Test that PropertyValue preserved the type of the value added to it
+    """Test that PropertyValue preserved the type of the value added to it.
 
-    For example that if the value is an int its not returned as a float"""
+    For example that if the value is an int its not returned as a float
+
+    Args:
+        property_value: Fixture returning a property value and its Python type.
+    """
 
     val, value_type = property_value
 
@@ -96,9 +109,13 @@ def test_property_value_preserves_value_type(
 def test_property_value_preserves_value_type_after_json_serialization(
     property_value: tuple[ConstitutivePropertyValue, type],
 ) -> None:
-    """Test that PropertyValue preserved the type of the value added to it after it is dumped as json and re-read
+    """Test that PropertyValue preserved the type of the value added to it after it is dumped as json and re-read.
 
-    For example that if the value is an int its not returned as a float"""
+    For example that if the value is an int its not returned as a float
+
+    Args:
+        property_value: Fixture returning a property value and its Python type.
+    """
 
     import json
 
@@ -115,9 +132,13 @@ def test_property_value_preserves_value_type_after_json_serialization(
 def test_property_value_preserves_value_type_after_serialization(
     property_value: tuple[ConstitutivePropertyValue, type],
 ) -> None:
-    """Test that PropertyValue preserved the type of the value added to it after it is dumped and re-read
+    """Test that PropertyValue preserved the type of the value added to it after it is dumped and re-read.
 
-    For example that if the value is an int its not returned as a float"""
+    For example that if the value is an int its not returned as a float
+
+    Args:
+        property_value: Fixture returning a property value and its Python type.
+    """
 
     val, value_type = property_value
 
@@ -133,7 +154,12 @@ def test_property_value_checks_value_type(
     value_example: tuple[ValueTypeEnum, typing.Any],
     test_value_example: tuple[ValueTypeEnum, typing.Any],
 ) -> None:
-    """Tests if PropertyValue validates the type of the value against the valueType field"""
+    """Tests if PropertyValue validates the type of the value against the valueType field.
+
+    Args:
+        value_example: Tuple of value type enum and example value.
+        test_value_example: Tuple of test value type enum and test value.
+    """
 
     prop = ConstitutiveProperty(identifier="cons_prop")
     example_type, example_value = value_example
@@ -204,7 +230,11 @@ def test_non_base64_string_with_blob_type_is_rejected() -> None:
     ids=["ascii", "backslash", "non-utf8", "empty", "all-byte-values"],
 )
 def test_blob_value_json_roundtrip(raw: bytes) -> None:
-    """Arbitrary bytes survive JSON serialization, including non-UTF-8 bytes"""
+    """Arbitrary bytes survive JSON serialization, including non-UTF-8 bytes.
+
+    Args:
+        raw: Raw bytes to test for JSON serialization roundtrip.
+    """
 
     prop = ConstitutiveProperty(identifier="cons_prop")
     val = ConstitutivePropertyValue(value=raw, property=prop.descriptor())
@@ -228,7 +258,11 @@ def test_blob_value_python_dump_keeps_bytes() -> None:
 
 
 def test_type_detection(property_value: tuple[PropertyValue, type]) -> None:
-    """Test the value has type correct seto"""
+    """Test the value has type correct seto.
+
+    Args:
+        property_value: Fixture returning a property value and its Python type.
+    """
 
     val, value_type = property_value
     if value_type in [int, float]:
@@ -249,7 +283,11 @@ def test_type_detection(property_value: tuple[PropertyValue, type]) -> None:
 def test_uncertain_property_value(
     property_value: tuple[ConstitutivePropertyValue, type],
 ) -> None:
-    """Test the uncertain property works"""
+    """Test the uncertain property works.
+
+    Args:
+        property_value: Fixture returning a property value and its Python type.
+    """
 
     val, _value_type = property_value
     assert val.isUncertain() is False
@@ -268,7 +306,11 @@ def test_uncertain_property_value(
 def test_compact_representation_numeric_scalar(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Numeric scalar renders as a plain string."""
+    """Numeric scalar renders as a plain string.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     val = ConstitutivePropertyValue(
         value=3.14, property=constitutive_property_descriptor
     )
@@ -278,7 +320,11 @@ def test_compact_representation_numeric_scalar(
 def test_compact_representation_none(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """None renders as 'None'."""
+    """None renders as 'None'.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     val = ConstitutivePropertyValue(
         value=None, property=constitutive_property_descriptor
     )
@@ -288,7 +334,11 @@ def test_compact_representation_none(
 def test_compact_representation_string(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """String scalar renders without extra quoting."""
+    """String scalar renders without extra quoting.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     val = ConstitutivePropertyValue(
         value="capped_493_188_req013327_seed0.mst",
         property=constitutive_property_descriptor,
@@ -299,7 +349,11 @@ def test_compact_representation_string(
 def test_compact_representation_vector_full(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Vector value renders as a bracket-enclosed list."""
+    """Vector value renders as a bracket-enclosed list.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     val = ConstitutivePropertyValue(
         value=[0, 1, 2], property=constitutive_property_descriptor
     )
@@ -309,7 +363,11 @@ def test_compact_representation_vector_full(
 def test_compact_representation_vector_truncated(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Vector value truncates in the middle, showing first and last items."""
+    """Vector value truncates in the middle, showing first and last items.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     val = ConstitutivePropertyValue(
         value=[0, 1, 2, 3, 4, 5, 6, 7], property=constitutive_property_descriptor
     )
@@ -321,7 +379,11 @@ def test_compact_representation_vector_truncated(
 def test_compact_representation_vector_max_items_none(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Passing max_items=None shows full vector without truncation."""
+    """Passing max_items=None shows full vector without truncation.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     val = ConstitutivePropertyValue(
         value=list(range(20)), property=constitutive_property_descriptor
     )
@@ -333,7 +395,11 @@ def test_compact_representation_vector_max_items_none(
 def test_compact_representation_blob(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Blob value renders as <blob N bytes>."""
+    """Blob value renders as <blob N bytes>.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     data = b"PNG\r89\n\x1a\n"
     val = ConstitutivePropertyValue(
         valueType="BLOB_VALUE_TYPE",
@@ -346,7 +412,11 @@ def test_compact_representation_blob(
 def test_observed_property_value_unsupported_value_type(
     observed_property: ObservedProperty,
 ) -> None:
-    """Constructing ObservedPropertyValue with an unsupported value type raises exactly one error."""
+    """Constructing ObservedPropertyValue with an unsupported value type raises exactly one error.
+
+    Args:
+        observed_property: Observed property fixture.
+    """
     with pytest.raises(pydantic.ValidationError) as exc_info:
         ObservedPropertyValue(value={"a": 1}, property=observed_property)
 
@@ -369,7 +439,12 @@ def test_observed_property_value_valid_value_types(
     value: object,
     observed_property: ObservedProperty,
 ) -> None:
-    """ObservedPropertyValue accepts all supported value types without error."""
+    """ObservedPropertyValue accepts all supported value types without error.
+
+    Args:
+        value: Value to test.
+        observed_property: Observed property fixture.
+    """
     ObservedPropertyValue(value=value, property=observed_property)
 
 
@@ -378,7 +453,12 @@ def test_observed_property_value_lifecycle(
     value: object,
     observed_property: ObservedProperty,
 ) -> None:
-    """ObservedPropertyValue round-trips correctly through model_dump / model_validate."""
+    """ObservedPropertyValue round-trips correctly through model_dump / model_validate.
+
+    Args:
+        value: Value to test.
+        observed_property: Observed property fixture.
+    """
     observed_property_value = ObservedPropertyValue(
         value=value, property=observed_property
     )
@@ -397,7 +477,12 @@ def test_constitutive_property_value_is_hashable(
     value: object,
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Test that ConstitutivePropertyValue produces an integer hash for supported value types."""
+    """Test that ConstitutivePropertyValue produces an integer hash for supported value types.
+
+    Args:
+        value: Value to test.
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     constitutive_property_value = ConstitutivePropertyValue(
         value=value, property=constitutive_property_descriptor
     )
@@ -407,7 +492,11 @@ def test_constitutive_property_value_is_hashable(
 def test_constitutive_property_value_equal_values_have_equal_hash(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Test that equal ConstitutivePropertyValues produce equal hashes."""
+    """Test that equal ConstitutivePropertyValues produce equal hashes.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     first = ConstitutivePropertyValue(
         value=1, property=constitutive_property_descriptor
     )
@@ -430,7 +519,11 @@ def test_constitutive_property_value_equal_values_have_equal_hash(
 def test_constitutive_property_value_different_values_in_set(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Test that distinct ConstitutivePropertyValues remain separate entries in a set."""
+    """Test that distinct ConstitutivePropertyValues remain separate entries in a set.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     other_descriptor = ConstitutivePropertyDescriptor(identifier="other")
     values = [
         ConstitutivePropertyValue(value=1, property=constitutive_property_descriptor),
@@ -445,7 +538,11 @@ def test_constitutive_property_value_different_values_in_set(
 def test_constitutive_property_value_set_equality_is_order_independent(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Test that sets of ConstitutivePropertyValues compare equal regardless of order."""
+    """Test that sets of ConstitutivePropertyValues compare equal regardless of order.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     other_descriptor = ConstitutivePropertyDescriptor(identifier="other")
     first = ConstitutivePropertyValue(
         value=[1, 2], property=constitutive_property_descriptor
@@ -457,7 +554,11 @@ def test_constitutive_property_value_set_equality_is_order_independent(
 def test_constitutive_property_value_hash_lifecycle(
     constitutive_property_descriptor: ConstitutivePropertyDescriptor,
 ) -> None:
-    """Test that hash and equality are preserved across serialization round-trip."""
+    """Test that hash and equality are preserved across serialization round-trip.
+
+    Args:
+        constitutive_property_descriptor: Constitutive property descriptor fixture.
+    """
     original = ConstitutivePropertyValue(
         value=[1, [2, 3]], property=constitutive_property_descriptor
     )

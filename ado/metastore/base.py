@@ -32,7 +32,12 @@ class ResourceDoesNotExistError(ValueError):
 
 
 class ResourcesDoNotExistError(ValueError):
-    """Raised when one or more resources do not exist in the project."""
+    """Raised when one or more resources do not exist in the project.
+
+    Args:
+        missing_ids: The identifiers of the resources that do not exist.
+        kind: The kind of the missing resources, if they are all of the same kind.
+    """
 
     def __init__(
         self, missing_ids: set[str], kind: CoreResourceKinds | None = None
@@ -186,12 +191,13 @@ class ResourceStore(abc.ABC):
     ) -> "pd.DataFrame":
         """Returns a Pandas dataframe containing identifiers of the given resource type
 
-        Parameter:
+        Args:
             kind: A string. A resource object type as defined by CoreResourceKinds
             version: A version of the kind. If None all versions of the resource kind are returned
-            labels: A dictionary of key/value labels to filter the resources by.
+            field_selectors: A list of dictionaries mapping JSON field paths to the values the fields must contain.
+            details: If True, the dataframe contains extra columns in addition to the identifier.
 
-        Return:
+        Returns:
             A DataFrame with one column "IDENTIFIER"
             If there are no resources of the requested kind the dataframe will be empty
             If the backend is not active returns empty DataFrame
@@ -230,13 +236,31 @@ class ResourceStore(abc.ABC):
         self, identifier: str, kind: str | None = None, version: str | None = None
     ) -> "pd.DataFrame":
         """Returns identifiers of resources that have a relationship with
-        "identifier" where "identifier" is the object"""
+        "identifier" where "identifier" is the object
+
+        Args:
+            identifier: The identifier of the resource that is the object of the relationships.
+            kind: If given, restrict the results to resources of this kind.
+            version: If given, restrict the results to resources of this version.
+
+        Returns:
+            A DataFrame of identifiers of the related resources
+        """
 
     @abc.abstractmethod
     def getRelatedObjectResourceIdentifiers(
         self, identifier: str, kind: str | None = None, version: str | None = None
     ) -> "pd.DataFrame":
-        """Returns identifiers of resources that have a relationship with "identifier" where "identifier" is the subject"""
+        """Returns identifiers of resources that have a relationship with "identifier" where "identifier" is the subject
+
+        Args:
+            identifier: The identifier of the resource that is the subject of the relationships.
+            kind: If given, restrict the results to resources of this kind.
+            version: If given, restrict the results to resources of this version.
+
+        Returns:
+            A DataFrame of identifiers of the related resources
+        """
 
     @abc.abstractmethod
     def containsResourceWithIdentifier(
@@ -246,6 +270,13 @@ class ResourceStore(abc.ABC):
         (optionally of a specific kind)
 
         False otherwise
+
+        Args:
+            identifier: The identifier of the resource to look for.
+            kind: If given, only resources of this kind are considered.
+
+        Returns:
+            True if a matching resource exists, False otherwise
         """
 
     @abc.abstractmethod
@@ -296,7 +327,12 @@ class ResourceStore(abc.ABC):
     ) -> None:
         """For the relationship, the resource id is stored as object and the other ids as subjects
 
-        This is because the others ids must already exist"""
+        This is because the others ids must already exist
+
+        Args:
+            resource: The resource to add.
+            relatedIdentifiers: The identifiers of the existing resources to relate the resource to.
+        """
 
     @abc.abstractmethod
     def updateResource(self, resource: ADOResource) -> None:
@@ -330,7 +366,11 @@ class ResourceStore(abc.ABC):
     def deleteObjectRelationships(self, identifier: str) -> None:
         """Deletes all recorded relationships for identifier where it is the object
 
-        Only works if it is not the subject of another relationship"""
+        Only works if it is not the subject of another relationship
+
+        Args:
+            identifier: The identifier of the resource whose relationships, as object, are deleted.
+        """
 
     @abc.abstractmethod
     def delete_sample_store(
@@ -479,7 +519,18 @@ def sample_store_load(
     sample_store_resource_dict: dict,
     storage_location: SQLiteStoreConfiguration | SQLStoreConfiguration,
 ) -> SampleStoreResource:
-    """Adds storage location information to SQL sample stores"""
+    """Adds storage location information to SQL sample stores.
+
+    Args:
+        sample_store_resource_dict: The dictionary representation of the sample store resource.
+        storage_location: The storage location to add to SQL sample stores.
+
+    Returns:
+        The validated SampleStoreResource, with storage location information added for SQL sample stores
+
+    Raises:
+        ValueError: If the sample store resource structure is invalid or missing required keys.
+    """
     # Check for required keys in the nested structure
     key_chain = ["config", "specification", "module", "moduleClass"]
     current_dict = sample_store_resource_dict

@@ -185,11 +185,19 @@ class SampleStore(abc.ABC):
     def validate_parameters(
         parameters: dict,
     ) -> typing.Any:  # noqa: ANN401 # pragma: nocover
-        """
-        Validates the parameters to be passed to the class
+        """Validates the parameters to be passed to the class
         according to the concrete class's logic.
 
         The concrete class should return the parameters in the form their init should receive them
+
+        Args:
+            parameters: The parameters to validate.
+
+        Returns:
+            Validated parameters in the format expected by the class constructor.
+
+        Raises:
+            NotImplementedError: If not implemented by the concrete subclass.
         """
         raise NotImplementedError(
             "Sample Stores must implement the validate_parameters method"
@@ -198,9 +206,14 @@ class SampleStore(abc.ABC):
     @staticmethod
     @abc.abstractmethod
     def storage_location_class() -> typing.Callable:  # pragma: nocover
-        """
-        Returns the ResourceLocation subclass to be used to instantiate the storageLocation parameter
-        of the sample store's init method
+        """Returns the ResourceLocation subclass to be used to instantiate the storageLocation parameter
+        of the sample store's init method.
+
+        Returns:
+            The ResourceLocation subclass for the storage location.
+
+        Raises:
+            NotImplementedError: If not implemented by the concrete subclass.
         """
         raise NotImplementedError(
             "Sample Stores must implement the storage_location_class method"
@@ -494,6 +507,9 @@ class ActiveSampleStore(SampleStore, ABC):
         """Add the entities to the sample store
 
         Check implementation for details on behaviour e.g. add v upsert.
+
+        Args:
+            entities: The entities to add.
         """
 
     @abc.abstractmethod
@@ -517,7 +533,11 @@ class ActiveSampleStore(SampleStore, ABC):
     ) -> Entity | None:  # pragma: nocover
         """Deprecated: use :meth:`get_entities` instead.
 
-        Returns entity if it is in the store, otherwise returns ``None``.
+        Args:
+            entityIdentifier: The identifier of the entity to retrieve.
+
+        Returns:
+            Entity if it is in the store, otherwise None.
         """
 
     @abc.abstractmethod
@@ -576,7 +596,14 @@ class ActiveSampleStore(SampleStore, ABC):
         """
 
     def entities_in_operation(self, operation_ids: str | set[str]) -> list[Entity]:
-        """Deprecated: use entities_in_operations instead."""
+        """Deprecated: use entities_in_operations instead.
+
+        Args:
+            operation_ids: The identifier, or set of identifiers, of the operation(s) whose entities to return.
+
+        Returns:
+            List of Entity objects sampled in the specified operation(s).
+        """
         warnings.warn(
             "entities_in_operation is deprecated, use entities_in_operations instead.",
             DeprecationWarning,
@@ -586,8 +613,14 @@ class ActiveSampleStore(SampleStore, ABC):
 
     @abc.abstractmethod
     def operation_entity_statistics(self, operation_id: str) -> dict[str, int]:
+        """Compute entity-level statistics for an operation.
+
+        Args:
+            operation_id: The identifier of the operation to compute statistics for.
+
+        Returns:
+            Dictionary mapping statistic names to their integer counts.
         """
-        Compute entity-level statistics for an operation."""
 
     @abc.abstractmethod
     def operation_measurement_statistics(
@@ -642,7 +675,7 @@ class ActiveSampleStore(SampleStore, ABC):
 
 
 class ExperimentReferencesByMeasurementValidity(pydantic.BaseModel):
-    """Experiment references of one entity, split by measurement validity."""
+    """Experiment references of one entity, split by measurement validity."""  # noqa: DOC601, DOC603
 
     with_valid_measurements: Annotated[
         set[ExperimentReference],
@@ -666,7 +699,7 @@ class MockParams(pydantic.BaseModel):
 
 
 class ExperimentDescription(pydantic.BaseModel):
-    """Base class for experiment descriptions in sample stores"""
+    """Base class for experiment descriptions in sample stores"""  # noqa: DOC601, DOC603
 
     experimentIdentifier: Annotated[
         str, pydantic.Field(description="The name of the experiment")
@@ -697,7 +730,14 @@ class ExperimentDescription(pydantic.BaseModel):
     )
     @classmethod
     def convert_list_to_dict(cls, value: dict[str, str] | list[str]) -> dict[str, str]:
-        """Convert list format to dict format where keys equal values"""
+        """Convert list format to dict format where keys equal values.
+
+        Args:
+            value: The property map, given either as a dictionary or as a list of names.
+
+        Returns:
+            Dictionary mapping each item to itself if given a list, or the original dictionary.
+        """
         if isinstance(value, list):
             return {item: item for item in value}
         return value
@@ -706,7 +746,14 @@ class ExperimentDescription(pydantic.BaseModel):
     def serialize_property_map_as_list_if_identical(
         self, value: dict[str, str]
     ) -> dict[str, str] | list[str]:
-        """Serialize property map as list if keys and values are identical"""
+        """Serialize property map as list if keys and values are identical.
+
+        Args:
+            value: The property map to serialize.
+
+        Returns:
+            List of keys if all keys equal their values, otherwise the original dictionary.
+        """
         if isinstance(value, dict) and all(key == val for key, val in value.items()):
             # Return as list preserving insertion order
             return list(value.keys())
@@ -738,7 +785,7 @@ class ExperimentDescription(pydantic.BaseModel):
 
 
 class ExternalExperimentDescription(ExperimentDescription):
-    """Experiment description for external (replay) experiments"""
+    """Experiment description for external (replay) experiments"""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -751,7 +798,7 @@ class ExternalExperimentDescription(ExperimentDescription):
 
 
 class InternalExperimentDescription(ExperimentDescription):
-    """Experiment description for internal experiments with auto-inference"""
+    """Experiment description for internal experiments with auto-inference"""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -780,7 +827,15 @@ class InternalExperimentDescription(ExperimentDescription):
 
     @pydantic.model_validator(mode="after")
     def infer_and_validate_property_maps(self) -> "InternalExperimentDescription":
-        """Infer property maps from experiment definition and validate"""
+        """Infer property maps from experiment definition and validate.
+
+        Returns:
+            The validated and updated instance.
+
+        Raises:
+            ValueError: If observedPropertyMap or constitutivePropertyMap contains invalid
+                or missing property identifiers.
+        """
         from ado.modules.actuators.registry import ActuatorRegistry
         from ado.schema.reference import ExperimentReference
 
@@ -873,7 +928,17 @@ class InternalExperimentDescription(ExperimentDescription):
 def source_experiment_description_discriminator(
     desc: dict | ExternalExperimentDescription | InternalExperimentDescription,
 ) -> str:
-    """Discriminator function for SourceExperimentDescription union"""
+    """Discriminator function for SourceExperimentDescription union.
+
+    Args:
+        desc: The experiment description, either as a dictionary or as a description instance.
+
+    Returns:
+        The tag string ("External" or "Internal") corresponding to the description type.
+
+    Raises:
+        ValueError: If the type of desc cannot be determined.
+    """
     if isinstance(desc, ExternalExperimentDescription):
         return "External"
     if isinstance(desc, InternalExperimentDescription):

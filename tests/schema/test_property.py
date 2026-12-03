@@ -53,7 +53,11 @@ def concrete_property_descriptor() -> ConcretePropertyDescriptor:
 def test_descriptor_property_init(
     pairs: tuple[Property, type[PropertyDescriptor]],
 ) -> None:
-    """Test PropertyDescriptor can be initialized with a Property"""
+    """Test PropertyDescriptor can be initialized with a Property.
+
+    Args:
+        pairs: Tuple of property instance and property descriptor class.
+    """
 
     prop, descriptor_class = pairs
     assert descriptor_class(identifier="test")
@@ -90,7 +94,11 @@ def test_descriptor_equality_error() -> None:
 def test_property_from_descriptor(
     pairs: tuple[type[PropertyDescriptor], type[Property]],
 ) -> None:
-    """Test you can create a property from a descriptor and vice versa"""
+    """Test you can create a property from a descriptor and vice versa.
+
+    Args:
+        pairs: Tuple of property descriptor class and property class.
+    """
 
     ident = "my_id"
     descriptor_class, property_class = pairs
@@ -110,7 +118,11 @@ def test_property_from_descriptor(
     ],
 )
 def test_property_rich_print(prop: Property) -> None:
-    """Test rich print of properties is as expected inc. metadata"""
+    """Test rich print of properties is as expected inc. metadata.
+
+    Args:
+        prop: The property instance to print.
+    """
     from rich.console import Console
 
     Console().print(prop)
@@ -173,7 +185,11 @@ def test_descriptor_string_representation(
         | ConstitutivePropertyDescriptor
     ),
 ) -> None:
-    """Test __str__ of descriptors is as expected"""
+    """Test __str__ of descriptors is as expected.
+
+    Args:
+        descriptor: The property descriptor instance to test.
+    """
     # NOTE PropertyDescriptor does not have custom __str__ method
 
     assert f"{descriptor}" == descriptor.identifier, (
@@ -184,7 +200,11 @@ def test_descriptor_string_representation(
 def test_property_equivalence_non_property(
     requiredProperties: list[ConstitutiveProperty],
 ) -> None:
-    """Test the property equivalence works"""
+    """Test the property equivalence works.
+
+    Args:
+        requiredProperties: List of constitutive properties to check.
+    """
 
     # non-equivalence to non-Property subclass is determined by missing attributes identifier and propertyDomain
     for p in requiredProperties:

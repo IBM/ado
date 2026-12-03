@@ -208,7 +208,13 @@ def test_cannot_reassign_measurements_field_in_measurement_request(
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
     """This tests that once the measurement field of MeasurementRequest is assigned a set of MeasurementResults
-    that set cannot be changed or set to None"""
+    that set cannot be changed or set to None
+
+    Args:
+        valid_measurement_result: Fixture providing a valid measurement result.
+        entity: Fixture providing the entity under test.
+        property_values: Fixture providing the property values of the entity.
+    """
 
     import copy
 
@@ -313,7 +319,12 @@ def test_measurement_request_invalid(
 def test_measurement_request_mismatched_entities(
     valid_measurement_result: ValidMeasurementResult, entity: Entity
 ) -> None:
-    """Tests all entity ids in the request measurements field must have a matching entity in request entities field"""
+    """Tests all entity ids in the request measurements field must have a matching entity in request entities field
+
+    Args:
+        valid_measurement_result: Fixture providing a valid measurement result.
+        entity: Fixture providing the entity under test.
+    """
 
     # Create a InvalidResult for a different entity
     invalid_result = InvalidMeasurementResult(
@@ -352,7 +363,12 @@ def test_measurement_request_mismatched_entities(
 def test_measurement_request_mismatched_experiments(
     entity: Entity, valid_measurement_result: ValidMeasurementResult
 ) -> None:
-    """Tests all experiments in request.measurements match request.experimentReference"""
+    """Tests all experiments in request.measurements match request.experimentReference
+
+    Args:
+        entity: Fixture providing the entity under test.
+        valid_measurement_result: Fixture providing a valid measurement result.
+    """
 
     # Create a InvalidResult for the same entity with a different experiment
     invalid_result = InvalidMeasurementResult(

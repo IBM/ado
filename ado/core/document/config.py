@@ -14,7 +14,7 @@ if typing.TYPE_CHECKING:
 
 
 class RelatedResource(pydantic.BaseModel):
-    """A resource linked to a document as a parent or child."""
+    """A resource linked to a document as a parent or child."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -31,7 +31,7 @@ class RelatedResource(pydantic.BaseModel):
 
 
 class StudyDocumentMetadata(ConfigurationMetadata):
-    """Metadata for a document that tracks a study."""
+    """Metadata for a document that tracks a study."""  # noqa: DOC601, DOC603
 
     todo: Annotated[
         list[str] | None,
@@ -54,7 +54,7 @@ def _document_metadata_discriminator(value: typing.Any) -> str:  # noqa: ANN401
 
 
 class DocumentConfiguration(pydantic.BaseModel):
-    """Configuration for a document resource."""
+    """Configuration for a document resource."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -88,7 +88,12 @@ class DocumentConfiguration(pydantic.BaseModel):
     ] = ConfigurationMetadata()
 
     def __rich__(self) -> "RenderableType":
-        """Render metadata, related resources, and content for rich."""
+        """Render metadata, related resources, and content for rich.
+
+        Returns:
+            A rich renderable combining the document metadata, related
+            resources, and content.
+        """
         from rich.console import Group
         from rich.markdown import Markdown
         from rich.text import Text

@@ -28,8 +28,11 @@ logger = logging.getLogger(__name__)
 
 
 class EnvironmentState(Enum):
-    """
-    Environment state
+    """Environment state.
+
+    Attributes:
+        NONE: Uninitialized or empty state.
+        READY: Ready deployment state.
     """
 
     NONE = "None"
@@ -37,12 +40,11 @@ class EnvironmentState(Enum):
 
 
 class Environment(pydantic.BaseModel):
-    """
-    Environment class representing a deployment environment for a model.
+    """Environment class representing a deployment environment for a model.
 
     The k8s_name is automatically generated from the model name and validated
     to be RFC 1123 compliant.
-    """
+    """  # noqa: DOC601, DOC603
 
     k8s_name: Annotated[
         str,
@@ -81,11 +83,13 @@ class Environment(pydantic.BaseModel):
     @pydantic.model_validator(mode="before")
     @classmethod
     def compute_k8s_name(cls, data: dict) -> dict:
-        """
-        Compute k8s_name from model if not provided.
+        """Compute k8s_name from model if not provided.
 
-        :param data: Input data dictionary
-        :return: Data dictionary with k8s_name computed
+        Args:
+            data: Input data dictionary.
+
+        Returns:
+            Data dictionary with k8s_name computed.
         """
         if (
             isinstance(data, dict)
@@ -182,9 +186,10 @@ class EnvironmentManager:
         self._gc_task = asyncio.get_event_loop().create_task(self._gc_loop())
 
     def _delete_environment_k8s_resources(self, k8s_name: str) -> None:
-        """
-        Deletes a deployment. Intended to be used for cleanup or error recovery
-        param: identifier: the deployment identifier
+        """Deletes a deployment. Intended to be used for cleanup or error recovery.
+
+        Args:
+            k8s_name: The deployment identifier.
         """
         self.manager.delete_service(k8s_name=k8s_name, suppress_not_found_error=True)
 
@@ -197,14 +202,20 @@ class EnvironmentManager:
         await self.environments_queue.wait()
 
     def get_environment(self, model: str, definition: str) -> Environment | None:
-        """
-        Get an environment for definition
-        :param model: LLM model name
-        :param definition: environment definition - json string containing:
-                        model, image, n_gpus, gpu_type, n_cpus, memory, max_batch_tokens,
-                        gpu_memory_utilization, dtype, cpu_offload, max_num_seq
-        :param increment_usage: increment usage flag
-        :return: environment state
+        """Get an environment for definition.
+
+        Args:
+            model: The model name to deploy.
+            definition: The serialized environment definition string.
+
+        Returns:
+            The environment to use, either a matching free one or a newly
+            created one, or None if no environment can be made available now
+            and the caller should wait.
+
+        Raises:
+            K8sEnvironmentCreationError: If no free environment could be evicted
+                to make room and no environment is in use.
         """
 
         # check if there's an existing free environment satisfying the request
@@ -295,10 +306,10 @@ class EnvironmentManager:
         return self.manager.pvc_name
 
     def done_creating(self, identifier: str) -> None:
-        """
-        Report creation
-        :param identifier: environment identifier
-        :return: None
+        """Report creation.
+
+        Args:
+            identifier: Environment identifier.
         """
         self.in_use_environments[identifier].state = EnvironmentState.READY
         model = self.in_use_environments[identifier].model
@@ -311,18 +322,18 @@ class EnvironmentManager:
         deletion_check_interval: int = 5,
         deletion_timeout: int = 30,
     ) -> None:
-        """
-        Clean up a failed deployment and release its environment slot.
+        """Clean up a failed deployment and release its environment slot.
 
         Deletes K8s resources, then polls until the deployment object disappears
         from the K8s API before releasing the slot.  The env is only added to
         ``deleting_environments`` for GC monitoring when the poll did *not*
         confirm deletion (timeout or unexpected exception).
 
-        :param identifier: k8s_name of the failed environment
-        :param deletion_check_interval: seconds between existence polls
-        :param deletion_timeout: maximum seconds to wait for the deployment to
-            disappear; on expiry an error is logged and the slot is released
+        Args:
+            identifier: k8s_name of the failed environment.
+            deletion_check_interval: Seconds between existence polls.
+            deletion_timeout: Maximum seconds to wait for the deployment to
+                disappear; on expiry an error is logged and the slot is released.
         """
         env = self.in_use_environments[identifier]
         self._delete_environment_k8s_resources(k8s_name=identifier)
@@ -352,10 +363,14 @@ class EnvironmentManager:
                 self.deleting_environments.append(env)
 
     def get_matching_free_environment(self, configuration: str) -> Environment | None:
-        """
-        Find a deployment matching a deployment configuration
-        :param configuration: The deployment configuration to match
-        :return: An already existing deployment or None
+        """Find a deployment matching a deployment configuration.
+
+        Args:
+            configuration: The deployment configuration to match.
+
+        Returns:
+            An already existing free environment matching the configuration
+            (removed from the free list), or None if there is no match.
         """
         for id, env in enumerate(self.free_environments):
             if env.configuration == configuration:
@@ -372,21 +387,22 @@ class EnvironmentManager:
 
     def get_otlp_traces_endpoint(self) -> pydantic.AnyUrl | None:
         """
-        Get the OTLP traces endpoint
-        :return: OTLP traces endpoint URL or None
+        Get the OTLP traces endpoint.
+
+        Returns:
+            The OTLP traces endpoint URL, or None if not configured.
         """
         return self.otlp_traces_endpoint
 
     def done_using(self, identifier: str, return_to_pool: bool = True) -> None:
-        """
-        Report test completion.
+        """Report test completion.
 
-        :param identifier: environment identifier
-        :param return_to_pool: if True (default) the environment is returned to
-            the free pool (or deleted immediately when TTL=0). If False the
-            environment slot is simply released without entering the free pool,
-            used when K8s resources have already been cleaned up externally.
-        :return: None
+        Args:
+            identifier: Environment identifier.
+            return_to_pool: If True (default) the environment is returned to
+                the free pool (or deleted immediately when TTL=0). If False the
+                environment slot is simply released without entering the free pool,
+                used when K8s resources have already been cleaned up externally.
         """
         env = self.in_use_environments.pop(identifier)
         if return_to_pool:

@@ -23,7 +23,15 @@ from ado.utilities.pydantic import (
 def reference_string_from_fields(
     actuator_identifier: str, experiment_identifier: str
 ) -> str:
-    """This method defines the identifier string used by ExperimentReference and Experiment"""
+    """This method defines the identifier string used by ExperimentReference and Experiment
+
+    Args:
+        actuator_identifier: The identifier of the actuator.
+        experiment_identifier: The identifier of the experiment.
+
+    Returns:
+        The identifier string in the form "{actuator_identifier}.{experiment_identifier}".
+    """
 
     return f"{actuator_identifier}.{experiment_identifier}"
 
@@ -65,7 +73,17 @@ class ExperimentReference(pydantic.BaseModel):
     @pydantic.field_validator("experimentIdentifier")
     @classmethod
     def experiment_identifier_must_not_contain_at(cls, value: str) -> str:
-        """Reject version suffixes embedded in experimentIdentifier."""
+        """Reject version suffixes embedded in experimentIdentifier.
+
+        Args:
+            value: The experiment identifier string to validate.
+
+        Returns:
+            The unchanged experimentIdentifier value.
+
+        Raises:
+            ValueError: If experimentIdentifier contains '@'.
+        """
         if "@" in value:
             raise ValueError(
                 "experimentIdentifier must not contain '@'. "
@@ -252,7 +270,19 @@ def check_parameterization_validity(
     customParameterization: typing.Iterable[ConstitutivePropertyValue],
     defaultParameterization: list[ConstitutivePropertyValue] | None = None,
 ) -> None:
-    """Checks if values are a valid parameterization of properties"""
+    """Checks if values are a valid parameterization of properties.
+
+    Args:
+        parameterizableProperties: The properties eligible for parameterization.
+        customParameterization: The custom property values provided for parameterization.
+        defaultParameterization: The default parameterization values to compare against or validate.
+
+    Raises:
+        ValueError: If parameterizableProperties or customParameterization is None,
+            if parameterized properties are missing from optionalProperties, if
+            duplicate properties are parameterized, if a parameterized value is not in
+            the domain of its property, or if a parameterized value equals its default.
+    """
 
     if parameterizableProperties is None:
         raise ValueError(

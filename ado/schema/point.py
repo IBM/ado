@@ -13,7 +13,7 @@ from ado.schema.reference import ExperimentReference
 
 
 class SpacePoint(pydantic.BaseModel):
-    """A simplified representation of an Entity and an associated set of experiments"""
+    """A simplified representation of an Entity and an associated set of experiments."""  # noqa: DOC601, DOC603
 
     entity: Annotated[
         dict[str, typing.Any] | None,

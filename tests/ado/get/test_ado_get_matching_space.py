@@ -39,7 +39,18 @@ def test_get_space_matching_space_id(
     backdate_resource: Callable[[str, CoreResourceKinds, dt.datetime], None],
     experiment_reference: ExperimentReference,
 ) -> None:
-    """ado get space --matching-space-id returns matching spaces and displays match columns."""
+    """ado get space --matching-space-id returns matching spaces and displays match columns.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        create_resources: Fixture that adds resources to the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        make_continuous_space_resource: Fixture that builds a discovery space resource with continuous dimensions.
+        backdate_resource: Fixture that overwrites the creation timestamp of a stored resource.
+        experiment_reference: Fixture providing an experiment reference.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -174,7 +185,19 @@ def test_get_space_matching_space_file(
     backdate_resource: Callable[[str, CoreResourceKinds, dt.datetime], None],
     experiment_reference: ExperimentReference,
 ) -> None:
-    """ado get space --matching-space matches against a space YAML configuration file."""
+    """ado get space --matching-space matches against a space YAML configuration file.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        create_resources: Fixture that adds resources to the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        make_continuous_space_resource: Fixture that builds a discovery space resource with continuous dimensions.
+        make_continuous_space_configuration: Fixture that builds a discovery space configuration with continuous dimensions.
+        backdate_resource: Fixture that overwrites the creation timestamp of a stored resource.
+        experiment_reference: Fixture providing an experiment reference.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -242,7 +265,20 @@ def test_get_space_matching_space_version_and_parameterization(
     defaultParameterization: list[ConstitutivePropertyValue],
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """ado get space --matching-space-id --details displays version and parameterization matches."""
+    """ado get space --matching-space-id --details displays version and parameterization matches.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        create_resources: Fixture that adds resources to the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        make_continuous_space_resource: Fixture that builds a discovery space resource with continuous dimensions.
+        backdate_resource: Fixture that overwrites the creation timestamp of a stored resource.
+        experiment_reference: Fixture providing an experiment reference.
+        defaultParameterization: Fixture providing the default experiment parameterization.
+        customParameterization: Fixture providing a custom experiment parameterization.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

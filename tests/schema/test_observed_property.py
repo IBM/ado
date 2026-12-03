@@ -14,7 +14,12 @@ def test_observed_property_equal_reversed_parameterization(
     mock_parameterizable_experiment: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Parameterization order does not affect equality or hashing."""
+    """Parameterization order does not affect equality or hashing.
+
+    Args:
+        mock_parameterizable_experiment: Mock parameterizable experiment fixture.
+        customParameterization: List of custom constitutive property values.
+    """
     target = AbstractPropertyDescriptor(
         identifier=mock_parameterizable_experiment.observedProperties[
             0
@@ -46,7 +51,12 @@ def test_observed_property_not_equal_different_target(
     mock_parameterizable_experiment: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """ObservedProperties with different target property identifiers are not equal."""
+    """ObservedProperties with different target property identifiers are not equal.
+
+    Args:
+        mock_parameterizable_experiment: Mock parameterizable experiment fixture.
+        customParameterization: List of custom constitutive property values.
+    """
     ref = ExperimentReference(
         actuatorIdentifier=mock_parameterizable_experiment.actuatorIdentifier,
         experimentIdentifier=mock_parameterizable_experiment.identifier,
@@ -68,7 +78,12 @@ def test_observed_property_not_equal_different_parameterization(
     mock_parameterizable_experiment: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """ObservedProperties with different parameterizations are not equal."""
+    """ObservedProperties with different parameterizations are not equal.
+
+    Args:
+        mock_parameterizable_experiment: Mock parameterizable experiment fixture.
+        customParameterization: List of custom constitutive property values.
+    """
     target = AbstractPropertyDescriptor(
         identifier=mock_parameterizable_experiment.observedProperties[
             0
@@ -97,7 +112,11 @@ def test_observed_property_not_equal_different_parameterization(
 def test_observed_property_not_equal_parameterized_vs_unparameterized(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """An ObservedProperty with parameterization differs from one without."""
+    """An ObservedProperty with parameterization differs from one without.
+
+    Args:
+        mock_parameterizable_experiment: Mock parameterizable experiment fixture.
+    """
     target = AbstractPropertyDescriptor(
         identifier=mock_parameterizable_experiment.observedProperties[
             0
@@ -129,13 +148,22 @@ def test_observed_property_not_equal_non_observed_property(
     observed_property: ObservedProperty,
     other: object,
 ) -> None:
-    """An ObservedProperty is never equal to a non-ObservedProperty object."""
+    """An ObservedProperty is never equal to a non-ObservedProperty object.
+
+    Args:
+        observed_property: Observed property fixture.
+        other: Non-ObservedProperty object to compare against.
+    """
     assert observed_property != other
 
 
 def test_observed_property_hashable(
     observed_property: ObservedProperty,
 ) -> None:
-    """An ObservedProperty can be used as a dictionary key."""
+    """An ObservedProperty can be used as a dictionary key.
+
+    Args:
+        observed_property: Observed property fixture.
+    """
     d = {observed_property: "some_key"}
     assert d

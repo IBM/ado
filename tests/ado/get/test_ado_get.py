@@ -68,7 +68,15 @@ def test_get_space_includes_requested_constitutive_properties(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """ado get space -p constitutive displays constitutive property domains."""
+    """ado get space -p constitutive displays constitutive property domains.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     from ado.core import DiscoverySpaceResource
 
     runner = CliRunner()
@@ -104,7 +112,15 @@ def test_get_space_includes_optional_and_parameterized_properties(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Requested optional and parameterized properties use their configured values."""
+    """Requested optional and parameterized properties use their configured values.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     from ado.core import DiscoverySpaceResource
 
     runner = CliRunner()
@@ -538,7 +554,15 @@ def test_get_space_with_use_latest(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Test getting the latest space using --use-latest flag"""
+    """Test getting the latest space using --use-latest flag
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     from ado.core import DiscoverySpaceResource
 
     runner = CliRunner()
@@ -597,7 +621,16 @@ def test_get_operation_with_use_latest(
     ],
     sample_store_resource: SampleStoreResource,
 ) -> None:
-    """Test getting the latest operation using --use-latest flag"""
+    """Test getting the latest operation using --use-latest flag
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        sample_store_resource: Fixture providing a sample store resource.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -656,7 +689,15 @@ def test_get_with_use_latest_and_explicit_id(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Test that explicit ID takes precedence over --use-latest"""
+    """Test that explicit ID takes precedence over --use-latest
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     from ado.core import DiscoverySpaceResource
 
     runner = CliRunner()
@@ -718,7 +759,15 @@ def test_get_with_use_latest_table_format(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Test --use-latest with table output format (default)"""
+    """Test --use-latest with table output format (default)
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     from ado.core import DiscoverySpaceResource
 
     runner = CliRunner()
@@ -766,7 +815,15 @@ def test_get_with_use_latest_name_format(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Test --use-latest with name output format"""
+    """Test --use-latest with name output format
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        sql_store: Fixture providing the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     from ado.core import DiscoverySpaceResource
 
     runner = CliRunner()

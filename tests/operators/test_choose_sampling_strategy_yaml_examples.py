@@ -33,7 +33,12 @@ RAY_TUNE_YAMLS = {
 
 @pytest.mark.parametrize("yaml_name", RANDOM_WALK_YAMLS, ids=RANDOM_WALK_YAMLS)
 def test_random_walk_yaml_examples(agents_dir: pathlib.Path, yaml_name: str) -> None:
-    """Each random_walk example validates as RandomWalkParameters."""
+    """Each random_walk example validates as RandomWalkParameters.
+
+    Args:
+        agents_dir: Path to the repository's agents directory.
+        yaml_name: Name of the YAML example file, without extension.
+    """
     path = agents_dir / YAML_EXAMPLES_SUBDIR / f"{yaml_name}.yaml"
     config = DiscoveryOperationResourceConfiguration.model_validate(
         yaml.load(path.read_text(), Loader=SafeLoader)
@@ -52,7 +57,13 @@ def test_random_walk_yaml_examples(agents_dir: pathlib.Path, yaml_name: str) -> 
 def test_ray_tune_yaml_examples(
     agents_dir: pathlib.Path, yaml_name: str, optimizer_package: str
 ) -> None:
-    """Each ray_tune example validates as RayTuneConfiguration and builds its optimizer."""
+    """Each ray_tune example validates as RayTuneConfiguration and builds its optimizer.
+
+    Args:
+        agents_dir: Path to the repository's agents directory.
+        yaml_name: Name of the YAML example file, without extension.
+        optimizer_package: Name of the Python package providing the optimizer; the test is skipped if it is not installed.
+    """
     ray_tune_config = pytest.importorskip("ado_ray_tune.config")
     pytest.importorskip(optimizer_package)
     path = agents_dir / YAML_EXAMPLES_SUBDIR / f"{yaml_name}.yaml"

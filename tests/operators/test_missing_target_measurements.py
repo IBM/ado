@@ -87,7 +87,17 @@ def controlled_error_space(
     create_sample_store: Callable[[SampleStoreConfiguration], SQLSampleStore],
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
 ) -> DiscoverySpace:
-    """Discovery space backed by the controlled_error custom experiment."""
+    """Discovery space backed by the controlled_error custom experiment.
+
+    Args:
+        mysql_test_instance: Connection details of the MySQL test instance.
+        valid_ado_project_context: Project context fixture for the test metastore.
+        create_sample_store: Factory fixture that creates a sample store from a configuration.
+        create_space: Factory fixture that creates a discovery space from a configuration and a sample store identifier.
+
+    Returns:
+        The created discovery space loaded from its stored configuration.
+    """
     space_conf = DiscoverySpaceConfiguration.model_validate(
         yaml.load(_SPACE_YAML, Loader=SafeLoader)
     )
@@ -116,7 +126,12 @@ def test_trim_skips_missing_target_measurements(
     controlled_error_space: DiscoverySpace,
     tmp_path: pathlib.Path,
 ) -> None:
-    """TRIM with mode=Skip should succeed despite missing-target measurements."""
+    """TRIM with mode=Skip should succeed despite missing-target measurements.
+
+    Args:
+        controlled_error_space: Discovery space whose measurements are missing the target property for some entities.
+        tmp_path: Temporary directory unique to the test.
+    """
     params = TrimOperatorParameters(
         targetOutput="bar",
         missingTargetMeasurements=MissingTargetMeasurements(

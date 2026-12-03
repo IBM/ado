@@ -7,5 +7,10 @@ from ado.core.resources import CoreResourceKinds
 
 
 def get_document(parameters: AdoGetCommandParameters) -> None:
-    """Get one or more document resources."""
+    """Get one or more document resources.
+
+    Args:
+        parameters: The parameters of the get command, including the resource
+            identifiers and output options.
+    """
     handle_ado_get(parameters=parameters, resource_type=CoreResourceKinds.DOCUMENT)

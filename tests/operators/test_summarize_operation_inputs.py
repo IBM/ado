@@ -18,7 +18,15 @@ def _operation_config(
     operator_name: str,
     inputs: dict,
 ) -> DiscoveryOperationResourceConfiguration:
-    """Build an operation configuration that references *operator_name*."""
+    """Build an operation configuration that references *operator_name*.
+
+    Args:
+        operator_name: Name of the operator the configuration references.
+        inputs: Resource inputs of the operation.
+
+    Returns:
+        An operation resource configuration referencing the operator, with the given inputs.
+    """
     return DiscoveryOperationResourceConfiguration(
         operation=DiscoveryOperationConfiguration(
             module=OperatorReference(
@@ -34,7 +42,11 @@ def _operation_config(
 def test_validate_inputs_accepts_list_and_scalar(
     summarize_operator_name: str,
 ) -> None:
-    """A list input plus a scalar baseline is valid for a summarize operator."""
+    """A list input plus a scalar baseline is valid for a summarize operator.
+
+    Args:
+        summarize_operator_name: Name of the registered summarize operator.
+    """
     configuration = _operation_config(
         summarize_operator_name,
         {
@@ -54,7 +66,11 @@ def test_validate_inputs_accepts_list_and_scalar(
 def test_validate_inputs_coerces_singleton_mapping_for_list_param(
     summarize_operator_name: str,
 ) -> None:
-    """A single mapping for an isList parameter becomes a one-element list."""
+    """A single mapping for an isList parameter becomes a one-element list.
+
+    Args:
+        summarize_operator_name: Name of the registered summarize operator.
+    """
     configuration = _operation_config(
         summarize_operator_name,
         {
@@ -70,7 +86,11 @@ def test_validate_inputs_coerces_singleton_mapping_for_list_param(
 def test_validate_inputs_rejects_empty_list(
     summarize_operator_name: str,
 ) -> None:
-    """An empty list is not a valid value for an isList parameter."""
+    """An empty list is not a valid value for an isList parameter.
+
+    Args:
+        summarize_operator_name: Name of the registered summarize operator.
+    """
     with pytest.raises(ValueError, match="empty"):
         _operation_config(
             summarize_operator_name,
@@ -84,7 +104,11 @@ def test_validate_inputs_rejects_empty_list(
 def test_validate_inputs_rejects_wrong_kind_in_list_member(
     summarize_operator_name: str,
 ) -> None:
-    """Every member of a list input must have the operator input's kind."""
+    """Every member of a list input must have the operator input's kind.
+
+    Args:
+        summarize_operator_name: Name of the registered summarize operator.
+    """
     with pytest.raises(ValueError, match="declares kind 'discoveryspace'"):
         _operation_config(
             summarize_operator_name,
@@ -103,7 +127,11 @@ def test_validate_inputs_rejects_wrong_kind_in_list_member(
 def test_validate_inputs_rejects_list_for_scalar_param(
     summarize_operator_name: str,
 ) -> None:
-    """A YAML list is rejected for a scalar resource parameter."""
+    """A YAML list is rejected for a scalar resource parameter.
+
+    Args:
+        summarize_operator_name: Name of the registered summarize operator.
+    """
     with pytest.raises(ValueError, match="baseline"):
         _operation_config(
             summarize_operator_name,

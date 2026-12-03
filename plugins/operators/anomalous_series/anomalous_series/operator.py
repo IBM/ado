@@ -139,6 +139,21 @@ def detect_anomalous_series(
 
     The entities in the discovery space can be divided into groups based on a user supplied set of constitutive
     properties, other than the selected independent property.
+
+    Args:
+        discoverySpace: The discovery space whose entities are checked.
+        operationInfo: Information about the running operation.
+        parameters: Configuration of the anomalous series detection.
+
+    Returns:
+        An OperationOutput containing a DataContainerResource with a "results"
+        table. Each row records the grouping, independent property, test
+        property, tested behaviour and whether the series passed.
+
+    Raises:
+        ValueError: If the entity filter mode is unsupported, if the groupby,
+            independent, test or failed-metric properties are missing from the
+            data.
     """
 
     def monotonically_increasing(samples: pd.Series) -> bool:

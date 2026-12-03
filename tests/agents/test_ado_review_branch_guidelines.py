@@ -252,7 +252,15 @@ def test_rule_reports_only_its_deviations(
     base_files: dict[str, str] | None,
     expected: list[str],
 ) -> None:
-    """A rule reports the lines it flags and leaves compliant code alone."""
+    """A rule reports the lines it flags and leaves compliant code alone.
+
+    Args:
+        guideline_lines: Function returning the guideline deviation lines for the given branch and base files.
+        rules: Names of the guideline rules whose output is checked.
+        branch_files: Mapping from file path to content, committed on the topic branch.
+        base_files: Mapping from file path to content, committed on the base branch, or None for none.
+        expected: Deviation lines the selected rules are expected to report.
+    """
     lines = guideline_lines(branch_files, base_files)
 
     assert [line for line in lines if line.split(" ")[0] in rules] == expected
@@ -263,7 +271,13 @@ def test_check_branch_reports_deviations(
     branch_repo: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Only lines the branch adds are reported, not code on main or already there."""
+    """Only lines the branch adds are reported, not code on main or already there.
+
+    Args:
+        check_guidelines: Module of the ado-review-branch guideline checker.
+        branch_repo: Git repository with a base branch and a topic branch.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     assert check_guidelines.main(["main", "--repo", str(branch_repo)]) == 0
 
     assert capsys.readouterr().out.splitlines() == [
@@ -300,7 +314,13 @@ def test_check_reports_git_failure_on_one_line(
     branch_repo: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """An unknown target prints one error line to stderr and returns 1."""
+    """An unknown target prints one error line to stderr and returns 1.
+
+    Args:
+        check_guidelines: Module of the ado-review-branch guideline checker.
+        branch_repo: Git repository with a base branch and a topic branch.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     assert check_guidelines.main(["nonexistent", "--repo", str(branch_repo)]) == 1
 
     captured = capsys.readouterr()

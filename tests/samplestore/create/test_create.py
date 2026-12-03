@@ -200,6 +200,10 @@ def test_add_measurement_request_metadata_round_trip(
     json.dumps(dict) into a JSON column causes the value to be stored as a
     JSON string rather than a JSON object, breaking metadata.* DB filters and
     making the stored value differ from what was written.
+
+    Args:
+        random_ml_multi_cloud_benchmark_performance_measurement_requests: Factory fixture that builds random measurement requests for the ml-multi-cloud benchmark.
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
     """
     expected_metadata = {"k": "v", "nested": {"x": 1}}
 
@@ -241,7 +245,12 @@ def test_contains_entity_with_identifier_true_and_false(
     ],
     random_sql_sample_store: Callable[[], SQLSampleStore],
 ) -> None:
-    """containsEntityWithIdentifier must return True for known entities and False for unknown ones."""
+    """containsEntityWithIdentifier must return True for known entities and False for unknown ones.
+
+    Args:
+        random_ml_multi_cloud_benchmark_performance_measurement_requests: Factory fixture that builds random measurement requests for the ml-multi-cloud benchmark.
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+    """
     request = random_ml_multi_cloud_benchmark_performance_measurement_requests(
         number_entities=2, measurements_per_result=1
     )

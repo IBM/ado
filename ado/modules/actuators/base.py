@@ -51,7 +51,11 @@ class ActuatorBase(abc.ABC):
         self._parameters = params if params is not None else {}
 
     def ready(self) -> bool:
-        """This method is used to determine if the Actuator died on init"""
+        """This method is used to determine if the Actuator died on init
+
+        Returns:
+            True, if the actuator is ready.
+        """
         return True
 
     @abc.abstractmethod
@@ -141,6 +145,12 @@ class ActuatorBase(abc.ABC):
     ) -> GenericActuatorParameters:
         """
         Validates parameters provided by an actuator configuration.
+
+        Args:
+            parameters: The actuator parameters to validate.
+
+        Returns:
+            The validated actuator parameters, as an instance of the actuator's parameters class.
         """
         return cls.parameters_class.model_validate(parameters, from_attributes=True)
 

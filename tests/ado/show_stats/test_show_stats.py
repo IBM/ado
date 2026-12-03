@@ -68,6 +68,13 @@ def test_show_stats_discoveryspace_heavy_stats_values(
       - MATCHING_COMPLETE: 42 (CSV sample store carries observations for all matching entities)
       - MATCHING_PARTIAL: 0
       - MATCHING_FAILED: 0
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
     """
     runner = CliRunner()
     create_active_ado_context(
@@ -142,6 +149,12 @@ def test_show_stats_operation_request_level_stats_values(
       - TOTAL_REQUESTS: 3
       - FAILED_REQUESTS: 0
       - SUCCESSFUL_REQUESTS: 3
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
     """
     runner = CliRunner()
     create_active_ado_context(

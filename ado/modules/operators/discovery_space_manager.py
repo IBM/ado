@@ -190,10 +190,12 @@ class DiscoverySpaceManager:
     ) -> list["Entity"]:
         """Returns an ordered list of all matchingEntities or a selected subset of them
 
-        :param: selection: A list of ints. If supplied the entities at these indexes are returned.
-            Default=None. Therefore, all matchingEntities are returned
+        Args:
+            selection: A list of ints. If supplied the entities at these indexes are returned.
+                Default=None. Therefore, all matchingEntities are returned
 
-        :return: A list of Entity instances"""
+        Returns:
+            A list of Entity instances"""
 
         entities = self._discoverySpace.matchingEntities()
         if selection is not None:

@@ -27,7 +27,14 @@ def test_measurements_found_for_reversed_parameterization_after_store_round_trip
     mock_parameterizable_experiment: Experiment,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Results stored for one parameterization order are found using the reverse order."""
+    """Results stored for one parameterization order are found using the reverse order.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+        mock_parameterizable_experiment: Fixture providing a parameterizable experiment with required and optional properties.
+        customParameterization: Fixture providing a custom parameterization of the experiment's optional properties.
+    """
 
     measured_ref = ExperimentReference(
         actuatorIdentifier=mock_parameterizable_experiment.actuatorIdentifier,

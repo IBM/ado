@@ -39,7 +39,13 @@ P = ParamSpec("P")
 def _warn_if_operator_name_reused(
     collection_label: str, name: str, operators: dict[str, OperatorMetadata]
 ) -> None:
-    """Log a warning when registering under a name that is already in use."""
+    """Log a warning when registering under a name that is already in use.
+
+    Args:
+        collection_label: The label of the collection the operator is registered in.
+        name: The name the operator is registered under.
+        operators: The operators already registered in the collection.
+    """
     if name in operators:
         moduleLog.warning(
             "Operator %r is already registered in %s; replacing the existing entry",
@@ -56,19 +62,28 @@ class OperatorCollection(pydantic.BaseModel):
     :class:`~ado.core.operation.config.OperatorMetadata` instance that
     carries the function, version, description, configuration model,
     example configuration, and optional actor class.
+    """  # noqa: DOC601, DOC603
 
-    Attributes:
-        type: The discovery operation type all operators in this collection belong to.
-        operators: Mapping of operator name to :class:`~ado.core.operation.config.OperatorMetadata` instance.
-    """
-
-    type: DiscoveryOperationEnum
+    type: Annotated[
+        DiscoveryOperationEnum,
+        pydantic.Field(
+            description="The discovery operation type all operators in this collection belong to."
+        ),
+    ]
     operators: Annotated[
-        dict[str, OperatorMetadata], pydantic.Field(default_factory=dict)
+        dict[str, OperatorMetadata],
+        pydantic.Field(
+            default_factory=dict,
+            description="Mapping of operator name to its OperatorMetadata.",
+        ),
     ]
 
     def list_operators(self) -> list[str]:
-        """Returns all registered operator names."""
+        """Returns all registered operator names.
+
+        Returns:
+            The names of the operators registered in this collection.
+        """
         return list(self.operators.keys())
 
     def __getattr__(self, item: str) -> OperatorCallable | None:
@@ -157,7 +172,18 @@ def _make_general_orchestration_wrapper(
 
     @functools.wraps(operator_function)
     def wrapper(*args: object, **kwargs: object) -> OperationOutput:
-        """Bind the operator call and run it through general orchestration."""
+        """Bind the operator call and run it through general orchestration.
+
+        Args:
+            *args: Positional arguments passed to the operator.
+            **kwargs: Keyword arguments passed to the operator.
+
+        Returns:
+            The output of the general orchestration of the operator.
+
+        Raises:
+            ValueError: If required resource inputs are missing from the arguments or unexpected arguments are supplied.
+        """
         bound = operator_signature.bind(*args, **kwargs)
         bound.apply_defaults()
         arguments = dict(bound.arguments)

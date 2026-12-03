@@ -44,7 +44,7 @@ class ProjectContext(pydantic.BaseModel):
     - The project, user and sslVerify fields are used to set the related fields in metadataStore
       This overwrites any value given for those fields in metadataStore either explicitly or by default
     - If active is not explicitly set for metadataStore it will default to True
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

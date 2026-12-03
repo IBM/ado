@@ -21,7 +21,15 @@ def _information_gain_stopper(
     min_samples: int = 4,
     samples_below_limit: int = 5,
 ) -> InformationGainStopper:
-    """Return a configured InformationGainStopper for unit tests."""
+    """Return a configured InformationGainStopper for unit tests.
+
+    Args:
+        min_samples: Minimum number of samples before the stopper can stop.
+        samples_below_limit: Number of samples with mutual information change below the limit required to stop.
+
+    Returns:
+        An InformationGainStopper configured with the given thresholds.
+    """
     stopper = InformationGainStopper()
     stopper.set_config(
         mi_diff_limit=1.0,
@@ -39,7 +47,14 @@ def _information_gain_stopper(
 
 
 def _with_ranking(stopper: InformationGainStopper) -> InformationGainStopper:
-    """Attach a last-known MI ranking so final_report() can build a table."""
+    """Attach a last-known MI ranking so final_report() can build a table.
+
+    Args:
+        stopper: The stopper to populate.
+
+    Returns:
+        The same stopper, with ranking state populated.
+    """
     stopper.trials_num = 14
     stopper.last_mi = {"nodes": 0.491089, "cpu_family": 0.352622}
     stopper.last_entropy = 0.6517565611726529
@@ -52,7 +67,16 @@ def _with_ranking(stopper: InformationGainStopper) -> InformationGainStopper:
 
 
 def _ig_trial_result(trial_id: str, nodes: int, runtime: float) -> dict:
-    """Build a trial result dict as Ray Tune would pass to a stopper."""
+    """Build a trial result dict as Ray Tune would pass to a stopper.
+
+    Args:
+        trial_id: Identifier of the trial.
+        nodes: Value of the ``nodes`` entry in the trial config.
+        runtime: Value of the ``wallClockRuntime`` metric.
+
+    Returns:
+        A trial result dictionary with the trial id, config and runtime.
+    """
     return {
         "trial_id": trial_id,
         "config": {"nodes": nodes, "cpu_family": 1},

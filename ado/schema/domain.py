@@ -21,7 +21,18 @@ if typing.TYPE_CHECKING:
 
 
 class VariableTypeEnum(enum.StrEnum):
-    """Used to denote if the values of a property are discrete, continuous etc."""
+    """Used to denote if the values of a property are discrete, continuous etc.
+
+    Attributes:
+        CONTINUOUS_VARIABLE_TYPE: The value of the variable is continuous.
+        DISCRETE_VARIABLE_TYPE: The value of the variable is discrete.
+        CATEGORICAL_VARIABLE_TYPE: The value of the variable is a category label.
+        OPEN_CATEGORICAL_VARIABLE_TYPE: The value of the variable is a category
+            label but all categories are not known in advance.
+        BINARY_VARIABLE_TYPE: The value of the variable is binary.
+        UNKNOWN_VARIABLE_TYPE: The type of value of the variable is unknown/unspecified.
+        IDENTIFIER_VARIABLE_TYPE: The value is some type of, possible unique, identifier.
+    """
 
     CONTINUOUS_VARIABLE_TYPE = (
         "CONTINUOUS_VARIABLE_TYPE"  # the value of the variable is continuous
@@ -39,6 +50,13 @@ class VariableTypeEnum(enum.StrEnum):
 
 
 class ProbabilityFunctionsEnum(enum.StrEnum):
+    """Supported probability distribution functions.
+
+    Attributes:
+        UNIFORM: A uniform distribution.
+        NORMAL: A normal distribution.
+    """
+
     UNIFORM = "uniform"  # A uniform distribution
     NORMAL = "normal"  # A normal distribution
     # Can easily add more
@@ -48,7 +66,16 @@ def is_float_range(
     interval: float,
     domain_range: list[int | float],
 ) -> bool:
-    "Returns True if an on interval or domain range is a float"
+    """Returns True if an on interval or domain range is a float.
+
+    Args:
+        interval: The interval of the domain.
+        domain_range: The lower and upper bounds of the domain.
+
+    Returns:
+        True if the interval or any value in domain_range is a float, False
+        otherwise.
+    """
 
     return any(isinstance(x, float) for x in [interval, *domain_range])
 
@@ -160,7 +187,7 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
 
     Coordinates are the original values multiplied by _DISCRETE_DOMAIN_SCALE_FACTOR,
     so range arithmetic is exact and free of floating-point error.
-    """
+    """  # noqa: DOC601, DOC603
 
     lower: Annotated[
         int,
@@ -186,7 +213,11 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
 
     @functools.cached_property
     def size(self) -> int:
-        """Returns the number of elements in the range."""
+        """Returns the number of elements in the range.
+
+        Returns:
+            The number of elements in the range, 0 if the range is empty.
+        """
         span = self.upper - self.lower
         if span <= 0:
             return 0
@@ -195,7 +226,12 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
 
     @functools.cached_property
     def last(self) -> int | None:
-        """Returns the last element in the range, or None if the range is empty."""
+        """Returns the last element in the range, or None if the range is empty.
+
+        Returns:
+            The last element in scaled integer coordinates, or None if the
+            range is empty.
+        """
         if self.size == 0:
             return None
         return self.lower + (self.size - 1) * self.interval
@@ -835,6 +871,8 @@ def overlaps_with_open_categorical_domain(
 
 
 class ProbabilityFunction(pydantic.BaseModel):
+    """Specification of a probability distribution function and its parameters."""  # noqa: DOC601, DOC603
+
     identifier: Annotated[ProbabilityFunctionsEnum, pydantic.Field()] = (
         ProbabilityFunctionsEnum.UNIFORM
     )
@@ -881,7 +919,7 @@ class ProbabilityFunction(pydantic.BaseModel):
 
 
 class PropertyDomain(pydantic.BaseModel):
-    """Describes the domain of a property"""
+    """Describes the domain of a property."""  # noqa: DOC601, DOC603
 
     values: Annotated[
         list[typing.Any] | None,
@@ -914,7 +952,12 @@ class PropertyDomain(pydantic.BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     def __rich__(self) -> "RenderableType":
-        """Render this property domain using rich."""
+        """Render this property domain using rich.
+
+        Returns:
+            A rich renderable describing the type, values, interval and range
+            of this domain.
+        """
         from rich.console import Group
         from rich.text import Text
 
@@ -1199,7 +1242,15 @@ class PropertyDomain(pydantic.BaseModel):
         return dict_representation
 
     def __eq__(self, other: object) -> bool:  # noqa: ANN401
-        """Two domains are considered the same if they have identical values for the properties"""
+        """Two domains are considered the same if they have identical values for the properties.
+
+        Args:
+            other: The object to compare with.
+
+        Returns:
+            True if the other object is a PropertyDomain with identical
+            properties, False otherwise.
+        """
 
         try:
             iseq = (
@@ -1315,7 +1366,17 @@ class PropertyDomain(pydantic.BaseModel):
     def isSubDomain(self, otherDomain: "PropertyDomain") -> bool:
         """Checks if self is a subdomain of otherDomain.
 
-        If the two domains are identical this method returns True"""
+        If the two domains are identical this method returns True.
+
+        Args:
+            otherDomain: The domain to check against.
+
+        Returns:
+            True if self is a subdomain of otherDomain, False otherwise.
+
+        Raises:
+            ValueError: If otherDomain has an unknown variable type.
+        """
 
         if self is otherDomain:
             return True

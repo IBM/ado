@@ -248,7 +248,11 @@ def test_execute_acid_test() -> None:
 
 
 def test_execute_ml_multicloud_cost(ml_multi_cloud_cost_experiment: Experiment) -> None:
-    """ml_multicloud_cost reproduces the total cost in the search-custom-objective docs."""
+    """ml_multicloud_cost reproduces the total cost in the search-custom-objective docs.
+
+    Args:
+        ml_multi_cloud_cost_experiment: The ml_multicloud_cost experiment.
+    """
     wall_clock = ml_multi_cloud_cost_experiment.requiredObservedProperties[0]
     entity = _entity_with_observed_value(
         {"provider": "B", "cpu_family": 0, "vcpu_size": 0, "nodes": 3},

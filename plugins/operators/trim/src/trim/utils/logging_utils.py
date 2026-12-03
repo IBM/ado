@@ -148,6 +148,10 @@ def log_and_save_characterization(
     """
     Logs characterization details and saves source/target DataFrames.
     Assumes caller already checked logger level.
+
+    Args:
+        source_df: The source space DataFrame.
+        target_df: The target space DataFrame.
     """
 
     # Log basic stats

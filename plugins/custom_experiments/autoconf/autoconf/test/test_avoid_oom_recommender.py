@@ -13,7 +13,14 @@ from autogluon.tabular import TabularPredictor
 
 @pytest.fixture(scope="module")
 def generated_model_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Build a small real predictor for recommendation integration tests."""
+    """Build a small real predictor for recommendation integration tests.
+
+    Args:
+        tmp_path_factory: Pytest factory fixture for creating temporary directories.
+
+    Returns:
+        The path to the generated model root directory.
+    """
     model_root = tmp_path_factory.mktemp("autoconf-models")
     model_path = model_root / "v4-0-0"
     cols = [
@@ -51,7 +58,12 @@ def generated_model_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def use_generated_model(
     generated_model_root: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Configure the recommender to load the temporary fixture model."""
+    """Configure the recommender to load the temporary fixture model.
+
+    Args:
+        generated_model_root: Fixture providing temporary model root directory path.
+        monkeypatch: Pytest fixture for safely patching attributes and methods.
+    """
     from autoconf.min_gpu_recommender import load_model
 
     monkeypatch.setattr("autoconf.model_paths.DEFAULT_MODEL_ROOT", generated_model_root)
@@ -74,6 +86,9 @@ def test_avoid_oom_recommender_preserves_original_gpus_when_no_oom(
     With per_device_train_batch_size=2, the minimum GPUs needed is 4.
     Since the user requests 16 GPUs (more than the minimum 4),
     avoid_oom_recommender should return number_gpus=16 unchanged.
+
+    Args:
+        use_generated_model: Fixture configuring recommender to use generated test model.
     """
     from autoconf.min_gpu_recommender import avoid_oom_recommender
 
@@ -112,6 +127,9 @@ def test_avoid_oom_recommender_finds_minimum_when_oom_expected(
 
     If the user requests 1 GPU with a large per_device_train_batch_size that would cause OOM,
     the experiment should find the minimum number of GPUs that avoids OOM.
+
+    Args:
+        use_generated_model: Fixture configuring recommender to use generated test model.
     """
     from autoconf.min_gpu_recommender import avoid_oom_recommender
 
@@ -138,7 +156,11 @@ def test_avoid_oom_recommender_finds_minimum_when_oom_expected(
 def test_avoid_oom_recommender_no_valid_config_exists(
     use_generated_model: None,
 ) -> None:
-    """Test that avoid_oom_recommender returns can_recommend=False when no valid config exists."""
+    """Test that avoid_oom_recommender returns can_recommend=False when no valid config exists.
+
+    Args:
+        use_generated_model: Fixture configuring recommender to use generated test model.
+    """
     from autoconf.min_gpu_recommender import avoid_oom_recommender
 
     # Use a configuration that's likely impossible (very large model with huge batch size)

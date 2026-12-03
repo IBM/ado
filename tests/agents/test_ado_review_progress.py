@@ -10,7 +10,15 @@ import pytest
 
 
 def fill(text: str, verdict: str = "ok") -> str:
-    """Replace every placeholder in a progress file with a verdict, and tick it."""
+    """Replace every placeholder in a progress file with a verdict, and tick it.
+
+    Args:
+        text: Progress file text.
+        verdict: Verdict written in place of each placeholder.
+
+    Returns:
+        The updated progress file text with placeholders replaced and items ticked.
+    """
     lines = []
     for line in text.splitlines():
         line = line.replace("- [ ]", "- [x]").replace(": ?", f": {verdict}")  # noqa: PLW2901
@@ -25,7 +33,12 @@ def fill(text: str, verdict: str = "ok") -> str:
 def test_init_lists_every_applicable_rule_per_file(
     review_progress: types.ModuleType, topic_repo: pathlib.Path
 ) -> None:
-    """Each group lists the changed files it applies to with all of their rules."""
+    """Each group lists the changed files it applies to with all of their rules.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     plans = {plan.name: plan for plan in review_progress.build_plan(paths)}
 
@@ -62,7 +75,12 @@ def test_init_lists_every_applicable_rule_per_file(
 def test_check_requires_a_verdict_for_every_rule_of_a_ticked_file(
     review_progress: types.ModuleType, topic_repo: pathlib.Path
 ) -> None:
-    """A fresh file passes, and abbreviating the verdicts of a ticked file fails."""
+    """A fresh file passes, and abbreviating the verdicts of a ticked file fails.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     fresh = review_progress.render("topic", "main", paths)
 
@@ -86,7 +104,12 @@ def test_check_requires_a_verdict_for_every_rule_of_a_ticked_file(
 def test_check_final_rejects_open_items_and_missing_subagent_record(
     review_progress: types.ModuleType, topic_repo: pathlib.Path
 ) -> None:
-    """The final check fails on unticked items and on a group without a subagent."""
+    """The final check fails on unticked items and on a group without a subagent.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     fresh = review_progress.render("topic", "main", paths)
 
@@ -99,7 +122,12 @@ def test_check_final_rejects_open_items_and_missing_subagent_record(
 def test_check_rejects_verdicts_without_a_findings_entry(
     review_progress: types.ModuleType, topic_repo: pathlib.Path
 ) -> None:
-    """A verdict naming a finding needs an entry of that ID under Findings."""
+    """A verdict naming a finding needs an entry of that ID under Findings.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     complete = fill(review_progress.render("topic", "main", paths))
     with_finding = complete.replace("naming: ok", "naming: F1", 1)
@@ -121,7 +149,12 @@ def test_check_rejects_verdicts_without_a_findings_entry(
 def test_check_report_compares_entries_with_numbered_findings(
     review_progress: types.ModuleType, topic_repo: pathlib.Path
 ) -> None:
-    """Entries merged or dropped are not counted against the report."""
+    """Entries merged or dropped are not counted against the report.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     complete = fill(review_progress.render("topic", "main", paths))
     entries = (
@@ -213,7 +246,15 @@ def test_check_reports_each_corruption_of_a_complete_progress_file(
     new: str,
     expected_problem: str,
 ) -> None:
-    """Each way of editing a complete progress file is reported once edited."""
+    """Each way of editing a complete progress file is reported once edited.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+        old: Text in the complete progress file that is replaced.
+        new: Text that replaces the old text.
+        expected_problem: Text expected in at least one reported problem.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     complete = fill(review_progress.render("topic", "main", paths))
     assert old in complete
@@ -228,7 +269,12 @@ def test_check_reports_each_corruption_of_a_complete_progress_file(
 def test_check_flags_ticked_item_with_open_sub_items(
     review_progress: types.ModuleType, topic_repo: pathlib.Path
 ) -> None:
-    """Ticking a parent before its sub-items is reported on the parent's line."""
+    """Ticking a parent before its sub-items is reported on the parent's line.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     fresh = review_progress.render("topic", "main", paths)
 
@@ -266,7 +312,13 @@ def test_check_flags_ticked_item_with_open_sub_items(
 def test_render_numbers_the_steps_that_apply(
     review_progress: types.ModuleType, paths: list[str], expected_steps: list[str]
 ) -> None:
-    """Plugin versioning and skill review appear only when their files change."""
+    """Plugin versioning and skill review appear only when their files change.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        paths: Changed file paths the progress file is rendered for.
+        expected_steps: Review steps expected to be rendered.
+    """
     lines = review_progress.render("topic", "main", paths).splitlines()
 
     assert [
@@ -280,7 +332,11 @@ def test_render_numbers_the_steps_that_apply(
 def test_build_plan_selects_branch_wide_rules_from_changed_paths(
     review_progress: types.ModuleType,
 ) -> None:
-    """Branch-wide rules and groups depend on the kinds of file that changed."""
+    """Branch-wide rules and groups depend on the kinds of file that changed.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+    """
     tests_only = {
         plan.name: plan for plan in review_progress.build_plan(["tests/test_a.py"])
     }
@@ -306,7 +362,11 @@ def test_build_plan_selects_branch_wide_rules_from_changed_paths(
 def test_rule_verdicts_split_an_item_by_rule(
     review_progress: types.ModuleType,
 ) -> None:
-    """Each rule gets the text between its name and the next rule's name."""
+    """Each rule gets the text between its name and the next rule's name.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+    """
     text = "a.py — annotations: ok; naming: F1 see the note"
 
     assert review_progress.rule_verdicts(text, ["annotations", "naming"]) == {
@@ -330,7 +390,13 @@ def test_rule_verdicts_split_an_item_by_rule(
 def test_verdict_pattern_accepts_ok_and_finding_ids(
     review_progress: types.ModuleType, verdict: str, valid: bool
 ) -> None:
-    """A verdict is ``ok`` or a finding or observation ID."""
+    """A verdict is ``ok`` or a finding or observation ID.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        verdict: Verdict text to match against the verdict pattern.
+        valid: Whether the verdict is expected to match the verdict pattern.
+    """
     assert bool(review_progress.VERDICT.match(verdict)) is valid
 
 
@@ -340,7 +406,14 @@ def test_check_command_exit_status_reflects_problems(
     tmp_path: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The check command prints ``ok`` and returns 0, or prints problems and returns 1."""
+    """The check command prints ``ok`` and returns 0, or prints problems and returns 1.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     fresh = review_progress.render("topic", "main", paths)
     complete = fill(fresh)
@@ -367,7 +440,14 @@ def test_check_command_compares_the_report(
     tmp_path: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The ``--report`` option fails when the report omits an entry."""
+    """The ``--report`` option fails when the report omits an entry.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     paths = review_progress.changed_paths(topic_repo, "main")
     complete = fill(review_progress.render("topic", "main", paths))
     progress_file = tmp_path / "progress.md"
@@ -401,7 +481,13 @@ def test_init_command_prints_the_progress_file(
     topic_repo: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """The init command prints the list for the current branch and returns 0."""
+    """The init command prints the list for the current branch and returns 0.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     assert review_progress.main(["init", "main", "--repo", str(topic_repo)]) == 0
 
     output = capsys.readouterr().out
@@ -416,7 +502,14 @@ def test_commands_report_unreadable_input_on_one_line(
     tmp_path: pathlib.Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """An unknown target or a missing file prints one stderr line and returns 1."""
+    """An unknown target or a missing file prints one stderr line and returns 1.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+        topic_repo: Git repository with a topic branch of changes against main.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
     assert review_progress.main(["init", "nonexistent", "--repo", str(topic_repo)]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
@@ -450,7 +543,11 @@ def test_commands_report_unreadable_input_on_one_line(
 def test_group_rules_match_the_rule_index(
     review_progress: types.ModuleType,
 ) -> None:
-    """Every group in the index has a file, applicability, and at least one rule."""
+    """Every group in the index has a file, applicability, and at least one rule.
+
+    Args:
+        review_progress: Module of the ado-review-branch progress tracker.
+    """
     names = review_progress.group_names()
 
     assert set(names) == set(review_progress.GROUP_FILES)

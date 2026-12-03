@@ -47,7 +47,7 @@ class SampleStoreModuleConf(ModuleConf):
 
 
 class SampleStoreSpecification(pydantic.BaseModel):
-    """Model representing a SampleStore"""
+    """Model representing a SampleStore"""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -145,7 +145,7 @@ class SampleStoreReference(SampleStoreSpecification):
 
 
 class SampleStoreConfiguration(pydantic.BaseModel):
-    """Object for configuring creation of a SampleStore"""
+    """Object for configuring creation of a SampleStore"""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 

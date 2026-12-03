@@ -440,7 +440,12 @@ def test_entity_space_from_configuration_keeps_constraints(
     constitutive_property_configuration_general: list[ConstitutiveProperty],
     t4_batch_size_constraint: PropertyConstraint,
 ) -> None:
-    """Test constraints passed to representationFromConfiguration are kept."""
+    """Test constraints passed to representationFromConfiguration are kept.
+
+    Args:
+        constitutive_property_configuration_general: Fixture providing the general list of constitutive properties.
+        t4_batch_size_constraint: Fixture providing a constraint limiting BatchSize when AcceleratorType is T4.
+    """
     entity_space = EntitySpaceRepresentation.representationFromConfiguration(
         constitutive_property_configuration_general,
         constraints=[t4_batch_size_constraint],
@@ -453,7 +458,12 @@ def test_entity_space_rejects_constraint_on_property_not_in_space(
     constitutive_property_configuration_general: list[ConstitutiveProperty],
     t4_batch_size_constraint: PropertyConstraint,
 ) -> None:
-    """Test a constraint on a property absent from the space is rejected."""
+    """Test a constraint on a property absent from the space is rejected.
+
+    Args:
+        constitutive_property_configuration_general: Fixture providing the general list of constitutive properties.
+        t4_batch_size_constraint: Fixture providing a constraint limiting BatchSize when AcceleratorType is T4.
+    """
     properties_without_batch_size = [
         p
         for p in constitutive_property_configuration_general
@@ -471,7 +481,12 @@ def test_entity_space_rich_print_includes_constraints(
     constitutive_property_configuration_general: list[ConstitutiveProperty],
     t4_batch_size_constraint: PropertyConstraint,
 ) -> None:
-    """Test rich output includes the constraint name."""
+    """Test rich output includes the constraint name.
+
+    Args:
+        constitutive_property_configuration_general: Fixture providing the general list of constitutive properties.
+        t4_batch_size_constraint: Fixture providing a constraint limiting BatchSize when AcceleratorType is T4.
+    """
     entity_space = EntitySpaceRepresentation(
         constitutiveProperties=constitutive_property_configuration_general,
         constraints=[t4_batch_size_constraint],

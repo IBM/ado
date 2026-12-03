@@ -16,6 +16,9 @@ from ado.utilities.output import pydantic_model_as_yaml
 def test_ado_context_print_active_context(tmp_path: Path) -> None:
     """
     We expect ado to create the local context and have it as default.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
     """
     runner = CliRunner()
     result = runner.invoke(
@@ -40,6 +43,11 @@ def test_ado_context_override_sets_active_context(
     """
     We expect ado to have the context from valid_ado_project_context
     as active context.
+
+    Args:
+        valid_ado_project_context: Project context the test runs against.
+        tmp_path: Temporary directory unique to the test.
+        random_identifier: Factory returning a random identifier string.
     """
     context_location = tmp_path / f"{random_identifier()}.yaml"
     context_location.write_text(pydantic_model_as_yaml(valid_ado_project_context))
@@ -65,6 +73,9 @@ def test_ado_context_cannot_set_nonexisting_context(
 ) -> None:
     """
     We expect ado to disallow setting a context that does not exist.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
     """
 
     # By initializing AdoConfiguration in the tmp_path, the "local"
@@ -103,6 +114,10 @@ def test_ado_context_set_context(
 ) -> None:
     """
     We expect ado to allow activating contexts
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_mysql_context_yaml: YAML content of an ado context backed by MySQL.
     """
 
     # By initializing AdoConfiguration in the tmp_path, the "local"
@@ -134,6 +149,9 @@ def test_ado_context_set_context(
 def test_ado_context_cannot_set_invalid_context(tmp_path: Path) -> None:
     """
     We expect ado to disallow setting a context that is invalid (exists but has invalid content).
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
     """
 
     # By initializing AdoConfiguration in the tmp_path, the "local"
@@ -170,6 +188,10 @@ def test_ado_switches_to_local_when_active_context_becomes_invalid(
 ) -> None:
     """
     We expect ado to switch back to local context when the active context becomes invalid.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_mysql_context_yaml: YAML content of an ado context backed by MySQL.
     """
 
     # By initializing AdoConfiguration in the tmp_path, the "local"
@@ -225,6 +247,9 @@ def test_ado_ctx_does_not_fail_when_no_context_is_active(tmp_path: Path) -> None
     We expect ado ctx to behave like ado context when contexts exist but none
     is active: it reports that there is no active context instead of failing
     because no default context is set.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
     """
     ado_configuration = AdoConfiguration.load(
         do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
@@ -268,6 +293,9 @@ def test_ado_ctx_is_hidden_from_help() -> None:
 def test_ado_contexts_list_contexts(tmp_path: Path) -> None:
     """
     We expect ado to list three contexts
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
     """
 
     # By initializing AdoConfiguration in the tmp_path, the "local"
@@ -327,6 +355,11 @@ def test_ado_contexts_list_contexts_with_context_and_empty_dir_override(
     """
     We expect ado to fail as there are no contexts available
     in the tmp_path directory.
+
+    Args:
+        valid_ado_project_context: Project context the test runs against.
+        random_identifier: Factory returning a random identifier string.
+        tmp_path: Temporary directory unique to the test.
     """
     context_location = tmp_path / f"{random_identifier()}.yaml"
     context_location.write_text(pydantic_model_as_yaml(valid_ado_project_context))
@@ -382,6 +415,11 @@ def test_ado_contexts_list_contexts_with_context_and_valid_dir_override(
 
     As the overriding context will be the default, the rich print will not
     have a star to mark the active context.
+
+    Args:
+        valid_ado_project_context: Project context the test runs against.
+        random_identifier: Factory returning a random identifier string.
+        tmp_path: Temporary directory unique to the test.
     """
 
     # By initializing AdoConfiguration in the tmp_path, the "local"

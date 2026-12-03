@@ -126,10 +126,14 @@ class ComponentsManager:
             raise K8sConnectionError from error
 
     def check_pvc_exists(self, pvc_name: str) -> bool:
-        """
-        Check if PVC exists
-        :param pvc_name: pvc name
-        :return: boolean
+        """Check if PVC exists.
+
+        Args:
+            pvc_name: PVC name.
+
+        Returns:
+            True if a PVC with the given name exists in the namespace,
+            False otherwise or if the PVC list cannot be retrieved.
         """
         try:
             pvcs = self.kube_client_V1.list_namespaced_persistent_volume_claim(
@@ -156,11 +160,14 @@ class ComponentsManager:
         logger.debug(f"Deleted pvc {self.pvc_name} from namespace {self.namespace}")
 
     def create_pvc(self, pvc_name: str, template: str | None = None) -> None:
-        """
-        create service for model
-        :param pvc_name: pvc name
-        :param template: yaml template name
-        :return:
+        """Create persistent volume claim.
+
+        Args:
+            pvc_name: PVC name.
+            template: Optional YAML template name.
+
+        Raises:
+            ApiException: If the Kubernetes API fails to create the PVC.
         """
         try:
             self.kube_client_V1.create_namespaced_persistent_volume_claim(
@@ -172,10 +179,14 @@ class ComponentsManager:
             raise
 
     def check_service_exists(self, k8s_name: str) -> bool:
-        """
-        Check if service for model exists
-        :param k8s_name: kubernetes name
-        :return: boolean
+        """Check if service for model exists.
+
+        Args:
+            k8s_name: Kubernetes service name.
+
+        Returns:
+            True if a service with the given name exists in the namespace,
+            False otherwise or if the service list cannot be retrieved.
         """
         try:
             svcs = self.kube_client_V1.list_namespaced_service(namespace=self.namespace)
@@ -187,10 +198,15 @@ class ComponentsManager:
     def delete_service(
         self, k8s_name: str, suppress_not_found_error: bool = False
     ) -> None:
-        """
-        Delete service for model
-        :param k8s_name: kubernetes name
-        :return: boolean
+        """Delete service for model.
+
+        Args:
+            k8s_name: Kubernetes service name.
+            suppress_not_found_error: Whether to suppress 404 Not Found API errors.
+
+        Raises:
+            ApiException: If the deletion fails, unless the service is not found
+                and ``suppress_not_found_error`` is set.
         """
         try:
             self.kube_client_V1.delete_namespaced_service(
@@ -202,11 +218,14 @@ class ComponentsManager:
                 raise e
 
     def create_service(self, k8s_name: str, template: str | None = None) -> None:
-        """
-        create service for model
-        :param k8s_name: kubernetes name
-        :param template service yaml template
-        :return:
+        """Create service for model.
+
+        Args:
+            k8s_name: Kubernetes service name.
+            template: Optional service YAML template.
+
+        Raises:
+            ApiException: If the Kubernetes API fails to create the service.
         """
 
         # create service
@@ -220,10 +239,14 @@ class ComponentsManager:
             raise
 
     def check_deployment_exist(self, k8s_name: str) -> bool:
-        """
-        Check if deployment for model exists
-        :param k8s_name: kubernetes name
-        :return: boolean
+        """Check if deployment for model exists.
+
+        Args:
+            k8s_name: Kubernetes deployment name.
+
+        Returns:
+            True if a deployment with the given name exists in the namespace,
+            False otherwise or if the deployment list cannot be retrieved.
         """
         try:
             deployments = self.kube_client.list_namespaced_deployment(
@@ -240,10 +263,15 @@ class ComponentsManager:
     def delete_deployment(
         self, k8s_name: str, suppress_not_found_error: bool = False
     ) -> None:
-        """
-        Delete service for model
-        :param k8s_name: kubernetes name
-        :return: boolean
+        """Delete deployment for model.
+
+        Args:
+            k8s_name: Kubernetes deployment name.
+            suppress_not_found_error: Whether to suppress 404 Not Found API errors.
+
+        Raises:
+            ApiException: If the deletion fails, unless the deployment is not
+                found and ``suppress_not_found_error`` is set.
         """
         try:
             self.kube_client.delete_namespaced_deployment(
@@ -258,8 +286,7 @@ class ComponentsManager:
                 raise e
 
     def force_delete_environment(self, k8s_name: str) -> None:
-        """
-        Force-delete a deployment and its associated service and pods.
+        """Force-delete a deployment and its associated service and pods.
 
         Deletion order: service first, then pods, then the deployment.
         For the deployment: clears the ``foregroundDeletion`` finalizer via a
@@ -268,7 +295,12 @@ class ComponentsManager:
         For pods owned by the deployment: clears finalizers and deletes each
         with ``grace_period_seconds=0``.
 
-        :param k8s_name: kubernetes name of the deployment
+        Args:
+            k8s_name: Kubernetes name of the deployment.
+
+        Raises:
+            ApiException: If a Kubernetes API call fails with an error other
+                than Not Found.
         """
         # --- Service ---
         try:
@@ -385,37 +417,41 @@ class ComponentsManager:
         kv_cache_dtype: str | None = None,
         enable_prefix_caching: bool = False,
     ) -> None:
-        """
-        create deployment for model
-        :param k8s_name: kubernetes name
-        :param model: LLM model name
-        :param gpu_type: gpu type, for example NVIDIA-A100-80GB-PCIe, Tesla-V100-PCIE-16GB, etc.
-        :param node_selector: optional node selector
-        :param image: image name to use
-        :param image_pull_secret_name: name of the image pull secret
-        :param n_gpus: number of GPUs to use in VLLM
-        :param n_cpus: number of CPUs for VLLM pod
-        :param memory: memory for VLLM pod
-        :param max_batch_tokens: Vllm parameter - maximum number of batched tokens per iteration
-        :param gpu_memory_utilization: VLLM parameter - GPU memory utilization
-        :param dtype: VLLM parameter - data type for model weights and activations
-        :param cpu_offload: VLLM parameter - the space in GiB to offload to CPU, per GPU
-        :param max_num_seq: VLLM parameter - Maximum number of sequences per iteration.
-        :param template: template for deployment yaml
-        :param claim_name: PVC name
-        :param hf_token: huggingface token
-        :param enforce_eager: flag to enforce using Pytorch eager mode
-        :param skip_tokenizer_init: flag to skip tokenizer initialization in vLLM
-        :param io_processor_plugin: name of the IO processor plugin to be used by vLLM
-        :param otlp_traces_endpoint: OpenTelemetry traces endpoint URL
-        :param reasoning_parser: vLLM reasoning parser to use (e.g. qwen3)
-        :param tool_call_parser: vLLM tool call parser to use (e.g. qwen3_coder)
-        :param language_model_only: flag to run vLLM in language-model-only mode
-        :param enable_auto_tool_choice: flag to enable automatic tool choice in vLLM
-        :param max_model_len: maximum number of tokens the model can process and remember at once
-        :param kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used
-        :param enable_prefix_caching: flag to enable prefix caching in vLLM
-        :return:
+        """Create deployment for model.
+
+        Args:
+            k8s_name: Kubernetes name.
+            model: LLM model name.
+            gpu_type: GPU type, for example NVIDIA-A100-80GB-PCIe, Tesla-V100-PCIE-16GB, etc.
+            node_selector: Optional node selector.
+            image: Image name to use.
+            image_pull_secret_name: Name of the image pull secret.
+            n_gpus: Number of GPUs to use in vLLM.
+            n_cpus: Number of CPUs for vLLM pod.
+            memory: Memory for vLLM pod.
+            max_batch_tokens: VLLM parameter - maximum number of batched tokens per iteration.
+            gpu_memory_utilization: VLLM parameter - GPU memory utilization.
+            dtype: VLLM parameter - data type for model weights and activations.
+            cpu_offload: VLLM parameter - the space in GiB to offload to CPU, per GPU.
+            max_num_seq: VLLM parameter - Maximum number of sequences per iteration.
+            template: Template for deployment YAML.
+            claim_name: PVC name.
+            hf_token: HuggingFace token.
+            enforce_eager: Flag to enforce using PyTorch eager mode.
+            skip_tokenizer_init: Flag to skip tokenizer initialization in vLLM.
+            io_processor_plugin: Name of the IO processor plugin to be used by vLLM.
+            otlp_traces_endpoint: OpenTelemetry traces endpoint URL.
+            renderer_num_workers: Number of renderer workers when threadpool is enabled.
+            reasoning_parser: VLLM reasoning parser to use (e.g. qwen3).
+            tool_call_parser: VLLM tool call parser to use (e.g. qwen3_coder).
+            language_model_only: Flag to run vLLM in language-model-only mode.
+            enable_auto_tool_choice: Flag to enable automatic tool choice in vLLM.
+            max_model_len: Maximum number of tokens the model can process and remember at once.
+            kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used.
+            enable_prefix_caching: Flag to enable prefix caching in vLLM.
+
+        Raises:
+            ApiException: If the Kubernetes API fails to create the deployment.
         """
         if node_selector is None:
             node_selector = {}
@@ -494,10 +530,15 @@ class ComponentsManager:
         return False
 
     def _deployment_ready(self, k8s_name: str) -> bool:
-        """
-        Check whether deployment pod ready
-        :param k8s_name: kubernetes name
-        :return: boolean
+        """Check whether deployment pod ready.
+
+        Args:
+            k8s_name: Kubernetes deployment name.
+
+        Returns:
+            True if the deployment has exactly one available replica and
+            its pod has not failed, False otherwise or if the deployment
+            cannot be read.
         """
         try:
             deployment = self.kube_client.read_namespaced_deployment(
@@ -516,12 +557,16 @@ class ComponentsManager:
     def wait_deployment_ready(
         self, k8s_name: str, check_interval: int = 5, timeout: int = 1200
     ) -> None:
-        """
-        Wait for deployment to become ready
-        :param k8s_name: kubernetes name
-        :param check_interval: wait interval
-        :param timeout: timeout
-        :return: None
+        """Wait for deployment to become ready.
+
+        Args:
+            k8s_name: Kubernetes deployment name.
+            check_interval: Wait interval in seconds.
+            timeout: Timeout in seconds.
+
+        Raises:
+            K8sDeploymentCreationTimeoutError: If the deployment is not ready
+                within ``timeout`` seconds.
         """
         n_checks = math.ceil(timeout / check_interval)
         for _ in range(n_checks):
@@ -536,17 +581,19 @@ class ComponentsManager:
     def wait_deployment_deleted(
         self, k8s_name: str, check_interval: int = 5, timeout: int = 300
     ) -> None:
-        """
-        Wait for a deployment to be fully removed from the Kubernetes API.
+        """Wait for a deployment to be fully removed from the Kubernetes API.
 
         Polls ``check_deployment_exist`` until the object is gone or the
         timeout is reached.
 
-        :param k8s_name: kubernetes name of the deployment
-        :param check_interval: seconds between each poll
-        :param timeout: maximum seconds to wait before raising
-        :raises K8sDeploymentDeletionTimeoutError: if the deployment is still
-            present after ``timeout`` seconds
+        Args:
+            k8s_name: Kubernetes name of the deployment.
+            check_interval: Seconds between each poll.
+            timeout: Maximum seconds to wait before raising.
+
+        Raises:
+            K8sDeploymentDeletionTimeoutError: If the deployment is still
+                present after ``timeout`` seconds.
         """
         deadline = time.monotonic() + timeout
         while True:

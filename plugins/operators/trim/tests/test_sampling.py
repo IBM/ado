@@ -35,7 +35,12 @@ def test_get_index_list_nn_full_sampling() -> None:
     ],
 )
 def test_get_index_list_nn_sorted_sampling(points: int, expected: list[int]) -> None:
-    """Should return sorted sampling for segment of length 17."""
+    """Should return sorted sampling for segment of length 17.
+
+    Args:
+        points: Number of indices to generate.
+        expected: Expected sorted indices.
+    """
     assert get_index_list_van_der_corput(17, points, sort=True) == expected
 
 
@@ -52,7 +57,14 @@ def test_get_index_list_van_der_corput_with_sampled_indices(
     sampled_indices: list[int],
     expected: list[int],
 ) -> None:
-    """Should extend already-sampled indices in least-dense-neighbourhood order."""
+    """Should extend already-sampled indices in least-dense-neighbourhood order.
+
+    Args:
+        length: Length of the segment.
+        points: Total number of indices to return.
+        sampled_indices: Indices that are already sampled.
+        expected: Expected indices.
+    """
     assert (
         get_index_list_van_der_corput(length, points, sampled_indices=sampled_indices)
         == expected
@@ -63,7 +75,12 @@ def test_get_index_list_van_der_corput_with_sampled_indices(
 def test_get_index_list_van_der_corput_rejects_out_of_segment_sampled_indices(
     sampled_indices: list[int],
 ) -> None:
-    """Should raise ValueError for sampled indices outside the segment."""
+    """Should raise ValueError for sampled indices outside the segment.
+
+    Args:
+        sampled_indices: Sampled indices, at least one of which lies outside the
+            segment.
+    """
     with pytest.raises(ValueError, match="outside the segment"):
         get_index_list_van_der_corput(5, 5, sampled_indices=sampled_indices)
 
@@ -77,7 +94,12 @@ def test_get_index_list_van_der_corput_rejects_out_of_segment_sampled_indices(
     ],
 )
 def test_select_least_dense_index(occupancy: list[int], expected: int) -> None:
-    """Should return the unsampled index in the least densely sampled window."""
+    """Should return the unsampled index in the least densely sampled window.
+
+    Args:
+        occupancy: Number of samples in each index slot.
+        expected: Expected selected index.
+    """
     assert (
         _select_least_dense_index(
             occupancy=np.array(occupancy), max_half_width=len(occupancy)
@@ -90,7 +112,12 @@ def test_select_least_dense_index(occupancy: list[int], expected: int) -> None:
 def test_select_least_dense_index_widens_window_to_break_ties(
     max_half_width: int, expected: int
 ) -> None:
-    """Should widen the window until a single candidate is left or the cap is reached."""
+    """Should widen the window until a single candidate is left or the cap is reached.
+
+    Args:
+        max_half_width: Maximum half-width of the window.
+        expected: Expected selected index.
+    """
     occupancy = np.array([1, 1, 0, 0, 1, 0, 0, 1])
 
     assert (

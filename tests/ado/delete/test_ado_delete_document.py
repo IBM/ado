@@ -21,7 +21,15 @@ def test_delete_document(
     ],
     sql_store: SQLResourceStore,
 ) -> None:
-    """Delete removes a document resource."""
+    """Delete removes a document resource.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+    """
     config = DocumentConfiguration(content="Example report")
     resource = DocumentResource(config=config)
     sql_store.addResource(resource)
@@ -51,7 +59,14 @@ def test_delete_nonexistent_document(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Delete reports an error for a missing document."""
+    """Delete reports an error for a missing document.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

@@ -77,7 +77,14 @@ def _find_port_forward_tool() -> str:
 
 
 def _decode_joined_bytes(chunks: list[bytes]) -> str:
-    """Decode collected byte chunks for display in error messages."""
+    """Decode collected byte chunks for display in error messages.
+
+    Args:
+        chunks: The collected byte chunks.
+
+    Returns:
+        The joined chunks decoded as a string, with undecodable bytes replaced.
+    """
     return b"".join(chunks).decode(errors="replace")
 
 
@@ -87,7 +94,16 @@ def _start_stream_drain_thread(
     on_line: Callable[[bytes], None] | None = None,
     sink: list[bytes] | None = None,
 ) -> threading.Thread:
-    """Start a daemon thread that drains a subprocess stream."""
+    """Start a daemon thread that drains a subprocess stream.
+
+    Args:
+        stream: The subprocess stream to drain, or None.
+        on_line: A callback called with each line read from the stream.
+        sink: A list that each line read from the stream is appended to.
+
+    Returns:
+        The started daemon thread draining the stream.
+    """
 
     def _drain() -> None:
         if stream is None:  # pragma: no cover
@@ -107,7 +123,16 @@ def _wait_for_port_forward_ready(
     proc: subprocess.Popen[bytes],
     ready: threading.Event,
 ) -> int | None:
-    """Wait for ready signal while failing fast if the process exits."""
+    """Wait for ready signal while failing fast if the process exits.
+
+    Args:
+        proc: The port-forward subprocess to watch.
+        ready: The event set when the port-forward is ready.
+
+    Returns:
+        None if the ready signal was received, otherwise the process exit code
+        if it exited, or None if it is still running after the timeout.
+    """
     deadline = time.monotonic() + _PORT_FORWARD_READY_TIMEOUT_S
     while time.monotonic() < deadline:
         if ready.wait(timeout=_PORT_FORWARD_READY_POLL_S):
@@ -229,7 +254,19 @@ def _copy_files_and_rewrite_args(
         flag_match: RemoteSubmissionFlagMatch,
         flag_spec: RemoteSubmissionFlagSpec,
     ) -> str:
-        """Rewrite a file flag value by copying file and returning basename."""
+        """Rewrite a file flag value by copying file and returning basename.
+
+        Args:
+            flag_match: The matched flag whose value is rewritten.
+            flag_spec: The specification of the matched flag.
+
+        Returns:
+            The rewritten flag value: the copied file's basename, or the
+            rewritten ``KEY=VALUE`` string for ``key_value`` flags.
+
+        Raises:
+            ValueError: If the flag value is None.
+        """
         # This should never be None for flags with hasValue=True, but handle it
         if flag_match.value is None:
             raise ValueError(f"Flag {flag_match.name} has no value")

@@ -24,13 +24,6 @@ class RemoteSubmissionFlagSpec(BaseModel):
     a CLI command for remote execution (e.g., stripping, file path rewriting).
     This is NOT part of the remote execution mechanism itself, but rather describes
     flags that the submission preparation logic needs to recognize and handle.
-
-    Attributes:
-        names: All forms of the flag (e.g., {"-f", "--file"}).
-        hasValue: Whether the flag expects a value.
-        valueType: Type of value: "string", "file_path", or "key_value".
-        stripFromRemote: Whether to remove this flag before remote execution.
-        description: Human-readable description for documentation.
     """  # noqa: DOC601, DOC603
 
     model_config = {"frozen": True}
@@ -48,20 +41,38 @@ class RemoteSubmissionFlagSpec(BaseModel):
     description: Annotated[str, Field(description="Human-readable description")] = ""
 
     def matches(self, arg: str) -> bool:
-        """Check if arg matches this flag (including --flag=value form)."""
+        """Check if arg matches this flag (including --flag=value form).
+
+        Args:
+            arg: The command-line argument to check.
+
+        Returns:
+            True if arg matches this flag, False otherwise.
+        """
         if arg in self.names:
             return True
         return any(arg.startswith(f"{name}=") for name in self.names)
 
     def extract_value_from_equals_form(self, arg: str) -> str | None:
-        """Extract value from --flag=value form, or None if not equals form."""
+        """Extract value from --flag=value form, or None if not equals form.
+
+        Args:
+            arg: The command-line argument to extract the value from.
+
+        Returns:
+            Extracted value from the flag, or None if not in equals form.
+        """
         for name in self.names:
             if arg.startswith(f"{name}="):
                 return arg[len(name) + 1 :]
         return None
 
     def get_canonical_name(self) -> str:
-        """Return the canonical (longest) flag name for display."""
+        """Return the canonical (longest) flag name for display.
+
+        Returns:
+            The canonical (longest) flag name.
+        """
         return max(self.names, key=len)
 
 
@@ -75,13 +86,6 @@ class RemoteSubmissionFlagMatch(BaseModel):
 
     This represents a matched occurrence of a flag explicitly defined in this module,
     not just any arbitrary command-line flag.
-
-    Attributes:
-        position: Index in original argv where the flag appears.
-        name: The actual flag string used (e.g., "-f" or "--file").
-        value: The value associated with the flag, if any.
-        value_position: Position of value in argv if separate from flag, else None.
-        is_equals_form: True if flag was in --flag=value form.
     """  # noqa: DOC601, DOC603
 
     model_config = {"frozen": True}
@@ -110,11 +114,7 @@ class ParsedRemoteSubmissionFlags(BaseModel):
     The handled_flags field contains only those flags matched against RemoteSubmissionFlagSpec
     definitions, while passthrough_args contains all other arguments that don't require
     special handling.
-
-    Attributes:
-        handled_flags: Flags matched against RemoteSubmissionFlagSpec requiring special processing.
-        passthrough_args: Arguments not requiring special processing, passed through unchanged.
-    """
+    """  # noqa: DOC601, DOC603
 
     handled_flags: Annotated[
         list[RemoteSubmissionFlagMatch],

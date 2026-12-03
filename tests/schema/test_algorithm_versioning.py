@@ -41,7 +41,11 @@ from ado.utilities.pydantic import StrictSemVerStr, semver_major
     ["0.0.0", "1.0.0", "2.3.1", "10.20.30", "0.1.0"],
 )
 def test_strict_semver_valid(version: str) -> None:
-    """Valid MAJOR.MINOR.PATCH strings should be accepted."""
+    """Valid MAJOR.MINOR.PATCH strings should be accepted.
+
+    Args:
+        version: Version string under test.
+    """
     from pydantic import TypeAdapter
 
     ta: TypeAdapter[StrictSemVerStr] = TypeAdapter(StrictSemVerStr)
@@ -64,7 +68,11 @@ def test_strict_semver_valid(version: str) -> None:
     ],
 )
 def test_strict_semver_invalid(version: str) -> None:
-    """Strings that are not strict MAJOR.MINOR.PATCH should be rejected."""
+    """Strings that are not strict MAJOR.MINOR.PATCH should be rejected.
+
+    Args:
+        version: Version string under test.
+    """
     from pydantic import TypeAdapter, ValidationError
 
     ta: TypeAdapter[StrictSemVerStr] = TypeAdapter(StrictSemVerStr)
@@ -82,7 +90,12 @@ def test_strict_semver_invalid(version: str) -> None:
     ],
 )
 def test_semver_major(version: str, expected_major: int) -> None:
-    """semver_major extracts the MAJOR component correctly."""
+    """semver_major extracts the MAJOR component correctly.
+
+    Args:
+        version: Version string under test.
+        expected_major: Expected major version number.
+    """
     assert semver_major(version) == expected_major
 
 
@@ -102,7 +115,11 @@ def test_semver_major(version: str, expected_major: int) -> None:
     ],
 )
 def test_semver_major_rejects_invalid_version(version: str) -> None:
-    """semver_major validates input and raises a contextual ValueError."""
+    """semver_major validates input and raises a contextual ValueError.
+
+    Args:
+        version: Version string under test.
+    """
     with pytest.raises(ValueError, match="not a valid strict SemVer string"):
         semver_major(version)
 
@@ -111,7 +128,15 @@ def test_semver_major_rejects_invalid_version(version: str) -> None:
 
 
 def _make_experiment(identifier: str, version: str | None = None) -> Experiment:
-    """Helper to create a minimal Experiment with optional version."""
+    """Helper to create a minimal Experiment with optional version.
+
+    Args:
+        identifier: Identifier of the experiment.
+        version: Version of the experiment, or None for no version.
+
+    Returns:
+        A minimal Experiment with the given identifier and version.
+    """
     return Experiment(
         actuatorIdentifier="test_actuator",
         identifier=identifier,
@@ -497,7 +522,12 @@ def test_registry_experiment_for_reference_any(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Registry delegates any matching to the actuator catalog."""
+    """Registry delegates any matching to the actuator catalog.
+
+    Args:
+        test_actuator_catalog: Fixture providing a fresh experiment catalog registered for the test actuator.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         test_actuator_catalog.addExperiment(
@@ -755,7 +785,12 @@ def test_registry_unknown_experiment_error_lists_available_versions(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Registry UnknownExperimentError hints at available versions when omitted."""
+    """Registry UnknownExperimentError hints at available versions when omitted.
+
+    Args:
+        test_actuator_catalog: Fixture providing a fresh experiment catalog registered for the test actuator.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     versioned_exp = Experiment(
         actuatorIdentifier="test",
         identifier="version_hint_exp",
@@ -778,7 +813,11 @@ def test_registry_unknown_experiment_error_lists_available_versions(
 def test_registry_experiment_for_reference_unknown_actuator_raises(
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Unknown actuator must raise UnknownActuatorError, not UnknownExperimentError."""
+    """Unknown actuator must raise UnknownActuatorError, not UnknownExperimentError.
+
+    Args:
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     ref = ExperimentReference(
         experimentIdentifier="some_experiment",
         actuatorIdentifier="nonexistent_actuator",
@@ -791,7 +830,12 @@ def test_registry_experiment_for_reference_unknown_experiment_raises(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Known actuator with missing experiment must raise UnknownExperimentError."""
+    """Known actuator with missing experiment must raise UnknownExperimentError.
+
+    Args:
+        test_actuator_catalog: Fixture providing a fresh experiment catalog registered for the test actuator.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     ref = ExperimentReference(
         experimentIdentifier="nonexistent_experiment",
         actuatorIdentifier="test",
@@ -804,7 +848,12 @@ def test_registry_experiment_for_reference_miss_without_actuator_catalog(
     global_registry: ActuatorRegistry,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """When only supplementary catalogs are searched, miss text must not claim actuator found."""
+    """When only supplementary catalogs are searched, miss text must not claim actuator found.
+
+    Args:
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+        monkeypatch: Pytest fixture for patching attributes for the duration of the test.
+    """
     from unittest.mock import Mock
 
     ref = ExperimentReference(
@@ -834,7 +883,12 @@ def test_registry_experiment_for_reference_no_catalogs_raises(
     global_registry: ActuatorRegistry,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """When no catalogs can be searched, raise UnexpectedCatalogRetrievalError."""
+    """When no catalogs can be searched, raise UnexpectedCatalogRetrievalError.
+
+    Args:
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+        monkeypatch: Pytest fixture for patching attributes for the duration of the test.
+    """
     from unittest.mock import Mock
 
     ref = ExperimentReference(
@@ -880,7 +934,12 @@ def test_resolve_experiment_for_measurement_space_fq_exact_match(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Versioned YAML ref matching catalog version resolves successfully."""
+    """Versioned YAML ref matching catalog version resolves successfully.
+
+    Args:
+        test_actuator_catalog: Fixture providing a fresh experiment catalog registered for the test actuator.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     _add_versioned_experiment_to_test_catalog(test_actuator_catalog)
     ref = ExperimentReference(
         experimentIdentifier="fq_pin_exp",
@@ -898,7 +957,12 @@ def test_resolve_experiment_for_measurement_space_fq_mismatch(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """Versioned YAML ref with wrong patch/minor raises AlgorithmVersionMismatchError."""
+    """Versioned YAML ref with wrong patch/minor raises AlgorithmVersionMismatchError.
+
+    Args:
+        test_actuator_catalog: Fixture providing a fresh experiment catalog registered for the test actuator.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     _add_versioned_experiment_to_test_catalog(test_actuator_catalog)
     ref = ExperimentReference(
         experimentIdentifier="fq_pin_exp",
@@ -915,7 +979,12 @@ def test_measurement_space_from_selection_fq_mismatch(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """measurementSpaceFromSelection enforces exact version when experimentVersion is set."""
+    """measurementSpaceFromSelection enforces exact version when experimentVersion is set.
+
+    Args:
+        test_actuator_catalog: Fixture providing a fresh experiment catalog registered for the test actuator.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     from ado.schema.measurementspace import MeasurementSpace
 
     _add_versioned_experiment_to_test_catalog(test_actuator_catalog)
@@ -932,7 +1001,12 @@ def test_measurement_space_from_selection_fq_exact_match(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """measurementSpaceFromSelection stores catalog version when YAML pin matches."""
+    """measurementSpaceFromSelection stores catalog version when YAML pin matches.
+
+    Args:
+        test_actuator_catalog: Fixture providing a fresh experiment catalog registered for the test actuator.
+        global_registry: Fixture providing the global actuator registry with the test experiments registered.
+    """
     from ado.schema.measurementspace import MeasurementSpace
 
     _add_versioned_experiment_to_test_catalog(test_actuator_catalog)

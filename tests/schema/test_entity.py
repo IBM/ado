@@ -69,7 +69,11 @@ def test_retrieve_properties_by_experiment_reference(
 
 
 def test_property_types(entity: Entity) -> None:
-    """Test that created properties have the correct type as per the enum"""
+    """Test that created properties have the correct type as per the enum
+
+    Args:
+        entity: Fixture providing the entity under test.
+    """
 
     assert len(entity.propertyValues) != 0
 
@@ -81,7 +85,11 @@ def test_property_types(entity: Entity) -> None:
 
 
 def test_number_and_type_of_property_method_return_values(entity: Entity) -> None:
-    """Test that the property methods return what's expected in type and number"""
+    """Test that the property methods return what's expected in type and number
+
+    Args:
+        entity: Fixture providing the entity under test.
+    """
 
     # Add extra duplicate measurement result to entity to test it can handle it
     result = ValidMeasurementResult(
@@ -793,6 +801,9 @@ def test_experiment_series_aggregate_single_list_valued_property(
     When a property has one value that is itself a list (e.g. wallClockRuntime=[1.0, 2.0, 3.0]
     from a single measurement with multiple runs), --aggregate mean should produce
     wallClockRuntime-mean=2.0, not leave the raw list (which can display as NaN).
+
+    Args:
+        entity_for_parameterized_experiment: Fixture providing an entity and the parameterized experiment it is compatible with.
     """
     test_entity, exp = entity_for_parameterized_experiment
     if not exp.observedProperties:

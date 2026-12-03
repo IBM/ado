@@ -25,7 +25,11 @@ from ado.utilities.location import FilePathLocation
 
 @pytest.fixture
 def mock_actuator_catalog() -> ExperimentCatalog:
-    """Creates a mock actuator catalog for testing"""
+    """Creates a mock actuator catalog for testing.
+
+    Returns:
+        A mock actuator catalog configured with test experiments.
+    """
     experiment = Experiment.experimentWithAbstractPropertyIdentifiers(
         identifier="test_experiment",
         actuatorIdentifier="test_actuator",
@@ -43,7 +47,14 @@ def mock_actuator_catalog() -> ExperimentCatalog:
 def setup_test_actuator(
     mock_actuator_catalog: ExperimentCatalog,
 ) -> Generator[ActuatorRegistry, None, None]:
-    """Registers a test actuator in the global registry"""
+    """Registers a test actuator in the global registry
+
+    Args:
+        mock_actuator_catalog: Mock actuator catalog fixture.
+
+    Yields:
+        The global actuator registry containing the test actuator.
+    """
     registry = ActuatorRegistry.globalRegistry()
 
     # Store original state
@@ -159,7 +170,11 @@ class TestCSVActuatorValidation:
     def test_validation_with_valid_actuator_and_experiment(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test successful validation with valid actuator and experiment (validation on by default)"""
+        """Test successful validation with valid actuator and experiment (validation on by default)
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         desc = CSVSampleStoreDescription.model_validate(
             {
                 "identifierColumn": "id",
@@ -180,7 +195,11 @@ class TestCSVActuatorValidation:
     def test_validation_fails_with_unknown_actuator(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test validation fails when actuator doesn't exist (validation on by default)"""
+        """Test validation fails when actuator doesn't exist (validation on by default)
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         with pytest.raises(
             UnknownActuatorError, match="No actuator called unknown_actuator"
         ):
@@ -201,7 +220,11 @@ class TestCSVActuatorValidation:
     def test_validation_fails_with_unknown_experiment(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test validation fails when experiment doesn't exist in actuator (validation on by default)"""
+        """Test validation fails when experiment doesn't exist in actuator (validation on by default)
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         with pytest.raises(UnknownExperimentError, match=r"test_actuator\.unknown_exp"):
             CSVSampleStoreDescription.model_validate(
                 {
@@ -220,7 +243,11 @@ class TestCSVActuatorValidation:
     def test_validation_fails_with_missing_required_properties(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test validation fails when required constitutive properties are missing (validation on by default)"""
+        """Test validation fails when required constitutive properties are missing (validation on by default)
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         import pydantic
 
         with pytest.raises(
@@ -250,6 +277,9 @@ class TestCSVActuatorValidation:
 
         Parameterized experiments will naturally fail because experimentForReference
         won't find them in the catalog (they need special handling in the future).
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
         """
         with pytest.raises(
             UnknownExperimentError,
@@ -317,7 +347,11 @@ class TestCSVActuatorValidation:
     def test_mixed_actuators_in_experiments(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that different experiments can have different actuators"""
+        """Test that different experiments can have different actuators
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         desc = CSVSampleStoreDescription.model_validate(
             {
                 "identifierColumn": "id",
@@ -349,7 +383,11 @@ class TestCSVActuatorValidation:
     def test_auto_infer_constitutive_properties(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that constitutive properties are auto-inferred from experiment definition"""
+        """Test that constitutive properties are auto-inferred from experiment definition
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         desc = CSVSampleStoreDescription.model_validate(
             {
                 "identifierColumn": "id",
@@ -374,7 +412,11 @@ class TestCSVActuatorValidation:
     def test_auto_infer_property_map_target_format(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that property map is auto-inferred using target properties"""
+        """Test that property map is auto-inferred using target properties
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         desc = CSVSampleStoreDescription.model_validate(
             {
                 "identifierColumn": "id",
@@ -400,7 +442,11 @@ class TestCSVActuatorValidation:
     def test_auto_infer_property_map_observed_format(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that property map is auto-inferred using observed properties"""
+        """Test that property map is auto-inferred using observed properties
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         desc = CSVSampleStoreDescription.model_validate(
             {
                 "identifierColumn": "id",
@@ -428,7 +474,11 @@ class TestCSVActuatorValidation:
     def test_partial_specification_with_inference(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that explicit specifications take precedence over inference"""
+        """Test that explicit specifications take precedence over inference
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         desc = CSVSampleStoreDescription.model_validate(
             {
                 "identifierColumn": "id",
@@ -461,7 +511,11 @@ class TestCSVActuatorValidation:
     def test_csv_column_validation_with_auto_inference(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that CSV column validation works with auto-inferred properties"""
+        """Test that CSV column validation works with auto-inferred properties
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         # Create a CSV file with missing columns
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".csv", delete=False
@@ -504,7 +558,11 @@ class TestCSVActuatorValidation:
     def test_csv_column_validation_success_with_auto_inference(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that CSV loads successfully when all required columns are present"""
+        """Test that CSV loads successfully when all required columns are present
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         # Create a CSV file with all required columns
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".csv", delete=False
@@ -571,7 +629,11 @@ class TestCSVActuatorValidation:
     def test_non_replay_actuator_validates_columns_exist_in_csv(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that non-replay actuators validate column names exist in CSV when using from_csv()"""
+        """Test that non-replay actuators validate column names exist in CSV when using from_csv()
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         # Create a CSV file with some columns
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".csv", delete=False
@@ -647,7 +709,11 @@ class TestCSVActuatorValidation:
     def test_non_replay_actuator_column_validation_with_auto_inference(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that column validation works when property maps are auto-inferred for non-replay actuators"""
+        """Test that column validation works when property maps are auto-inferred for non-replay actuators
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         # Create a CSV file with columns matching experiment property identifiers
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".csv", delete=False
@@ -723,7 +789,11 @@ class TestCSVActuatorValidation:
     def test_sqlsamplestore_from_csv_with_non_replay_actuator(
         self, setup_test_actuator: ActuatorRegistry
     ) -> None:
-        """Test that SQLSampleStore.from_csv() properly passes through actuatorIdentifier and propertyFormat"""
+        """Test that SQLSampleStore.from_csv() properly passes through actuatorIdentifier and propertyFormat
+
+        Args:
+            setup_test_actuator: Fixture that registers the test actuator in the global registry.
+        """
         from ado.core.samplestore.sql import SQLSampleStore
         from ado.utilities.location import SQLiteStoreConfiguration
 

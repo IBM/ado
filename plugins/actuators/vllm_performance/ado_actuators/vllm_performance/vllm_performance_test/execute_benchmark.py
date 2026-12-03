@@ -32,7 +32,18 @@ class VLLMBenchmarkError(Exception):
 
 
 def resolve_custom_dataset_path(dataset: str) -> Path:
-    """Resolve a built-in or custom geospatial dataset path."""
+    """Resolve a built-in or custom geospatial dataset path.
+
+    Args:
+        dataset: Dataset name or path.
+
+    Returns:
+        Path to the dataset file, either a bundled dataset or a file in the
+        current working directory.
+
+    Raises:
+        ValueError: If the resolved dataset path is not an existing file.
+    """
 
     if dataset in default_geospatial_datasets_filenames:
         dataset_filename = default_geospatial_datasets_filenames[dataset]
@@ -72,28 +83,30 @@ def execute_benchmark(
     custom_args: dict[str, Any] | None = None,
     burstiness: float = 1,
 ) -> BenchmarkResult:
-    """
-    Execute benchmark
-    :param base_url: url for vllm endpoint
-    :param model: model
-    :param dataset: data set name ["random"]
-    :param backend: name of the vLLM benchmark backend to be used ["vllm", "openai", "openai-chat", "openai-audio", "openai-embeddings"]
-    :param num_prompts: number of prompts
-    :param request_rate: request rate
-    :param max_concurrency: maximum number of concurrent requests
-    :param hf_token: huggingface token
-    :param benchmark_retries: number of benchmark execution retries
-    :param retries_timeout: timeout between initial retry
-    :param dataset_path: path to the dataset
-    :param custom_args: custom arguments to pass to the benchmark.
-    :param burstiness: burstiness factor of the request generation, 0 < burstiness < 1
-    keys are vllm benchmark arguments. values are the values to pass to the arguments
+    """Execute benchmark.
 
-    :return: BenchmarkResult instance
+    Args:
+        base_url: URL for vLLM endpoint.
+        model: Model name.
+        dataset: Dataset name.
+        backend: Name of the vLLM benchmark backend to be used.
+        num_prompts: Number of prompts.
+        request_rate: Request rate.
+        max_concurrency: Maximum number of concurrent requests.
+        hf_token: HuggingFace token.
+        benchmark_retries: Number of benchmark execution retries.
+        retries_timeout: Timeout between retries.
+        dataset_path: Path to the dataset.
+        custom_args: Custom arguments to pass to the benchmark.
+        burstiness: Burstiness factor of the request generation, 0 < burstiness < 1.
 
-    :raises VLLMBenchmarkError if the benchmark failed to execute after
-        benchmark_retries attempts
-    :raises ValueError: If base_url is not a valid URL format
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
+
+    Raises:
+        VLLMBenchmarkError: If the benchmark fails to execute after
+            benchmark_retries attempts, or its result cannot be read.
+        ValueError: If base_url is not a valid URL format.
     """
 
     # Validate URL format using Pydantic
@@ -211,29 +224,34 @@ def execute_vllm_benchmark(
     prefix_repetition_output_len: int = 128,
     ignore_eos: bool = False,
 ) -> BenchmarkResult:
-    """
-    Execute vLLM benchmark with random or prefix repetition dataset.
-    :param base_url: url for vllm endpoint
-    :param model: model
-    :param dataset: dataset name, one of "random" or "prefix_repetition"
-    :param num_prompts: number of prompts
-    :param request_rate: request rate
-    :param max_concurrency: maximum number of concurrent requests
-    :param hf_token: huggingface token
-    :param benchmark_retries: number of benchmark execution retries
-    :param retries_timeout: timeout between initial retry
-    :param burstiness: burstiness factor of the request generation, 0 < burstiness < 1
-    :param number_input_tokens: maximum number of input tokens for each request,
-    :param max_output_tokens: maximum number of output tokens for each request,
-    :param prefix_repetition_prefix_len: prefix tokens cached per request for prefix repetition dataset (default 2048),
-    :param prefix_repetition_suffix_len: suffix tokens per request for prefix repetition dataset (default 128),
-    :param prefix_repetition_num_prefixes: distinct cached prefixes for prefix repetition dataset (default 10),
-    :param prefix_repetition_output_len: output tokens per request for prefix repetition dataset (default 128),
-    :param ignore_eos: when True, pass --ignore-eos so requests generate the full
-        requested number of output tokens instead of stopping at the EOS token.
-        Only used when dataset='prefix_repetition'.
+    """Execute vLLM benchmark with random or prefix repetition dataset.
 
-    :return: BenchmarkResult instance
+    Args:
+        base_url: URL for vLLM endpoint.
+        model: Model name.
+        dataset: Dataset name, one of "random" or "prefix_repetition".
+        num_prompts: Number of prompts.
+        request_rate: Request rate.
+        max_concurrency: Maximum number of concurrent requests.
+        hf_token: HuggingFace token.
+        benchmark_retries: Number of benchmark execution retries.
+        retries_timeout: Timeout between retries.
+        burstiness: Burstiness factor of the request generation, 0 < burstiness < 1.
+        number_input_tokens: Maximum number of input tokens for each request.
+        max_output_tokens: Maximum number of output tokens for each request.
+        prefix_repetition_prefix_len: Prefix tokens cached per request for prefix repetition dataset.
+        prefix_repetition_suffix_len: Suffix tokens per request for prefix repetition dataset.
+        prefix_repetition_num_prefixes: Distinct cached prefixes for prefix repetition dataset.
+        prefix_repetition_output_len: Output tokens per request for prefix repetition dataset.
+        ignore_eos: When True, pass --ignore-eos so requests generate the full
+            requested number of output tokens instead of stopping at the EOS token.
+            Only used when dataset='prefix_repetition'.
+
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
+
+    Raises:
+        ValueError: If dataset is neither "random" nor "prefix_repetition".
     """
 
     if dataset == "random":
@@ -288,20 +306,22 @@ def execute_geospatial_benchmark(
     retries_timeout: int = 5,
     burstiness: float = 1,
 ) -> BenchmarkResult:
-    """
-    Execute benchmark with geospatial dataset
-    :param base_url: url for vllm endpoint
-    :param model: model
-    :param dataset: data set name ["random"]
-    :param num_prompts: number of prompts
-    :param request_rate: request rate
-    :param max_concurrency: maximum number of concurrent requests
-    :param hf_token: huggingface token
-    :param benchmark_retries: number of benchmark execution retries
-    :param retries_timeout: timeout between initial retry
-    :param burstiness: burstiness factor of the request generation, 0 < burstiness < 1
+    """Execute benchmark with geospatial dataset.
 
-    :return: BenchmarkResult instance
+    Args:
+        base_url: URL for vLLM endpoint.
+        model: Model name.
+        dataset: Dataset name.
+        num_prompts: Number of prompts.
+        request_rate: Request rate.
+        max_concurrency: Maximum number of concurrent requests.
+        hf_token: HuggingFace token.
+        benchmark_retries: Number of benchmark execution retries.
+        retries_timeout: Timeout between retries.
+        burstiness: Burstiness factor of the request generation, 0 < burstiness < 1.
+
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
     """
     dataset_path = resolve_custom_dataset_path(dataset)
 
@@ -337,25 +357,25 @@ def execute_tool_calling_benchmark(
     retries_timeout: int = 5,
     burstiness: float = 1,
 ) -> BenchmarkResult:
-    """
-    Execute benchmark with the Berkeley Function-Calling Leaderboard (BFCL) dataset.
+    """Execute benchmark with the Berkeley Function-Calling Leaderboard (BFCL) dataset.
 
     Uses --backend openai-chat and --endpoint /v1/chat/completions (hardcoded).
     The dataset path is always gorilla-llm/Berkeley-Function-Calling-Leaderboard.
 
-    :param base_url: url for vllm endpoint
-    :param model: model
-    :param bfcl_categories: comma-separated BFCL category names
-        (e.g. "simple,live_simple,multiple")
-    :param num_prompts: number of prompts
-    :param request_rate: request rate
-    :param max_concurrency: maximum number of concurrent requests
-    :param hf_token: huggingface token
-    :param benchmark_retries: number of benchmark execution retries
-    :param retries_timeout: timeout between initial retry
-    :param burstiness: burstiness factor of the request generation, 0 < burstiness < 1
+    Args:
+        base_url: URL for vLLM endpoint.
+        model: Model name.
+        bfcl_categories: Comma-separated BFCL category names (e.g. "simple,live_simple,multiple").
+        num_prompts: Number of prompts.
+        request_rate: Request rate.
+        max_concurrency: Maximum number of concurrent requests.
+        hf_token: HuggingFace token.
+        benchmark_retries: Number of benchmark execution retries.
+        retries_timeout: Timeout between retries.
+        burstiness: Burstiness factor of the request generation, 0 < burstiness < 1.
 
-    :return: BenchmarkResult instance
+    Returns:
+        BenchmarkResult instance with the results of the benchmark run.
     """
 
     return execute_benchmark(

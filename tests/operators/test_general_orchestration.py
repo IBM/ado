@@ -31,7 +31,11 @@ from ado.utilities.location import SQLiteStoreConfiguration
 def test_resolve_project_context_from_input_when_operation_info_omits_it(
     make_stub_discovery_space: Callable,
 ) -> None:
-    """Inputs supply project context when operation info does not set one."""
+    """Inputs supply project context when operation info does not set one.
+
+    Args:
+        make_stub_discovery_space: Factory fixture that builds a minimal stub discovery space.
+    """
     context = ProjectContext()
     resolved = resolve_operation_project_context(
         None, {"measuredSpace": make_stub_discovery_space(context)}
@@ -42,7 +46,11 @@ def test_resolve_project_context_from_input_when_operation_info_omits_it(
 def test_resolve_project_context_rejects_disagreeing_inputs(
     make_stub_discovery_space: Callable,
 ) -> None:
-    """Inputs that carry different project contexts are rejected."""
+    """Inputs that carry different project contexts are rejected.
+
+    Args:
+        make_stub_discovery_space: Factory fixture that builds a minimal stub discovery space.
+    """
     first = ProjectContext()
     second = ProjectContext(
         project="other",
@@ -84,7 +92,11 @@ def test_operation_provenance_uses_package_provenance() -> None:
 def test_operator_callable_for_harness_unwraps_decorated_operator(
     operator_name: str,
 ) -> None:
-    """Decorated operators register a wrapper; harness must call the implementation."""
+    """Decorated operators register a wrapper; harness must call the implementation.
+
+    Args:
+        operator_name: Name of the registered characterize operator.
+    """
     registered = characterize.operators[operator_name].function
     assert registered is not None
     resolved = _operator_callable_for_harness(registered)
@@ -96,7 +108,13 @@ def test_summarize_operator_receives_list_inputs_and_relates_every_member(
     create_resources: Callable,
     temporary_operator: Callable[..., AbstractContextManager[str]],
 ) -> None:
-    """A summarize operator run with a list input stores all list members as related."""
+    """A summarize operator run with a list input stores all list members as related.
+
+    Args:
+        sql_store: SQL resource store fixture backing the metastore.
+        create_resources: Factory fixture that stores resources in the metastore.
+        temporary_operator: Factory fixture that registers an operator under a unique name for the duration of a context.
+    """
     received: dict[str, object] = {}
 
     def summarize_containers(

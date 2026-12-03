@@ -17,7 +17,11 @@ MEAN = PropertyAggregationMethodEnum.mean
 def test_aggregated_column_renamed_to_target(
     method: PropertyAggregationMethodEnum,
 ) -> None:
-    """Should expose '<target>-<method>' under the bare target identifier."""
+    """Should expose '<target>-<method>' under the bare target identifier.
+
+    Args:
+        method: Aggregation method of the target column under test.
+    """
     df = pd.DataFrame({"x": [1, 2], f"pressure-{method.value}": [10.0, 20.0]})
     original = df.copy()
 

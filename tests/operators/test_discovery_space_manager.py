@@ -26,24 +26,40 @@ class _ErrorCapturingSubscriber:
         self._error: Exception | None = None
 
     def onUpdate(self, measurement_request: object) -> None:
-        """Ignore updates."""
+        """Ignore updates.
+
+        Args:
+            measurement_request: The measurement request that was updated.
+        """
 
     def onCompleted(self) -> None:
         """Ignore completion."""
 
     def onError(self, error: Exception) -> None:
-        """Capture the error for later inspection."""
+        """Capture the error for later inspection.
+
+        Args:
+            error: The error delivered to the subscriber.
+        """
         self._error = error
 
     def get_error(self) -> Exception | None:
-        """Return the captured error, or None if onError was not called yet."""
+        """Get the captured error.
+
+        Returns:
+            The captured error, or None if onError was not called yet.
+        """
         return self._error
 
 
 def test_internal_state_direct_init(
     pfas_space: DiscoverySpace,
 ) -> None:
-    """Tests InternalState actor can be initialised with a DiscoverySpace instance"""
+    """Tests InternalState actor can be initialised with a DiscoverySpace instance
+
+    Args:
+        pfas_space: Discovery space under test.
+    """
 
     queue = MeasurementQueue()
     state = DiscoverySpaceManager.remote(queue=queue, space=pfas_space)
@@ -77,7 +93,12 @@ def test_internal_state_conf_init(
     pfas_space_configuration: DiscoverySpaceConfiguration,
     pfas_space: DiscoverySpace,
 ) -> None:
-    """Tests InternalState actor can be initialised with a DiscoverySpaceConfiguration"""
+    """Tests InternalState actor can be initialised with a DiscoverySpaceConfiguration
+
+    Args:
+        pfas_space_configuration: Configuration of the discovery space under test.
+        pfas_space: Discovery space under test.
+    """
 
     pfas_space_configuration.sampleStoreIdentifier = pfas_space.sample_store.identifier
 
@@ -138,6 +159,9 @@ def test_on_error_passes_plain_exception_to_subscriber(
 
     1. onError is called on the subscriber at all.
     2. The received argument is a plain Exception, not a Ray internal type.
+
+    Args:
+        pfas_space: Discovery space under test.
     """
     subscriber_name = f"test-error-subscriber-{uuid.uuid4().hex[:8]}"
 

@@ -101,7 +101,18 @@ class VLLMPerformanceTest(ActuatorBase):
     def catalog(
         cls, actuator_configuration: GenericActuatorParameters | None = None
     ) -> ExperimentCatalog:
-        """Returns the Experiments your actuator provides"""
+        """Returns the Experiments your actuator provides.
+
+        Args:
+            actuator_configuration: Optional actuator configuration parameters.
+
+        Returns:
+            An ExperimentCatalog containing the experiments loaded from the
+            YAML files in the experiments directory.
+
+        Raises:
+            ValueError: If an experiment definition file is malformed YAML.
+        """
 
         # Loading experiment definitions for yaml files contained in the `experiments` directory.
         # NOTE: Only files can be placed in the experiments directory,

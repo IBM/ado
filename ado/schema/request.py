@@ -24,19 +24,31 @@ if typing.TYPE_CHECKING:  # pragma: nocover
 
 
 class MeasurementRequestStateEnum(enum.StrEnum):
+    """Status states for a measurement request.
+
+    Attributes:
+        UNKNOWN: The measurement status is unknown.
+        SUCCESS: The measurement succeeded.
+        FAILED: The measurement failed.
+    """
+
     UNKNOWN = "Unknown"
     SUCCESS = "Success"
     FAILED = "Failed"
 
 
 def timestamp() -> dt.datetime:
-    """For use in MeasurementRequest timestamp creation"""
+    """For use in MeasurementRequest timestamp creation
+
+    Returns:
+        The current local-timezone-aware datetime.
+    """
 
     return dt.datetime.now(tzlocal())
 
 
 class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
-    """This class represents a request for a Measurement received by an Actuator
+    """This class represents a request for a Measurement received by an Actuator.
 
     Instances of the class should only be created by Actuators as a result of their `submit`
     method being called.
@@ -47,8 +59,7 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
     Downstream consumers can then use instances of this class to check the status of a  request,
     populate the Entity with values when the Measurement is completed and order measurements by when they were
     requested for timeseries calculations.
-
-    """
+    """  # noqa: DOC601, DOC603
 
     operation_id: Annotated[
         str,
@@ -326,12 +337,12 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
 
 
 class ReplayedMeasurement(MeasurementRequest):
-    """This class represents a completed measurement on an Entity
+    """This class represents a completed measurement on an Entity.
 
     Instances of the class can be used to replay an existing measurement rather than perform it again
 
     Downstream consumers can filter out instances of this class from MeasurementRequests if necessary
-    """
+    """  # noqa: DOC601, DOC603
 
     experimentReference: Annotated[
         ExperimentReference,

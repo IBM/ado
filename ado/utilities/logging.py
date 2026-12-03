@@ -32,7 +32,15 @@ _logging_configured = False
 
 
 def uniform_color(color: str) -> dict:
-    """Return a dict mapping every log level name to *color*."""
+    """Return a dict mapping every log level name to *color*.
+
+    Args:
+        color: Color name or code to use for all log levels.
+
+    Returns:
+        A dict with the keys DEBUG, INFO, WARNING, ERROR and CRITICAL, each
+        mapped to the given color.
+    """
     return dict.fromkeys(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"], color)
 
 

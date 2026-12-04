@@ -55,7 +55,6 @@ SHARED_OPTIONS_PANEL_NAME = "Shared options"
 
 app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
-    options_metavar="[-c | --context <context_file>] [--remote <remote_context_file>] [-l | --log-level <value>]",
     no_args_is_help=True,
     pretty_exceptions_show_locals=False,
     short_help="",
@@ -111,7 +110,9 @@ def load_cli_plugins() -> None:
 load_cli_plugins()
 
 
-@app.callback()
+@app.callback(
+    options_metavar="[-c | --context <context_file>] [--remote <remote_context_file>] [-l | --log-level <value>]"
+)
 def common_options(
     ctx: typer.Context,
     project_context_file: Annotated[

@@ -15,7 +15,8 @@ class OperationMeasurementStatistics(pydantic.BaseModel):
         failed_requests: Number of requests whose status is FAILED.
         successful_requests: Number of requests whose status is SUCCESS.
         total_results: Total number of measurement results across all requests.
-        successful_results: Number of valid results (those carrying measurements).
+        successful_results: Number of valid results (those carrying the
+            measurements of a completed experiment).
         failed_results: Number of invalid results (those carrying a failure reason).
         intermediate_results: Number of intermediate results (those obtained
             before their experiment completed).

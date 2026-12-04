@@ -6,6 +6,7 @@ import re
 from collections.abc import Callable
 from typing import Any, Literal
 
+import pydantic
 import pytest
 
 from ado.modules.actuators import custom_experiments
@@ -129,6 +130,18 @@ def test_custom_experiment_rejects_constraint_on_unknown_property() -> None:
             output_property_identifiers=["out"], constraints=[constraint]
         )
         def invalid_constrained_fn(batch_size: int) -> dict:
+            return {"out": batch_size}
+
+
+def test_custom_experiment_invalid_version_raises_validation_error() -> None:
+    """An invalid version raises the experiment's validation error."""
+
+    with pytest.raises(pydantic.ValidationError):
+
+        @custom_experiments.custom_experiment(
+            output_property_identifiers=["out"], version="bad"
+        )
+        def invalid_version_fn(batch_size: int) -> dict:
             return {"out": batch_size}
 
 

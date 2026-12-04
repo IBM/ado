@@ -64,6 +64,16 @@ _ORDERING_OPERATORS = frozenset(
     }
 )
 _ORDERING_LITERAL_TYPES = (int, float)
+_OPERATOR_SYMBOLS = {
+    ComparisonOperator.eq: "==",
+    ComparisonOperator.ne: "!=",
+    ComparisonOperator.lt: "<",
+    ComparisonOperator.le: "<=",
+    ComparisonOperator.gt: ">",
+    ComparisonOperator.ge: ">=",
+    ComparisonOperator.in_: "in",
+    ComparisonOperator.notIn: "not in",
+}
 
 
 def _raise_discriminator_validation_error(
@@ -116,6 +126,15 @@ class PropertyOperand(pydantic.BaseModel):
 
         return {self.propertyIdentifier}
 
+    def __str__(self) -> str:
+        """Return the property identifier.
+
+        Returns:
+            This operand's property identifier.
+        """
+
+        return self.propertyIdentifier
+
 
 class SingleValueOperand(pydantic.BaseModel):
     """An operand that is one literal value."""  # noqa: DOC601, DOC603
@@ -134,6 +153,15 @@ class SingleValueOperand(pydantic.BaseModel):
         """
 
         return set()
+
+    def __str__(self) -> str:
+        """Return the literal value as a Python representation.
+
+        Returns:
+            ``repr`` of the literal value.
+        """
+
+        return repr(self.value)
 
 
 class MultipleValuesOperand(pydantic.BaseModel):
@@ -159,6 +187,15 @@ class MultipleValuesOperand(pydantic.BaseModel):
         """
 
         return set()
+
+    def __str__(self) -> str:
+        """Return the set of literal values as a brace-enclosed list.
+
+        Returns:
+            The literal values joined inside braces.
+        """
+
+        return "{" + ", ".join(repr(value) for value in self.values) + "}"
 
 
 def _operand_tag(operand_mapping: dict[str, object]) -> str:
@@ -325,6 +362,33 @@ class Comparison(pydantic.BaseModel):
 
         return self.left.property_identifiers() | self.right.property_identifiers()
 
+    def __str__(self) -> str:
+        """Return this comparison as ``left operator right``.
+
+        Returns:
+            The comparison formatted as ``left operator right``.
+        """
+
+        return f"{self.left} {_OPERATOR_SYMBOLS[self.operator]} {self.right}"
+
+
+def _format_combinator_parts(predicates: Iterable["Predicate"], joiner: str) -> str:
+    """Join nested predicates, parenthesizing nested combinators.
+
+    Args:
+        predicates: The nested predicates to format.
+        joiner: The string used between parts, including surrounding spaces.
+
+    Returns:
+        The joined expression.
+    """
+
+    parts = [
+        str(predicate) if isinstance(predicate, Comparison) else f"({predicate})"
+        for predicate in predicates
+    ]
+    return joiner.join(parts)
+
 
 class AllOf(pydantic.BaseModel):
     """A predicate that holds when every nested predicate holds."""  # noqa: DOC601, DOC603
@@ -350,6 +414,15 @@ class AllOf(pydantic.BaseModel):
             identifiers.update(predicate.property_identifiers())
         return identifiers
 
+    def __str__(self) -> str:
+        """Return the nested predicates joined by ``and``.
+
+        Returns:
+            The nested predicates joined by ``and``.
+        """
+
+        return _format_combinator_parts(self.allOf, " and ")
+
 
 class AnyOf(pydantic.BaseModel):
     """A predicate that holds when at least one nested predicate holds."""  # noqa: DOC601, DOC603
@@ -374,6 +447,15 @@ class AnyOf(pydantic.BaseModel):
         for predicate in self.anyOf:
             identifiers.update(predicate.property_identifiers())
         return identifiers
+
+    def __str__(self) -> str:
+        """Return the nested predicates joined by ``or``.
+
+        Returns:
+            The nested predicates joined by ``or``.
+        """
+
+        return _format_combinator_parts(self.anyOf, " or ")
 
 
 class Not(pydantic.BaseModel):
@@ -401,6 +483,15 @@ class Not(pydantic.BaseModel):
         """
 
         return self.not_.property_identifiers()
+
+    def __str__(self) -> str:
+        """Return this predicate as ``not (nested)``.
+
+        Returns:
+            The nested predicate wrapped as ``not (nested)``.
+        """
+
+        return f"not ({self.not_})"
 
 
 def _predicate_tag(predicate: dict[str, object]) -> str:
@@ -536,18 +627,61 @@ class PropertyConstraint(pydantic.BaseModel):
             identifiers |= self.when.property_identifiers()
         return identifiers
 
-    def __rich__(self) -> "RenderableType":
-        """Render this constraint as YAML.
+    def __str__(self) -> str:
+        """Return this constraint as a compact expression.
 
         Returns:
-            A rich Text containing the YAML form of this constraint.
+            ``name: require``, or ``name: when when => require`` when ``when`` is set.
+        """
+
+        if self.when is None:
+            return f"{self.name}: {self.require}"
+        return f"{self.name}: when {self.when} => {self.require}"
+
+    def __rich__(self) -> "RenderableType":
+        """Render this constraint as a compact expression.
+
+        Returns:
+            A rich Text containing the compact form of this constraint.
         """
 
         from rich.text import Text
 
-        from ado.utilities.output import pydantic_model_as_yaml
+        return Text(str(self))
 
-        return Text(pydantic_model_as_yaml(self, exclude_none=True).rstrip())
+
+def constraints_as_rich_table(
+    constraints: Iterable[PropertyConstraint],
+) -> "RenderableType":
+    """Render constraints as a table with name, when, and require columns.
+
+    Cell text is escaped so characters that look like rich markup are shown
+    literally. The name column is not truncated.
+
+    Args:
+        constraints: The constraints to render.
+
+    Returns:
+        A rich Table of the constraints.
+    """
+
+    import pandas as pd
+    from rich.markup import escape
+
+    from ado.utilities.rich import dataframe_to_rich_table
+
+    rows = [
+        [
+            escape(constraint.name),
+            escape("always" if constraint.when is None else str(constraint.when)),
+            escape(str(constraint.require)),
+        ]
+        for constraint in constraints
+    ]
+    return dataframe_to_rich_table(
+        pd.DataFrame(rows, columns=["name", "when", "require"]),
+        do_not_truncate_columns=["name"],
+    )
 
 
 def check_constraints_against_properties(

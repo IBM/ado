@@ -327,7 +327,12 @@ REMOTE_SKILL_ASSETS_SUBDIR = pathlib.Path("skills/ado-run-operation-remote/asset
 def test_remote_skill_asset_validates(
     agents_dir: pathlib.Path, asset_name: str
 ) -> None:
-    """Each execution context asset validates and survives a dump/load round trip."""
+    """Each execution context asset validates and survives a dump/load round trip.
+
+    Args:
+        agents_dir: Path to the repository's ``.agents`` directory.
+        asset_name: Name of the execution context asset file, without extension.
+    """
     path = agents_dir / REMOTE_SKILL_ASSETS_SUBDIR / f"{asset_name}.yaml"
     ctx = RemoteExecutionContext.model_validate(
         yaml.load(path.read_text(), Loader=SafeLoader)

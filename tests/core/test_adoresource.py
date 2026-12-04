@@ -62,7 +62,13 @@ def test_resource_has_status_ser_deser(
     discovery_space_resource: DiscoverySpaceResource,
     operation_resource: OperationResource,
 ) -> None:
-    """Check that status types are correct serialized and deserialized with a resource"""
+    """Check that status types are correct serialized and deserialized with a resource
+
+    Args:
+        sample_store_resource: Sample store resource.
+        discovery_space_resource: Discovery space resource.
+        operation_resource: Operation resource.
+    """
 
     dump = sample_store_resource.model_dump()
     deser = SampleStoreResource.model_validate(dump)
@@ -91,7 +97,11 @@ def test_resource_has_status_ser_deser(
 def test_resource_provenance_ser_deser(
     sample_store_resource: SampleStoreResource,
 ) -> None:
-    """Check that provenance is serialized and deserialized with a resource."""
+    """Check that provenance is serialized and deserialized with a resource.
+
+    Args:
+        sample_store_resource: Sample store resource.
+    """
     from ado.core.metadata import PackageProvenance, ProvenanceInfo
 
     ado = PackageProvenance(
@@ -135,7 +145,13 @@ def test_ado_resource_reference(
     discovery_space_resource: DiscoverySpaceResource,
     operation_resource: OperationResource,
 ) -> None:
-    """ADOResource.reference returns an ADOResourceReference for the resource."""
+    """ADOResource.reference returns an ADOResourceReference for the resource.
+
+    Args:
+        sample_store_resource: Sample store resource.
+        discovery_space_resource: Discovery space resource.
+        operation_resource: Operation resource.
+    """
     for resource, kind in (
         (sample_store_resource, CoreResourceKinds.SAMPLESTORE),
         (discovery_space_resource, CoreResourceKinds.DISCOVERYSPACE),

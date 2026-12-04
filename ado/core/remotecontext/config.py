@@ -13,7 +13,7 @@ class PortForwardConfiguration(pydantic.BaseModel):
 
     When present in a ClusterExecutionType, ado will start the port-forward
     automatically before submitting the Ray job.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -45,7 +45,7 @@ class ClusterExecutionType(pydantic.BaseModel):
     The clusterUrl is always required. If portForward is provided, ado will
     automatically start a port-forward to make the cluster reachable at that URL
     before submitting.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -81,7 +81,7 @@ class ClusterExecutionType(pydantic.BaseModel):
 
 
 class JobExecutionType(pydantic.BaseModel):
-    """Execution type for submitting a KubeRay job (planned, not yet implemented)."""
+    """Execution type for submitting a KubeRay job (planned, not yet implemented)."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -110,7 +110,7 @@ class RuntimeEnvironmentConfiguration(pydantic.BaseModel):
     Maps to Ray's ``RuntimeEnvConfig`` (see Ray handling-dependencies docs).
     Field defaults match Ray's defaults and are always written when ``runtimeEnv``
     is present on the execution context.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -137,7 +137,17 @@ class RuntimeEnvironmentConfiguration(pydantic.BaseModel):
     @pydantic.field_validator("setupTimeoutSeconds")
     @classmethod
     def validate_setup_timeout_seconds(cls, value: int) -> int:
-        """Validate setup timeout matches Ray rules."""
+        """Validate setup timeout matches Ray rules.
+
+        Args:
+            value: The setup timeout in seconds.
+
+        Returns:
+            The validated setup timeout value, unchanged.
+
+        Raises:
+            ValueError: If setupTimeoutSeconds is less than or equal to 0 and not -1.
+        """
         if value == -1:
             return value
         if value <= 0:
@@ -148,7 +158,7 @@ class RuntimeEnvironmentConfiguration(pydantic.BaseModel):
 
 
 class PackageConfiguration(pydantic.BaseModel):
-    """Configuration for Python packages to install in the Ray job environment."""
+    """Configuration for Python packages to install in the Ray job environment."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -184,7 +194,7 @@ class RemoteExecutionContext(pydantic.BaseModel):
 
     The project context must use a non-SQLite (remote) metastore when a
     remote execution context is provided.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 

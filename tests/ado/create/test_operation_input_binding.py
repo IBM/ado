@@ -19,10 +19,8 @@ from ado.cli.resources.operation.template import _operation_inputs_template
 from ado.core.datacontainer.resource import DataContainerResource
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.config import (
-    DiscoveryOperationEnum,
     FunctionOperationInfo,
     GenericOperatorParameters,
-    OperatorMetadata,
 )
 from ado.core.operation.operation import OperationOutput
 from ado.core.resources import (
@@ -30,7 +28,7 @@ from ado.core.resources import (
     CoreResourceKinds,
 )
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.modules.operators.collections import (
     characterize,
     characterize_operation,
@@ -78,51 +76,21 @@ def _two_spaces(
     return _stub(left, right, operationInfo, parameters=parameters)
 
 
-def _legacy_metadata(
-    required_resource_inputs: tuple[ADOResourcePropertyDescriptor, ...] = (),
-) -> OperatorMetadata:
-    """Return operator metadata for a class-style module configuration."""
-    return OperatorMetadata(
-        name="legacy-operator",
-        version="1.0.0",
-        configuration_model=GenericOperatorParameters,
-        example_configuration=GenericOperatorParameters(),
-        type=DiscoveryOperationEnum.CHARACTERIZE,
-        required_resource_inputs=required_resource_inputs,
-    )
-
-
-class _LegacyOperatorWithoutInputs:
-    """Class operator whose metadata has not recorded resource inputs."""
-
-    @classmethod
-    def operator_metadata(cls) -> OperatorMetadata:
-        """Return metadata with no recorded resource inputs."""
-        return _legacy_metadata()
-
-
-class _LegacyOperatorWithContainer:
-    """Class operator that records one data-container input."""
-
-    @classmethod
-    def operator_metadata(cls) -> OperatorMetadata:
-        """Return metadata with a measurements input."""
-        return _legacy_metadata(
-            (
-                ADOResourcePropertyDescriptor(
-                    identifier="measurements",
-                    kind=CoreResourceKinds.DATACONTAINER,
-                ),
-            )
-        )
-
-
 def _descriptor_for_raw(
     raw: dict,
     kind: CoreResourceKinds,
     assigned_inputs: set[str] | None = None,
 ) -> ADOResourcePropertyDescriptor:
-    """Resolve the unqualified input descriptor for *kind* on *raw*."""
+    """Resolve the unqualified input descriptor for *kind* on *raw*.
+
+    Args:
+        raw: Raw operation configuration.
+        kind: Resource kind to resolve the input for.
+        assigned_inputs: Names of inputs that are already assigned.
+
+    Returns:
+        The input descriptor selected for the given resource kind.
+    """
     module = raw.get("operation", {}).get("module", {})
     operator_name, descriptors = _resource_inputs_for_module(module)
     return _descriptor_for_kind(
@@ -138,7 +106,12 @@ class TestDescriptorForKind:
     def test_single_match_returns_identifier(
         self, temporary_operator: Callable[..., AbstractContextManager[str]]
     ) -> None:
-        """One input of the requested kind returns that parameter's descriptor."""
+        """One input of the requested kind returns that parameter's descriptor.
+
+        Args:
+            temporary_operator: Factory returning a context manager that registers an
+                operator under a unique name for the duration of the block.
+        """
         with temporary_operator(
             characterize.operators, characterize_operation, _one_container
         ) as name:
@@ -151,7 +124,12 @@ class TestDescriptorForKind:
     def test_multiple_unset_inputs_of_the_same_kind_raise(
         self, temporary_operator: Callable[..., AbstractContextManager[str]]
     ) -> None:
-        """Several unset inputs of one kind cannot be chosen automatically."""
+        """Several unset inputs of one kind cannot be chosen automatically.
+
+        Args:
+            temporary_operator: Factory returning a context manager that registers an
+                operator under a unique name for the duration of the block.
+        """
         with temporary_operator(
             compare.operators, compare_operation, _two_containers
         ) as name:
@@ -162,7 +140,12 @@ class TestDescriptorForKind:
     def test_single_missing_input_is_chosen(
         self, temporary_operator: Callable[..., AbstractContextManager[str]]
     ) -> None:
-        """When one input of the kind is unset, its descriptor is returned."""
+        """When one input of the kind is unset, its descriptor is returned.
+
+        Args:
+            temporary_operator: Factory returning a context manager that registers an
+                operator under a unique name for the duration of the block.
+        """
         with temporary_operator(fuse.operators, fuse_operation, _two_spaces) as name:
             raw = raw_operation(
                 name,
@@ -179,13 +162,26 @@ class TestDescriptorForKind:
                 == "right"
             )
 
-    def test_legacy_module_without_recorded_inputs_uses_discovery_space(self) -> None:
-        """A class module with empty resource inputs binds discoverySpace."""
+    def test_unknown_legacy_module_is_rejected(self) -> None:
+        """A moduleName/moduleClass module is unsupported."""
         raw = {
             "operation": {
                 "module": {
-                    "moduleName": __name__,
-                    "moduleClass": "_LegacyOperatorWithoutInputs",
+                    "moduleName": "my_package.operators",
+                    "moduleClass": "MyOperator",
+                }
+            }
+        }
+        with pytest.raises(ValueError, match="no longer supported"):
+            _descriptor_for_raw(raw, CoreResourceKinds.DISCOVERYSPACE)
+
+    def test_legacy_random_walk_module_resolves_to_random_walk_inputs(self) -> None:
+        """A legacy RandomWalk moduleName/moduleClass module resolves like random_walk."""
+        raw = {
+            "operation": {
+                "module": {
+                    "moduleName": "ado.modules.operators.randomwalk",
+                    "moduleClass": "RandomWalk",
                 }
             }
         }
@@ -194,20 +190,10 @@ class TestDescriptorForKind:
             == "discoverySpace"
         )
 
-    def test_legacy_module_uses_recorded_resource_inputs(self) -> None:
-        """A class module binds the input recorded on its metadata."""
-        raw = {
-            "operation": {
-                "module": {
-                    "moduleName": __name__,
-                    "moduleClass": "_LegacyOperatorWithContainer",
-                }
-            }
-        }
-        assert (
-            _descriptor_for_raw(raw, CoreResourceKinds.DATACONTAINER).identifier
-            == "measurements"
-        )
+    def test_unrecognised_module_is_rejected(self) -> None:
+        """A module naming neither an operator nor a script cannot be resolved."""
+        with pytest.raises(ValueError, match="operatorName and operationType"):
+            _resource_inputs_for_module({"version": "1.0.0"})
 
     def test_script_module_uses_discovery_space(self) -> None:
         """A script module binds the discoverySpace input."""
@@ -251,7 +237,17 @@ def test_create_operation_dry_run_allows_multiple_discovery_spaces(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """A fuse manifest with two discovery spaces is accepted."""
+    """A fuse manifest with two discovery spaces is accepted.
+
+    Args:
+        temporary_operator: Factory returning a context manager that registers an
+            operator under a unique name for the duration of the block.
+        tmp_path: Temporary directory unique to the test.
+        mysql_test_instance: Connection details of the MySQL test instance.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -298,7 +294,17 @@ def test_create_operation_dry_run_with_datacontainer(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """--with datacontainer binds the operator's data-container parameter."""
+    """--with datacontainer binds the operator's data-container parameter.
+
+    Args:
+        temporary_operator: Factory returning a context manager that registers an
+            operator under a unique name for the duration of the block.
+        tmp_path: Temporary directory unique to the test.
+        mysql_test_instance: Connection details of the MySQL test instance.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -334,10 +340,22 @@ def test_create_operation_dry_run_use_latest_datacontainer(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     data_container_resource: DataContainerResource,
 ) -> None:
-    """--use-latest datacontainer binds the operator's data-container parameter."""
+    """--use-latest datacontainer binds the operator's data-container parameter.
+
+    Args:
+        temporary_operator: Factory returning a context manager that registers an
+            operator under a unique name for the duration of the block.
+        tmp_path: Temporary directory unique to the test.
+        mysql_test_instance: Connection details of the MySQL test instance.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+        data_container_resource: Data container resource used by the test.
+    """
     sql_store.addResource(data_container_resource)
     runner = CliRunner()
     create_active_ado_context(
@@ -375,7 +393,15 @@ def test_with_datacontainer_file_is_not_wrapped_as_generic_failure(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """A datacontainer YAML file keeps its specific error."""
+    """A datacontainer YAML file keeps its specific error.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        mysql_test_instance: Connection details of the MySQL test instance.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

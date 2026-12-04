@@ -79,7 +79,11 @@ class LhuSampler(ray.tune.search.Searcher):
         """LHC samplers requires ado's ExplicitEntitySpaceRepresentation
 
         This is because the ray tune search space does not give sufficient information
-        for the LHC sampler to work with dimensions that are not categorical"""
+        for the LHC sampler to work with dimensions that are not categorical
+
+        Args:
+            entity_space: The explicit entity space representation the sampler draws from.
+        """
 
         self._entity_space = entity_space
 

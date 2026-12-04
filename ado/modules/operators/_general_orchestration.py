@@ -17,7 +17,7 @@ from ado.core.operation.inputs import (
     discovery_spaces_from_inputs,
 )
 from ado.core.operation.operation import OperationOutput
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.modules.operators._orchestrate_core import (
     _run_operation_harness,
     log_space_details,
@@ -80,11 +80,15 @@ def orchestrate_general_operation(
     operation_parameters: GenericOperatorParameters,
     inputs: dict[str, OperationInputResource],
     operation_info: FunctionOperationInfo,
-    metastore: SQLStore,
+    metastore: SQLResourceStore,
 ) -> OperationOutput:
     """Orchestrate a general (non-explore) operation.
 
     Validates parameters, checks each discovery-space input, then runs the harness.
+    Errors from these steps propagate to the caller: ``pydantic.ValidationError``
+    if the operation parameters are not valid, ``OperationException`` if there is
+    an error during the operation, and ``ResourceDoesNotExistError`` if an
+    actuator configuration cannot be retrieved.
 
     Args:
         operator_metadata: Registered metadata for the operator.
@@ -100,9 +104,6 @@ def orchestrate_general_operation(
     Raises:
         ValueError: If a measurement space is inconsistent or actuator
             configurations are invalid.
-        pydantic.ValidationError: If the operation parameters are not valid.
-        OperationException: If there is an error during the operation.
-        ResourceDoesNotExistError: If an actuator configuration cannot be retrieved.
     """
 
     import uuid

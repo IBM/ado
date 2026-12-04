@@ -35,6 +35,10 @@ def show_operation_stats(parameters: AdoShowStatsCommandParameters) -> None:
     Args:
         parameters: Command parameters including resource IDs, output format,
             output file, query filters, and render flag.
+
+    Raises:
+        typer.Exit: If filters and resource IDs are specified together, or if no
+            matching operations are found.
     """
     if parameters.filters and parameters.resource_ids:
         console_print(

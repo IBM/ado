@@ -38,6 +38,7 @@ from ado.metastore.project import ProjectContext
 from ado.modules.actuators.catalog import ExperimentCatalog
 from ado.modules.actuators.registry import ActuatorRegistry
 from ado.schema.entityspace import EntitySpaceRepresentation
+from ado.schema.experiment import Experiment
 from ado.schema.measurementspace import (
     MeasurementSpace,
     MeasurementSpaceConfiguration,
@@ -205,13 +206,26 @@ def test_discovery_space_resource(
 
 def test_discovery_space_config_file_valid(
     valid_discovery_space_config_file: str,
+    global_registry: ActuatorRegistry,
 ) -> None:
+    """Example space files validate and their custom experiments resolve.
+
+    Args:
+        valid_discovery_space_config_file: Path to an example space YAML file.
+        global_registry: The actuator registry used to resolve experiments.
+    """
     import pathlib
 
     valid_discovery_space_config_file = pathlib.Path(valid_discovery_space_config_file)
-    ado.core.discoveryspace.config.DiscoverySpaceConfiguration.model_validate(
-        yaml.load(valid_discovery_space_config_file.read_text(), Loader=SafeLoader)
+    configuration = (
+        ado.core.discoveryspace.config.DiscoverySpaceConfiguration.model_validate(
+            yaml.load(valid_discovery_space_config_file.read_text(), Loader=SafeLoader)
+        )
     )
+
+    for reference in configuration.convert_experiments_to_reference_list().experiments:
+        if reference.actuatorIdentifier == "custom_experiments":
+            global_registry.experimentForReference(reference)
 
 
 def test_discovery_space_config_experiment_field_conversion_parameterized(
@@ -311,7 +325,12 @@ def test_convert_experiments_to_measurement_space_config_version_mismatch(
     test_actuator_catalog: ExperimentCatalog,
     global_registry: ActuatorRegistry,
 ) -> None:
-    """convert_experiments_to_measurement_space_config fails on FQ version mismatch."""
+    """convert_experiments_to_measurement_space_config fails on FQ version mismatch.
+
+    Args:
+        test_actuator_catalog: Experiment catalog fixture with the test actuator registered.
+        global_registry: Global actuator registry fixture.
+    """
     import warnings
 
     from ado.modules.actuators.errors import ExperimentVersionMismatchError
@@ -350,6 +369,10 @@ def test_from_configuration_load_experiment_catalog_false_does_not_reregister(
     """Read-only reloads must resolve experiments without global re-registration.
 
     Re-loading a space for stats must not call ``updateCatalogs`` again.
+
+    Args:
+        valid_ado_project_context: Project context fixture.
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
     """
     space_configuration = DiscoverySpaceConfiguration.model_validate(
         yaml.load(
@@ -376,6 +399,83 @@ def test_from_configuration_load_experiment_catalog_false_does_not_reregister(
         reloaded_space.measurementSpace.experiments[0].identifier
         == "benchmark_performance"
     )
+
+
+def test_stored_space_keeps_only_user_constraints(
+    valid_ado_project_context: ProjectContext,
+    ml_multi_cloud_sample_store: ActiveSampleStore,
+    create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
+    constrained_space_configuration: DiscoverySpaceConfiguration,
+) -> None:
+    """A stored and reloaded space holds the user constraints but not the experiment constraints.
+
+    Args:
+        valid_ado_project_context: Project context used to reload the stored space.
+        ml_multi_cloud_sample_store: Sample store the space is created against.
+        create_space: Creates a discovery space from a configuration and a sample
+            store identifier.
+        constrained_space_configuration: Space configuration with one user constraint.
+    """
+    space = create_space(
+        constrained_space_configuration, ml_multi_cloud_sample_store.identifier
+    )
+
+    reloaded_space = DiscoverySpace.from_stored_configuration(
+        project_context=valid_ado_project_context, space_identifier=space.uri
+    )
+
+    assert (
+        reloaded_space.config.constraints == constrained_space_configuration.constraints
+    )
+
+
+def test_effective_constraints_include_experiment_constraints(
+    ml_multi_cloud_sample_store: ActiveSampleStore,
+    create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
+    constrained_space_configuration: DiscoverySpaceConfiguration,
+    constrained_parameterizable_experiment: Experiment,
+) -> None:
+    """effective_constraints lists the user constraints then each experiment's constraints.
+
+    Args:
+        ml_multi_cloud_sample_store: Sample store the space is created against.
+        create_space: Creates a discovery space from a configuration and a sample
+            store identifier.
+        constrained_space_configuration: Space configuration with one user constraint.
+        constrained_parameterizable_experiment: Experiment whose constraint appears
+            in the effective list.
+    """
+    space = create_space(
+        constrained_space_configuration, ml_multi_cloud_sample_store.identifier
+    )
+
+    assert space.effective_constraints == [
+        ("entitySpace", constrained_space_configuration.constraints[0]),
+        (
+            str(constrained_parameterizable_experiment),
+            constrained_parameterizable_experiment.constraints[0],
+        ),
+    ]
+
+
+def test_space_resource_rich_print_includes_constraints(
+    constrained_space_configuration: DiscoverySpaceConfiguration,
+) -> None:
+    """Describe output for a space shows both user and experiment constraints.
+
+    Args:
+        constrained_space_configuration: Space configuration with a user constraint
+            and a constrained experiment.
+    """
+    from rich.console import Console
+
+    console = Console(width=200)
+    with console.capture() as capture:
+        console.print(DiscoverySpaceResource(config=constrained_space_configuration))
+
+    output = capture.get()
+    assert "req2_at_least_req3" in output
+    assert "x_needs_non_negative_opt2" in output
 
 
 def test_sampled_entities(ml_multi_cloud_space: DiscoverySpace) -> None:
@@ -406,7 +506,11 @@ def test_missing_entities_table(ml_multi_cloud_space: DiscoverySpace) -> None:
 def test_matching_entities_table_virtual_property_with_multiple_values(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Virtual property identifiers produce aggregated columns with scalar values for multi-valued properties."""
+    """Virtual property identifiers produce aggregated columns with scalar values for multi-valued properties.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     import numpy as np
 
     from ado.schema.virtual_property import PropertyAggregationMethodEnum
@@ -427,7 +531,11 @@ def test_matching_entities_table_virtual_property_with_multiple_values(
 def test_matching_entities_table_experiment_references_filter_known(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """experimentReferences matching the data returns the same rows as no filter."""
+    """experimentReferences matching the data returns the same rows as no filter.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     ref = ExperimentReference(
         actuatorIdentifier="replay",
         experimentIdentifier="benchmark_performance",
@@ -440,7 +548,11 @@ def test_matching_entities_table_experiment_references_filter_known(
 def test_matching_entities_table_experiment_references_filter_no_match(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """experimentReferences that match no entity return an empty DataFrame."""
+    """experimentReferences that match no entity return an empty DataFrame.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     ref = ExperimentReference(
         actuatorIdentifier="no_such_actuator",
         experimentIdentifier="no_such_experiment",
@@ -452,7 +564,11 @@ def test_matching_entities_table_experiment_references_filter_no_match(
 def test_matching_entities_table_experiment_references_filter_or_semantics(
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """A list with one matching and one non-matching reference returns the same rows as the matching one alone."""
+    """A list with one matching and one non-matching reference returns the same rows as the matching one alone.
+
+    Args:
+        ml_multi_cloud_space: ML multi-cloud discovery space fixture.
+    """
     known = ExperimentReference(
         actuatorIdentifier="replay",
         experimentIdentifier="benchmark_performance",
@@ -479,7 +595,11 @@ def _operation_lifecycle_statuses(
 
 
 def test_operation_context_success_lifecycle(pfas_space: DiscoverySpace) -> None:
-    """operation_context registers the operation and records STARTED then FINISHED/SUCCESS."""
+    """operation_context registers the operation and records STARTED then FINISHED/SUCCESS.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
+    """
     from ado.core.discoveryspace.space import (
         SCRIPT_OPERATION_EXECUTION_LABEL,
         SCRIPT_OPERATION_LABEL_KEY,
@@ -530,7 +650,11 @@ def test_operation_context_success_lifecycle(pfas_space: DiscoverySpace) -> None
 
 
 def test_operation_context_with_optional_provenance(pfas_space: DiscoverySpace) -> None:
-    """operation_context stores optional script package provenance under operators."""
+    """operation_context stores optional script package provenance under operators.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
+    """
     from importlib.metadata import version
 
     from ado.core.metadata import PackageProvenance
@@ -561,13 +685,21 @@ def test_operation_context_with_optional_provenance(pfas_space: DiscoverySpace) 
 def test_discovery_space_resource_has_ado_before_persist(
     pfas_space: DiscoverySpace,
 ) -> None:
-    """DiscoverySpace.resource includes ado provenance before metastore persist."""
+    """DiscoverySpace.resource includes ado provenance before metastore persist.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
+    """
     assert pfas_space.resource.provenance.ado is not None
     assert pfas_space.resource.provenance.ado.distributionName == "ado-core"
 
 
 def test_operation_context_failure_lifecycle(pfas_space: DiscoverySpace) -> None:
-    """operation_context records FINISHED/FAIL when the wrapped block raises."""
+    """operation_context records FINISHED/FAIL when the wrapped block raises.
+
+    Args:
+        pfas_space: PFAS discovery space fixture.
+    """  # noqa: DOC501, DOC503
     from ado.core.operation.resource import (
         OperationExitStateEnum,
         OperationResource,
@@ -597,7 +729,11 @@ def test_operation_context_failure_lifecycle(pfas_space: DiscoverySpace) -> None
 def test_discovery_space_resource_wrong_kind_raises_validation_error(
     discovery_space_resource: DiscoverySpaceResource,
 ) -> None:
-    """DiscoverySpaceResource rejects a kind value other than DISCOVERYSPACE."""
+    """DiscoverySpaceResource rejects a kind value other than DISCOVERYSPACE.
+
+    Args:
+        discovery_space_resource: Discovery space resource whose serialised form is given an invalid kind.
+    """
     data = discovery_space_resource.model_dump()
     data["kind"] = CoreResourceKinds.OPERATION
     with pytest.raises(pydantic.ValidationError):

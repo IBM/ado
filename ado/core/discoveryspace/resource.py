@@ -18,7 +18,7 @@ if typing.TYPE_CHECKING:
 
 
 class DiscoverySpaceProvenanceInfo(ProvenanceInfo):
-    """Plugin provenance for a discovery space resource."""
+    """Plugin provenance for a discovery space resource."""  # noqa: DOC601, DOC603
 
     actuators: Annotated[
         dict[str, PackageProvenance],
@@ -66,7 +66,12 @@ class DiscoverySpaceResource(ADOResource):
     ]
 
     def __rich__(self) -> "RenderableType":
-        """Render this discovery space resource using rich."""
+        """Render this discovery space resource using rich.
+
+        Returns:
+            A rich Group showing the resource identifier, entity space,
+            measurement space and sample store identifier.
+        """
         from rich.console import Group
         from rich.panel import Panel
         from rich.text import Text
@@ -83,7 +88,7 @@ class DiscoverySpaceResource(ADOResource):
 
         # Entity Space section
         entity_space = EntitySpaceRepresentation.representationFromConfiguration(
-            conf=self.config.entitySpace
+            conf=self.config.entitySpace, constraints=self.config.constraints
         )
         if entity_space is not None:
             content.extend(

@@ -33,6 +33,10 @@ def show_discovery_space_stats(parameters: AdoShowStatsCommandParameters) -> Non
     Args:
         parameters: Command parameters including resource IDs, output format,
             output file, query filters, and render flag.
+
+    Raises:
+        typer.Exit: If filters and resource IDs are specified together, or if no
+            matching discovery spaces are found.
     """
     if parameters.filters and parameters.resource_ids:
         console_print(

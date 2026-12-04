@@ -43,17 +43,14 @@ def simulate_json_contains_on_sqlite(
     fields would otherwise produce no row and never match.
 
     Args:
-        path (str): The path to the JSON field to check.
-        candidate (str): The JSON document to check.
-        table_name (str): Name of the table to query (default: "resources").
-        json_column (str): Name of the JSON column to search (default: "data").
-        id_column (str): Name of the ID column to return (default: "identifier").
+        path: The path to the JSON field to check.
+        candidate: The JSON document to check.
+        table_name: Name of the table to query (default: "resources").
+        json_column: Name of the JSON column to search (default: "data").
+        id_column: Name of the ID column to return (default: "identifier").
 
     Returns:
         str: The SQLite query that checks whether the provided document exists.
-
-    Raises:
-        ValueError: If table_name, json_column, or id_column contain invalid characters.
     """
     # Quote SQL identifiers to prevent SQL injection
     quoted_table_name = _quote_sql_identifier(table_name)
@@ -116,18 +113,15 @@ def check_field_in_sqlite_json_document(
     but these are filtered by the INTERSECT logic in simulate_json_contains_on_sqlite.
 
     Args:
-        candidate (dict | list | str | int | float): The JSON structure or scalar value to match against.
+        candidate: The JSON structure or scalar value to match against.
             - If a scalar (str, int, float), generates a simple query checking for value presence.
             - If a dict or list, recursively builds queries for nested fields and values.
-        path (str): The JSON path (e.g., '$.config.spaces') used to locate the field within the document.
-        id_column (str): Name of the ID column to select (default: "identifier").
+        path: The JSON path (e.g., '$.config.spaces') used to locate the field within the document.
+        id_column: Name of the ID column to select (default: "identifier").
 
     Returns:
         list[str]: A list of SQL SELECT statements that can be combined via INTERSECT
         to filter rows whose JSON documents contain the specified structure or values.
-
-    Raises:
-        ValueError: If id_column contains invalid characters.
     """
     # Note: id_column is expected to already be quoted by the caller
     # (simulate_json_contains_on_sqlite) to prevent SQL injection

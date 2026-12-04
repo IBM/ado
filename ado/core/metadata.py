@@ -39,11 +39,7 @@ class PackageProvenance(pydantic.BaseModel):
     Captures the PyPI distribution name and installed version so that the exact
     package used when a resource was created can be identified later for
     replication or debugging.
-
-    Attributes:
-        distributionName: The PyPI distribution name (e.g. ``"ado-ray-tune"``).
-        distributionVersion: The installed version of the distribution (e.g. ``"1.7.1"``).
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(frozen=True)
 
@@ -142,7 +138,7 @@ class ProvenanceInfo(pydantic.BaseModel):
     Records the ``ado-core`` distribution at resource creation time and, in
     subclasses, named maps of plugin identifiers to the distribution that
     provided each plugin. Plugin map fields must be ``dict[str, PackageProvenance]``.
-    """
+    """  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -162,7 +158,17 @@ class ProvenanceInfo(pydantic.BaseModel):
     def check_if_ado_provenance_should_be_populated(
         cls, data: object, info: pydantic.ValidationInfo
     ) -> object:
-        """Set ``ado`` from context when missing or explicitly null."""
+        """Set ``ado`` from context when missing or explicitly null.
+
+        Args:
+            data: The raw data to validate.
+            info: The validation info, whose context controls whether the ado provenance
+                is populated.
+
+        Returns:
+            The input data, with the ``ado`` field populated or set to None
+            as dictated by the validation context.
+        """
         if not isinstance(data, dict) or data.get("ado") is not None:
             return data
         if not (info.context and info.context.get("populate_ado_provenance") is False):
@@ -171,7 +177,14 @@ class ProvenanceInfo(pydantic.BaseModel):
 
     @pydantic.model_validator(mode="after")
     def validate_provenance_field_values(self) -> Self:
-        """Ensure plugin map fields are dicts of PackageProvenance instances."""
+        """Ensure plugin map fields are dicts of PackageProvenance instances.
+
+        Returns:
+            The validated instance.
+
+        Raises:
+            ValueError: If a plugin map value is not a PackageProvenance instance.
+        """
         for field_name in type(self).model_fields:
             value = getattr(self, field_name)
             if not isinstance(value, dict):

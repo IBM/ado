@@ -40,6 +40,9 @@ from typing import Any
 class AsyncTaskRunner:
     """
     A singleton task runner that runs an asyncio event loop on a background thread.
+
+    Raises:
+        Exception: If an instance already exists.
     """
 
     # class instance
@@ -47,8 +50,13 @@ class AsyncTaskRunner:
 
     @staticmethod
     def get_instance() -> "AsyncTaskRunner":
-        """
-        Get an AsyncTaskRunner (singleton)
+        """Get an AsyncTaskRunner (singleton).
+
+        Returns:
+            The singleton AsyncTaskRunner instance, created if it did not exist.
+
+        Raises:
+            ValueError: If the instance is None after creation.
         """
         if AsyncTaskRunner.__instance is None:
             # If the instance does not exist, create one
@@ -59,9 +67,6 @@ class AsyncTaskRunner:
         return AsyncTaskRunner.__instance
 
     def __init__(self) -> None:
-        """
-        Initialize
-        """
         # make sure it is a singleton
         if AsyncTaskRunner.__instance is not None:
             raise Exception("This class is a singleton!")
@@ -81,8 +86,10 @@ class AsyncTaskRunner:
             self.__io_loop.stop()
 
     def _runner(self) -> None:
-        """
-        Function to run in a thread
+        """Function to run in a thread.
+
+        Raises:
+            ValueError: If loop is None.
         """
         loop = self.__io_loop
 
@@ -95,8 +102,13 @@ class AsyncTaskRunner:
             loop.close()
 
     def run(self, coro: Coroutine) -> Any:  # noqa: ANN401
-        """
-        Synchronously run a coroutine on a background thread.
+        """Synchronously run a coroutine on a background thread.
+
+        Args:
+            coro: The coroutine to execute.
+
+        Returns:
+            The result of the coroutine.
         """
         with self.__lock:
             if self.__io_loop is None:

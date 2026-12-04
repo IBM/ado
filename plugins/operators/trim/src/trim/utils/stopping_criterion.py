@@ -15,21 +15,15 @@ def stopping_bool_from_ratios(
     range around 1, and whether the standard deviation ratio is below its threshold.
     It returns a boolean indicating if all conditions are satisfied.
 
-    Parameters
-    ----------
-    mean_ratio : float
-        Ratio of the current mean compared to a reference mean.
-    std_ratio : float
-        Ratio of the current standard deviation compared to a reference standard deviation.
-    mean_ratio_threshold : float, optional
-        Lower bound threshold for the mean ratio.
-        The upper bound is taken as the reciprocal (1 / mean_ratio_threshold).
-    std_ratio_threshold : float, optional
-        Upper bound threshold for the standard deviation ratio.
+    Args:
+        mean_ratio: Ratio of the current mean compared to a reference mean.
+        std_ratio: Ratio of the current standard deviation compared to a reference
+            standard deviation.
+        mean_ratio_threshold: Lower bound threshold for the mean ratio.
+            The upper bound is taken as the reciprocal (1 / mean_ratio_threshold).
+        std_ratio_threshold: Upper bound threshold for the standard deviation ratio.
 
-    Returns
-    -------
-    bool
+    Returns:
         True if mean_ratio is greater than `mean_ratio_threshold` and less than
         `1 / mean_ratio_threshold`, and std_ratio is less than `1 / std_ratio_threshold`.
         False otherwise.

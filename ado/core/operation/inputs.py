@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
     from ado.core.operation.config import FunctionOperationInfo
     from ado.metastore.project import ProjectContext
-    from ado.metastore.sqlstore import SQLStore
+    from ado.metastore.sqlstore import SQLResourceStore
 
 # ---------------------------------------------------------------------------
 # Project-context helpers
@@ -188,9 +188,6 @@ def references_for_operator_inputs(
     Returns:
         Mapping of parameter name to the corresponding resource reference or
         list of references.
-
-    Raises:
-        ValueError: If an input has an unsupported type.
     """
     dumped: dict[str, OperationInputResourceReference] = {}
     for name, value in inputs.items():
@@ -335,9 +332,17 @@ def project_contexts_from_inputs(
 
 
 def _resolve_discoveryspace(
-    reference: ADOResourceReference, metastore: SQLStore
+    reference: ADOResourceReference, metastore: SQLResourceStore
 ) -> DiscoverySpace:
-    """Load a discovery space referenced by *reference*."""
+    """Load a discovery space referenced by *reference*.
+
+    Args:
+        reference: The reference to the discovery space.
+        metastore: The metastore to load the discovery space from.
+
+    Returns:
+        The discovery space loaded from its stored configuration.
+    """
     return DiscoverySpace.from_stored_configuration(
         project_context=metastore.project_context,
         space_identifier=reference.identifier,
@@ -346,9 +351,17 @@ def _resolve_discoveryspace(
 
 
 def _resolve_datacontainer(
-    reference: ADOResourceReference, metastore: SQLStore
+    reference: ADOResourceReference, metastore: SQLResourceStore
 ) -> DataContainerResource:
-    """Load a data container referenced by *reference*."""
+    """Load a data container referenced by *reference*.
+
+    Args:
+        reference: The reference to the data container.
+        metastore: The metastore to load the data container from.
+
+    Returns:
+        The data container resource retrieved from the metastore.
+    """
     return metastore.getResource(  # type: ignore[return-value]
         identifier=reference.identifier,
         kind=CoreResourceKinds.DATACONTAINER,
@@ -358,7 +371,7 @@ def _resolve_datacontainer(
 
 _RESOLVERS: dict[
     CoreResourceKinds,
-    Callable[[ADOResourceReference, SQLStore], OperatorInputResourceKind],
+    Callable[[ADOResourceReference, SQLResourceStore], OperatorInputResourceKind],
 ] = {
     CoreResourceKinds.DISCOVERYSPACE: _resolve_discoveryspace,
     CoreResourceKinds.DATACONTAINER: _resolve_datacontainer,
@@ -368,9 +381,12 @@ _RESOLVERS: dict[
 def _resolve_one_reference(
     name: str,
     reference: ADOResourceReference,
-    metastore: SQLStore,
+    metastore: SQLResourceStore,
 ) -> OperatorInputResourceKind:
     """Resolve a single named resource reference to a rich operator-input object.
+
+    The resolver for the reference kind raises ``ResourceDoesNotExistError`` if
+    the identifier does not exist in the project's metastore.
 
     Args:
         name: Input name, used in error messages.
@@ -382,8 +398,6 @@ def _resolve_one_reference(
 
     Raises:
         ValueError: If ``reference.kind`` is not set or has no resolver.
-        ResourceDoesNotExistError: If the identifier does not exist in the
-            project's metastore.
     """
     if reference.kind is None:
         raise ValueError(f"Input '{name}' has no kind set")
@@ -446,7 +460,7 @@ def resolve_operation_project_context(
 
 def verify_inputs_exist_in_metastore(
     inputs: dict[str, OperationInputResource],
-    metastore: SQLStore,
+    metastore: SQLResourceStore,
 ) -> None:
     """Assert that every operator input resource belongs to *metastore*.
 
@@ -457,10 +471,6 @@ def verify_inputs_exist_in_metastore(
         inputs: Mapping of parameter name to a rich operator input or a list
             of rich operator inputs.
         metastore: The store that must contain all inputs.
-
-    Raises:
-        ResourcesDoNotExistError: If an input does not belong to *metastore*.
-        ValueError: If an input has an unsupported type.
     """
     identifiers = {
         _reference_for_operator_input(resource).identifier
@@ -473,7 +483,7 @@ def verify_inputs_exist_in_metastore(
 def metastore_for_operation_inputs(
     operation_info: FunctionOperationInfo | None,
     inputs: dict[str, OperationInputResource],
-) -> tuple[SQLStore, FunctionOperationInfo]:
+) -> tuple[SQLResourceStore, FunctionOperationInfo]:
     """Connect to the project's metastore and verify *inputs* exist in it.
 
     The project context comes from ``operation_info`` if set, otherwise from
@@ -486,13 +496,9 @@ def metastore_for_operation_inputs(
 
     Returns:
         The metastore, and operation info with ``projectContext`` set.
-
-    Raises:
-        ValueError: If the project context cannot be resolved, or an input has
-            an unsupported type or is not in the metastore.
     """
     from ado.core.operation.config import FunctionOperationInfo
-    from ado.metastore.sqlstore import SQLStore
+    from ado.metastore.sqlstore import SQLResourceStore
 
     project_context = resolve_operation_project_context(operation_info, inputs)
     resolved_info = operation_info or FunctionOperationInfo()
@@ -500,7 +506,7 @@ def metastore_for_operation_inputs(
         resolved_info = resolved_info.model_copy(
             update={"projectContext": project_context}
         )
-    metastore = SQLStore(project_context=project_context)
+    metastore = SQLResourceStore(project_context=project_context)
     verify_inputs_exist_in_metastore(inputs, metastore)
     return metastore, resolved_info
 
@@ -510,9 +516,9 @@ def metastore_for_operation_inputs(
 # ---------------------------------------------------------------------------
 
 
-def resource_references_to_rich_types(
+def resource_references_to_operation_inputs(
     resource_references: dict[str, OperationInputResourceReference],
-    metastore: SQLStore,
+    metastore: SQLResourceStore,
 ) -> dict[str, OperationInputResource]:
     """Resolve named resource references to rich operator-input objects.
 
@@ -524,12 +530,6 @@ def resource_references_to_rich_types(
 
     Returns:
         Mapping of name to a rich input object or a list of rich input objects.
-
-    Raises:
-        ValueError: If a reference has no ``kind`` set, or if an unsupported
-            resource kind is requested.
-        ResourceDoesNotExistError: If an identifier does not exist in the
-            project's metastore.
     """
     return {
         name: (

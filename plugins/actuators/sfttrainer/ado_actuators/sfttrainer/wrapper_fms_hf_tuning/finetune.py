@@ -154,7 +154,45 @@ class DistributedSettings:
 
 @dataclasses.dataclass
 class FineTuneArgs:
-    """The actuator wrapper uses these options to control the experiment"""
+    """The actuator wrapper uses these options to control the experiment.
+
+    Attributes:
+        hf_home: Directory to locally store huggingface data and cache.
+        fms_hf_tuning_version: The version of fms-hf-tuning to use.
+        number_gpus: How many GPUs to use.
+        gradient_accumulation_steps: Number of update steps to accumulate before performing a backward/update pass.
+        gradient_checkpointing: If True, use gradient checkpointing to save memory.
+        max_steps: Total number of training steps to perform.
+        num_train_epochs: Total number of training epochs to perform.
+        stop_after_seconds: Stop after the specified time elapses.
+        auto_stop_method: Method used to automatically stop the fine-tuning job.
+        peft_method: The tuning method to use (pt, lora, or None).
+        model_name_or_path: Path or huggingface id of model to use.
+        per_device_train_batch_size: Batch size per GPU/TPU/MPS/NPU core/CPU for training.
+        torch_dtype: Torch data type.
+        max_seq_length: Maximum sequence length.
+        training_data_path: Path to the training data in JSONL format.
+        output_dir: The output directory where model predictions and checkpoints are written.
+        fp16: Whether to use fp16 (mixed) precision instead of 32-bit.
+        use_flash_attn: Use Flash attention v2 from transformers.
+        r: LORA rank.
+        lora_alpha: LORA alpha parameter.
+        target_modules: Names of the modules to apply LORA to.
+        lora_dropout: LORA dropout value.
+        fast_kernels: Options for fast kernels.
+        fused_lora: Options for fused LORA.
+        padding_free: Options for attention and distributed packing.
+        auto_gptq: AutoGPTQ parameters (kernel, from_quantized).
+        fast_moe: Configures the amount of expert parallel sharding.
+        optim: The optimizer to use.
+        bf16: Whether to use bf16 (mixed) precision instead of 32-bit.
+        gradient_checkpointing_use_reentrant: Specify whether to use the activation checkpoint variant that requires reentrant autograd.
+        dataset_text_field: Training dataset text field containing single sequence.
+        dataset_image_field: Column name of the image data in the dataset for vision models.
+        remove_unused_columns: Remove columns not required by the model when using an nlp.Dataset.
+        dataset_kwargs_skip_prepare_dataset: When True, configures trl to skip preparing the dataset.
+        response_template: Response template separator to train on completions only.
+    """
 
     # VV: Misc options
     hf_home: str = dataclasses.field(
@@ -374,7 +412,19 @@ class FineTuneArgs:
 @dataclasses.dataclass
 class HardcodedArgs:
     """Bunch of HardcodedArgs which I got from a script that Anh used, we might want to turn
-    some of these into proper arguments, like for example output_dir and data_path
+    some of these into proper arguments, like for example output_dir and data_path.
+
+    Attributes:
+        log_level: Logger log level to use on the main node.
+        eval_strategy: The evaluation strategy to use.
+        save_strategy: The checkpoint save strategy to use.
+        learning_rate: The initial learning rate for AdamW.
+        weight_decay: Weight decay for AdamW.
+        warmup_ratio: Linear warmup fraction of total steps.
+        lr_scheduler_type: The scheduler type to use.
+        logging_steps: Log every X update steps.
+        include_tokens_per_second: If set to True, speed metrics include tokens per second per device.
+        packing: Whether packing is enabled in SFT Trainer.
     """
 
     # VV: Training args
@@ -433,7 +483,11 @@ class HardcodedArgs:
 
 
 def get_available_open_port() -> int:
-    """Utility method to find a socket port that is available on the system"""
+    """Utility method to find a socket port that is available on the system
+
+    Returns:
+        A port number that was available when the method checked it.
+    """
     import contextlib
     import socket
 
@@ -953,6 +1007,9 @@ def get_tokens_per_sample_in_dataset(
             For running vision language model tuning pass the column name for text data.
     Returns:
         An array containing the number of samples for each sample in a dataset
+
+    Raises:
+        NotImplementedError: If the dataset file extension is not .jsonl or .parquet.
     """
     log = logging.getLogger("sft_trainer")
     # VV: Calculating the tokens for every measurement can be expensive, so we use a cache of number of tokens
@@ -1232,7 +1289,18 @@ def launch_finetune(
 
 
 def generate_arguments_sft_trainer(args: FineTuneArgs) -> dict[str, typing.Any]:
-    """Generate arguments for tuning.sft_trainer.train_wrapper() from FineTuneArgs plus some HardcodedArgs"""
+    """Generate arguments for tuning.sft_trainer.train_wrapper() from FineTuneArgs plus some HardcodedArgs.
+
+    Args:
+        args: Fine-tuning configuration arguments.
+
+    Returns:
+        A dictionary that maps the names of the command-line arguments of
+        sft_trainer to their values, excluding arguments whose value is None.
+
+    Raises:
+        ValueError: If peft_method is unknown.
+    """
     excluded = {
         "gradient_checkpointing_use_reentrant",
         "number_gpus",

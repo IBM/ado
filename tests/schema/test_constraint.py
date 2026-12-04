@@ -20,6 +20,7 @@ from ado.schema.constraint import (
     PropertyConstraint,
     PropertyOperand,
     SingleValueOperand,
+    check_constraints_against_properties,
 )
 from ado.utilities.output import pydantic_model_as_yaml
 
@@ -154,7 +155,11 @@ _ISSUE_EXAMPLES = [
 
 
 def _assert_round_trip(model: pydantic.BaseModel) -> None:
-    """Create a model from its python and JSON dumps and require equality."""
+    """Create a model from its python and JSON dumps and require equality.
+
+    Args:
+        model: Pydantic model to round-trip.
+    """
 
     restored = type(model).model_validate(model.model_dump())
     assert restored == model
@@ -176,7 +181,11 @@ def _assert_round_trip(model: pydantic.BaseModel) -> None:
     ],
 )
 def test_property_constraint_examples_round_trip(payload: dict) -> None:
-    """Test the constraint shapes from the feature discussion survive dump and load."""
+    """Test the constraint shapes from the feature discussion survive dump and load.
+
+    Args:
+        payload: Constraint payload to validate.
+    """
 
     constraint = PropertyConstraint.model_validate(payload)
     _assert_round_trip(constraint)
@@ -251,7 +260,12 @@ def test_single_value_operators_round_trip(
     operator: ComparisonOperator,
     value: float | int | str | None,  # noqa: PYI041
 ) -> None:
-    """Test ordering and equality comparisons against a literal value."""
+    """Test ordering and equality comparisons against a literal value.
+
+    Args:
+        operator: Comparison operator under test.
+        value: Value under test.
+    """
 
     comparison = Comparison(
         left=PropertyOperand(propertyIdentifier="x"),
@@ -598,7 +612,12 @@ def test_ordering_operators_reject_non_numeric_literals(
     operator: ComparisonOperator,
     value: bool | str | None,
 ) -> None:
-    """Test lt, le, gt, and ge require numeric literals."""
+    """Test lt, le, gt, and ge require numeric literals.
+
+    Args:
+        operator: Comparison operator under test.
+        value: Value under test.
+    """
 
     with pytest.raises(pydantic.ValidationError, match="numeric"):
         Comparison.model_validate(
@@ -682,3 +701,36 @@ def test_string_is_not_coerced_to_number() -> None:
     operand = SingleValueOperand.model_validate({"value": "4"})
     assert operand.value == "4"
     assert type(operand.value) is str
+
+
+def test_constraint_rich_print_is_yaml_without_unset_fields() -> None:
+    """Test a constraint renders as YAML and omits an unset when."""
+
+    from rich.console import Console
+
+    console = Console(width=200)
+    with console.capture() as capture:
+        console.print(PropertyConstraint.model_validate(_AT_LEAST_ONE_SAMPLE_PER_GPU))
+
+    rendered = yaml.load(capture.get(), Loader=SafeLoader)
+    assert rendered == _AT_LEAST_ONE_SAMPLE_PER_GPU
+
+
+def test_check_constraints_rejects_unknown_property() -> None:
+    """Test a constraint referencing an unknown property fails the check."""
+
+    with pytest.raises(ValueError, match="effective_batch_size"):
+        check_constraints_against_properties(
+            [PropertyConstraint.model_validate(_AT_LEAST_ONE_SAMPLE_PER_GPU)],
+            ["num_gpus"],
+        )
+
+
+def test_check_constraints_rejects_duplicate_names() -> None:
+    """Test two constraints with the same name fail the check."""
+
+    constraint = PropertyConstraint.model_validate(_AT_LEAST_ONE_SAMPLE_PER_GPU)
+    with pytest.raises(ValueError, match="at_least_one_sample_per_gpu"):
+        check_constraints_against_properties(
+            [constraint, constraint], ["effective_batch_size", "num_gpus"]
+        )

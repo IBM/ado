@@ -14,20 +14,39 @@ if TYPE_CHECKING:
 
 
 class AdoStopperMixin:
-    """Status helpers for ado stoppers after a Ray Tune run ends."""
+    """Status helpers for ado stoppers after a Ray Tune run ends.
+
+    Attributes:
+        should_stop: Whether this stopper decided the experiment should stop.
+    """
 
     should_stop: bool
 
     def did_trigger(self) -> bool:
-        """Return True if this stopper decided the experiment should stop."""
+        """Return True if this stopper decided the experiment should stop.
+
+        Returns:
+            True if this stopper decided the experiment should stop, False otherwise.
+        """
         return bool(self.should_stop)
 
     def progress_message(self) -> str:
-        """Return a one-line INFO-level description of current stopping progress."""
+        """Return a one-line INFO-level description of current stopping progress.
+
+        Returns:
+            A one-line description of the current stopping progress.
+
+        Raises:
+            NotImplementedError: Always; subclasses must override this method.
+        """
         raise NotImplementedError
 
     def final_report(self) -> str | None:
-        """Return a stdout payload describing results, or None if there is none."""
+        """Return a stdout payload describing results, or None if there is none.
+
+        Returns:
+            A stdout payload describing results, or None if there is none.
+        """
         return None
 
 
@@ -37,14 +56,25 @@ SAMPLING_BUDGET_STOP_REASON = (
 
 
 class StopperReport(NamedTuple):
-    """Name and optional final log for one stopper after a run."""
+    """Name and optional final log for one stopper after a run.
+
+    Attributes:
+        name: Name of the stopper.
+        log: Optional final log output from the stopper.
+    """
 
     name: str
     log: str | None
 
 
 class AggregateStopperReports(NamedTuple):
-    """Stop reason and per-stopper status after tuner.fit()."""
+    """Stop reason and per-stopper status after tuner.fit().
+
+    Attributes:
+        stop_reason: Explanation of why the run stopped.
+        triggered: Stoppers that triggered stopping.
+        not_triggered: Stoppers that did not trigger stopping.
+    """
 
     stop_reason: str
     triggered: list[StopperReport]
@@ -73,7 +103,7 @@ def flatten_stoppers(stop: Stopper | None) -> list[Stopper]:
         The leaf stoppers in configuration order.
 
     Raises:
-        ValueError if the passed object is not a Stopper instance
+        ValueError: If the passed object is not a Stopper instance
     """
     if stop is None:
         return []
@@ -240,7 +270,11 @@ class SimpleStopper(AdoStopperMixin, ray.tune.Stopper):
         )
 
     def progress_message(self) -> str:
-        """Return a one-line description of SimpleStopper progress."""
+        """Return a one-line description of SimpleStopper progress.
+
+        Returns:
+            A one-line progress message describing SimpleStopper status.
+        """
         if self.should_stop:
             return f"SimpleStopper: stopping after {self.trials_num} samples."
         if self.min_trials is not None and self.trials_num <= self.min_trials:
@@ -334,7 +368,11 @@ class GrowthStopper(AdoStopperMixin, ray.tune.Stopper):
         return f"GrowthStopper({self.growth_threshold}, grace {self.grace_trials})"
 
     def progress_message(self) -> str:
-        """Return a one-line description of GrowthStopper progress."""
+        """Return a one-line description of GrowthStopper progress.
+
+        Returns:
+            A one-line progress message describing GrowthStopper status.
+        """
         n_samples = len(self.seen_trial_ids)
         if self.should_stop:
             return f"GrowthStopper: stopping after {n_samples} samples."
@@ -393,7 +431,11 @@ class MaxSamplesStopper(AdoStopperMixin, ray.tune.Stopper):
         return f"MaxSamplesStopper({self.max_samples})"
 
     def progress_message(self) -> str:
-        """Return a one-line description of MaxSamplesStopper progress."""
+        """Return a one-line description of MaxSamplesStopper progress.
+
+        Returns:
+            A one-line progress message describing MaxSamplesStopper status.
+        """
         if self.should_stop:
             return (
                 f"MaxSamplesStopper: stopping after {self.trials_num} samples "
@@ -443,6 +485,9 @@ class RepeatedSampleStopper(AdoStopperMixin, ray.tune.Stopper):
         Args:
             max_repeats: Stop when one configuration has been sampled this many times.
             experiment_key: Key in the trial result dict that holds the sampled config.
+
+        Raises:
+            ValueError: If max_repeats is less than 1.
         """
         if int(max_repeats) < 1:
             raise ValueError(f"max_repeats must be >= 1 (was {max_repeats})")
@@ -460,12 +505,23 @@ class RepeatedSampleStopper(AdoStopperMixin, ray.tune.Stopper):
         return f"RepeatedSampleStopper(max_repeats={self.max_repeats})"
 
     def _config_key(self, result: dict[str, Any]) -> str:
-        """Return a stable string key for the sampled configuration."""
+        """Return a stable string key for the sampled configuration.
+
+        Args:
+            result: The trial result dictionary.
+
+        Returns:
+            A stable string key for the sampled configuration.
+        """
         config = result.get(self.experiment_key, result)
         return json.dumps(config, sort_keys=True, default=str)
 
     def progress_message(self) -> str:
-        """Return a one-line description of RepeatedSampleStopper progress."""
+        """Return a one-line description of RepeatedSampleStopper progress.
+
+        Returns:
+            A one-line progress message describing RepeatedSampleStopper status.
+        """
         most = self.counts.most_common(1)
         top_n = most[0][1] if most else 0
         if self.should_stop:
@@ -596,11 +652,19 @@ class InformationGainStopper(AdoStopperMixin, ray.tune.Stopper):
         )
 
     def _usable_sample_count(self) -> int:
-        """Return trials counted toward min_samples, including failed-trial credit."""
+        """Return trials counted toward min_samples, including failed-trial credit.
+
+        Returns:
+            The count of usable trials, including failed-trial credit.
+        """
         return self.trials_num + self.failed_trials_to_consider_num
 
     def _in_grace_period(self) -> bool:
-        """Return True if fewer than min_samples usable trials have been seen."""
+        """Return True if fewer than min_samples usable trials have been seen.
+
+        Returns:
+            True if fewer than min_samples usable trials have been seen, False otherwise.
+        """
         return (
             self.min_samples is not None
             and self._usable_sample_count() < self.min_samples
@@ -633,7 +697,11 @@ class InformationGainStopper(AdoStopperMixin, ray.tune.Stopper):
         return df.sort_values("rank", ascending=True)
 
     def progress_message(self) -> str:
-        """Return a one-line description of InformationGainStopper progress."""
+        """Return a one-line description of InformationGainStopper progress.
+
+        Returns:
+            A one-line progress message describing InformationGainStopper status.
+        """
         if self.should_stop:
             return f"InformationGainStopper: stopping after {self.trials_num} samples."
         if self._in_grace_period():
@@ -650,7 +718,11 @@ class InformationGainStopper(AdoStopperMixin, ray.tune.Stopper):
         )
 
     def final_report(self) -> str | None:
-        """Return the ranked-dimension table for stdout, or None in the grace period."""
+        """Return the ranked-dimension table for stdout, or None in the grace period.
+
+        Returns:
+            The ranked-dimension table as a string, or None if in the grace period.
+        """
         if self._in_grace_period() and not self.should_stop:
             return None
         df = self._ranking_dataframe()
@@ -845,6 +917,9 @@ class BayesianMetricDifferenceStopper(AdoStopperMixin, ray.tune.Stopper):
             target_probability: Probability threshold for stopping (default: 0.95)
                 Stop when we're this confident the difference is above OR below threshold
             min_samples: Minimum number of samples before applying stopping criteria (default: 10)
+
+        Raises:
+            ValueError: If target_probability is not between 0 and 1.
         """
         self.metric_a = metric_a
         self.metric_b = metric_b
@@ -883,7 +958,11 @@ class BayesianMetricDifferenceStopper(AdoStopperMixin, ray.tune.Stopper):
         )
 
     def progress_message(self) -> str:
-        """Return a one-line description of BayesianMetricDifferenceStopper progress."""
+        """Return a one-line description of BayesianMetricDifferenceStopper progress.
+
+        Returns:
+            A one-line progress message describing BayesianMetricDifferenceStopper status.
+        """
         if self.should_stop:
             return (
                 f"BayesianMetricDifferenceStopper: stopping after {self.trials_num} "
@@ -1087,5 +1166,9 @@ class BayesianMetricDifferenceStopper(AdoStopperMixin, ray.tune.Stopper):
         return False
 
     def stop_all(self) -> bool:
-        """Check if all trials should be stopped."""
+        """Check if all trials should be stopped.
+
+        Returns:
+            True if all trials should be stopped, False otherwise.
+        """
         return self.should_stop

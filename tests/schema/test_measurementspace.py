@@ -134,6 +134,62 @@ def test_measurement_space_with_parameterized_experiments_ser_dser(
     )
 
 
+def test_measurement_space_experiment_constraints(
+    constrained_parameterizable_experiment: Experiment,
+    experiment: Experiment,
+) -> None:
+    """Test experiment_constraints maps each experiment reference to its constraints.
+
+    Args:
+        constrained_parameterizable_experiment: Constrained parameterizable experiment fixture.
+        experiment: Unconstrained experiment fixture.
+    """
+    ms = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[constrained_parameterizable_experiment, experiment]
+        )
+    )
+
+    assert ms.experiment_constraints == {
+        constrained_parameterizable_experiment.reference: (
+            constrained_parameterizable_experiment.constraints
+        )
+    }
+
+
+def test_measurement_space_keeps_constraints_for_each_major_version(
+    constrained_parameterizable_experiment: Experiment,
+) -> None:
+    """Test two major versions of one experiment each keep their constraints.
+
+    Args:
+        constrained_parameterizable_experiment: Constrained parameterizable experiment fixture.
+    """
+    dumped = constrained_parameterizable_experiment.model_dump()
+    version_one = Experiment.model_validate({**dumped, "version": "1.0.0"})
+    other_constraint = constrained_parameterizable_experiment.constraints[0].model_copy(
+        update={"name": "y_needs_non_negative_opt2"}
+    )
+    version_two = Experiment.model_validate(
+        {
+            **dumped,
+            "version": "2.0.0",
+            "constraints": [other_constraint.model_dump()],
+        }
+    )
+
+    ms = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[version_one, version_two]
+        )
+    )
+
+    assert ms.experiment_constraints == {
+        version_one.reference: version_one.constraints,
+        version_two.reference: version_two.constraints,
+    }
+
+
 def test_measurement_space_from_parameterized_references(
     parameterizable_experiments: list[Experiment],
     parameterized_references: list[ExperimentReference],
@@ -204,7 +260,11 @@ def test_measurement_space_from_parameterized_references(
 
 
 def test_measurement_space(measurement_space: MeasurementSpace) -> None:
-    """Test a measurement space"""
+    """Test a measurement space.
+
+    Args:
+        measurement_space: Measurement space fixture.
+    """
 
     space = measurement_space
 
@@ -253,7 +313,11 @@ def test_experiment_selector(
 def test_space_with_unknown_experiment(
     parameterized_references: list[ExperimentReference],
 ) -> None:
-    """Test correct error is raised if an experiment cannot be found"""
+    """Test correct error is raised if an experiment cannot be found.
+
+    Args:
+        parameterized_references: List of parameterized experiment references.
+    """
 
     with pytest.raises(UnknownActuatorError):
         MeasurementSpace.measurementSpaceFromSelection(
@@ -281,7 +345,11 @@ def test_space_with_unknown_experiment(
 def test_supported_experiments(
     parameterized_references: list[ExperimentReference],
 ) -> None:
-    """Test  MeasurementSpace returns supported/deprecated experiments correctly"""
+    """Test  MeasurementSpace returns supported/deprecated experiments correctly.
+
+    Args:
+        parameterized_references: List of parameterized experiment references.
+    """
 
     ms = MeasurementSpace.measurementSpaceFromSelection(
         selectedExperiments=parameterized_references
@@ -295,7 +363,11 @@ def test_supported_experiments(
 def test_independent_and_dependent_experiments_single(
     measurement_space_from_single_parameterized_experiment: MeasurementSpace,
 ) -> None:
-    """Test MeasurementSpace returns independent and dependent experiments"""
+    """Test MeasurementSpace returns independent and dependent experiments.
+
+    Args:
+        measurement_space_from_single_parameterized_experiment: Measurement space fixture with single parameterized experiment.
+    """
 
     ms = measurement_space_from_single_parameterized_experiment
     if [r for r in ms.experiments if r.requiredObservedProperties]:
@@ -310,7 +382,11 @@ def test_independent_and_dependent_experiments_single(
 def test_independent_and_dependent_experiments_multiple(
     measurement_space_from_multiple_parameterized_experiments: MeasurementSpace,
 ) -> None:
-    """Test MeasurementSpace returns independent and dependent experiments"""
+    """Test MeasurementSpace returns independent and dependent experiments.
+
+    Args:
+        measurement_space_from_multiple_parameterized_experiments: Measurement space fixture with multiple parameterized experiments.
+    """
 
     ms = measurement_space_from_multiple_parameterized_experiments
     if [r for r in ms.experiments if r.requiredObservedProperties]:
@@ -470,7 +546,12 @@ def test_check_entity_space_compatibility_optional_in_entity_space(
     measurement_space_from_multiple_parameterized_experiments: MeasurementSpace,
     optionalProperties: list[ConstitutiveProperty],
 ) -> None:
-    """Test checkEntitySpaceCompatible works when some optional parameters have been moved to entityspace"""
+    """Test checkEntitySpaceCompatible works when some optional parameters have been moved to entityspace.
+
+    Args:
+        measurement_space_from_multiple_parameterized_experiments: Measurement space fixture with multiple parameterized experiments.
+        optionalProperties: List of optional constitutive properties fixture.
+    """
 
     es = measurement_space_from_multiple_parameterized_experiments.compatibleEntitySpace()
 
@@ -662,14 +743,11 @@ def test_experiments_applied_to_entity_multiple(
 def test_dependent_experiments_single(
     measurement_space_from_single_parameterized_experiment: MeasurementSpace,
 ) -> None:
-    """Test
-    - dependentExperimentsThatCanBeAppliedToEntity
-    - dependentExperimentsThatCanBeAppliedAfterMeasurementRequest
+    """Test dependent experiment queries for a single experiment measurement space.
 
-    for a space containing one experiment which may/may not require others
-
-    A particular aspect tested here is behaviour when the MeasurementSpace has
-    a single experiment that requires another experiment"""
+    Args:
+        measurement_space_from_single_parameterized_experiment: Measurement space fixture with single parameterized experiment.
+    """
 
     es = measurement_space_from_single_parameterized_experiment.compatibleEntitySpace()
     entity = sample_random_entity_from_space(es)
@@ -823,9 +901,11 @@ def test_dependent_experiments_single(
 def test_dependent_experiments_multiple(
     measurement_space_from_multiple_parameterized_experiments: MeasurementSpace,
 ) -> None:
-    """Test
-    - dependentExperimentsThatCanBeAppliedToEntity
-    - dependentExperimentsThatCanBeAppliedAfterMeasurementRequest"""
+    """Test dependent experiment queries for a multiple experiment measurement space.
+
+    Args:
+        measurement_space_from_multiple_parameterized_experiments: Measurement space fixture with multiple parameterized experiments.
+    """
 
     assert measurement_space_from_multiple_parameterized_experiments.isConsistent
 
@@ -1027,6 +1107,9 @@ def test_measurementspace_rich_print_shows_parameterization(
 
     ParameterizedExperiment subclasses Experiment, so isinstance(e, Experiment)
     must not be used to decide the parameterization column.
+
+    Args:
+        measurement_space_from_single_parameterized_experiment: Measurement space fixture with single parameterized experiment.
     """
     from ado.schema.reference import identifier_for_parameterized_experiment
     from ado.utilities.rich import render_to_string
@@ -1047,7 +1130,11 @@ def test_measurementspace_rich_print_shows_parameterization(
 def test_measurementspace_rich_print_unparameterized(
     measurement_space_direct: MeasurementSpace,
 ) -> None:
-    """The experiments overview table shows None for an unparameterized experiment."""
+    """The experiments overview table shows None for an unparameterized experiment.
+
+    Args:
+        measurement_space_direct: Direct unparameterized measurement space fixture.
+    """
     from ado.utilities.rich import render_to_string
 
     ms = measurement_space_direct
@@ -1074,7 +1161,11 @@ def test_measurementspace_rich_print_multiple(
 def test_property_with_identifier_format_target(
     measurement_space_from_multiple_parameterized_experiments: MeasurementSpace,
 ) -> None:
-    """Test propertyWithIdentifierInSpace with format='target'"""
+    """Test propertyWithIdentifierInSpace with format='target'.
+
+    Args:
+        measurement_space_from_multiple_parameterized_experiments: Measurement space fixture with multiple parameterized experiments.
+    """
 
     ms = measurement_space_from_multiple_parameterized_experiments
 
@@ -1109,7 +1200,11 @@ def test_property_with_identifier_format_target(
 def test_property_with_identifier_format_observed(
     measurement_space_from_multiple_parameterized_experiments: MeasurementSpace,
 ) -> None:
-    """Test propertyWithIdentifierInSpace with format='observed'"""
+    """Test propertyWithIdentifierInSpace with format='observed'.
+
+    Args:
+        measurement_space_from_multiple_parameterized_experiments: Measurement space fixture with multiple parameterized experiments.
+    """
 
     ms = measurement_space_from_multiple_parameterized_experiments
 

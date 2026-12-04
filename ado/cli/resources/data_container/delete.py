@@ -25,7 +25,8 @@ def delete_data_container(parameters: AdoDeleteCommandParameters) -> None:
     Raises:
         ResourceDoesNotExistError: If the data container does not exist.
         ResourceHasChildrenError: If the data container has dependent resources.
-        DeleteFromDatabaseError: If a database error occurs during deletion.
+        Exception: Any error raised while deleting from the database, such as
+            DeleteFromDatabaseError, is re-raised.
     """
     resource_id = parameters.resource_ids[0]
 

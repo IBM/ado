@@ -115,6 +115,10 @@ def _ray_fn_runner(
     aborting the entire batch.  This wrapper returns (result, error) tuples so
     _execute_experiments_parallel can handle per-entity failures gracefully.
 
+    Args:
+        fn: The experiment function to run.
+        kwargs: Keyword arguments passed to fn.
+
     Returns:
         ``(result_dict, None)`` on success or ``(None, error_string)`` on failure.
     """
@@ -212,6 +216,11 @@ def _enqueue_completed(
     Args:
         execute_fn: Zero-argument callable returning a completed MeasurementRequest.
         queue: The MeasurementQueue to which the result is written.
+        actuator_actor: Handle of the actuator to notify once the request has
+            completed, or None.
+
+    Raises:
+        Exception: If *execute_fn* or putting the result on the queue fails.
     """
     try:
         result = execute_fn()
@@ -232,7 +241,7 @@ def _enqueue_completed(
 
 
 class StandardActuatorParameters(ExperimentExecutorSupervisorParameters):
-    """Configuration parameters for the CustomExperiments actuator."""
+    """Configuration parameters for the CustomExperiments actuator."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -252,6 +261,14 @@ class StandardActuator(ActuatorBase):
 
     Subclasses must still implement ``catalog()``.  Experiment logic is
     provided through one of two hooks (see module docstring).
+
+    Args:
+        queue: MeasurementQueue for submit()-based async operation.
+            If None, a NullQueue is used — suitable for execute()-only use.
+        params: Actuator configuration parameters.
+
+    Attributes:
+        parameters_class: The class of the parameters the actuator accepts
     """
 
     parameters_class = StandardActuatorParameters
@@ -261,14 +278,6 @@ class StandardActuator(ActuatorBase):
         queue: MeasurementQueue | NullQueue | None = None,
         params: dict | StandardActuatorParameters | None = None,
     ) -> None:
-        """Initialise the actuator.
-
-        Args:
-            queue: MeasurementQueue for submit()-based async operation.
-                   If None, a NullQueue is used — suitable for execute()-only use.
-            params: Actuator configuration parameters.
-        """
-
         # This does not convert params from dict or None
         super().__init__(
             queue=queue if queue is not None else NullQueue(), params=params
@@ -339,11 +348,6 @@ class StandardActuator(ActuatorBase):
 
         Returns:
             A zero-argument callable returning a completed MeasurementRequest.
-
-        Raises:
-            KeyError: If no implementation exists for the requested experiment.
-            UnknownExperimentError: If the experiment is not found in the catalog.
-            DeprecatedExperimentError: If the experiment is deprecated.
         """
         fn, experiment = self._resolve_fn_and_experiment(request)
         executor = (
@@ -361,6 +365,10 @@ class StandardActuator(ActuatorBase):
     ) -> tuple[Callable[..., dict[str, Any]], Experiment | ParameterizedExperiment]:
         """Look up the experiment object and its implementation callable.
 
+        The experiment is resolved from the catalog, which raises
+        ``UnknownExperimentError`` if it is not found and
+        ``DeprecatedExperimentError`` if it is deprecated.
+
         Args:
             request: The MeasurementRequest whose ``experimentReference`` is resolved.
 
@@ -369,8 +377,6 @@ class StandardActuator(ActuatorBase):
             experiment based on the catalog (Experiment or ParameterizedExperiment)
 
         Raises:
-            UnknownExperimentError: If the experiment is not found in the catalog.
-            DeprecatedExperimentError: If the experiment is deprecated.
             KeyError: If no implementation exists for the experiment identifier.
         """
         experiment: Experiment | None = (
@@ -390,7 +396,11 @@ class StandardActuator(ActuatorBase):
         return implementations[experiment_id], experiment
 
     def mark_measurement_request_completed(self, requestid: str) -> None:
-        """Record that a measurement result was queued."""
+        """Record that a measurement result was queued.
+
+        Args:
+            requestid: The identifier of the measurement request that has queued a result.
+        """
         self._launch_supervisor.mark_measurement_request_completed(requestid)
 
     # ------------------------------------------------------------------

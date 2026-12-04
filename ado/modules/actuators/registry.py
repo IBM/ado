@@ -43,7 +43,6 @@ if typing.TYPE_CHECKING:
 
 configure_logging()
 
-CATALOG_EXTENSIONS_CONFIGURATION_FILE_NAME = "custom_experiments.yaml"
 moduleLogger = logging.getLogger("registry")
 
 _MEASUREMENT_SPACE_INTERFACE_ISSUE_TEMPLATES: dict[
@@ -117,9 +116,19 @@ def format_measurement_space_interface_issue(
 
 
 class ActuatorRegistry:
-    gRegistry = None
+    """Provides access to actuators and the experiments they can execute
 
-    """Provides access to actuators and the experiments they can execute"""
+    Initialisation detects and loads Actuator plugins.
+
+    Args:
+        actuator_configurations: Maps actuator ids to generic actuator parameter
+            payloads from configuration.
+
+    Attributes:
+        gRegistry: The global registry instance, once created
+    """
+
+    gRegistry = None
 
     @classmethod
     def globalRegistry(cls) -> "ActuatorRegistry":
@@ -137,8 +146,6 @@ class ActuatorRegistry:
         self,
         actuator_configurations: dict[str, GenericActuatorParameters] | None = None,
     ) -> None:
-        """Detects and loads Actuator plugins"""
-
         import importlib.metadata
         import inspect
         import pkgutil
@@ -223,6 +230,9 @@ class ActuatorRegistry:
 
         If a configuration has already been supplied for an actuator it is not updated - you will need to create a
         new registry instance.
+
+        Args:
+            configurations: Mapping from actuator identifier to the configuration to use for that actuator's catalog.
         """
 
         self.actuatorConfigurationMap.update(
@@ -351,15 +361,22 @@ class ActuatorRegistry:
         )
 
     def catalogForActuatorIdentifier(self, actuatorid: str) -> ExperimentCatalog:
-        """Returns the catalog for a given actuator via its identifier
+        """Returns the catalog for a given actuator via its identifier.
 
-        If the actuator has not been registered this method raises UnknownActuatorError
+        Args:
+            actuatorid: The identifier of the actuator.
 
-        If an actuator catalog requires configuration and this has not been provided
-        then this method will raise a MissingActuatorConfigurationForCatalogError
+        Returns:
+            The catalog of the actuator with the given identifier. If not already
+            loaded, it is created on demand and cached.
 
-        Any other exception while retrieving the catalog will raise UnexpectedCatalogRetrievalError
-        """
+        Raises:
+            MissingActuatorConfigurationForCatalogError: If the actuator catalog requires
+                configuration and none has been provided.
+            UnexpectedCatalogRetrievalError: If an unexpected error occurs while retrieving
+                the catalog.
+            UnknownActuatorError: If the actuator has not been registered.
+        """  # noqa: DOC503
 
         from ado.modules.actuators.base import (
             CatalogConfigurationRequirementEnum,
@@ -425,9 +442,16 @@ class ActuatorRegistry:
         return catalog
 
     def actuatorForIdentifier(self, actuatorid: str) -> type[ActuatorBase]:
-        """Returns the actuator class corresponding to an identifier
+        """Returns the actuator class corresponding to an identifier.
 
-        If the actuator has not been registered this method raises UnknownActuatorError
+        Args:
+            actuatorid: The identifier of the actuator.
+
+        Returns:
+            The actuator class registered under the given identifier.
+
+        Raises:
+            UnknownActuatorError: If the actuator has not been registered.
         """
 
         try:
@@ -477,7 +501,7 @@ class ActuatorRegistry:
             DeprecatedExperimentError: When ``resolve=True`` and the experiment
                 is deprecated.
             UnexpectedCatalogRetrievalError: If the actuators catalog cannot be
-            retrieved
+                retrieved
         """
 
         log = logging.getLogger("registry")
@@ -571,7 +595,7 @@ class ActuatorRegistry:
         Returns the set of actuators that contain an experiment with given base identifier
 
         Args:
-            experiment_base_identifier (str): The base identifier of the experiment.
+            experiment_base_identifier: The base identifier of the experiment.
 
         Returns:
             set[str]: A set of actuator identifiers
@@ -636,12 +660,16 @@ class ActuatorRegistry:
         self,
         catalogExtension: ado.modules.actuators.catalog.ActuatorCatalogExtension,
     ) -> None:
-        """Updates the receivers catalogs with the experiments in catalogExtension
+        """Updates the receivers catalogs with the experiments in catalogExtension.
 
-        Its expected that catalogExtension will only contain experiments for a single actuator, but it is not enforced
+        It is expected that catalogExtension will only contain experiments for a single actuator, but it is not enforced.
 
-        If there is no matching actuator for an experiment(s) this method raises UnknownActuatorError
-        In this case no changes will be made to any catalogs"""
+        Args:
+            catalogExtension: The extension containing the experiments to add to the catalogs.
+
+        Raises:
+            UnknownActuatorError: If there is no matching actuator for an experiment.
+        """
 
         unknownActuators = []
         for experiment in catalogExtension.experiments:
@@ -668,6 +696,9 @@ class ActuatorRegistry:
         When lookup succeeds, also compares the measurement-space experiment interface
         against the registry catalog experiment (inputs, domains, optional defaults,
         and outputs). All interface mismatches for an experiment are collected.
+
+        Args:
+            measurement_space: The measurement space whose experiments are checked.
 
         Returns:
             A list of issue strings. An empty list means no issues were found.

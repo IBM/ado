@@ -20,11 +20,15 @@ from ado.core.document.config import DocumentConfiguration, RelatedResource
 from ado.core.document.resource import DocumentResource
 from ado.core.resources import CoreResourceKinds
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 
 
 def test_create_document_dry_run_success(tmp_path: pathlib.Path) -> None:
-    """Dry-run validates a document configuration without persisting it."""
+    """Dry-run validates a document configuration without persisting it.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+    """
     document_file = "tests/fixtures/document.yaml"
     runner = CliRunner()
     result = runner.invoke(
@@ -44,7 +48,11 @@ def test_create_document_dry_run_success(tmp_path: pathlib.Path) -> None:
 
 
 def test_create_document_dry_run_failure(tmp_path: pathlib.Path) -> None:
-    """Dry-run rejects an invalid document configuration."""
+    """Dry-run rejects an invalid document configuration.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+    """
     document_file = pathlib.Path("tests/fixtures/document.yaml")
     invalid_document_file = tmp_path / "invalid.yaml"
     document_configuration = yaml.load(document_file.read_text(), Loader=SafeLoader)
@@ -77,7 +85,14 @@ def test_create_document(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """Create persists a document resource with no related resources."""
+    """Create persists a document resource with no related resources.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+    """
     document_file = tmp_path / "document.json"
     document_file.write_text(
         DocumentConfiguration(
@@ -111,9 +126,17 @@ def test_create_document_with_parent_relationship(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> None:
-    """Create writes a parent→document edge for role parent."""
+    """Create writes a parent→document edge for role parent.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+    """
     parent = DataContainerResource(config=DataContainer(data={"key": "parent"}))
     parent.identifier = "dc-document-parent"
     sql_store.addResource(parent)
@@ -157,9 +180,17 @@ def test_create_document_with_child_relationship(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> None:
-    """Create writes a document→child edge for role child."""
+    """Create writes a document→child edge for role child.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+    """
     child = DataContainerResource(config=DataContainer(data={"key": "child"}))
     child.identifier = "dc-document-child"
     sql_store.addResource(child)
@@ -203,9 +234,17 @@ def test_create_document_unknown_related_resource(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> None:
-    """Create fails when a related resource id does not exist."""
+    """Create fails when a related resource id does not exist.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+    """
     document_file = tmp_path / "document_missing.json"
     document_file.write_text(
         DocumentConfiguration(
@@ -244,9 +283,17 @@ def test_get_document_config_round_trip(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> None:
-    """Get document -o config returns the stored configuration."""
+    """Get document -o config returns the stored configuration.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+    """
     config = DocumentConfiguration.model_validate(
         yaml.load(
             pathlib.Path("tests/fixtures/document.yaml").read_text(), Loader=SafeLoader

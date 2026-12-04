@@ -61,6 +61,9 @@ _PORT_FORWARD_READY_POLL_S = 0.1
 def _find_port_forward_tool() -> str:
     """Return the first available port-forward CLI tool (``oc`` or ``kubectl``).
 
+    Returns:
+        The name of the first tool found on PATH.
+
     Raises:
         RuntimeError: If neither ``oc`` nor ``kubectl`` is available on PATH.
     """
@@ -74,7 +77,14 @@ def _find_port_forward_tool() -> str:
 
 
 def _decode_joined_bytes(chunks: list[bytes]) -> str:
-    """Decode collected byte chunks for display in error messages."""
+    """Decode collected byte chunks for display in error messages.
+
+    Args:
+        chunks: The collected byte chunks.
+
+    Returns:
+        The joined chunks decoded as a string, with undecodable bytes replaced.
+    """
     return b"".join(chunks).decode(errors="replace")
 
 
@@ -84,7 +94,16 @@ def _start_stream_drain_thread(
     on_line: Callable[[bytes], None] | None = None,
     sink: list[bytes] | None = None,
 ) -> threading.Thread:
-    """Start a daemon thread that drains a subprocess stream."""
+    """Start a daemon thread that drains a subprocess stream.
+
+    Args:
+        stream: The subprocess stream to drain, or None.
+        on_line: A callback called with each line read from the stream.
+        sink: A list that each line read from the stream is appended to.
+
+    Returns:
+        The started daemon thread draining the stream.
+    """
 
     def _drain() -> None:
         if stream is None:  # pragma: no cover
@@ -104,7 +123,16 @@ def _wait_for_port_forward_ready(
     proc: subprocess.Popen[bytes],
     ready: threading.Event,
 ) -> int | None:
-    """Wait for ready signal while failing fast if the process exits."""
+    """Wait for ready signal while failing fast if the process exits.
+
+    Args:
+        proc: The port-forward subprocess to watch.
+        ready: The event set when the port-forward is ready.
+
+    Returns:
+        None if the ready signal was received, otherwise the process exit code
+        if it exited, or None if it is still running after the timeout.
+    """
     deadline = time.monotonic() + _PORT_FORWARD_READY_TIMEOUT_S
     while time.monotonic() < deadline:
         if ready.wait(timeout=_PORT_FORWARD_READY_POLL_S):
@@ -129,6 +157,9 @@ def _port_forward_context(
     Args:
         pf_config: Port-forward configuration from the remote execution context.
         cluster_url: The Ray cluster URL (used to extract the target service port).
+
+    Raises:
+        RuntimeError: If the port-forward process fails or times out.
     """
     parsed = urlparse(cluster_url)
     service_port = parsed.port or 8265
@@ -216,10 +247,6 @@ def _copy_files_and_rewrite_args(
 
     Returns:
         A new argument list with file paths replaced by basenames.
-
-    Raises:
-        ValueError: If two file arguments share the same basename.
-        FileNotFoundError: If a ``--with KEY=VALUE`` value looks like a path but doesn't exist.
     """
     copied_basenames: set[str] = set()
 
@@ -227,7 +254,19 @@ def _copy_files_and_rewrite_args(
         flag_match: RemoteSubmissionFlagMatch,
         flag_spec: RemoteSubmissionFlagSpec,
     ) -> str:
-        """Rewrite a file flag value by copying file and returning basename."""
+        """Rewrite a file flag value by copying file and returning basename.
+
+        Args:
+            flag_match: The matched flag whose value is rewritten.
+            flag_spec: The specification of the matched flag.
+
+        Returns:
+            The rewritten flag value: the copied file's basename, or the
+            rewritten ``KEY=VALUE`` string for ``key_value`` flags.
+
+        Raises:
+            ValueError: If the flag value is None.
+        """
         # This should never be None for flags with hasValue=True, but handle it
         if flag_match.value is None:
             raise ValueError(f"Flag {flag_match.name} has no value")
@@ -263,7 +302,6 @@ def _rewrite_with_value(kv: str, working_dir: Path, seen: set[str]) -> str:
 
     Raises:
         FileNotFoundError: If the value looks like a path but does not exist.
-        ValueError: If the file's basename collides with another already-copied file.
     """
     if "=" not in kv:
         # Malformed --with value — pass through unchanged and let ado validate it
@@ -373,6 +411,10 @@ def _build_source_wheels(
 
     Returns:
         Basenames of the wheel files copied to *working_dir*.
+
+    Raises:
+        FileNotFoundError: If a plugin directory does not exist.
+        RuntimeError: If building the wheel fails or produces no wheels.
     """
     wheel_names: list[str] = []
     for plugin_path_str in from_source:
@@ -692,10 +734,6 @@ def dispatch(
     Raises:
         NotImplementedError: If ``executionType`` is ``JobExecutionType`` (KubeRay - not yet
             implemented).
-        RuntimeError: On port-forward startup failures or wheel build errors.
-        ValueError: If two file arguments share the same basename.
-        FileNotFoundError: If a ``--with`` value looks like a path but does not exist,
-            or if an ``additionalFiles`` entry does not exist.
     """
     if isinstance(remote_context.executionType, JobExecutionType):
         raise NotImplementedError(

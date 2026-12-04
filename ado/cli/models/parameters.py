@@ -49,7 +49,7 @@ class AdoGetCommandParameters(pydantic.BaseModel):
 
 
 class OperationInputReference(pydantic.BaseModel):
-    """An ``INPUT:KIND`` qualifier naming an operation input and its kind."""
+    """An ``INPUT:KIND`` qualifier naming an operation input and its kind."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(frozen=True)
 
@@ -62,7 +62,7 @@ class OperationInputReference(pydantic.BaseModel):
 
 
 class OperationInputResourceOption(OperationInputReference):
-    """A ``--with INPUT:KIND=VALUE`` option targeting a named operation input."""
+    """A ``--with INPUT:KIND=VALUE`` option targeting a named operation input."""  # noqa: DOC601, DOC603
 
     value: Annotated[
         pathlib.Path | str,

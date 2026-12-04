@@ -16,7 +16,6 @@ moduleLog = logging.getLogger("module")
 
 
 class ModuleTypeEnum(enum.Enum):
-    OPERATION = "operation"
     ACTUATOR = "actuator"
     SAMPLE_STORE = "sample_store"
     GENERIC = "generic"
@@ -25,7 +24,7 @@ class ModuleTypeEnum(enum.Enum):
 
 
 class ModuleConf(pydantic.BaseModel):
-    """Represents a dynamically loadable python resource"""
+    """Represents a dynamically loadable python resource"""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -71,6 +70,10 @@ class ModuleConf(pydantic.BaseModel):
         Subclasses should override this to emit a resource-specific rich
         callout via warn_deprecated_resource_model_in_use. The base
         implementation falls back to a plain log warning.
+
+        Args:
+            old_name: The legacy module name that was rewritten.
+            new_name: The module name that replaced the legacy name.
         """
         moduleLog.warning(
             "Legacy moduleName %r has been auto-rewritten to %r. "
@@ -89,6 +92,14 @@ class ModuleConf(pydantic.BaseModel):
         Resources stored before the orchestrator→ado rename (commit 5687809)
         have moduleName values prefixed with 'orchestrator.'. This validator
         transparently rewrites them so existing stored resources remain usable.
+
+        Args:
+            value: The module name to migrate.
+
+        Returns:
+            The module name with a legacy 'orchestrator.' prefix rewritten to
+            'ado.', or the original value if it needs no rewriting.
+
         """
         if isinstance(value, str) and value.startswith("orchestrator."):
             rewritten = "ado." + value[len("orchestrator.") :]
@@ -102,9 +113,7 @@ class ModuleConf(pydantic.BaseModel):
     ) -> str | None:
 
         if value is None:
-            if values.data.get("moduleType") == ModuleTypeEnum.OPERATION:
-                value = "ado.modules.operators.randomwalk"
-            elif values.data.get("moduleType") == ModuleTypeEnum.ACTUATOR:
+            if values.data.get("moduleType") == ModuleTypeEnum.ACTUATOR:
                 value = "ado.modules.actuators.base"
             elif values.data.get("moduleType") == ModuleTypeEnum.SAMPLE_STORE:
                 value = "ado.core.samplestore.sql"
@@ -116,11 +125,11 @@ class ModuleConf(pydantic.BaseModel):
         cls, value: str | None, values: "pydantic.FieldValidationInfo"
     ) -> str | None:
 
-        if value is None:
-            if values.data.get("moduleType") == ModuleTypeEnum.OPERATION:
-                value = "RandomWalk"
-            elif values.data.get("moduleType") == ModuleTypeEnum.SAMPLE_STORE:
-                value = "SQLSampleStore"
+        if (
+            value is None
+            and values.data.get("moduleType") == ModuleTypeEnum.SAMPLE_STORE
+        ):
+            value = "SQLSampleStore"
 
         return value
 
@@ -149,6 +158,8 @@ def load_module(conf: ModuleConf) -> "ModuleType":
     Returns:
         The module
 
+    Raises:
+        ValueError: If the module spec cannot be loaded.
     """
 
     import importlib.util
@@ -208,8 +219,8 @@ def load_module_class_or_function(conf: ModuleConf) -> type | typing.Callable:
     Returns:
         The module class or function
 
-    Raises: ValueError if no class/function found matching conf
-
+    Raises:
+        ValueError: If no class or function matching conf can be loaded.
     """
 
     attribute = conf.moduleClass or conf.moduleFunction

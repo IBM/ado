@@ -24,7 +24,7 @@ from ado.core.operation.config import (
 from ado.core.operation.resource import OperationResource
 from ado.core.resources import ADOResourceReference, CoreResourceKinds
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.utilities.pydantic import ignore_plugin_validation_context
 
 
@@ -50,9 +50,13 @@ def test_actuatorconfiguration_ignores_plugin_validation_with_context() -> None:
 
 
 def test_actuatorconfiguration_get_resource_without_plugin_validation(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> None:
-    """Stored actuator configs can be read without plugin validation on get."""
+    """Stored actuator configs can be read without plugin validation on get.
+
+    Args:
+        sql_store: SQL resource store the resources are saved in.
+    """
     resource = ActuatorConfigurationResource.model_validate(
         {
             "identifier": "actuatorconfiguration-nonexistent-test0001",
@@ -70,9 +74,13 @@ def test_actuatorconfiguration_get_resource_without_plugin_validation(
 
 
 def test_operation_get_resource_without_plugin_validation(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> None:
-    """Stored operations can be read without operator plugin validation on get."""
+    """Stored operations can be read without operator plugin validation on get.
+
+    Args:
+        sql_store: SQL resource store the resources are saved in.
+    """
     operation_configuration = DiscoveryOperationResourceConfiguration.model_validate(
         yaml.load(
             pathlib.Path(
@@ -184,7 +192,13 @@ def test_ml_multi_cloud_operation_base_get(
     ml_multi_cloud_correct_actuatorconfiguration: ActuatorConfigurationResource,
     ml_multi_cloud_space: DiscoverySpace,
 ) -> None:
-    """Tests directly that BaseOperationRunConfiguration works"""
+    """Tests directly that BaseOperationRunConfiguration works
+
+    Args:
+        valid_ado_project_context: Project context used to access the metadata store.
+        ml_multi_cloud_correct_actuatorconfiguration: Valid actuator configuration resource for the ml_multi_cloud actuator.
+        ml_multi_cloud_space: Discovery space for the ml_multi_cloud experiments.
+    """
     operation_configuration = DiscoveryOperationResourceConfiguration.model_validate(
         yaml.load(
             pathlib.Path(
@@ -202,7 +216,11 @@ def test_ml_multi_cloud_operation_base_get(
 def test_actuator_configuration_resource_wrong_kind_raises_validation_error(
     ml_multi_cloud_correct_actuatorconfiguration: ActuatorConfigurationResource,
 ) -> None:
-    """ActuatorConfigurationResource rejects a kind value other than ACTUATORCONFIGURATION."""
+    """ActuatorConfigurationResource rejects a kind value other than ACTUATORCONFIGURATION.
+
+    Args:
+        ml_multi_cloud_correct_actuatorconfiguration: Valid actuator configuration resource for the ml_multi_cloud actuator.
+    """
     data = ml_multi_cloud_correct_actuatorconfiguration.model_dump()
     data["kind"] = CoreResourceKinds.OPERATION
     with pytest.raises(pydantic.ValidationError):

@@ -103,6 +103,7 @@ def validate_targetOutput(
                 If the number of measured entity is too small, Trim instantiates a no-priors characterization operation.
                 """,
     version="2.2.0",
+    requires_ray=True,
 )
 def trim(
     discoverySpace: DiscoverySpace,
@@ -124,6 +125,10 @@ def trim(
 
     Returns:
         OperationOutput containing the operation resources and metadata
+
+    Raises:
+        RuntimeError: If the random_walk operator has no registered function.
+        ValueError: If batchSize is not 1 or targetOutput validation fails.
     """
     # Ensure LOGLEVEL env var reflects the current root logger level so that
     # any Ray actors spawned by nested operations (e.g. random_walk) inherit it

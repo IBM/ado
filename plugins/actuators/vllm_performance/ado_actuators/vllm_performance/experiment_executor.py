@@ -60,15 +60,19 @@ logger = logging.getLogger(__name__)
 
 
 def _is_threadpool_requested(values: dict[str, Any]) -> bool:
-    """
-    Determine whether threadpool-related functionality is requested.
+    """Determine whether threadpool-related functionality is requested.
 
     Threadpool is implied whenever renderer_num_workers is explicitly provided
     with an integer positive value. A value of 0 means "no threadpool".
 
-    :param values: experiment values dictionary
-    :return: True if threadpool-related functionality should be enabled
-    :raises ValueError: if renderer_num_workers is negative
+    Args:
+        values: Dictionary containing entity parameter values.
+
+    Returns:
+        True if threadpool functionality is requested, False otherwise.
+
+    Raises:
+        ValueError: If renderer_num_workers is negative.
     """
     renderer_workers = values.get("renderer_num_workers")
     if renderer_workers is None:
@@ -84,7 +88,8 @@ def _is_threadpool_requested(values: dict[str, Any]) -> bool:
 
 
 def _build_entity_env(values: dict[str, str]) -> str:
-    """
+    """Build entity based environment parameters.
+
     This is the list of entity parameters that define the environment:
         * model name
         * image name
@@ -105,9 +110,12 @@ def _build_entity_env(values: dict[str, str]) -> str:
         * max_model_len
         * kv_cache_dtype
         * enable_prefix_caching
-    Build entity based environment parameters
-    :param values: experiment values
-    :return: definition
+
+    Args:
+        values: Experiment values dictionary.
+
+    Returns:
+        JSON string defining the environment parameters.
     """
     env_values = {
         "model": values.get("model"),
@@ -142,27 +150,30 @@ def _create_environment(
     check_interval: int = 5,
     timeout: int = 1200,
 ) -> tuple[str, str]:
-    """
-     Create environment
+    """Create environment.
 
-     Important: This function will block until env_manager.get_environment
-     returns an environment.
-     The env_manager will not return an environment until there is one free
-     to be used
+    Important: This function will block until env_manager.get_environment
+    returns an environment.
+    The env_manager will not return an environment until there is one free
+    to be used.
 
-     :param values: experiment values
-     :param actuator: actuator parameters
-     :param node_selector: node selector
-     :param request_id the request associated with this environment
-     :param env_manager: environment manager
-     :param check_interval: wait interval
-     :param timeout: timeout
-    :return: kubernetes environment name
+    Args:
+        values: Entity parameters defining the environment.
+        actuator: Actuator configuration parameters.
+        node_selector: Kubernetes node selector dictionary.
+        request_id: The request identifier associated with this environment.
+        env_manager: Environment manager actor handle.
+        check_interval: Polling interval in seconds.
+        timeout: Timeout in seconds for environment creation and readiness.
 
-    :raises K8sEnvironmentCreationError if there was an issue
-    - If the creation step fails after three attempts
-    - If after creation the environment was not in ready state after timeout seconds (1200 default)
+    Returns:
+        Tuple containing the Kubernetes environment name and the environment definition JSON string.
 
+    Raises:
+        InvalidImageStructureError: If the image structure is invalid.
+        UnsupportedThreadpoolConfigurationError: If threadpool configuration is unsupported.
+        K8sEnvironmentCreationError: If environment creation fails.
+        Exception: If waiting for the environment times out or fails.
     """
     from ado.modules.operators.console_output import (
         RichConsoleSpinnerMessage,
@@ -392,6 +403,7 @@ def _connect_to_vllm_server(
         k8s_name: The name of the vLLM service
         actuator_parameters: VLLMPerformanceTestParameters instance containing
             namespace and test location (in_cluster or not) information
+        port: The local port to use for the port-forward
 
     Returns:
         A tuple containing
@@ -399,8 +411,8 @@ def _connect_to_vllm_server(
         - If a port-forward is created the POpen object for the port-forward
           Otherwise None
 
-    Raise:
-        K8ConnectionError if a port-forward could not be created
+    Raises:
+        K8sConnectionError: If a port-forward could not be created.
     """
 
     # create environment
@@ -462,19 +474,18 @@ def run_resource_and_workload_experiment(
     env_manager: ActorHandle,
     local_port: int,
 ) -> None:
-    """
-    Runs an experiment on a specific compute resource and inference workload configuration.
+    """Runs an experiment on a specific compute resource and inference workload configuration.
 
-    This requires spinning up a vLLM instance with the given compute resources
+    This requires spinning up a vLLM instance with the given compute resources.
 
-    :param request: measurement request
-    :param experiment: definition of experiment
-    :param state_update_queue: update queue
-    :param actuator_parameters: actuator parameters
-    :param node_selector: node selector
-    :param env_manager: environment manager
-    :param local_port: local port to use
-    :return:
+    Args:
+        request: Measurement request.
+        experiment: Definition of experiment.
+        state_update_queue: Update queue for reporting progress.
+        actuator_parameters: Actuator parameters.
+        node_selector: Node selector dictionary.
+        env_manager: Environment manager actor handle.
+        local_port: Local port to use for port forwarding.
     """
 
     # This function
@@ -691,16 +702,15 @@ def run_workload_experiment(
     state_update_queue: MeasurementQueue,
     actuator_parameters: VLLMPerformanceTestParameters,
 ) -> None:
-    """
-    Runs an experiment with a specific inference workload configuration on a given endpoint.
+    """Runs an experiment with a specific inference workload configuration on a given endpoint.
 
     The compute resource associated with the end-point is not known.
 
-    :param request: measurement request
-    :param experiment: definition of experiment
-    :param state_update_queue: update queue
-    :param actuator_parameters: actuator parameters
-    :return:
+    Args:
+        request: Measurement request.
+        experiment: Definition of experiment.
+        state_update_queue: Update queue for reporting progress.
+        actuator_parameters: Actuator parameters.
     """
 
     # This function

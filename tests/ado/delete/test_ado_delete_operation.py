@@ -15,7 +15,7 @@ from ado.core.operation.resource import OperationResource
 from ado.core.resources import CoreResourceKinds
 from ado.core.samplestore.sql import SQLSampleStore
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.schema.experiment import Experiment
 from ado.schema.request import (
     MeasurementRequest,
@@ -32,7 +32,7 @@ def test_delete_ml_multi_cloud_operation(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     ml_multi_cloud_benchmark_performance_experiment: Experiment,
     random_ml_multi_cloud_benchmark_performance_measurement_requests: Callable[
         [int, int, MeasurementRequestStateEnum | None, str | None],
@@ -106,14 +106,31 @@ def test_delete_operation_with_datacontainer_child_cascades(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     data_container_resource: DataContainerResource,
     random_sql_sample_store: Callable[[], SQLSampleStore],
     discovery_space_configuration_no_replay: DiscoverySpaceConfiguration,
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
     create_operation: Callable[[DiscoverySpace], OperationResource],
 ) -> None:
-    """Deleting an operation with a single DataContainer child removes both atomically."""
+    """Deleting an operation with a single DataContainer child removes both atomically.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+        data_container_resource: Data container resource used by the test.
+        random_sql_sample_store: Factory returning a SQL sample store backed by a random
+            sample store resource.
+        discovery_space_configuration_no_replay: Discovery space configuration that does
+            not use replayed experiments.
+        create_space: Factory that creates and saves a discovery space from a
+            configuration and a sample store identifier.
+        create_operation: Factory that creates an operation resource linked to a
+            discovery space.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -160,13 +177,29 @@ def test_delete_operation_with_non_datacontainer_child_raises(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     random_sql_sample_store: Callable[[], SQLSampleStore],
     discovery_space_configuration_no_replay: DiscoverySpaceConfiguration,
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
     create_operation: Callable[[DiscoverySpace], OperationResource],
 ) -> None:
-    """Deleting an operation whose child is a DiscoverySpace must fail and leave both intact."""
+    """Deleting an operation whose child is a DiscoverySpace must fail and leave both intact.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+        random_sql_sample_store: Factory returning a SQL sample store backed by a random
+            sample store resource.
+        discovery_space_configuration_no_replay: Discovery space configuration that does
+            not use replayed experiments.
+        create_space: Factory that creates and saves a discovery space from a
+            configuration and a sample store identifier.
+        create_operation: Factory that creates an operation resource linked to a
+            discovery space.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -209,7 +242,7 @@ def test_delete_operation_with_datacontainer_having_grandchildren_raises(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     data_container_resource: DataContainerResource,
     random_sql_sample_store: Callable[[], SQLSampleStore],
     testTabularDataString: object,
@@ -218,7 +251,27 @@ def test_delete_operation_with_datacontainer_having_grandchildren_raises(
     create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
     create_operation: Callable[[DiscoverySpace], OperationResource],
 ) -> None:
-    """Deleting an operation whose DataContainer child itself has children must fail."""
+    """Deleting an operation whose DataContainer child itself has children must fail.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+        data_container_resource: Data container resource used by the test.
+        random_sql_sample_store: Factory returning a SQL sample store backed by a random
+            sample store resource.
+        testTabularDataString: Tabular data held by the grandchild data container.
+        test_sample_store_location: SQL store configuration used as location data of the
+            grandchild data container.
+        discovery_space_configuration_no_replay: Discovery space configuration that does
+            not use replayed experiments.
+        create_space: Factory that creates and saves a discovery space from a
+            configuration and a sample store identifier.
+        create_operation: Factory that creates an operation resource linked to a
+            discovery space.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

@@ -32,6 +32,15 @@ def _operation_inputs_template(
     """Build template ``inputs`` from recorded resource inputs, or one space.
 
     A list input gets a one-element list of placeholder references.
+
+    Args:
+        operator: The operator whose required resource inputs the template is built
+            from, or None.
+
+    Returns:
+        A mapping from input names to placeholder resource references, or to
+        one-element lists of them for list inputs. If the operator declares no
+        required resource inputs, it holds a single discoveryspace reference.
     """
 
     required_resource_inputs = getattr(operator, "required_resource_inputs", None)
@@ -85,7 +94,12 @@ def template_operation(parameters: AdoTemplateCommandParameters) -> None:
     if not parameters.operator_name:
         model_instance = DiscoveryOperationResourceConfiguration(
             inputs=_operation_inputs_template(None),
-            operation=DiscoveryOperationConfiguration(),
+            operation=DiscoveryOperationConfiguration(
+                module=OperatorReference(
+                    operatorName="random_walk",
+                    operationType=DiscoveryOperationEnum.EXPLORE,
+                )
+            ),
         )
 
         serialise_pydantic_model(

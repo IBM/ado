@@ -51,8 +51,8 @@ mol = ConstitutiveProperty(
 def calculate_pressure_ideal_gas(
     mol: float, temperature: float, volume: float
 ) -> dict[Literal["pressure"], float]:
-    """
-    Compute pressure from the Ideal Gas Law:
+    """Compute pressure from the Ideal Gas Law:
+
         p = n * R * T / V
     where:
         n = mol (mol)
@@ -61,6 +61,14 @@ def calculate_pressure_ideal_gas(
         V = volume (m^3 or consistent arbitrary units)
 
     For discrete inputs, the law applies pointwise.
+
+    Args:
+        mol: Amount of substance in moles.
+        temperature: Temperature in Kelvin.
+        volume: Volume in cubic meters or consistent units.
+
+    Returns:
+        A dictionary containing the calculated pressure.
     """
     R = 8.314462618  # J/(mol·K)
     pressure = (mol * R * temperature) / volume
@@ -96,9 +104,9 @@ def calculate_pressure_gas(
         P = (n R T) / (V - n b) - a (n / V)^2
 
     Args:
-      mol (n): Amount of substance of the gas in moles (mol)
-      temperature (T): Temperature of the gas in Kelvin (K)
-      volume (V): Volume of the gas in cubic meters (m³)
+      mol: Amount of substance (n) of the gas in moles (mol)
+      temperature: Temperature (T) of the gas in Kelvin (K)
+      volume: Volume (V) of the gas in cubic meters (m³)
       gas: Identifier of the gas (one of the literals: "ideal", "CO2", "N2", "O2", "CH4", "NH3", "H2", "He", "Ar").
            Used to determine the Van der Waals constants to be used.
 
@@ -165,6 +173,15 @@ def controlled_error(foo: int) -> dict[str, float]:
     - foo <= 10       → raises ValueError          (invalid measurement)
     - 10 < foo <= 20  → returns {}                 (missing targetOutput "bar")
     - foo > 20        → returns {"bar": foo}        (valid measurement)
+
+    Args:
+        foo: Integer input value controlling the error behavior.
+
+    Returns:
+        A dictionary containing the measurement output.
+
+    Raises:
+        ValueError: If foo is less than or equal to 10.
     """
     if foo <= 10:
         raise ValueError("This is an error")

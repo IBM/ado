@@ -10,7 +10,7 @@ from ado.cli.core.cli import app as ado
 from ado.core.resources import CoreResourceKinds
 from ado.core.samplestore.sql import SQLSampleStore
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.schema.experiment import Experiment
 from ado.schema.request import (
     MeasurementRequest,
@@ -25,7 +25,7 @@ def test_delete_multiple_operations_success(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     ml_multi_cloud_benchmark_performance_experiment: Experiment,
     simulate_ml_multi_cloud_random_walk_operation: Callable[
         [int, int, int, str | None],
@@ -33,7 +33,20 @@ def test_delete_multiple_operations_success(
     ],
     random_identifier: Callable[[], str],
 ) -> None:
-    """Test deleting multiple operations successfully."""
+    """Test deleting multiple operations successfully.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+        ml_multi_cloud_benchmark_performance_experiment: The ml-multi-cloud
+            benchmark_performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Factory that simulates a random
+            walk operation on the ml-multi-cloud sample store.
+        random_identifier: Factory returning a random identifier string.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -103,7 +116,7 @@ def test_delete_multiple_operations_partial_failure(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     ml_multi_cloud_benchmark_performance_experiment: Experiment,
     simulate_ml_multi_cloud_random_walk_operation: Callable[
         [int, int, int, str | None],
@@ -111,7 +124,20 @@ def test_delete_multiple_operations_partial_failure(
     ],
     random_identifier: Callable[[], str],
 ) -> None:
-    """Test deleting multiple operations where some don't exist."""
+    """Test deleting multiple operations where some don't exist.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+        ml_multi_cloud_benchmark_performance_experiment: The ml-multi-cloud
+            benchmark_performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Factory that simulates a random
+            walk operation on the ml-multi-cloud sample store.
+        random_identifier: Factory returning a random identifier string.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -185,7 +211,7 @@ def test_delete_single_operation_backward_compatible(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     ml_multi_cloud_benchmark_performance_experiment: Experiment,
     simulate_ml_multi_cloud_random_walk_operation: Callable[
         [int, int, int, str | None],
@@ -193,7 +219,20 @@ def test_delete_single_operation_backward_compatible(
     ],
     random_identifier: Callable[[], str],
 ) -> None:
-    """Test that single operation deletion still works (backward compatibility)."""
+    """Test that single operation deletion still works (backward compatibility).
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+        ml_multi_cloud_benchmark_performance_experiment: The ml-multi-cloud
+            benchmark_performance experiment.
+        simulate_ml_multi_cloud_random_walk_operation: Factory that simulates a random
+            walk operation on the ml-multi-cloud sample store.
+        random_identifier: Factory returning a random identifier string.
+    """
     assert ml_multi_cloud_benchmark_performance_experiment is not None
     runner = CliRunner()
     create_active_ado_context(
@@ -238,9 +277,17 @@ def test_delete_multiple_operations_all_fail(
     create_active_ado_context: Callable[
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
 ) -> None:
-    """Test deleting multiple non-existent operations."""
+    """Test deleting multiple non-existent operations.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_project_context: Project context the test runs against.
+        create_active_ado_context: Factory that creates an ado context from a project
+            context and makes it active for a CLI runner.
+        sql_store: SQL resource store of the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

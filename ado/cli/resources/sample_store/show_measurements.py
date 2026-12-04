@@ -33,6 +33,9 @@ def show_sample_store_measurements(
     Args:
         parameters: The command parameters including the samplestore identifier,
             output format, property format, and optional filters.
+
+    Raises:
+        ResourceDoesNotExistError: If the sample store resource does not exist.
     """
     import pandas as pd
 

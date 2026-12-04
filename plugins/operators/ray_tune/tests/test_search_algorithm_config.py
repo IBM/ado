@@ -35,7 +35,11 @@ def test_example_configuration_uses_optuna_tpe() -> None:
     ids=["no-sampler-parameters", "empty-sampler-parameters", "sampler-parameters"],
 )
 def test_optuna_sampler_is_instantiated(params: dict) -> None:
-    """The named Optuna sampler is instantiated with or without sampler_parameters."""
+    """The named Optuna sampler is instantiated with or without sampler_parameters.
+
+    Args:
+        params: Parameters passed to the Optuna search algorithm configuration.
+    """
     search_alg = OrchSearchAlgorithm(name="optuna", params=params)
 
     ray_tune_parameters = search_alg.parameters_for_ray_tune()

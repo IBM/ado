@@ -37,7 +37,11 @@ def test_measurement_space_comparison_result_lifecycle() -> None:
 
 
 def test_compare_identical_spaces(experiment_reference: ExperimentReference) -> None:
-    """Identical experiment sets with exact versions and no parameterization."""
+    """Identical experiment sets with exact versions and no parameterization.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     space1 = DiscoverySpaceConfiguration(experiments=[experiment_reference])
     space2 = DiscoverySpaceConfiguration(experiments=[experiment_reference])
 
@@ -52,7 +56,11 @@ def test_compare_identical_spaces(experiment_reference: ExperimentReference) -> 
 def test_compare_superspace(
     parameterized_references: list[ExperimentReference],
 ) -> None:
-    """Candidate has all experiments of reference plus extra."""
+    """Candidate has all experiments of reference plus extra.
+
+    Args:
+        parameterized_references: Parameterized experiment references fixture.
+    """
     candidate = DiscoverySpaceConfiguration(experiments=parameterized_references)
     reference = DiscoverySpaceConfiguration(experiments=parameterized_references[:2])
 
@@ -65,7 +73,11 @@ def test_compare_superspace(
 def test_compare_subspace(
     parameterized_references: list[ExperimentReference],
 ) -> None:
-    """Candidate has strict subset of reference experiments."""
+    """Candidate has strict subset of reference experiments.
+
+    Args:
+        parameterized_references: Parameterized experiment references fixture.
+    """
     candidate = DiscoverySpaceConfiguration(experiments=[parameterized_references[0]])
     reference = DiscoverySpaceConfiguration(experiments=parameterized_references[:2])
 
@@ -78,7 +90,11 @@ def test_compare_subspace(
 def test_compare_overlapping(
     parameterized_references: list[ExperimentReference],
 ) -> None:
-    """Candidate and reference share some experiments but neither is subset of other."""
+    """Candidate and reference share some experiments but neither is subset of other.
+
+    Args:
+        parameterized_references: Parameterized experiment references fixture.
+    """
     candidate = DiscoverySpaceConfiguration(
         experiments=[parameterized_references[0], parameterized_references[2]]
     )
@@ -93,7 +109,11 @@ def test_compare_overlapping(
 def test_compare_disjoint(
     parameterized_references: list[ExperimentReference],
 ) -> None:
-    """Candidate and reference share no experiments."""
+    """Candidate and reference share no experiments.
+
+    Args:
+        parameterized_references: Parameterized experiment references fixture.
+    """
     candidate = DiscoverySpaceConfiguration(experiments=[parameterized_references[0]])
     reference = DiscoverySpaceConfiguration(experiments=[parameterized_references[1]])
 
@@ -106,7 +126,11 @@ def test_compare_disjoint(
 def test_compare_empty_or_none_experiments(
     experiment_reference: ExperimentReference,
 ) -> None:
-    """Empty or None experiments returns DISJOINT."""
+    """Empty or None experiments returns DISJOINT.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     space_with_exp = DiscoverySpaceConfiguration(experiments=[experiment_reference])
     space_empty = DiscoverySpaceConfiguration(experiments=[])
     space_none = DiscoverySpaceConfiguration(experiments=None)
@@ -132,7 +156,11 @@ def test_compare_empty_or_none_experiments(
 def test_version_match_exact_and_major_only(
     experiment_reference: ExperimentReference,
 ) -> None:
-    """Minor/patch version differences result in MAJOR_ONLY."""
+    """Minor/patch version differences result in MAJOR_ONLY.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     candidate = DiscoverySpaceConfiguration(
         experiments=[
             experiment_reference.model_copy(update={"experimentVersion": "1.2.0"})
@@ -152,7 +180,11 @@ def test_version_match_exact_and_major_only(
 def test_different_major_version_not_paired(
     experiment_reference: ExperimentReference,
 ) -> None:
-    """Experiments with different major versions are not paired (DISJOINT)."""
+    """Experiments with different major versions are not paired (DISJOINT).
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     candidate = DiscoverySpaceConfiguration(
         experiments=[
             experiment_reference.model_copy(update={"experimentVersion": "2.0.0"})
@@ -173,7 +205,11 @@ def test_different_major_version_not_paired(
 def test_unversioned_experiments_paired(
     experiment_reference: ExperimentReference,
 ) -> None:
-    """Unversioned experiments on both sides are paired and match IDENTICAL."""
+    """Unversioned experiments on both sides are paired and match IDENTICAL.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     candidate = DiscoverySpaceConfiguration(experiments=[experiment_reference])
     reference = DiscoverySpaceConfiguration(experiments=[experiment_reference])
 
@@ -185,7 +221,11 @@ def test_unversioned_experiments_paired(
 def test_unversioned_and_versioned_not_paired(
     experiment_reference: ExperimentReference,
 ) -> None:
-    """Unversioned and versioned experiments have different pairing keys and are not paired."""
+    """Unversioned and versioned experiments have different pairing keys and are not paired.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     candidate = DiscoverySpaceConfiguration(experiments=[experiment_reference])
     reference = DiscoverySpaceConfiguration(
         experiments=[
@@ -200,7 +240,11 @@ def test_unversioned_and_versioned_not_paired(
 def test_different_actuators_not_paired(
     experiment_reference: ExperimentReference,
 ) -> None:
-    """Same experiment id with different actuator identifiers are not paired."""
+    """Same experiment id with different actuator identifiers are not paired.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     candidate = DiscoverySpaceConfiguration(
         experiments=[
             experiment_reference.model_copy(
@@ -224,7 +268,12 @@ def test_parameterization_match_identical(
     experiment_reference: ExperimentReference,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Identical parameterizations report IDENTICAL."""
+    """Identical parameterizations report IDENTICAL.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+        customParameterization: Custom parameterization values of the experiment.
+    """
     candidate_ref = experiment_reference.model_copy(
         update={
             "experimentVersion": "1.0.0",
@@ -250,7 +299,12 @@ def test_parameterization_match_reordered_is_identical(
     experiment_reference: ExperimentReference,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Parameterizations with same items in different order report IDENTICAL."""
+    """Parameterizations with same items in different order report IDENTICAL.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+        customParameterization: Custom parameterization values of the experiment.
+    """
     candidate_ref = ExperimentReference(
         experimentIdentifier=experiment_reference.experimentIdentifier,
         actuatorIdentifier=experiment_reference.actuatorIdentifier,
@@ -276,7 +330,12 @@ def test_parameterization_match_equal_values_of_different_type_is_identical(
     experiment_reference: ExperimentReference,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Test that parameterizations with equal values of different types report IDENTICAL."""
+    """Test that parameterizations with equal values of different types report IDENTICAL.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+        customParameterization: Custom parameterization values of the experiment.
+    """
     int_valued = [
         v.model_copy(update={"value": -1})
         if v.property.identifier == "test_opt2"
@@ -314,7 +373,13 @@ def test_parameterization_match_different(
     customParameterization: list[ConstitutivePropertyValue],
     defaultParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """Different parameterization values report DIFFERENT."""
+    """Different parameterization values report DIFFERENT.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+        customParameterization: Custom parameterization values of the experiment.
+        defaultParameterization: Default parameterization values of the experiment.
+    """
     candidate_ref = experiment_reference.model_copy(
         update={
             "experimentVersion": "1.0.0",
@@ -340,7 +405,12 @@ def test_parameterization_match_one_side_only(
     experiment_reference: ExperimentReference,
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """When only one side has parameterization, report DIFFERENT."""
+    """When only one side has parameterization, report DIFFERENT.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+        customParameterization: Custom parameterization values of the experiment.
+    """
     candidate_ref = experiment_reference.model_copy(
         update={
             "experimentVersion": "1.0.0",
@@ -362,7 +432,11 @@ def test_parameterization_match_one_side_only(
 def test_aggregation_least_powerful_version(
     experiment_reference: ExperimentReference,
 ) -> None:
-    """One MAJOR_ONLY makes the entire version match MAJOR_ONLY."""
+    """One MAJOR_ONLY makes the entire version match MAJOR_ONLY.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+    """
     ref_a = experiment_reference.model_copy(
         update={"experimentIdentifier": "exp1", "experimentVersion": "1.0.0"}
     )
@@ -386,7 +460,13 @@ def test_aggregation_least_powerful_parameterization(
     customParameterization: list[ConstitutivePropertyValue],
     defaultParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """One DIFFERENT makes parameterization match DIFFERENT; IDENTICAL + N/A yields IDENTICAL."""
+    """One DIFFERENT makes parameterization match DIFFERENT; IDENTICAL + N/A yields IDENTICAL.
+
+    Args:
+        experiment_reference: Experiment reference fixture for the experiment under test.
+        customParameterization: Custom parameterization values of the experiment.
+        defaultParameterization: Default parameterization values of the experiment.
+    """
     cand_a = experiment_reference.model_copy(
         update={
             "experimentIdentifier": "exp1",
@@ -444,7 +524,11 @@ def test_aggregation_least_powerful_parameterization(
 def test_measurement_space_configuration_form(
     mock_parameterizable_experiment: Experiment,
 ) -> None:
-    """compare_measurement_space works when experiments is MeasurementSpaceConfiguration."""
+    """compare_measurement_space works when experiments is MeasurementSpaceConfiguration.
+
+    Args:
+        mock_parameterizable_experiment: Mock parameterizable experiment fixture.
+    """
     candidate_measurement_space = MeasurementSpaceConfiguration(
         experiments=[mock_parameterizable_experiment]
     )

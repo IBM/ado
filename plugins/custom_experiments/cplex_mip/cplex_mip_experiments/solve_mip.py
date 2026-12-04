@@ -89,7 +89,7 @@ HeuristicFrequency = ConstitutiveProperty(
     },
     propertyDomain=PropertyDomain(
         variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
-        values=[-1, 0, 10, 50, 100],
+        values=[-1, 0, 1, 2, 5, 10, 25, 50, 100],
     ),
 )
 
@@ -135,7 +135,7 @@ RinsFrequency = ConstitutiveProperty(
     },
     propertyDomain=PropertyDomain(
         variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
-        values=[-1, 0, 5, 25, 100],
+        values=[-1, 0, 1, 2, 5, 10, 25, 50, 100],
     ),
 )
 
@@ -199,6 +199,158 @@ Qtolin = ConstitutiveProperty(
     propertyDomain=PropertyDomain(
         variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
         values=[-1, 0, 1],
+    ),
+)
+
+Presolve = ConstitutiveProperty(
+    identifier="presolve",
+    metadata={
+        "description": (
+            "Presolve switch (CPX_PARAM_PREIND / `set preprocessing presolve`): "
+            "0=off, 1=on."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        values=[0, 1],
+    ),
+)
+
+NodeSubalgorithm = ConstitutiveProperty(
+    identifier="node_subalgorithm",
+    metadata={
+        "description": (
+            "Algorithm for the continuous relaxation at each branch-and-bound node "
+            "(CPX_PARAM_SUBALG / `set mip strategy subalgorithm`): 0=automatic, "
+            "1=primal simplex, 2=dual simplex, 3=network simplex, 4=barrier, "
+            "5=sifting."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        values=[0, 1, 2, 3, 4, 5],
+    ),
+)
+
+SearchStrategy = ConstitutiveProperty(
+    identifier="search_strategy",
+    metadata={
+        "description": (
+            "MIP search method (CPX_PARAM_MIPSEARCH / `set mip strategy search`): "
+            "0=automatic, 1=traditional branch and cut, 2=dynamic search."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        values=[0, 1, 2],
+    ),
+)
+
+BestBoundInterval = ConstitutiveProperty(
+    identifier="best_bound_interval",
+    metadata={
+        "description": (
+            "Best-bound interval (CPX_PARAM_BBINTERVAL / `set mip strategy "
+            "bbinterval`): with best-estimate node selection, select the "
+            "best-bound node every n nodes; 0 never selects by best bound. "
+            "Default 7."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        values=[0, 1, 7, 20],
+    ),
+)
+
+Symmetry = ConstitutiveProperty(
+    identifier="symmetry",
+    metadata={
+        "description": (
+            "Symmetry breaking (CPX_PARAM_SYMMETRY / `set preprocessing "
+            "symmetry`): -1=automatic, 0=off, 1 to 5=increasingly aggressive."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        values=[-1, 0, 1, 2, 3, 4, 5],
+    ),
+)
+
+Qpmakepsd = ConstitutiveProperty(
+    identifier="qpmakepsd",
+    metadata={
+        "description": (
+            "Indefinite-objective repair in presolve (CPX_PARAM_QPMAKEPSDIND / "
+            "`set preprocessing qpmakepsd`): 1=presolve may modify the quadratic "
+            "objective of a binary problem to make it positive semi-definite, "
+            "0=leave the quadratic objective unchanged. Default 1."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        values=[0, 1],
+    ),
+)
+
+PolishAfter = ConstitutiveProperty(
+    identifier="polish_after_s",
+    metadata={
+        "description": (
+            "Seconds after which CPLEX switches from branch and cut to solution "
+            "polishing (CPX_PARAM_POLISHAFTERTIME / `set mip polishafter time`). "
+            "0 polishes from the start; the default 1e75 never polishes."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+        # Upper bound is strictly above 1e75 so that the default 1e75 validates.
+        domainRange=[0, 1e76],
+    ),
+)
+
+LocalBranching = ConstitutiveProperty(
+    identifier="local_branching",
+    metadata={
+        "description": (
+            "Local branching heuristic (CPX_PARAM_LBHEUR / `set mip strategy "
+            "lbheur`): 0=off (default), 1=search a neighbourhood of the incumbent."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        values=[0, 1],
+    ),
+)
+
+HeuristicEffort = ConstitutiveProperty(
+    identifier="heuristic_effort",
+    metadata={
+        "description": (
+            "Effort spent on MIP heuristics relative to CPLEX's default "
+            "(CPXPARAM_MIP_Strategy_HeuristicEffort / `set mip strategy "
+            "heuristiceffort`): 0 turns heuristics off, 1 is the default, larger "
+            "values spend more effort."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+        domainRange=[0, 1e76],
+    ),
+)
+
+SubMipNodeLimit = ConstitutiveProperty(
+    identifier="submip_node_limit",
+    metadata={
+        "description": (
+            "Node limit of each sub-MIP solved by RINS, local branching and other "
+            "heuristics (CPXPARAM_MIP_SubMIP_NodeLimit / `set mip submip "
+            "nodelimit`). Default 500."
+        )
+    },
+    propertyDomain=PropertyDomain(
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        domainRange=[1, 10000001],
+        interval=1,
     ),
 )
 
@@ -290,7 +442,12 @@ _MIP_CUT_FAMILY_MAX_LEVEL: dict[str, int] = {
 
 
 def _apply_cut_passes_all(model: object, level: int) -> None:
-    """Set every MIP cut family to ``level``, capped by that family's maximum."""
+    """Set every MIP cut family to ``level``, capped by that family's maximum.
+
+    Args:
+        model: The CPLEX model whose cut parameters are set.
+        level: The cut aggressiveness level to apply to each cut family.
+    """
     cuts = model.parameters.mip.cuts
     for name, max_level in _MIP_CUT_FAMILY_MAX_LEVEL.items():
         capped = min(max(level, -1), max_level)
@@ -302,7 +459,15 @@ _NO_INCUMBENT_SENTINEL = 1e70
 
 
 def _normalize_cplex_value(value: float | None) -> float | None:
-    """Return ``None`` when CPLEX uses a large sentinel for a missing value."""
+    """Return ``None`` when CPLEX uses a large sentinel for a missing value.
+
+    Args:
+        value: The value reported by CPLEX, or ``None``.
+
+    Returns:
+        ``None`` if the value is ``None`` or its magnitude reaches the
+        no-incumbent sentinel, otherwise the value as a float.
+    """
     if value is None:
         return None
     if abs(value) >= _NO_INCUMBENT_SENTINEL:
@@ -317,19 +482,34 @@ def _is_mip_start_rejected_message(message: str) -> bool:
     ``Warning:  No solution found from 1 MIP starts.``
     Do not match the earlier ``defined no solution`` / repair lines: those can
     precede a successful repair.
+
+    Args:
+        message: A line of CPLEX log output.
+
+    Returns:
+        True if the message reports that no solution was found from the MIP
+        starts, False otherwise.
     """
     return "No solution found from" in message and "MIP start" in message
 
 
 class _MipStartRejectWatcher:
-    """Watch CPLEX streams and terminate the solve if all MIP starts are discarded."""
+    """Watch CPLEX streams and terminate the solve if all MIP starts are discarded.
+
+    Args:
+        model: The CPLEX model to terminate when all MIP starts are discarded.
+    """
 
     def __init__(self, model: object) -> None:
         self.rejected = False
         self._model = model
 
     def observe(self, message: str) -> None:
-        """Record a discarded MIP start and ask CPLEX to stop."""
+        """Record a discarded MIP start and ask CPLEX to stop.
+
+        Args:
+            message: A line of CPLEX output to inspect.
+        """
         if self.rejected or not _is_mip_start_rejected_message(message):
             return
         self.rejected = True
@@ -342,7 +522,15 @@ class _MipStartRejectWatcher:
                 logger.debug("Cplex.terminate() raised", exc_info=True)
 
     def tee(self, dest: object) -> "_CplexStreamTee":
-        """Return a stream that copies to ``dest`` and feeds this watcher."""
+        """Create a stream that copies to ``dest`` and feeds this watcher.
+
+        Args:
+            dest: The stream that receives the copied output.
+
+        Returns:
+            A file-like stream that writes to ``dest`` and reports its output
+            to this watcher.
+        """
         return _CplexStreamTee(dest, self)
 
 
@@ -352,6 +540,10 @@ class _CplexStreamTee:
     ``Cplex.set_*_stream`` requires ``write``/``flush``.
       The buffer is needed because CPLEX can split the
       MIP-start reject warning across multiple writes.
+
+    Args:
+        dest: The stream that receives the written output.
+        watcher: The watcher that is fed the buffered output.
     """
 
     def __init__(self, dest: object, watcher: _MipStartRejectWatcher) -> None:
@@ -360,7 +552,14 @@ class _CplexStreamTee:
         self._buf = ""
 
     def write(self, data: str) -> int:
-        """Write ``data`` to the underlying stream and inspect it for reject messages."""
+        """Write ``data`` to the underlying stream and inspect it for reject messages.
+
+        Args:
+            data: The text written by CPLEX.
+
+        Returns:
+            The number of characters in ``data``, or 0 if ``data`` is empty.
+        """
         if not data:
             return 0
         write = getattr(self._dest, "write", None)
@@ -384,7 +583,16 @@ class _CplexStreamTee:
 
 
 def _load_warm_start(model: object, warm_start_file: str) -> str | None:
-    """Load a MIP start from disk. Return an error status string on failure."""
+    """Load a MIP start from disk.
+
+    Args:
+        model: The CPLEX model that receives the MIP start.
+        warm_start_file: Path to the MIP start file; empty to skip loading.
+
+    Returns:
+        ``None`` if no file is given or the MIP start was loaded, otherwise an
+        error status string describing why the file is missing or unreadable.
+    """
     if not warm_start_file:
         return None
     if not pathlib.Path(warm_start_file).is_file():
@@ -398,7 +606,16 @@ def _load_warm_start(model: object, warm_start_file: str) -> str | None:
 
 
 def _export_incumbent_mst(model: object, objective_value: float | None) -> str:
-    """Export the incumbent as warm-start-ready MST XML, with SOL fallback."""
+    """Export the incumbent as warm-start-ready MST XML, with SOL fallback.
+
+    Args:
+        model: The solved CPLEX model holding the incumbent.
+        objective_value: The incumbent objective value, or ``None`` if there is none.
+
+    Returns:
+        The MST XML text of the incumbent, or the SOL text if the MST export
+        fails. An empty string if there is no incumbent or both exports fail.
+    """
     import cplex
 
     if _normalize_cplex_value(objective_value) is None:
@@ -448,6 +665,16 @@ def _structured_seed_failure(
 
     Numeric metrics are ``None`` so aggregations such as ``solve_times-mean``
     ignore the seed instead of treating a crash as a zero-second solve.
+
+    Args:
+        solve_status: Status string describing why the seed failed or was aborted.
+        solve_time: Elapsed solve time in seconds, or ``None`` if unknown.
+        progress_samples: Progress samples recorded before the failure, if any.
+
+    Returns:
+        A single-seed result dictionary with the given solve status, solve time
+        and progress samples, an empty ``best_solution_mst``, and ``None`` for
+        the objective value, best bound, MIP gap and nodes explored.
     """
     return {
         "solve_time_s": solve_time,
@@ -473,6 +700,9 @@ def _make_progress_callback(
         samples: List appended with progress dictionaries.
         abort_if: If provided and returns True, abort the current solve. Used to
             stop quickly when CPLEX has discarded every MIP start.
+
+    Returns:
+        The callback class, ready to be registered with a CPLEX instance.
     """
     import cplex
 
@@ -524,7 +754,14 @@ def _align_to_grid(
     """Forward-fill samples onto a fixed time grid.
 
     For each grid point t, use the last sample with elapsed <= t.
-    Returns dict of metric -> list of values (one per grid point).
+
+    Args:
+        samples: Progress samples ordered by ``elapsed`` time.
+        time_grid: Grid times, in seconds, onto which samples are aligned.
+
+    Returns:
+        Dictionary mapping each metric name to a list of values, one per grid
+        point.
     """
     aligned: dict[str, list[float | None]] = {
         "best_objective": [],
@@ -574,6 +811,15 @@ def _build_time_grid(
 
     When ``time_limit_s`` is finite, the initial cap is at least the limit and at
     least ``max_elapsed`` (handles small overrun past ``TILIM``).
+
+    Args:
+        interval_s: Spacing between grid points, in seconds.
+        time_limit_s: Solve time limit in seconds; very large values mean no limit.
+        max_elapsed: Latest ``elapsed`` time among the recorded samples.
+
+    Returns:
+        The list of grid times, or an empty list if ``interval_s`` is not
+        positive.
     """
     if interval_s <= 0:
         return []
@@ -609,28 +855,29 @@ def _append_terminal_progress_sample(
 
     Best bound selection:
     - ``mip_gap == 0`` (proven optimal): best bound converges to ``objective_value``.
-    - Non-optimal (e.g. time limit): forward-fill the last callback-recorded bound.
-      The post-solve CPLEX solution API may return the incumbent rather than the
-      LP-relaxation dual bound, so it is only used as a fallback when no callback
-      samples exist (``progress_interval_s == 0``).
+    - Otherwise, when CPLEX reports a MIP gap: the post-solve best bound from
+      ``solution.MIP.get_best_objective()``, which is the final dual bound for
+      time-limited solves and for solves stopped at the gap tolerance.
+    - When no post-solve bound is available: forward-fill the last
+      callback-recorded bound.
+
+    Args:
+        model: The solved CPLEX model queried for the post-solve best bound.
+        progress_samples: Progress samples list the terminal sample is appended to.
+        solve_time: Total solve time in seconds, used as the sample's elapsed time.
+        objective_value: Final incumbent objective value, or ``None`` if none.
+        mip_gap: Final relative MIP gap, or ``None`` if unavailable.
+        nodes_explored: Total number of branch-and-bound nodes explored.
     """
     if mip_gap is not None and mip_gap == 0.0 and objective_value is not None:
         best_bound: float | None = objective_value
     else:
         best_bound = None
-        for prev in reversed(progress_samples):
-            prev_bound = prev.get("best_bound")
-            if prev_bound is not None:
-                best_bound = prev_bound
-                break
-        if best_bound is None:
-            # No callback samples available (progress_interval_s == 0).
-            # The post-solve API may return the incumbent for non-optimal solves,
-            # so this is a best-effort fallback only.
+        if mip_gap is not None:
             import cplex
 
             try:
-                api_bound = float(model.solution.MIP.get_best_objective_value())
+                api_bound = float(model.solution.MIP.get_best_objective())
                 if abs(api_bound) < _NO_INCUMBENT_SENTINEL:
                     best_bound = api_bound
             except (
@@ -640,6 +887,12 @@ def _append_terminal_progress_sample(
                 ValueError,
             ):
                 pass
+        if best_bound is None:
+            for prev in reversed(progress_samples):
+                prev_bound = prev.get("best_bound")
+                if prev_bound is not None:
+                    best_bound = prev_bound
+                    break
 
     progress_samples.append(
         {
@@ -732,6 +985,16 @@ def _run_single_seed(
     cut_passes_all: CutPassesAllLevel = "cplex_default",
     mip_emphasis: int = 0,
     qtolin: int = -1,
+    presolve: int = 1,
+    node_subalgorithm: int = 0,
+    search_strategy: int = 0,
+    best_bound_interval: int = 7,
+    symmetry: int = -1,
+    qpmakepsd: int = 1,
+    polish_after_s: float = 1e75,
+    local_branching: int = 0,
+    heuristic_effort: float = 1.0,
+    submip_node_limit: int = 500,
     progress_interval_s: float = 0,
     workmem_mb: int = 0,
     warm_start_file: str = "",
@@ -748,12 +1011,34 @@ def _run_single_seed(
         variable_selection: Variable selection strategy (CPX_PARAM_VARSEL).
         heuristic_frequency: Heuristic frequency (CPX_PARAM_HEURFREQ).
         time_limit_s: Time limit in seconds (CPX_PARAM_TILIM).
+        n_threads: Number of parallel B&B threads (CPX_PARAM_THREADS).
+        rins_frequency: RINS heuristic frequency (CPX_PARAM_RINSHEUR). -1=disabled,
+            0=automatic, n=apply every n nodes.
+        cut_passes: Max cutting-plane passes at root (CPX_PARAM_CUTPASSES).
+            -1=no cuts, 0=automatic, n=at most n passes.
         cut_passes_all: Uniform MIP cut aggressiveness for all families, capped
             per family, or ``cplex_default`` to leave CPLEX defaults unchanged.
         mip_emphasis: MIP emphasis (CPX_PARAM_MIPEMPHASIS): 0-5, see property
             metadata; default 0 matches CPLEX balanced emphasis.
         qtolin: Quadratic-term linearization (CPX_PARAM_QTOLIN): -1 automatic,
             0 keep quadratic terms, 1 linearize.
+        presolve: Presolve switch (CPX_PARAM_PREIND): 0 off, 1 on.
+        node_subalgorithm: Node relaxation algorithm (CPX_PARAM_SUBALG): 0 automatic,
+            1 primal, 2 dual, 3 network, 4 barrier, 5 sifting.
+        search_strategy: MIP search method (CPX_PARAM_MIPSEARCH): 0 automatic,
+            1 traditional, 2 dynamic.
+        best_bound_interval: Best-bound interval (CPX_PARAM_BBINTERVAL).
+        symmetry: Symmetry breaking (CPX_PARAM_SYMMETRY): -1 automatic, 0 off,
+            1 to 5 increasingly aggressive.
+        qpmakepsd: Indefinite-objective repair (CPX_PARAM_QPMAKEPSDIND): 1 presolve
+            may modify the quadratic objective to make it PSD, 0 leave it unchanged.
+        polish_after_s: Seconds after which CPLEX starts solution polishing
+            (CPX_PARAM_POLISHAFTERTIME); 1e75 never polishes.
+        local_branching: Local branching heuristic (CPX_PARAM_LBHEUR): 0 off, 1 on.
+        heuristic_effort: Heuristic effort multiplier
+            (CPXPARAM_MIP_Strategy_HeuristicEffort); 1.0 is the CPLEX default.
+        submip_node_limit: Node limit of each heuristic sub-MIP
+            (CPXPARAM_MIP_SubMIP_NodeLimit).
         progress_interval_s: If > 0, capture progress at this interval (seconds).
         workmem_mb: When > 0, sets CPLEX WorkMem (CPX_PARAM_WORKMEM) to this
             value in MB and enables compressed on-disk node files
@@ -767,6 +1052,9 @@ def _run_single_seed(
         Dictionary with keys: solve_time_s, objective_value, best_bound, mip_gap,
         nodes_explored, solve_status, best_solution_mst, and progress_samples when
         progress_interval_s > 0.
+
+    Raises:
+        cplex.exceptions.CplexSolverError: If CPLEX limits are exceeded.
     """
     import cplex
 
@@ -808,6 +1096,16 @@ def _run_single_seed(
     model.parameters.mip.strategy.rinsheur.set(rins_frequency)
     model.parameters.mip.limits.cutpasses.set(cut_passes)
     model.parameters.preprocessing.qtolin.set(qtolin)
+    model.parameters.preprocessing.presolve.set(presolve)
+    model.parameters.mip.strategy.subalgorithm.set(node_subalgorithm)
+    model.parameters.mip.strategy.search.set(search_strategy)
+    model.parameters.mip.strategy.bbinterval.set(best_bound_interval)
+    model.parameters.preprocessing.symmetry.set(symmetry)
+    model.parameters.preprocessing.qpmakepsd.set(qpmakepsd)
+    model.parameters.mip.polishafter.time.set(polish_after_s)
+    model.parameters.mip.strategy.lbheur.set(local_branching)
+    model.parameters.mip.strategy.heuristiceffort.set(heuristic_effort)
+    model.parameters.mip.submip.nodelimit.set(submip_node_limit)
     model.parameters.timelimit.set(time_limit_s)
     model.parameters.mip.display.set(4)
     model.parameters.mip.interval.set(100)
@@ -834,6 +1132,9 @@ def _run_single_seed(
         "Solving %s with seed=%d, n_threads=%d, node_selection=%d, "
         "variable_selection=%d, heuristic_frequency=%d, rins_frequency=%d, "
         "cut_passes=%d, cut_passes_all=%r, mip_emphasis=%d, qtolin=%d, "
+        "presolve=%d, node_subalgorithm=%d, search_strategy=%d, "
+        "best_bound_interval=%d, symmetry=%d, qpmakepsd=%d, polish_after_s=%.1g, "
+        "local_branching=%d, heuristic_effort=%.3g, submip_node_limit=%d, "
         "time_limit_s=%.1g",
         mps_file,
         seed,
@@ -846,6 +1147,16 @@ def _run_single_seed(
         cut_passes_all,
         mip_emphasis,
         qtolin,
+        presolve,
+        node_subalgorithm,
+        search_strategy,
+        best_bound_interval,
+        symmetry,
+        qpmakepsd,
+        polish_after_s,
+        local_branching,
+        heuristic_effort,
+        submip_node_limit,
         time_limit_s,
     )
 
@@ -929,9 +1240,9 @@ def _run_single_seed(
     )
 
     # Per-seed best_bound: last non-None best_bound in progress_samples.
-    # The terminal sample sets this to objective_value at optimality (mip_gap == 0)
-    # and forward-fills the last callback-recorded LP-relaxation bound otherwise,
-    # avoiding the post-solve CPLEX API which may return the incumbent.
+    # The terminal sample holds objective_value at optimality (mip_gap == 0),
+    # CPLEX's final best bound otherwise, and the last callback-recorded bound
+    # when CPLEX reports none.
     best_bound: float | None = None
     for prev in reversed(progress_samples):
         if prev.get("best_bound") is not None:
@@ -964,6 +1275,16 @@ def _run_single_seed(
         CutPassesAll,
         MipEmphasis,
         Qtolin,
+        Presolve,
+        NodeSubalgorithm,
+        SearchStrategy,
+        BestBoundInterval,
+        Symmetry,
+        Qpmakepsd,
+        PolishAfter,
+        LocalBranching,
+        HeuristicEffort,
+        SubMipNodeLimit,
         Parallel,
         ProgressInterval,
         WarmStartFile,
@@ -1008,6 +1329,16 @@ def solve_mip(
     cut_passes_all: CutPassesAllLevel = "cplex_default",
     mip_emphasis: int = 0,
     qtolin: int = -1,
+    presolve: int = 1,
+    node_subalgorithm: int = 0,
+    search_strategy: int = 0,
+    best_bound_interval: int = 7,
+    symmetry: int = -1,
+    qpmakepsd: int = 1,
+    polish_after_s: float = 1e75,
+    local_branching: int = 0,
+    heuristic_effort: float = 1.0,
+    submip_node_limit: int = 500,
     parallel: bool = True,
     progress_interval_s: float = 0,
     warm_start_file: str = "",
@@ -1035,6 +1366,27 @@ def solve_mip(
         mip_emphasis: CPLEX MIP emphasis (0=balanced through 5=heuristic); default 0.
         qtolin: CPLEX quadratic-term linearization (CPX_PARAM_QTOLIN): -1 automatic
             (default), 0 keep quadratic terms, 1 linearize.
+        presolve: CPLEX presolve switch (CPX_PARAM_PREIND): 0 off, 1 on (default).
+        node_subalgorithm: CPLEX node relaxation algorithm (CPX_PARAM_SUBALG):
+            0 automatic (default), 1 primal, 2 dual, 3 network, 4 barrier, 5 sifting.
+        search_strategy: CPLEX MIP search method (CPX_PARAM_MIPSEARCH):
+            0 automatic (default), 1 traditional, 2 dynamic.
+        best_bound_interval: CPLEX best-bound interval (CPX_PARAM_BBINTERVAL);
+            default 7.
+        symmetry: CPLEX symmetry breaking (CPX_PARAM_SYMMETRY): -1 automatic
+            (default), 0 off, 1 to 5 increasingly aggressive.
+        qpmakepsd: CPLEX indefinite-objective repair in presolve
+            (CPX_PARAM_QPMAKEPSDIND): 1 (default) presolve may modify the
+            quadratic objective to make it PSD, 0 leave it unchanged.
+        polish_after_s: Seconds after which CPLEX starts solution polishing
+            (CPX_PARAM_POLISHAFTERTIME); 0 polishes from the start, 1e75 (default)
+            never polishes.
+        local_branching: CPLEX local branching heuristic (CPX_PARAM_LBHEUR): 0 off
+            (default), 1 on.
+        heuristic_effort: CPLEX heuristic effort multiplier
+            (CPXPARAM_MIP_Strategy_HeuristicEffort); 0 off, 1.0 (default) standard.
+        submip_node_limit: Node limit of each heuristic sub-MIP
+            (CPXPARAM_MIP_SubMIP_NodeLimit); default 500.
         parallel: If True, run each seed as a Ray remote task (requires ray_remote).
             If False, run seeds in serial. With parallel=True, Ray task failures on
             individual seeds are recorded as ``ray_task_failed: ...`` in
@@ -1064,6 +1416,9 @@ def solve_mip(
           A terminal sample at solve completion is appended so forward-filled
           grid values can reflect the final incumbent and best bound, not only
           the last periodic callback.
+
+    Raises:
+        ValueError: If parallel is True but Ray is not initialized.
     """
     import ray
 
@@ -1088,6 +1443,16 @@ def solve_mip(
             cut_passes_all=cut_passes_all,
             mip_emphasis=mip_emphasis,
             qtolin=qtolin,
+            presolve=presolve,
+            node_subalgorithm=node_subalgorithm,
+            search_strategy=search_strategy,
+            best_bound_interval=best_bound_interval,
+            symmetry=symmetry,
+            qpmakepsd=qpmakepsd,
+            polish_after_s=polish_after_s,
+            local_branching=local_branching,
+            heuristic_effort=heuristic_effort,
+            submip_node_limit=submip_node_limit,
             progress_interval_s=progress_interval_s,
             warm_start_file=warm_start_file,
             export_solution=export_solution,

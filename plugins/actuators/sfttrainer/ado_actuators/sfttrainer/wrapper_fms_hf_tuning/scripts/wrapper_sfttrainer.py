@@ -84,7 +84,11 @@ def has_gathered_enough_samples(
 
 
 def get_cuda_uuid_to_index() -> dict[str, int]:
-    """Returns a dictionary mapping GPU device UUIDs to their index numbers"""
+    """Returns a dictionary mapping GPU device UUIDs to their index numbers.
+
+    Returns:
+        A dictionary mapping GPU device UUIDs to their index numbers.
+    """
     try:
         import pynvml
 
@@ -113,8 +117,8 @@ def get_cuda_device_indices(cuda_visible_devices: str) -> list[int]:
 
     Args:
         cuda_visible_devices: The value of the CUDA_VISIBLE_DEVICES environment
-        variable. It represents the devices that should be made visible to the
-        current process.
+            variable. It represents the devices that should be made visible to the
+            current process.
 
     Returns:
         a list of integers representing the device indices that should be made visible to
@@ -134,6 +138,27 @@ def get_cuda_device_indices(cuda_visible_devices: str) -> list[int]:
 
 
 class ResourceTrackerCallback(TrainerCallback):
+    """A TrainerCallback that tracks resource usage during training.
+
+    Args:
+        system_tracking_interval:
+            Seconds between successive resource snapshots.
+        aggregate_metrics:
+            Whether to store the min, avg, and max of each metric instead of
+            all of its values.
+        output_info_path:
+            Path of the JSON file that receives the metrics when training ends.
+            If unset, no file is written.
+        stop_after_seconds:
+            Stops training once this many seconds have elapsed since training
+            began. A negative value disables the limit.
+        auto_stop_method:
+            The method that decides when to stop training early, or None.
+
+    Attributes:
+        training_steps: The number of training steps observed
+    """
+
     training_steps = 0
 
     def __init__(
@@ -144,23 +169,6 @@ class ResourceTrackerCallback(TrainerCallback):
         stop_after_seconds: float = -1.0,
         auto_stop_method: constants.AutoStopMethod | None = None,
     ) -> None:
-        """Initializes the callback and its resource tracker.
-
-        Args:
-            system_tracking_interval:
-                Seconds between successive resource snapshots.
-            aggregate_metrics:
-                Whether to store the min, avg, and max of each metric instead of
-                all of its values.
-            output_info_path:
-                Path of the JSON file that receives the metrics when training ends.
-                If unset, no file is written.
-            stop_after_seconds:
-                Stops training once this many seconds have elapsed since training
-                began. A negative value disables the limit.
-            auto_stop_method:
-                The method that decides when to stop training early, or None.
-        """
         self._output_info_path = output_info_path
 
         self._stop_after_seconds = stop_after_seconds
@@ -542,7 +550,14 @@ class CustomArgs:
 
 def main() -> None:
     """Utility method that invokes the main() method of sft_trainer.py, catches GPU OOM exceptions and logs them
-    to the --metrics_info_path JSON file as well as STDERR"""
+    to the --metrics_info_path JSON file as well as STDERR.
+
+    Raises:
+        ValueError: If --fms_hf_tuning_version or --metrics_info_path is not set.
+        torch.cuda.OutOfMemoryError: If a CUDA out of memory error occurs during execution.
+        RuntimeError: If a CUDA error or runtime exception occurs during execution.
+        BaseException: If any unhandled exception occurs during execution.
+    """
     import sys
 
     import transformers

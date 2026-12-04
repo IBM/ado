@@ -57,7 +57,12 @@ ACTUATOR_CONFIG_YAML_PATTERNS = [
     ids=SPACE_YAML_PATTERNS,
 )
 def test_agent_space_yaml_examples(agents_dir: pathlib.Path, yaml_name: str) -> None:
-    """Each ado-define-experiment-campaign space YAML parses as DiscoverySpaceConfiguration."""
+    """Each ado-define-experiment-campaign space YAML parses as DiscoverySpaceConfiguration.
+
+    Args:
+        agents_dir: Path to the repository's ``.agents`` directory.
+        yaml_name: Name of the YAML example file, without extension.
+    """
     path = agents_dir / YAML_EXAMPLES_SUBDIR / f"{yaml_name}.yaml"
     if not path.exists():
         pytest.skip(f"YAML file not found: {path}")
@@ -74,7 +79,12 @@ def test_agent_space_yaml_examples(agents_dir: pathlib.Path, yaml_name: str) -> 
 def test_agent_operation_yaml_examples(
     agents_dir: pathlib.Path, yaml_name: str
 ) -> None:
-    """Each ado-define-experiment-campaign operation YAML parses as DiscoveryOperationResourceConfiguration."""
+    """Each ado-define-experiment-campaign operation YAML parses as DiscoveryOperationResourceConfiguration.
+
+    Args:
+        agents_dir: Path to the repository's ``.agents`` directory.
+        yaml_name: Name of the YAML example file, without extension.
+    """
     path = agents_dir / YAML_EXAMPLES_SUBDIR / f"{yaml_name}.yaml"
     if not path.exists():
         pytest.skip(f"YAML file not found: {path}")
@@ -91,7 +101,12 @@ def test_agent_operation_yaml_examples(
 def test_agent_actuator_config_yaml_examples(
     agents_dir: pathlib.Path, yaml_name: str
 ) -> None:
-    """Each ado-define-experiment-campaign actuator config YAML parses as ActuatorConfiguration."""
+    """Each ado-define-experiment-campaign actuator config YAML parses as ActuatorConfiguration.
+
+    Args:
+        agents_dir: Path to the repository's ``.agents`` directory.
+        yaml_name: Name of the YAML example file, without extension.
+    """
     path = agents_dir / YAML_EXAMPLES_SUBDIR / f"{yaml_name}.yaml"
     if not path.exists():
         pytest.skip(f"YAML file not found: {path}")

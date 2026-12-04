@@ -16,7 +16,11 @@ from ado.schema.request import MeasurementRequest
 def test_all_counters_zero_on_empty_store(
     empty_sample_store: SQLSampleStore,
 ) -> None:
-    """All three counters are 0 for a fresh, empty store."""
+    """All three counters are 0 for a fresh, empty store.
+
+    Args:
+        empty_sample_store: Fixture providing an empty SQL sample store.
+    """
     stats = empty_sample_store.samplestore_statistics()
     assert stats.number_of_entities == 0
     assert stats.number_of_results == 0
@@ -42,6 +46,11 @@ def test_samplestore_statistics_reflect_simulation(
     - the result delta equals number_entities * number_requests
     - number_of_experiments is unchanged, because the simulation's experiment
       was already counted in the pre-seeded store (major-version deduplication).
+
+    Args:
+        simulate_ml_multi_cloud_random_walk_operation: Fixture returning a callable that simulates a random walk operation on a SQL sample store.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud SQL sample store.
+        random_identifier: Fixture returning a callable that generates random identifiers.
     """
     number_entities = 3
     number_requests = 4

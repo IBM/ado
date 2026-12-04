@@ -25,7 +25,8 @@ def delete_discovery_space(parameters: AdoDeleteCommandParameters) -> None:
     Raises:
         ResourceDoesNotExistError: If the discovery space does not exist.
         ResourceHasChildrenError: If the discovery space has dependent resources.
-        DeleteFromDatabaseError: If a database error occurs during deletion.
+        Exception: Any error raised while deleting from the database, such as
+            DeleteFromDatabaseError, is re-raised.
     """
     resource_id = parameters.resource_ids[0]
 

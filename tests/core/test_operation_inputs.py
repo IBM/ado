@@ -16,25 +16,36 @@ from ado.core.operation.inputs import (
     project_contexts_from_inputs,
     references_for_operator_inputs,
     resolve_operation_project_context,
-    resource_references_to_rich_types,
+    resource_references_to_operation_inputs,
     verify_inputs_exist_in_metastore,
 )
 from ado.metastore.base import ResourcesDoNotExistError
 from ado.metastore.project import ProjectContext
-from ado.metastore.sqlstore import SQLStore
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.utilities.location import SQLiteStoreConfiguration
 from ado.utilities.pydantic import ignore_plugin_validation_context
 
 
 def _data_container_resource(value: str) -> DataContainerResource:
-    """Return a data container resource holding one key-value pair."""
+    """Return a data container resource holding one key-value pair.
+
+    Args:
+        value: Value stored under the data container's ``key`` entry.
+
+    Returns:
+        A DataContainerResource with a single key-value pair in its data config.
+    """
     return DataContainerResource(config=DataContainer(data={"key": {"value": value}}))
 
 
 def test_discovery_spaces_from_inputs_flattens_list_params(
     make_stub_discovery_space: Callable,
 ) -> None:
-    """Discovery spaces nested in list parameters are collected."""
+    """Discovery spaces nested in list parameters are collected.
+
+    Args:
+        make_stub_discovery_space: Fixture returning a factory of minimal discovery space stubs.
+    """
     first = make_stub_discovery_space(identifier="space-a")
     second = make_stub_discovery_space(identifier="space-b")
     third = make_stub_discovery_space(identifier="space-c")
@@ -45,7 +56,11 @@ def test_discovery_spaces_from_inputs_flattens_list_params(
 def test_project_contexts_from_list_of_spaces(
     make_stub_discovery_space: Callable,
 ) -> None:
-    """Each space in a list input contributes a project context."""
+    """Each space in a list input contributes a project context.
+
+    Args:
+        make_stub_discovery_space: Fixture returning a factory of minimal discovery space stubs.
+    """
     context = ProjectContext()
     inputs = {
         "spaces": [
@@ -63,7 +78,11 @@ def test_project_contexts_from_list_of_spaces(
 def test_project_contexts_from_list_rejects_disagreeing_spaces(
     make_stub_discovery_space: Callable,
 ) -> None:
-    """Spaces in one list that belong to different projects are rejected."""
+    """Spaces in one list that belong to different projects are rejected.
+
+    Args:
+        make_stub_discovery_space: Fixture returning a factory of minimal discovery space stubs.
+    """
     first = ProjectContext()
     second = ProjectContext(
         project="other",
@@ -84,7 +103,11 @@ def test_project_contexts_from_list_rejects_disagreeing_spaces(
 def test_resource_references_from_resolved_inputs_preserves_lists(
     make_stub_discovery_space: Callable,
 ) -> None:
-    """Resolved list inputs dump back to lists of references."""
+    """Resolved list inputs dump back to lists of references.
+
+    Args:
+        make_stub_discovery_space: Fixture returning a factory of minimal discovery space stubs.
+    """
     first = make_stub_discovery_space(identifier="space-a")
     second = make_stub_discovery_space(identifier="space-b")
     third = make_stub_discovery_space(identifier="space-c")
@@ -94,15 +117,20 @@ def test_resource_references_from_resolved_inputs_preserves_lists(
 
 
 def test_resource_references_to_rich_types_resolves_lists(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     create_resources: Callable,
 ) -> None:
-    """A list of references is resolved to a list of stored resources."""
+    """A list of references is resolved to a list of stored resources.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        create_resources: Fixture that persists resources in the metastore.
+    """
     listed = [_data_container_resource("one"), _data_container_resource("two")]
     scalar = _data_container_resource("three")
     create_resources([*listed, scalar])
 
-    result = resource_references_to_rich_types(
+    result = resource_references_to_operation_inputs(
         {
             "containers": [resource.reference for resource in listed],
             "baseline": scalar.reference,
@@ -118,10 +146,15 @@ def test_resource_references_to_rich_types_resolves_lists(
 
 
 def test_verify_inputs_exist_in_metastore_checks_list_members(
-    sql_store: SQLStore,
+    sql_store: SQLResourceStore,
     create_resources: Callable,
 ) -> None:
-    """A list member missing from the metastore is reported."""
+    """A list member missing from the metastore is reported.
+
+    Args:
+        sql_store: SQL resource store fixture.
+        create_resources: Fixture that persists resources in the metastore.
+    """
     stored = _data_container_resource("one")
     missing = _data_container_resource("two")
     create_resources([stored])

@@ -16,7 +16,9 @@ from ado.core.operation.config import (
     DiscoveryOperationConfiguration,
     DiscoveryOperationEnum,
     DiscoveryOperationResourceConfiguration,
+    OperatorReference,
     ScriptOperatorConf,
+    upgrade_legacy_operator_module,
 )
 from ado.core.operation.resource import (
     OperationExitStateEnum,
@@ -29,7 +31,7 @@ from ado.core.resources import (
     ADOResourceReference,
     CoreResourceKinds,
 )
-from ado.modules.module import load_module_class_or_function
+from ado.modules.operators.collections import operator_metadata_for_reference
 
 
 def test_discovery_operation_enum_legacy_search_redirects_to_explore() -> None:
@@ -151,15 +153,11 @@ def test_operation_config_file_valid(valid_operation_config_file: str) -> None:
         yaml.load(content, Loader=SafeLoader)
     )
 
-    try:
-        module = op_cfg.module
-    except AttributeError:
-        pass
-    else:
-        moduleClass = load_module_class_or_function(module)  # type: "ado.modules.operators.base.DiscoveryOperationBase"
-        meta = moduleClass.operator_metadata()
-        if meta.configuration_model is not None:
-            meta.configuration_model.model_validate(op_cfg.parameters)
+    module = op_cfg.operation.module
+    assert isinstance(module, OperatorReference | ScriptOperatorConf)
+    if isinstance(module, OperatorReference):
+        metadata = operator_metadata_for_reference(module)
+        metadata.configuration_model.model_validate(op_cfg.operation.parameters)
 
 
 def test_set_manual_operation_identifier(
@@ -178,7 +176,11 @@ def test_set_manual_operation_identifier(
 def test_legacy_spaces_populate_discovery_space_input(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A legacy spaces list becomes the discoverySpace input, with kind filled in."""
+    """A legacy spaces list becomes the discoverySpace input, with kind filled in.
+
+    Args:
+        monkeypatch: Pytest fixture for patching attributes and environment.
+    """
     from ado.core.operation.config import OperatorReference
 
     warned: list[str] = []
@@ -212,7 +214,11 @@ def test_legacy_spaces_populate_discovery_space_input(
 def test_legacy_spaces_with_inputs_present_does_not_warn(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Redundant ``spaces`` alongside ``inputs`` is stripped without a deprecation warning."""
+    """Redundant ``spaces`` alongside ``inputs`` is stripped without a deprecation warning.
+
+    Args:
+        monkeypatch: Pytest fixture for patching attributes and environment.
+    """
     warned: list[str] = []
 
     def _record_warning(**kwargs: object) -> None:
@@ -245,22 +251,145 @@ def test_legacy_spaces_with_inputs_present_does_not_warn(
     assert configuration.spaces == ["space-test123"]
 
 
-def test_setting_space_id(
-    operation_configuration: DiscoveryOperationResourceConfiguration,
+@pytest.mark.parametrize(
+    "legacy_module",
+    [
+        {
+            "moduleName": "ado.modules.operators.randomwalk",
+            "moduleClass": "RandomWalk",
+        },
+        {
+            "moduleName": "orchestrator.modules.operators.randomwalk",
+            "moduleClass": "RandomWalk",
+        },
+        {
+            "moduleName": "ado.modules.operators.randomwalk",
+            "moduleClass": "RandomWalk",
+            "modulePath": ".",
+            "moduleType": "operation",
+            "moduleFunction": None,
+        },
+    ],
+)
+def test_legacy_random_walk_module_is_upgraded_with_callout(
+    legacy_module: dict, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    """A legacy RandomWalk module is upgraded to an operator reference and called out.
 
-    import pydantic
+    Args:
+        legacy_module: Legacy module specification used in the operation configuration.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
+    configuration = DiscoveryOperationConfiguration.model_validate(
+        {
+            "module": legacy_module,
+            "parameters": {"numberEntities": 1, "batchSize": 1},
+        }
+    )
+
+    assert isinstance(configuration.module, OperatorReference)
+    assert configuration.module.operatorName == "random_walk"
+    assert configuration.module.operationType == DiscoveryOperationEnum.EXPLORE
+
+    stderr = " ".join(capsys.readouterr().err.split())
+    assert "WARN" in stderr
+    assert "auto-upgraded" in stderr
+    assert "ado upgrade operations" in stderr
+
+
+def test_legacy_ray_tune_module_is_upgraded_to_operator_reference() -> None:
+    """A legacy RayTune module maps to the ray_tune explore operator."""
+    assert upgrade_legacy_operator_module(
+        {"moduleName": "ado_ray_tune.operator", "moduleClass": "RayTune"}
+    ) == {"operatorName": "ray_tune", "operationType": "explore"}
+
+
+@pytest.mark.parametrize(
+    "legacy_module",
+    [
+        {"moduleName": "my_package.operators", "moduleClass": "MyOperator"},
+        {"moduleClass": "RandomWalk"},
+        {"moduleName": 5, "moduleClass": "RandomWalk"},
+        {
+            "moduleName": "ado.modules.operators.randomwalk",
+            "moduleClass": "RandomWalk",
+            "modulePath": "/some/path",
+        },
+        {
+            "moduleName": "ado.modules.operators.randomwalk",
+            "moduleClass": "RandomWalk",
+            "operatorName": "random_walk",
+        },
+    ],
+)
+def test_legacy_operator_module_is_rejected_with_callout(
+    legacy_module: dict, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A legacy moduleName/moduleClass module that cannot be upgraded fails validation.
+
+    Args:
+        legacy_module: Legacy module specification used in the operation configuration.
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
+    with pytest.raises(pydantic.ValidationError, match="operatorName") as error:
+        DiscoveryOperationConfiguration.model_validate({"module": legacy_module})
+    assert "operationType" in str(error.value)
+
+    stderr = " ".join(capsys.readouterr().err.split())
+    assert "WARN" in stderr
+    assert "rejected" in stderr
+    assert "ado upgrade" not in stderr
+    assert "migration-ado-1x-to-2x" in stderr
+
+
+def test_operation_module_is_required() -> None:
+    """An operation configuration without a module fails validation."""
+    with pytest.raises(pydantic.ValidationError, match="module"):
+        DiscoveryOperationConfiguration.model_validate({"parameters": {}})
+
+
+def test_operator_reference_operation_round_trip(
+    random_walk_operation_configuration: DiscoveryOperationConfiguration,
+) -> None:
+    """An OperatorReference operation survives create -> dump -> create from dump.
+
+    Args:
+        random_walk_operation_configuration: Random walk operation configuration fixture.
+    """
+    configuration = DiscoveryOperationResourceConfiguration(
+        operation=random_walk_operation_configuration,
+        inputs={
+            "discoverySpace": ADOResourceReference(
+                identifier="space-test123",
+                kind=CoreResourceKinds.DISCOVERYSPACE,
+            )
+        },
+    )
+
+    restored = DiscoveryOperationResourceConfiguration.model_validate(
+        configuration.model_dump()
+    )
+
+    assert isinstance(restored.operation.module, OperatorReference)
+    assert restored.operation.module.operatorName == "random_walk"
+    assert restored.operation.module.operationType == DiscoveryOperationEnum.EXPLORE
+    assert restored.operation.parameters == configuration.operation.parameters
+
+
+def test_setting_space_id(
+    random_walk_operation_configuration: DiscoveryOperationConfiguration,
+) -> None:
 
     # Test setting empty spaces raises an error
     with pytest.raises(pydantic.ValidationError):
         DiscoveryOperationResourceConfiguration(
-            spaces=[], operation=DiscoveryOperationConfiguration()
+            spaces=[], operation=random_walk_operation_configuration
         )
 
     # Test setting no space raises an error
     with pytest.raises(pydantic.ValidationError):
         DiscoveryOperationResourceConfiguration(
-            operation=DiscoveryOperationConfiguration()
+            operation=random_walk_operation_configuration
         )
 
 
@@ -356,7 +485,11 @@ def test_script_operator_conf_rejects_list_input() -> None:
 def test_operation_resource_wrong_kind_raises_validation_error(
     operation_resource: OperationResource,
 ) -> None:
-    """OperationResource rejects a kind value other than OPERATION."""
+    """OperationResource rejects a kind value other than OPERATION.
+
+    Args:
+        operation_resource: Operation resource whose serialised form is given an invalid kind.
+    """
     data = operation_resource.model_dump()
     data["kind"] = CoreResourceKinds.DISCOVERYSPACE
     with pytest.raises(pydantic.ValidationError):

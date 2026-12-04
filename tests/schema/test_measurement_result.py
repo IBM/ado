@@ -309,7 +309,12 @@ def test_compressed_serialization_format(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """Verify new serialization format has experimentReference at top level"""
+    """Verify new serialization format has experimentReference at top level.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
     result = ValidMeasurementResult(
         entityIdentifier=entity.identifier, measurements=property_values
     )
@@ -333,7 +338,11 @@ def test_compressed_serialization_format(
 
 
 def test_old_format_deserialization(entity: Entity) -> None:
-    """Verify old format can still be deserialized"""
+    """Verify old format can still be deserialized.
+
+    Args:
+        entity: Entity fixture.
+    """
     from ado.schema.domain import PropertyDomain, VariableTypeEnum
 
     # Create old format JSON (with experimentReference in each measurement)
@@ -375,7 +384,11 @@ def test_old_format_deserialization(entity: Entity) -> None:
 
 
 def test_new_format_deserialization(entity: Entity) -> None:
-    """Verify new format deserializes correctly"""
+    """Verify new format deserializes correctly.
+
+    Args:
+        entity: Entity fixture.
+    """
     from ado.schema.domain import PropertyDomain, VariableTypeEnum
 
     # Create new format JSON (experimentReference at top level)
@@ -426,7 +439,12 @@ def test_serialization_deserialization_roundtrip(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """Verify round-trip: create → serialize → deserialize → verify"""
+    """Verify round-trip: create → serialize → deserialize → verify.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
     original = ValidMeasurementResult(
         entityIdentifier=entity.identifier, measurements=property_values
     )
@@ -459,7 +477,12 @@ def test_compression_achieved(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """Verify compression is achieved with new format"""
+    """Verify compression is achieved with new format.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
     import json
 
     # Create result with multiple measurements
@@ -501,7 +524,12 @@ def test_json_serialization_roundtrip(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """Verify JSON serialization and deserialization works correctly"""
+    """Verify JSON serialization and deserialization works correctly.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
     import json
 
     original = ValidMeasurementResult(
@@ -533,7 +561,12 @@ def test_intermediate_measurement_result_rejects_false_flag(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """The isIntermediate flag of an intermediate result cannot be set to False."""
+    """The isIntermediate flag of an intermediate result cannot be set to False.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
 
     import pydantic
 
@@ -549,7 +582,12 @@ def test_intermediate_measurement_result_compressed_serialization(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """The dump uses the compressed format and always carries the isIntermediate flag."""
+    """The dump uses the compressed format and always carries the isIntermediate flag.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
 
     result = IntermediateMeasurementResult(
         entityIdentifier=entity.identifier, measurements=property_values
@@ -569,7 +607,12 @@ def test_intermediate_measurement_result_lifecycle(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """An intermediate result survives create, dump and create from dump."""
+    """An intermediate result survives create, dump and create from dump.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
 
     original = IntermediateMeasurementResult(
         entityIdentifier=entity.identifier,
@@ -597,7 +640,12 @@ def test_measurement_result_type_discriminator(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """The discriminator returns the tag of instances and of their dumps."""
+    """The discriminator returns the tag of instances and of their dumps.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
 
     valid_result = ValidMeasurementResult(
         entityIdentifier=entity.identifier, measurements=property_values
@@ -632,7 +680,11 @@ def test_measurement_result_type_discriminator(
 def test_measurement_result_type_discriminator_accepts_empty_reason(
     entity: Entity,
 ) -> None:
-    """An invalid result whose reason is the empty string is still invalid."""
+    """An invalid result whose reason is the empty string is still invalid.
+
+    Args:
+        entity: Fixture returning an entity.
+    """
 
     invalid_result = InvalidMeasurementResult(
         entityIdentifier=entity.identifier,
@@ -656,7 +708,12 @@ def test_measurement_result_type_union_validates_intermediate_result(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
-    """MeasurementResultType recreates intermediate and valid results as their own types."""
+    """MeasurementResultType recreates intermediate and valid results as their own types.
+
+    Args:
+        entity: Entity fixture.
+        property_values: List of property values fixture.
+    """
 
     import pydantic
 
@@ -694,7 +751,13 @@ def test_intermediate_measurement_result_series_representation(
     ],
     ml_multi_cloud_benchmark_performance_experiment: Experiment,
 ) -> None:
-    """The series representation of an intermediate result is marked not valid."""
+    """The series representation of an intermediate result is marked not valid.
+
+    Args:
+        random_ml_multi_cloud_benchmark_performance_entities: Entity factory fixture.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Measurement result factory fixture.
+        ml_multi_cloud_benchmark_performance_experiment: Experiment fixture.
+    """
 
     random_result: IntermediateMeasurementResult = (
         random_ml_multi_cloud_benchmark_performance_measurement_results(

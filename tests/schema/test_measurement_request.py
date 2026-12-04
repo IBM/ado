@@ -209,7 +209,13 @@ def test_cannot_reassign_measurements_field_in_measurement_request(
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],
 ) -> None:
     """This tests that once the measurement field of MeasurementRequest is assigned a set of MeasurementResults
-    that set cannot be changed or set to None"""
+    that set cannot be changed or set to None
+
+    Args:
+        valid_measurement_result: Fixture providing a valid measurement result.
+        entity: Fixture providing the entity under test.
+        property_values: Fixture providing the property values of the entity.
+    """
 
     import copy
 
@@ -314,7 +320,12 @@ def test_measurement_request_invalid(
 def test_measurement_request_mismatched_entities(
     valid_measurement_result: ValidMeasurementResult, entity: Entity
 ) -> None:
-    """Tests all entity ids in the request measurements field must have a matching entity in request entities field"""
+    """Tests all entity ids in the request measurements field must have a matching entity in request entities field
+
+    Args:
+        valid_measurement_result: Fixture providing a valid measurement result.
+        entity: Fixture providing the entity under test.
+    """
 
     # Create a InvalidResult for a different entity
     invalid_result = InvalidMeasurementResult(
@@ -353,7 +364,12 @@ def test_measurement_request_mismatched_entities(
 def test_measurement_request_mismatched_experiments(
     entity: Entity, valid_measurement_result: ValidMeasurementResult
 ) -> None:
-    """Tests all experiments in request.measurements match request.experimentReference"""
+    """Tests all experiments in request.measurements match request.experimentReference
+
+    Args:
+        entity: Fixture providing the entity under test.
+        valid_measurement_result: Fixture providing a valid measurement result.
+    """
 
     # Create a InvalidResult for the same entity with a different experiment
     invalid_result = InvalidMeasurementResult(
@@ -568,7 +584,12 @@ def test_populate_measurement_results_in_entities_skips_intermediate_results(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """Intermediate results of a request are not added to its entities."""
+    """Intermediate results of a request are not added to its entities.
+
+    Args:
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+    """
 
     random_entity = random_ml_multi_cloud_benchmark_performance_entities(quantity=1)[0]
     intermediate_result = (
@@ -598,7 +619,12 @@ def test_measurement_request_with_intermediate_result_lifecycle(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """A request holding an intermediate result survives create, dump and create from dump."""
+    """A request holding an intermediate result survives create, dump and create from dump.
+
+    Args:
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+    """
 
     random_entity = random_ml_multi_cloud_benchmark_performance_entities(quantity=1)[0]
     intermediate_result = (

@@ -27,10 +27,11 @@ def delete_operation(parameters: AdoDeleteCommandParameters) -> None:
     Raises:
         ResourceDoesNotExistError: If the operation does not exist.
         ResourceHasChildrenError: If the operation has non-DataContainer dependent resources.
-        NotSupportedOnSQLiteError: If running-operations check is not supported on SQLite.
-        RunningOperationsPreventingDeletionError: If running operations are using the same
-            sample store.
-        DeleteFromDatabaseError: If a database error occurs during deletion.
+        Exception: Any error raised while deleting from the database is
+            re-raised. This includes NotSupportedOnSQLiteError if the
+            running-operations check is not supported on SQLite,
+            RunningOperationsPreventingDeletionError if running operations are
+            using the same sample store, and DeleteFromDatabaseError.
     """
     resource_id = parameters.resource_ids[0]
 

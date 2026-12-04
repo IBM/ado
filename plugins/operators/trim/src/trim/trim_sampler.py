@@ -201,6 +201,17 @@ class TrimSampleSelector(BaseSampler):
         entity we've yielded in the previous iteration is now measured.
         We cannot yield multiple entities because we might not know which of the
         entities got measured unless we do more checks.
+
+        Args:
+            discoverySpace: the discovery space being sampled
+            list_of_entities: the entities to select from
+
+        Yields:
+            A single-element list containing the next entity to measure.
+
+        Raises:
+            ValueError: If a TabularPredictor path does not match the expected
+                path derived from outputDirectory.
         """
         expected_paths = {
             "autoGluonArgs": self.params.outputDirectory,
@@ -664,7 +675,15 @@ class TrimSampleSelector(BaseSampler):
         remoteDiscoverySpace: DiscoverySpaceManager,
         batchsize: int = 1,  # type: ignore[name-defined]
     ) -> typing.AsyncGenerator[list[Entity], None]:
-        """Returns a remoteEntityIterator that returns entities in order"""
+        """Returns a remoteEntityIterator that returns entities in order.
+
+        Args:
+            remoteDiscoverySpace: Handle to the discovery space manager of the space to sample.
+            batchsize: Requested number of entities per batch.
+
+        Returns:
+            An async generator yielding batches of entities in order.
+        """
 
         self.log.debug(f"Trim starts with parameters:\n{self.params}\n\n")
 
@@ -688,7 +707,15 @@ class TrimSampleSelector(BaseSampler):
     def entityIterator(
         self, discoverySpace: DiscoverySpace, batchsize: int = 1
     ) -> typing.Generator[list[Entity], None, None]:
-        """Returns an entityIterator that returns entities in order"""
+        """Returns an entityIterator that returns entities in order.
+
+        Args:
+            discoverySpace: The discovery space to sample.
+            batchsize: Requested number of entities per batch.
+
+        Returns:
+            A generator yielding batches of entities in order.
+        """
 
         self.log.debug(f"Trim starts with parameters:\n{self.params}\n\n")
 
@@ -826,22 +853,15 @@ class TrimSampleSelector(BaseSampler):
         - Determine sampling order using nearest-neighbor strategy.
         - Return ordered entities and the corresponding dataframe.
 
-        Parameters
-        ----------
-        discoverySpace : DiscoverySpace
-            The discovery space containing entities and measured data.
+        Args:
+            discoverySpace: The discovery space containing entities and measured data.
 
-        Returns
-        -------
-        tuple
-            (list_of_entities, df_ordered_to_sample)
+        Returns:
+            A tuple of (list_of_entities, df_ordered_to_sample).
 
-        Raises
-        ------
-        InsufficientDataError
-            If data is insufficient for modeling.
-        ValueError
-            If validation checks fail.
+        Raises:
+            InsufficientDataError: If data is insufficient for modeling.
+            ValueError: If validation checks fail.
         """
 
         source_df, target_df = self.get_source_and_target_with_injected_defaults(

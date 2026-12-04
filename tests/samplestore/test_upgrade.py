@@ -25,7 +25,13 @@ def test_upgrade_entities_round_trips_and_returns_count(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """upgrade_entities() rewrites entity rows and returns the correct count."""
+    """upgrade_entities() rewrites entity rows and returns the correct count.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(3)
     add_entities_to_sample_store(store, entities)
@@ -80,7 +86,11 @@ def test_upgrade_entities_round_trips_and_returns_count(
 def test_upgrade_entities_empty_store_returns_zero(
     random_sql_sample_store: Callable[[], SQLSampleStore],
 ) -> None:
-    """upgrade_entities() on an empty store returns 0."""
+    """upgrade_entities() on an empty store returns 0.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+    """
     store = random_sql_sample_store()
     count = store.upgrade_entities()
     assert count == 0
@@ -92,6 +102,12 @@ def _make_old_format_result(entity_identifier: str) -> dict:
     In the old format each ObservedPropertyValue contains the full
     experimentReference inside its property dict. The new compressed format
     stores experimentReference once at the top level.
+
+    Args:
+        entity_identifier: Identifier of the entity the result belongs to.
+
+    Returns:
+        A dictionary representing the measurement result in the old format.
     """
     exp_ref = {
         "experimentIdentifier": "benchmark_performance",
@@ -117,7 +133,13 @@ def test_upgrade_measurement_results_compresses_old_format(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """upgrade_measurement_results() re-serializes old-format rows to compressed format."""
+    """upgrade_measurement_results() re-serializes old-format rows to compressed format.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(1)
     add_entities_to_sample_store(store, entities)
@@ -168,7 +190,11 @@ def test_upgrade_measurement_results_compresses_old_format(
 def test_upgrade_measurement_results_empty_store_returns_zero(
     random_sql_sample_store: Callable[[], SQLSampleStore],
 ) -> None:
-    """upgrade_measurement_results() on an empty store returns 0."""
+    """upgrade_measurement_results() on an empty store returns 0.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+    """
     store = random_sql_sample_store()
     count = store.upgrade_measurement_results()
     assert count == 0
@@ -183,7 +209,14 @@ def test_upgrade_measurement_results_preserves_invalid_results(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """upgrade_measurement_results() correctly handles InvalidMeasurementResult rows."""
+    """upgrade_measurement_results() correctly handles InvalidMeasurementResult rows.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates measurement results for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(1)
     add_entities_to_sample_store(store, entities)
@@ -221,7 +254,14 @@ def test_upgrade_measurement_results_preserves_invalid_results_with_empty_reason
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """upgrade_measurement_results() accepts an InvalidMeasurementResult with an empty reason."""
+    """upgrade_measurement_results() accepts an InvalidMeasurementResult with an empty reason.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(1)
     add_entities_to_sample_store(store, entities)
@@ -254,7 +294,14 @@ def test_upgrade_measurement_results_preserves_intermediate_results(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """upgrade_measurement_results() keeps IntermediateMeasurementResult rows intermediate."""
+    """upgrade_measurement_results() keeps IntermediateMeasurementResult rows intermediate.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(1)
     add_entities_to_sample_store(store, entities)

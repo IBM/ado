@@ -78,7 +78,15 @@ def test_ado_get_operations_stats_columns_present(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """ado get operations --stats exits 0 and shows result stats column headers."""
+    """ado get operations --stats exits 0 and shows result stats column headers.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -126,7 +134,16 @@ def test_ado_get_operations_stats_values(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """Stats values for a known operation match the expected counts in the rendered table."""
+    """Stats values for a known operation match the expected counts in the rendered table.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -195,7 +212,16 @@ def test_ado_get_operation_stats_single_resource(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """ado get operation <id> --stats renders a table with the correct operation stats."""
+    """ado get operation <id> --stats renders a table with the correct operation stats.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -265,7 +291,17 @@ def test_ado_get_spaces_stats_values(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """Stats values for a known space match the expected counts in the rendered table."""
+    """Stats values for a known space match the expected counts in the rendered table.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        backdate_resource: Fixture that overwrites the creation timestamp of a stored resource.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -333,7 +369,17 @@ def test_ado_get_space_stats_single_resource(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """ado get space <id> --stats renders a table with the correct space stats."""
+    """ado get space <id> --stats renders a table with the correct space stats.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        backdate_resource: Fixture that overwrites the creation timestamp of a stored resource.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -399,7 +445,16 @@ def test_ado_get_stats_unsupported_resource_type_exits_1(
     resource_kind: str,
     output_args: list[str],
 ) -> None:
-    """ado get <unsupported-resource> --stats exits 1 with an error message."""
+    """ado get <unsupported-resource> --stats exits 1 with an error message.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        resource_kind: The resource kind passed to the command.
+        output_args: Extra output arguments passed to the command.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -436,7 +491,17 @@ def test_ado_get_samplestores_stats_values(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """Stats values for a known samplestore match expected counts in the rendered table."""
+    """Stats values for a known samplestore match expected counts in the rendered table.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_sample_store: Fixture providing the ml_multi_cloud sample store.
+        backdate_resource: Fixture that overwrites the creation timestamp of a stored resource.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -497,7 +562,16 @@ def test_ado_get_datacontainers_stats_columns_present(
     data_container_resource: "DataContainerResource",
     create_resources: Callable,
 ) -> None:
-    """ado get datacontainers --stats exits 0 and shows all four stats column headers."""
+    """ado get datacontainers --stats exits 0 and shows all four stats column headers.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        data_container_resource: Fixture providing a data container resource.
+        create_resources: Fixture that adds resources to the SQL resource store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -533,8 +607,18 @@ def test_ado_get_datacontainers_stats_values(
     create_resources: Callable,
     backdate_resource: Callable[[str, CoreResourceKinds, "dt.datetime"], None],
 ) -> None:
-    """Stats values for a known datacontainer match expected counts in the rendered table."""
-    from ado.metastore.sqlstore import SQLStore
+    """Stats values for a known datacontainer match expected counts in the rendered table.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        data_container_resource: Fixture providing a data container resource.
+        create_resources: Fixture that adds resources to the SQL resource store.
+        backdate_resource: Fixture that overwrites the creation timestamp of a stored resource.
+    """
+    from ado.metastore.sqlstore import SQLResourceStore
 
     runner = CliRunner()
     create_active_ado_context(
@@ -543,7 +627,7 @@ def test_ado_get_datacontainers_stats_values(
 
     create_resources([data_container_resource])
 
-    sql_store = SQLStore(project_context=valid_ado_project_context)
+    sql_store = SQLResourceStore(project_context=valid_ado_project_context)
     stats_by_id = sql_store.get_datacontainer_stats(
         {data_container_resource.identifier}
     )
@@ -607,6 +691,13 @@ def test_ado_get_operation_stats_details_columns(
     description 'Perform a random walk on all points in a space', so that string
     must appear in the rendered table when --details is given.  LABELS must also
     be present as a column header.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
     """
     runner = CliRunner()
     create_active_ado_context(
@@ -657,6 +748,13 @@ def test_ado_get_space_stats_details_columns(
     The ml_multicloud_basic space YAML carries no description or labels, so the
     DESCRIPTION column must be present but empty, and LABELS must be present as
     a column header with no value.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
     """
     runner = CliRunner()
     create_active_ado_context(
@@ -694,7 +792,15 @@ def test_ado_get_stats_deprecated_output_format_warns_and_shows_stats(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """ado get operations -o stats emits a deprecation warning and still shows stats columns."""
+    """ado get operations -o stats emits a deprecation warning and still shows stats columns.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -753,7 +859,18 @@ def test_ado_get_stats_structured_output(
     expected_keys: set[str],
     output_format: str,
 ) -> None:
-    """--stats with -o yaml/json adds metadata.stats to every listed resource."""
+    """--stats with -o yaml/json adds metadata.stats to every listed resource.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        resource_kind: The resource kind passed to the command.
+        expected_keys: Stats keys expected in the output.
+        output_format: The output format passed to the command.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -782,7 +899,16 @@ def test_ado_get_datacontainers_stats_structured_output(
     data_container_resource: "DataContainerResource",
     create_resources: Callable,
 ) -> None:
-    """--stats with -o yaml adds metadata.stats to data containers."""
+    """--stats with -o yaml adds metadata.stats to data containers.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        data_container_resource: Fixture providing a data container resource.
+        create_resources: Fixture that adds resources to the SQL resource store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -810,7 +936,15 @@ def test_ado_get_operation_stats_yaml_single_resource_values(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """ado get operation <id> --stats -o yaml has the expected metadata.stats values."""
+    """ado get operation <id> --stats -o yaml has the expected metadata.stats values.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -852,7 +986,15 @@ def test_ado_get_operations_no_stats_yaml(
         tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
     ],
 ) -> None:
-    """Without --stats the yaml output has no metadata.stats."""
+    """Without --stats the yaml output has no metadata.stats.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -884,7 +1026,16 @@ def test_ado_get_stats_ignored_with_unsupported_format(
     ],
     output_format: str,
 ) -> None:
-    """--stats is ignored with name/raw/config output and prints an INFO message."""
+    """--stats is ignored with name/raw/config output and prints an INFO message.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+        output_format: The output format passed to the command.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -916,7 +1067,14 @@ def test_ado_get_stats_structured_output_empty_listing(
         [CliRunner, pathlib.Path, ProjectContext], None
     ],
 ) -> None:
-    """--stats with -o yaml on a project without matching resources prints an empty list."""
+    """--stats with -o yaml on a project without matching resources prints an empty list.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -940,7 +1098,16 @@ def test_ado_get_spaces_stats_matching_point_structured_output(
     ml_multi_cloud_space: DiscoverySpace,
     ml_multi_cloud_matching_point: SpacePoint,
 ) -> None:
-    """ado get spaces --stats --matching-point -o yaml adds metadata.stats to the matching spaces."""
+    """ado get spaces --stats --matching-point -o yaml adds metadata.stats to the matching spaces.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        ml_multi_cloud_matching_point: Fixture providing a point matching the ml_multi_cloud space.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context
@@ -979,7 +1146,16 @@ def test_ado_get_spaces_stats_matching_point(
     ml_multi_cloud_space: DiscoverySpace,
     ml_multi_cloud_matching_point: SpacePoint,
 ) -> None:
-    """ado get spaces --stats --matching-point yields space stats columns, not operation stats."""
+    """ado get spaces --stats --matching-point yields space stats columns, not operation stats.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        ml_multi_cloud_space: Fixture providing the ml_multi_cloud discovery space.
+        ml_multi_cloud_matching_point: Fixture providing a point matching the ml_multi_cloud space.
+    """
     runner = CliRunner()
     create_active_ado_context(
         runner=runner, path=tmp_path, project_context=valid_ado_project_context

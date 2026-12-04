@@ -27,7 +27,7 @@ class CoreResourceKinds(enum.StrEnum):
 
 
 class ADOResourceReference(pydantic.BaseModel):
-    """A reference to a resource stored in the metastore."""
+    """A reference to a resource stored in the metastore."""  # noqa: DOC601, DOC603
 
     model_config = pydantic.ConfigDict(extra="forbid")
 
@@ -44,13 +44,27 @@ class ADOResourceReference(pydantic.BaseModel):
 
 
 def VersionIsGreaterThan(v1: str, v2: str) -> bool:
-    """Returns True if resource version v1 is greater than resource version v2"""
+    """Returns True if resource version v1 is greater than resource version v2
+
+    Args:
+        v1: The first resource version.
+        v2: The second resource version.
+
+    Returns:
+        True if the numeric part of v1 is greater than that of v2, False otherwise.
+    """
 
     return int(v1[1:]) > int(v2[1:])
 
 
 class ADOResourceEventEnum(enum.Enum):
-    """Events in resources lifecycle"""
+    """Events in resources lifecycle
+
+    Attributes:
+        CREATED: The resource was created.
+        ADDED: The resource was added to the metastore.
+        UPDATED: The resource was updated in the metastore.
+    """
 
     CREATED = "created"
     ADDED = "added"
@@ -61,7 +75,7 @@ class ADOResourceStatus(pydantic.BaseModel):
     """Records information on the status of a resource - in the base case a life-cycle event that occurred
 
     Creation, Addition to DB, Update in DB. Other resources may have custom events or other status fields
-    """
+    """  # noqa: DOC601, DOC603
 
     message: Annotated[
         str | None,
@@ -141,7 +155,18 @@ class ADOResource(pydantic.BaseModel):
         cls, data: object, info: pydantic.ValidationInfo
     ) -> object:
         """Based on validation context decides if empty ado provenance field
-        should be set to None or left to auto-populate"""
+        should be set to None or left to auto-populate
+
+        Args:
+            data: The raw data to validate.
+            info: The validation info, whose context controls whether the ado provenance
+                is populated.
+
+        Returns:
+            The input data with provenance set to ``{"ado": None}`` when the
+            validation context disables provenance population and no provenance
+            is given; otherwise the unchanged input data.
+        """
         if (
             isinstance(data, dict)
             and info.context
@@ -159,7 +184,23 @@ def warn_deprecated_resource_model_in_use(
     deprecated_fields: str | list[str] | None = None,
     latest_format_documentation_url: str | None = None,
     include_entities_and_results_hint: bool = False,
+    auto_upgraded: bool = True,
 ) -> None:
+    """Prints a callout on stderr about a deprecated resource model.
+
+    Args:
+        affected_resource: The kind of resource using the deprecated model.
+        deprecated_from_ado_version: The ado version that deprecated the model.
+        removed_from_ado_version: The ado version that removes the fallback.
+        deprecated_fields: The deprecated field(s) found in the resource.
+        latest_format_documentation_url: Documentation describing the
+            latest format.
+        include_entities_and_results_hint: Whether to hint at upgrading
+            entities and results (samplestores only).
+        auto_upgraded: Whether the deprecated model is still being
+            auto-upgraded. When False, the callout states that the model is
+            rejected and omits the ``ado upgrade`` hint.
+    """
     from rich.console import Console
 
     # AP: some resources have a slightly different name in the CLI
@@ -194,6 +235,17 @@ def warn_deprecated_resource_model_in_use(
             f"and the previous version is no longer supported."
         )
 
+    if not auto_upgraded:
+        Console(stderr=True).print(
+            f"[b yellow]WARN[/b yellow]:\t{warning_preamble}\n\t"
+            f"They are rejected when validated.\n"
+            f"[b magenta]HINT[/b magenta]:\t"
+            f"Update your {resource_name} YAML files to use the latest format{doc_url}.",
+            overflow="ignore",
+            crop=False,
+        )
+        return
+
     autoupgrade_notice = (
         "They are being temporarily auto-upgraded to the latest version."
     )
@@ -225,7 +277,7 @@ class ADOResourcePropertyDescriptor(PropertyDescriptor):
     """PropertyDescriptor for ADOResources.
 
     Model declaring that a property identifier (string) has a given ADOResource kind.
-    """
+    """  # noqa: DOC601, DOC603
 
     kind: Annotated[
         CoreResourceKinds,

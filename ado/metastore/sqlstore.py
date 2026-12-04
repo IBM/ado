@@ -48,17 +48,6 @@ if TYPE_CHECKING:
 _reflected_metadata_cache: dict[str, sqlalchemy.MetaData] = {}
 
 
-class SQLStore(ResourceStore):
-    """Base class for SQLStores"""
-
-    def __new__(cls, project_context: ProjectContext) -> "SQLResourceStore":
-        return SQLResourceStore(project_context=project_context)
-
-    def __init__(self, project_context: ProjectContext) -> None:
-
-        pass
-
-
 class SQLResourceStore(ResourceStore):
     """
 
@@ -70,15 +59,12 @@ class SQLResourceStore(ResourceStore):
     - methods to add data to the db will instead print the information added.
     - methods to get data from the db will raise exceptions
 
+    Args:
+        project_context: The ProjectContext containing credentials to connect
+            to the SQL db.
     """
 
     def __init__(self, project_context: ProjectContext) -> None:
-        """Create a SQLResourceStore instance based on the ProjectContext.
-
-        Args:
-            project_context: The ProjectContext containing credentials to connect
-                to the SQL db.
-        """
         self.project_context = project_context
         self.configuration = project_context.metadataStore
         self._engine = engine_for_sql_store(configuration=project_context.metadataStore)
@@ -87,9 +73,9 @@ class SQLResourceStore(ResourceStore):
         LOGLEVEL = os.environ.get("LOGLEVEL", "WARNING").upper()
         logging.basicConfig(level=LOGLEVEL, format=FORMAT)
 
-        self.log = logging.getLogger("SQLStore")
+        self.log = logging.getLogger("SQLResourceStore")
         self.log.debug(
-            f"Initialised SQLStore. Host: {self.configuration.host} "
+            f"Initialised SQLResourceStore. Host: {self.configuration.host} "
             f"Database: {self.configuration.database if self.configuration.scheme != 'sqlite' else self.configuration.path}"
         )
 
@@ -413,6 +399,10 @@ class SQLResourceStore(ResourceStore):
             ignore_validation_errors: If True (default), resources with validation
                 errors are skipped and a warning is logged. If False, ValueError
                 is raised when a resource fails validation.
+            ignore_plugin_validation: When ``True`` (default), nested operation
+                and actuator configuration fields skip plugin registry
+                validation during deserialization. Set to ``False`` when
+                loading resources for runtime use.
 
         Returns:
             dict[str, ado.core.resources.ADOResource]:
@@ -486,20 +476,20 @@ class SQLResourceStore(ResourceStore):
         the current status.
 
         Args:
-            kind (str):
+            kind:
                 The kind of resource to filter on.  Must be a value from
                 :class:`ado.core.resources.CoreResourceKinds`.
-            version (str | None, optional):
+            version:
                 When provided only resources with this exact version are
                 returned.  Set to ``None`` to ignore the version filter.
-            field_selectors (list[dict[str, str]] | None, optional):
+            field_selectors:
                 A list of dictionaries used to filter on JSON fields. Each
                 dictionary maps a MySQL JSON path (e.g. ``"$.config.owner"``)
                 to the value the field must contain. The matcher uses
                 ``JSON_CONTAINS`` under the hood and is subject to its
                 restrictions listed at:
                 https://dev.mysql.com/doc/refman/8.4/en/json-search-functions.html#function_json-contains.
-            details (bool, optional):
+            details:
                 If ``True`` the dataframe will contain extra columns
                 (``DESCRIPTION``, ``LABELS`` and, for operations, ``STATUS``).
                 Defaults to ``False`` for a lightweight payload.
@@ -814,15 +804,15 @@ class SQLResourceStore(ResourceStore):
         :meth:`getResources`.
 
         Args:
-            kind (str): The kind of resources to fetch. Must be one of
+            kind: The kind of resources to fetch. Must be one of
                 :class:`ado.core.resources.CoreResourceKinds`.
-            version (str, optional): If supplied, only resources with this
+            version: If supplied, only resources with this
                 exact version are returned.
-            field_selectors (list[dict[str, str]], optional): A list of
+            field_selectors: A list of
                 JSON-field selectors used to narrow the result set.  Each
                 selector maps a MySQL JSON path (e.g. ``"$.config.owner"``)
                 to the value the field must contain.
-            ignore_validation_errors (bool): If True (default), resources with
+            ignore_validation_errors: If True (default), resources with
                 validation errors are skipped and a warning is logged. If False,
                 ValueError is raised when a resource fails validation.
 
@@ -832,12 +822,6 @@ class SQLResourceStore(ResourceStore):
             fully-deserialized :class:`ado.core.resources.ADOResource`
             instance.  An empty dictionary is returned when no matching
             resources are found.
-
-        Raises:
-            ValueError: If ``kind`` is not a recognised
-                :class:`ado.core.resources.CoreResourceKinds`
-                value, or if ignore_validation_errors is False and a resource
-                fails validation.
 
         See Also:
             - getResourceIdentifiersOfKind's documentation
@@ -865,14 +849,14 @@ class SQLResourceStore(ResourceStore):
         ``kind`` or ``version`` is supported.
 
         Args:
-            identifier (str):
+            identifier:
                 The resource identifier that will be queried as the object
                 side of the relationship.
-            kind (str | None, optional):
+            kind:
                 If provided, only resources whose ``kind`` matches this
                 value will be returned.  Pass ``None`` to ignore the kind
                 filter.
-            version (str | None, optional):
+            version:
                 If provided, only resources whose ``version`` matches this
                 value will be returned.  Pass ``None`` to ignore the
                 version filter.
@@ -884,10 +868,6 @@ class SQLResourceStore(ResourceStore):
                 that is the subject of a relationship, and ``TYPE`` is its
                 ``kind``.  If no related resources are found an empty
                 dataframe is returned.
-
-        Raises:
-            sqlalchemy.exc.SQLAlchemyError:
-                Propagated if the underlying database query fails.
 
         See Also:
             getRelatedObjectResourceIdentifiers
@@ -936,14 +916,14 @@ class SQLResourceStore(ResourceStore):
         ``kind`` or ``version`` is supported.
 
         Args:
-            identifier (str):
+            identifier:
                 The resource identifier that will be queried as the subject
                 side of the relationship.
-            kind (str | None, optional):
+            kind:
                 If provided, only resources whose ``kind`` matches this
                 value will be returned.  Pass ``None`` to ignore the kind
                 filter.
-            version (str | None, optional):
+            version:
                 If provided, only resources whose ``version`` matches this
                 value will be returned.  Pass ``None`` to ignore the
                 version filter.
@@ -955,10 +935,6 @@ class SQLResourceStore(ResourceStore):
                 that is the object of a relationship, and ``TYPE`` is its
                 ``kind``.  If no related resources are found an empty
                 dataframe is returned.
-
-        Raises:
-            sqlalchemy.exc.SQLAlchemyError:
-                Propagated if the underlying database query fails.
 
         See Also:
             getRelatedSubjectResourceIdentifiers
@@ -1138,9 +1114,17 @@ class SQLResourceStore(ResourceStore):
         resource: ado.core.resources.ADOResource,
         relatedIdentifiers: list,
     ) -> None:
-        """For the relationship, the resource id is stored as object and the other ids as subjects
+        """For the relationship, the resource id is stored as object and the other ids as subjects.
 
-        This is because the others ids must already exist"""
+        This is because the others ids must already exist.
+
+        Args:
+            resource: The resource to add.
+            relatedIdentifiers: The identifiers of the existing resources to relate the resource to.
+
+        Raises:
+            ValueError: If any related resource identifier does not exist.
+        """
 
         # Test that the relatedIdentifiers exist before adding
         if relatedIdentifiers:
@@ -1210,11 +1194,6 @@ class SQLResourceStore(ResourceStore):
         Args:
             resources: Resources to update. Each resource must already be
                 stored; its current stored representation is replaced.
-
-        Raises:
-            ResourcesDoNotExistError: If any resource in the list is not
-                already stored. No resource is modified in this case.
-
         """
         if resources:
             self.has_resources_with_identifiers(resources, raise_if_missing=True)
@@ -1905,11 +1884,9 @@ class SQLResourceStore(ResourceStore):
 
         Raises:
             ValueError: If ``relationship`` is not ``'child'``, ``'parent'``
-                or ``'both'``.
-            ValueError: If ``include_start_resources=True`` is used together
-                with ``identifiers_only=True``.
-            ValueError: If ``include_start_resources=True`` is used with
-                ``identifier=None``.
+                or ``'both'``; if ``max_hops`` is less than 1; or if
+                ``include_start_resources=True`` is used together with
+                ``identifiers_only=True`` or with ``identifier=None``.
         """
         # ------------------------------------------------------------------
         # 0. Validate parameters eagerly

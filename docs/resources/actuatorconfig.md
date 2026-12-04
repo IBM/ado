@@ -47,7 +47,7 @@ ado template actuatorconfiguration --actuator-identifier $ACTUATORNAME
 ```
 
 The output file will be called
-`$ACTUATORNAME_actuatorconfiguration_template_$RANDOM_ID.yaml`
+"$ACTUATORNAME_actuatorconfiguration_template_$RANDOM_ID.yaml"
 
 The schema of the configuration YAML, which includes documentation on each
 field, can additionally be output using
@@ -57,7 +57,7 @@ ado template actuatorconfiguration --actuator-identifier $ACTUATORNAME --include
 ```
 
 The schema will be output to a file called
-`$ACTUATORNAME_actuatorconfiguration_template_$RANDOM_ID_schema.yaml`
+"$ACTUATORNAME_actuatorconfiguration_template_$RANDOM_ID_schema.yaml"
 
 ### Creation and validation
 
@@ -70,7 +70,7 @@ ado create actuatorconfiguration -f $ACTUATOR_CONFIGURATION_FILE
 ```
 
 This will return an identifier with the format
-`actuatorconfiguration-$ACTUATORNAME-$RANDOM_ID` e.g.
+"actuatorconfiguration-$ACTUATORNAME-$RANDOM_ID" e.g.
 
 ```commandline
 > Success! Created actuator configuration with identifier `actuatorconfiguration-robotic_lab-3edc9cd3`

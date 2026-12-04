@@ -9,14 +9,13 @@
     **discovery spaces**, and **operations**. If you want an overview first,
     read the [Concepts](../../../concepts/core-concepts.md) page.
 
-How much base does it take to neutralise a sample of acid? In a titration, you
-add base to the acid in small steps and read the pH after each step. The pH
+A titration measures how much base is needed to neutralise a sample of acid.
+You add base to the acid in small steps and read the pH after each step. The pH
 stays low, then rises sharply when the base has neutralised the acid. This
 point is the **equivalence point**.
 
 This walkthrough uses a simulated titration. The pH changes by about ten units
 within a few millilitres of the equivalence point and changes little elsewhere.
-Predictive models find such sharp transitions hard to learn.
 
 We will:
 
@@ -74,8 +73,6 @@ returns one output, `ph`.
 | `acid_concentration` | Concentration of the acid sample | mol/L | 0.001 to below 1 |
 | `base_concentration` | Concentration of the base | mol/L | 0.001 to below 1 |
 | `titrant_volume` | Volume of base added to the sample | mL | 0 to below 100 |
-
-`ado` rejects inputs outside these ranges.
 
 Check that `ado` can see the experiment:
 
@@ -220,7 +217,7 @@ including, the second, so `[0, 61]` gives 0 to 60 mL. See
 types.
 
 The grid has 10 × 3 × 61 = **1,830 entities**. Each acid–base pair has 61
-volumes. The measurement space has one experiment, `titrate_strong_acid`.
+volumes.
 
 | Property | Values | Number of values |
 | :--- | :--- | ---: |

@@ -22,7 +22,11 @@ from ado.modules.actuators.standard import StandardActuator
 from ado.modules.module import (
     ModuleConf,
     ModuleTypeEnum,
-from ado.schema.constraint import PropertyConstraint
+)
+from ado.schema.constraint import (
+    PropertyConstraint,
+    check_constraints_against_properties,
+)
 from ado.schema.entity import Entity
 from ado.schema.experiment import Experiment
 from ado.schema.observed_property import (
@@ -461,41 +465,50 @@ def custom_experiment(
                 _optional_properties=_optional_properties,
             )
 
+            check_constraints_against_properties(
+                constraints or [],
+                [
+                    prop.identifier
+                    for prop in _required_properties
+                    if isinstance(prop, ConstitutiveProperty)
+                ]
+                + [prop.identifier for prop in _optional_properties],
+            )
+
             # Create an ExperimentModuleConf instance describing where the function is
             metadata["module"] = ExperimentModuleConf(
                 moduleType=ModuleTypeEnum.EXPERIMENT,
                 moduleName=func.__module__,
                 moduleFunction=func.__name__,
             )
-
-            # Create and store the Experiment instance
-            experiment = Experiment(
-                actuatorIdentifier="custom_experiments",
-                identifier=func.__name__,
-                requiredProperties=tuple(_required_properties),
-                optionalProperties=tuple(_optional_properties),
-                targetProperties=[
-                    AbstractPropertyDescriptor(identifier=p)
-                    for p in output_property_identifiers
-                ],
-                defaultParameterization=tuple(
-                    [
-                        ConstitutivePropertyValue(
-                            property=ConstitutivePropertyDescriptor(identifier=k),
-                            value=v,
-                        )
-                        for k, v in _parameterization.items()
-                    ]
-                ),
-                deprecated=False,
-                metadata=metadata,
-                version=version,
-                constraints=tuple(constraints or []),
-            )
         except ValueError as error:
             raise ValueError(
                 f"Unable to generate custom experiment for {func.__name__} via decorator.\n\t{error}"
             ) from error
+
+        experiment = Experiment(
+            actuatorIdentifier="custom_experiments",
+            identifier=func.__name__,
+            requiredProperties=tuple(_required_properties),
+            optionalProperties=tuple(_optional_properties),
+            targetProperties=[
+                AbstractPropertyDescriptor(identifier=p)
+                for p in output_property_identifiers
+            ],
+            defaultParameterization=tuple(
+                [
+                    ConstitutivePropertyValue(
+                        property=ConstitutivePropertyDescriptor(identifier=k),
+                        value=v,
+                    )
+                    for k, v in _parameterization.items()
+                ]
+            ),
+            deprecated=False,
+            metadata=metadata,
+            version=version,
+            constraints=tuple(constraints or []),
+        )
         func._experiment = experiment
 
         # Add the experiment to the module-level catalog

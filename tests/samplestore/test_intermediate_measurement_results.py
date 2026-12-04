@@ -11,7 +11,7 @@ from ado.schema.result import (
     ValidMeasurementResult,
 )
 from tests.conftest import requires_sqlite_3_38
-from tests.samplestore.conftest import (
+from tests.fixtures.samplestore.result_types import (
     OperationWithEachResultType,
     SampleStoreWithEachResultType,
 )

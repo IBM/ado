@@ -22,6 +22,7 @@ from .fixtures.core.operation import *
 from .fixtures.core.space import *
 from .fixtures.samplestore.crud import *
 from .fixtures.samplestore.fixtures import *
+from .fixtures.samplestore.result_types import *
 from .fixtures.metastore import *
 from .fixtures.shared_mysql_instance import *
 from .fixtures.shared_mysql_instance import (

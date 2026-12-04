@@ -74,6 +74,13 @@ def test_custom_experiments(
     objectiveFunctionConfiguration: ActuatorConfiguration,
     experiment_catalogs: list[ExperimentCatalog],
 ) -> None:
+    """Check that the custom experiments catalog lists every experiment.
+
+    Args:
+        objectiveFunctionConfiguration: Actuator configuration used to
+            create the custom experiments actuator.
+        experiment_catalogs: Catalogs registered for the test session.
+    """
 
     import ray
 

@@ -34,6 +34,12 @@ from tests.conftest import requires_sqlite_3_38
 def test_create_discovery_space_dry_run_success(
     tmp_path: pathlib.Path, space_configuration_file: str
 ) -> None:
+    """Check that a valid space passes a dry-run creation.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        space_configuration_file: Path to the space YAML to validate.
+    """
     runner = CliRunner()
     result = runner.invoke(
         ado,

@@ -380,8 +380,6 @@ def custom_experiment(
     """Decorator for custom experiment functions.
 
     Args:
-        required_properties: List of ConstitutiveProperty or ObservedProperty instances
-            that are required input values.
         output_property_identifiers: List of strings identifying the output property names.
         required_properties: List of ConstitutiveProperty and ObservedProperty instances
             that are required input values. The value of a ConstitutiveProperty is passed

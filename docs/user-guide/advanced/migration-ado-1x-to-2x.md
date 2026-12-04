@@ -311,3 +311,17 @@ ado show related discoveryspace space-abc123-456def
 ado show stats operation randomwalk-0.5.0-123abc
 ado show related operation randomwalk-0.5.0-123abc
 ```
+
+### Removed: legacy custom experiment format
+
+Define custom experiments with the `@custom_experiment` decorator. ado no
+longer loads a `custom_experiments.yaml` catalog file from an installed
+package.
+
+See
+<!-- markdownlint-disable-next-line line-length -->
+[Creating custom experiments](../../developer-guide/creating-custom-experiments.md).
+
+**Who is affected:** any package that ships a `custom_experiments.yaml`
+file, and any code that constructs `ActuatorCatalogExtensionConf` or
+passes `parameters` to `custom_experiment_executor`.

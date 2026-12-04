@@ -238,7 +238,6 @@ def test_custom_experiment_executor_invalid_result_status_is_failed() -> None:
 
     custom_experiments.custom_experiment_executor(
         raises_fn,
-        {},
         request,
         exp,
         MockQueue(),
@@ -528,29 +527,43 @@ def test_execute_unknown_experiment_raises_value_error() -> None:
         )
 
 
-def test_init_raises_when_experiment_function_cannot_be_loaded(
+def test_init_skips_experiment_with_no_registered_function(
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """CustomExperiments() raises ValueError when an experiment's function cannot be loaded.
+    """A catalog experiment with no registered function is logged and skipped.
 
-    The experiment is defined inside the test, so its module metadata does not
-    resolve to a module-level function once the live callable is unregistered.
+    The actuator still starts, and the other catalog experiments stay loaded.
 
     Args:
-        monkeypatch: Pytest fixture used to patch attributes and environment variables.
+        monkeypatch: Pytest fixture used to patch attributes and environment
+            variables.
+        caplog: Pytest fixture capturing log records.
     """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y"])
     def unloadable_exp(x: float) -> dict[str, float]:
         return {"y": x}
 
+    identifier = unloadable_exp._experiment.identifier
     monkeypatch.delitem(
         custom_experiments._custom_experiment_functions,
-        unloadable_exp._experiment.identifier,
+        identifier,
     )
 
-    with pytest.raises(ValueError, match="Unable to load class or function"):
-        custom_experiments.CustomExperiments()
+    with caplog.at_level("ERROR", logger="actuator"):
+        actuator = custom_experiments.CustomExperiments()
+
+    assert not actuator.loadedExperiment(
+        ExperimentReference(
+            experimentIdentifier=identifier,
+            actuatorIdentifier="custom_experiments",
+        )
+    )
+    assert (
+        len(actuator._functionImplementations) == len(actuator._catalog.experiments) - 1
+    )
+    assert identifier in caplog.text
 
 
 def test_experiment_requires_ray_sandbox_venv() -> None:
@@ -874,10 +887,12 @@ def test_execute_entity_with_multiple_observed_values_is_invalid(
     assert upstream_value.identifier in repeated_result.reason
 
 
-def test_execute_entity_missing_observed_value_raises_value_error(
+def test_execute_entity_missing_observed_value_is_invalid(
     observed_input_experiments: tuple[Callable[..., Any], Callable[..., Any]],
 ) -> None:
-    """execute() raises ValueError when an entity has no value for an observed input.
+    """An entity with no value for an observed input gets an invalid result.
+
+    Other entities in the same request are still measured.
 
     Args:
         observed_input_experiments: Upstream experiment function and downstream
@@ -888,14 +903,24 @@ def test_execute_entity_missing_observed_value_raises_value_error(
     upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(
         "upstream_value"
     )
+    measured_entity = _entity_with_observed_values(1.0, upstream_value, [10.0])
+    missing_value_entity = _entity_with_observed_values(2.0, upstream_value, [])
 
     actuator = custom_experiments.CustomExperiments()
-    with pytest.raises(
-        ValueError, match="does not have values for properties required"
-    ):
-        actuator.execute(
-            entities=[_entity_with_observed_values(2.0, upstream_value, [])],
-            experimentReference=downstream._experiment.reference,
-            requesterid="test-op",
-            requestIndex=0,
-        )
+    result = actuator.execute(
+        entities=[measured_entity, missing_value_entity],
+        experimentReference=downstream._experiment.reference,
+        requesterid="test-op",
+        requestIndex=0,
+    )
+
+    results_by_entity = {
+        measurement_result.entityIdentifier: measurement_result
+        for measurement_result in result.measurements
+    }
+    assert isinstance(
+        results_by_entity[measured_entity.identifier], ValidMeasurementResult
+    )
+    missing_result = results_by_entity[missing_value_entity.identifier]
+    assert isinstance(missing_result, InvalidMeasurementResult)
+    assert upstream_value.identifier in missing_result.reason

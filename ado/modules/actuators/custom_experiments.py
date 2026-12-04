@@ -22,13 +22,8 @@ from ado.modules.actuators.standard import StandardActuator
 from ado.modules.module import (
     ModuleConf,
     ModuleTypeEnum,
-    load_module_class_or_function,
 )
 from ado.schema.constraint import PropertyConstraint
-from ado.schema.entity import (
-    CheckRequiredObservedPropertyValuesPresent,
-    Entity,
-)
 from ado.schema.entity import Entity
 from ado.schema.experiment import Experiment
 from ado.schema.observed_property import (

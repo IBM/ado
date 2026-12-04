@@ -212,6 +212,39 @@ def test_upgrade_measurement_results_preserves_invalid_results(
     assert reloaded.entityIdentifier == entity.identifier
 
 
+def test_upgrade_measurement_results_preserves_invalid_results_with_empty_reason(
+    random_sql_sample_store: Callable[[], SQLSampleStore],
+    random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
+    random_ml_multi_cloud_benchmark_performance_measurement_results: Callable[
+        [Entity, int, MeasurementResultStateEnum | None],
+        ValidMeasurementResult | InvalidMeasurementResult,
+    ],
+    add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
+) -> None:
+    """upgrade_measurement_results() accepts an InvalidMeasurementResult with an empty reason."""
+    store = random_sql_sample_store()
+    entities = random_ml_multi_cloud_benchmark_performance_entities(1)
+    add_entities_to_sample_store(store, entities)
+
+    result = random_ml_multi_cloud_benchmark_performance_measurement_results(
+        entities[0], 1, MeasurementResultStateEnum.INVALID
+    )
+    assert isinstance(result, InvalidMeasurementResult)
+    result = result.model_copy(update={"reason": ""})
+    store.add_measurement_results([result], skip_relationship_to_request=True)
+
+    assert store.upgrade_measurement_results() == 1
+
+    res_table = store._result_table
+    with store.engine.begin() as conn:
+        row = conn.execute(
+            sqlalchemy.select(res_table.c.data).where(res_table.c.uid == result.uid)
+        ).fetchone()
+    reloaded = InvalidMeasurementResult.model_validate(row[0])
+    assert reloaded.reason == ""
+    assert reloaded.entityIdentifier == entities[0].identifier
+
+
 def test_upgrade_measurement_results_preserves_intermediate_results(
     random_sql_sample_store: Callable[[], SQLSampleStore],
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],

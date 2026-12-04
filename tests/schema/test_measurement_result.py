@@ -629,6 +629,29 @@ def test_measurement_result_type_discriminator(
         measurement_result_type_discriminator({"entityIdentifier": entity.identifier})
 
 
+def test_measurement_result_type_discriminator_accepts_empty_reason(
+    entity: Entity,
+) -> None:
+    """An invalid result whose reason is the empty string is still invalid."""
+
+    invalid_result = InvalidMeasurementResult(
+        entityIdentifier=entity.identifier,
+        reason="",
+        experimentReference=ExperimentReference(
+            experimentIdentifier="testexp", actuatorIdentifier="testact"
+        ),
+    )
+
+    assert (
+        measurement_result_type_discriminator(invalid_result)
+        == MeasurementResultStateEnum.INVALID
+    )
+    assert (
+        measurement_result_type_discriminator(invalid_result.model_dump())
+        == MeasurementResultStateEnum.INVALID
+    )
+
+
 def test_measurement_result_type_union_validates_intermediate_result(
     entity: Entity,
     property_values: list[ObservedPropertyValue | ConstitutivePropertyValue],

@@ -384,7 +384,8 @@ def measurement_result_type_discriminator(
             return "Intermediate"
         if result.get("measurements", None):
             return "Valid"
-        if result.get("reason", None):
+        # The reason can be an empty string, so test for the key, not its value
+        if "reason" in result:
             return "Invalid"
 
     raise ValueError(

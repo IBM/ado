@@ -127,7 +127,11 @@ class PropertyOperand(pydantic.BaseModel):
         return {self.propertyIdentifier}
 
     def __str__(self) -> str:
-        """Return the property identifier."""
+        """Return the property identifier.
+
+        Returns:
+            This operand's property identifier.
+        """
 
         return self.propertyIdentifier
 
@@ -151,7 +155,11 @@ class SingleValueOperand(pydantic.BaseModel):
         return set()
 
     def __str__(self) -> str:
-        """Return the literal value as a Python representation."""
+        """Return the literal value as a Python representation.
+
+        Returns:
+            ``repr`` of the literal value.
+        """
 
         return repr(self.value)
 
@@ -181,7 +189,11 @@ class MultipleValuesOperand(pydantic.BaseModel):
         return set()
 
     def __str__(self) -> str:
-        """Return the set of literal values as a brace-enclosed list."""
+        """Return the set of literal values as a brace-enclosed list.
+
+        Returns:
+            The literal values joined inside braces.
+        """
 
         return "{" + ", ".join(repr(value) for value in self.values) + "}"
 
@@ -351,7 +363,11 @@ class Comparison(pydantic.BaseModel):
         return self.left.property_identifiers() | self.right.property_identifiers()
 
     def __str__(self) -> str:
-        """Return this comparison as ``left operator right``."""
+        """Return this comparison as ``left operator right``.
+
+        Returns:
+            The comparison formatted as ``left operator right``.
+        """
 
         return f"{self.left} {_OPERATOR_SYMBOLS[self.operator]} {self.right}"
 
@@ -399,7 +415,11 @@ class AllOf(pydantic.BaseModel):
         return identifiers
 
     def __str__(self) -> str:
-        """Return the nested predicates joined by ``and``."""
+        """Return the nested predicates joined by ``and``.
+
+        Returns:
+            The nested predicates joined by ``and``.
+        """
 
         return _format_combinator_parts(self.allOf, " and ")
 
@@ -429,7 +449,11 @@ class AnyOf(pydantic.BaseModel):
         return identifiers
 
     def __str__(self) -> str:
-        """Return the nested predicates joined by ``or``."""
+        """Return the nested predicates joined by ``or``.
+
+        Returns:
+            The nested predicates joined by ``or``.
+        """
 
         return _format_combinator_parts(self.anyOf, " or ")
 
@@ -461,7 +485,11 @@ class Not(pydantic.BaseModel):
         return self.not_.property_identifiers()
 
     def __str__(self) -> str:
-        """Return this predicate as ``not (nested)``."""
+        """Return this predicate as ``not (nested)``.
+
+        Returns:
+            The nested predicate wrapped as ``not (nested)``.
+        """
 
         return f"not ({self.not_})"
 
@@ -600,7 +628,11 @@ class PropertyConstraint(pydantic.BaseModel):
         return identifiers
 
     def __str__(self) -> str:
-        """Return this constraint as a compact expression."""
+        """Return this constraint as a compact expression.
+
+        Returns:
+            ``name: require``, or ``name: when when => require`` when ``when`` is set.
+        """
 
         if self.when is None:
             return f"{self.name}: {self.require}"

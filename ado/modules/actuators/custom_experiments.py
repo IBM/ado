@@ -1,4 +1,4 @@
-# Copyright IBM Corporation 2025, 2026
+    # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
 import inspect
@@ -19,7 +19,9 @@ from ado.modules.actuators.executor_supervisor import (
 )
 from ado.modules.actuators.measurement_queue import MeasurementQueue, NullQueue
 from ado.modules.actuators.standard import StandardActuator
-from ado.modules.module import ModuleConf, ModuleTypeEnum
+from ado.modules.module import (
+    ModuleConf,
+    ModuleTypeEnum,
 from ado.schema.constraint import PropertyConstraint
 from ado.schema.entity import Entity
 from ado.schema.experiment import Experiment

@@ -781,6 +781,48 @@ def test_constraints_as_rich_table_has_name_when_require_columns() -> None:
     assert "num_gpus >= 4" in rendered
 
 
+def test_constraints_as_rich_table_shows_markup_literally() -> None:
+    """Values that look like rich markup are shown with their brackets."""
+
+    from ado.schema.constraint import constraints_as_rich_table
+    from ado.utilities.rich import render_to_string
+
+    constraint = PropertyConstraint.model_validate(
+        {
+            "name": "markup_values",
+            "require": {
+                "left": {"propertyIdentifier": "model"},
+                "operator": "in",
+                "right": {"values": ["[bold]x[/bold]", "[red]y"]},
+            },
+        }
+    )
+    rendered = render_to_string(constraints_as_rich_table([constraint]), width=200)
+    assert "[bold]x[/bold]" in rendered
+    assert "[red]y" in rendered
+
+
+def test_constraints_as_rich_table_does_not_truncate_names() -> None:
+    """A long constraint name is shown in full at a narrow console width."""
+
+    from ado.schema.constraint import constraints_as_rich_table
+    from ado.utilities.rich import render_to_string
+
+    name = "long_constraint_name_for_testing"
+    constraint = PropertyConstraint.model_validate(
+        {
+            "name": name,
+            "require": {
+                "left": {"propertyIdentifier": "x"},
+                "operator": "ge",
+                "right": {"value": 0},
+            },
+        }
+    )
+    rendered = render_to_string(constraints_as_rich_table([constraint]), width=40)
+    assert name in rendered
+
+
 def test_check_constraints_rejects_unknown_property() -> None:
     """Test a constraint referencing an unknown property fails the check."""
 

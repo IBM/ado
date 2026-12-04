@@ -655,6 +655,9 @@ def constraints_as_rich_table(
 ) -> "RenderableType":
     """Render constraints as a table with name, when, and require columns.
 
+    Cell text is escaped so characters that look like rich markup are shown
+    literally. The name column is not truncated.
+
     Args:
         constraints: The constraints to render.
 
@@ -663,19 +666,21 @@ def constraints_as_rich_table(
     """
 
     import pandas as pd
+    from rich.markup import escape
 
     from ado.utilities.rich import dataframe_to_rich_table
 
     rows = [
         [
-            constraint.name,
-            "always" if constraint.when is None else str(constraint.when),
-            str(constraint.require),
+            escape(constraint.name),
+            escape("always" if constraint.when is None else str(constraint.when)),
+            escape(str(constraint.require)),
         ]
         for constraint in constraints
     ]
     return dataframe_to_rich_table(
-        pd.DataFrame(rows, columns=["name", "when", "require"])
+        pd.DataFrame(rows, columns=["name", "when", "require"]),
+        do_not_truncate_columns=["name"],
     )
 
 

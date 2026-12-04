@@ -1,4 +1,4 @@
-// Copyright IBM Corporation 2025, 2026
+// Copyright Martin Donath 2016-2025
 // SPDX-License-Identifier: MIT
 
 // MathJax configuration for Material for MkDocs, taken from:

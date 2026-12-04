@@ -53,6 +53,13 @@ def test_custom_experiments(
     objectiveFunctionConfiguration: ActuatorConfiguration,
     experiment_catalogs: list[ExperimentCatalog],
 ) -> None:
+    """Check that the custom experiments catalog lists every experiment.
+
+    Args:
+        objectiveFunctionConfiguration: Actuator configuration used to
+            create the custom experiments actuator.
+        experiment_catalogs: Catalogs registered for the test session.
+    """
 
     import ray
 
@@ -80,6 +87,7 @@ def test_custom_experiments(
         "calculate_pressure_ideal_gas",
         "calculate_pressure_gas",
         "controlled_error",
+        "titrate_strong_acid",
     }
     if sys.version_info >= (3, 14):
         # TODO: add autoconf experiments back once it supports Python 3.14+.

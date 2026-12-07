@@ -194,7 +194,18 @@ class ValidMeasurementResult(MeasurementResult):
     def validate_measurements(
         cls, value: list[ObservedPropertyValue]
     ) -> list[ObservedPropertyValue]:
+        """Validate the measured values of a result.
 
+        Args:
+            value: The measured values.
+
+        Returns:
+            The measured values, unchanged.
+
+        Raises:
+            ValueError: If there are no measured values or they come from more
+                than one experiment.
+        """
         if len(value) == 0:
             raise ValueError(
                 f"{cls.__name__} must include at least one measured value - none given"

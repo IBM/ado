@@ -90,7 +90,12 @@ def test_valid_measurement_result_mismatch_properties(
 def test_valid_measurement_result_no_properties(
     entity: Entity, result_class: type[ValidMeasurementResult]
 ) -> None:
+    """Valid and intermediate results reject empty measurements and name their class.
 
+    Args:
+        entity: Fixture returning an entity.
+        result_class: The measurement result class under test.
+    """
     import pydantic
 
     with pytest.raises(

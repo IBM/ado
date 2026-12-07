@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 
 import datetime as dt
-import typing
 from collections.abc import Callable
 from typing import Any
 
@@ -23,6 +22,7 @@ from ado.core.samplestore.csv import (
     CSVSampleStoreDescription,
 )
 from ado.core.samplestore.sql import SQLSampleStore
+from ado.schema.entity import Entity
 from ado.schema.observed_property import ObservedProperty
 from ado.schema.property import (
     AbstractPropertyDescriptor,
@@ -34,11 +34,9 @@ from ado.schema.property_value import (
     ValueTypeEnum,
 )
 from ado.schema.reference import ExperimentReference
+from ado.schema.result import MeasurementResult, MeasurementResultStateEnum
 from ado.utilities.location import FilePathLocation, SQLStoreConfiguration
 from tests.conftest import requires_sqlite_3_38
-
-if typing.TYPE_CHECKING:
-    from ado.schema.entity import Entity
 
 
 def test_state_identifier(
@@ -325,6 +323,104 @@ def test_base_entity_with_constitutive_property_values(
 
     assert ents
     assert len(ents) == 5
+
+
+def test_sql_entities_with_constitutive_property_values_fetches_measurements_of_matches_only(
+    random_sql_sample_store: Callable[[], SQLSampleStore],
+    random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
+    add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
+    random_ml_multi_cloud_benchmark_performance_measurement_results: Callable[
+        [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
+    ],
+) -> None:
+    """Only the matching entity has its measurement results fetched and attached.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Factory fixture that builds random measurement results for the ml-multi-cloud benchmark.
+    """
+    sample_store = random_sql_sample_store()
+    stored_entities = random_ml_multi_cloud_benchmark_performance_entities(4)
+    for entity in stored_entities:
+        entity.measurement_results = []
+    add_entities_to_sample_store(sample_store, stored_entities)
+    for entity in stored_entities:
+        measurement_result = (
+            random_ml_multi_cloud_benchmark_performance_measurement_results(
+                entity, 1, MeasurementResultStateEnum.VALID
+            )
+        )
+        sample_store.add_measurement_results(
+            [measurement_result], skip_relationship_to_request=True
+        )
+
+    target_entity = stored_entities[0]
+    matching_entities = sample_store.entitiesWithConstitutivePropertyValues(
+        target_entity.constitutive_property_values
+    )
+
+    assert [entity.identifier for entity in matching_entities] == [
+        target_entity.identifier
+    ]
+    assert len(matching_entities[0].measurement_results) == 1
+    assert sample_store._entities_with_measurements_loaded == {target_entity.identifier}
+
+
+def test_sql_entities_with_constitutive_property_values_preserves_store_order(
+    ml_multi_cloud_sample_store: SQLSampleStore,
+) -> None:
+    """Multiple matching entities are returned in the order they are stored.
+
+    Args:
+        ml_multi_cloud_sample_store: SQL sample store with the ml-multi-cloud benchmark entities.
+    """
+    sample_store = ml_multi_cloud_sample_store
+    nodes_value = ConstitutivePropertyValue(
+        value=3, property=ConstitutivePropertyDescriptor(identifier="nodes")
+    )
+    expected_identifiers = [
+        entity.identifier
+        for entity in sample_store.get_entities(require_measurements=False)
+        if entity.valueForProperty(nodes_value.property).value == 3
+    ]
+
+    matching_entities = sample_store.entitiesWithConstitutivePropertyValues(
+        [nodes_value]
+    )
+
+    assert len(expected_identifiers) > 1
+    assert [entity.identifier for entity in matching_entities] == expected_identifiers
+
+
+def test_sql_entities_with_constitutive_property_values_without_matches(
+    random_sql_sample_store: Callable[[], SQLSampleStore],
+    random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
+    add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
+) -> None:
+    """No entities are returned and no measurement results are fetched when nothing matches.
+
+    Args:
+        random_sql_sample_store: Factory fixture that creates a SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Factory fixture that samples random entities from the ml-multi-cloud benchmark.
+        add_entities_to_sample_store: Factory fixture that adds entities to a sample store.
+    """
+    sample_store = random_sql_sample_store()
+    add_entities_to_sample_store(
+        sample_store, random_ml_multi_cloud_benchmark_performance_entities(3)
+    )
+
+    matching_entities = sample_store.entitiesWithConstitutivePropertyValues(
+        [
+            ConstitutivePropertyValue(
+                value=-1, property=ConstitutivePropertyDescriptor(identifier="nodes")
+            )
+        ]
+    )
+
+    assert matching_entities == []
+    assert sample_store._entities_with_measurements_loaded == set()
 
 
 def test_entities_with_constitutive_property_values_rejects_non_constitutive(

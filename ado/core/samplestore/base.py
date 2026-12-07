@@ -111,8 +111,10 @@ class SampleStore(abc.ABC):
     ) -> list[Entity]:
         """Return entities whose constitutive property values match all of the given values.
 
-        Note: This is a non-optimized base method provided for convenience.
-        It fetches all entities then filters in Python.
+        Fetches all entities without their measurement results, filters them
+        in Python, then fetches the measurement results of the matching
+        entities only. Matching entities are returned in the order in which
+        the store returns all entities.
 
         Args:
             values: A list of ``ConstitutivePropertyValue`` instances.  Every
@@ -159,8 +161,19 @@ class SampleStore(abc.ABC):
                 for val in search_values
             )
 
+        matching_identifiers = [
+            entity.identifier
+            for entity in self.get_entities(require_measurements=False)
+            if _same(entity, values)
+        ]
+        entities_by_identifier = {
+            entity.identifier: entity
+            for entity in self.get_entities(
+                identifiers=set(matching_identifiers), require_measurements=True
+            )
+        }
         return [
-            e for e in self.get_entities(require_measurements=True) if _same(e, values)
+            entities_by_identifier[identifier] for identifier in matching_identifiers
         ]
 
     @property

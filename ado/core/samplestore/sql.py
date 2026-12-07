@@ -1488,6 +1488,24 @@ class SQLSampleStore(ActiveSampleStore):
         operation_id: str,
         status_filter: MeasurementResultStateEnum | None = None,
     ) -> int:
+        """Count the measurement results of an operation.
+
+        Counts the results attached to the requests of the operation, optionally
+        restricted to one result type. A valid result holds the measurements of a
+        completed experiment, an invalid result holds a failure reason and an
+        intermediate result was obtained before its experiment completed.
+
+        Args:
+            operation_id: The identifier of the operation.
+            status_filter: The result type to count. When None, results of every
+                type are counted.
+
+        Returns:
+            The number of matching results.
+
+        Raises:
+            SystemError: If the database query fails.
+        """
         from sqlalchemy import func, select
 
         req_table = self._request_table
@@ -2189,7 +2207,27 @@ class SQLSampleStore(ActiveSampleStore):
     def _measurement_requests_cursor_to_pydantic(
         self, db_cursor: sqlalchemy.CursorResult[typing.Any]
     ) -> list[MeasurementRequest]:
+        """Build measurement requests from the rows of a request-result query.
 
+        Consumes the cursor, fetches and caches the entities the rows refer to
+        that are not cached yet, and reads each stored result as its own type
+        (valid, invalid or intermediate). Rows sharing a request uid produce one
+        request holding all the entities and results of that request. Rows whose
+        request type is ReplayedMeasurement produce ReplayedMeasurement requests
+        and all other rows produce MeasurementRequests.
+
+        Args:
+            db_cursor: A cursor over rows with the columns request uid, experiment
+                reference, operation id, request index, request id, request type,
+                request status, metadata, timestamp, entity identifier and stored
+                result, in that order.
+
+        Returns:
+            The requests, each holding its results.
+
+        Raises:
+            ValueError: If a row has no experiment reference.
+        """
         # We consume the whole result cursor early to extract the set of entities
         # identifiers for which we have results and fetch missing ones in a batch
         # to reduce network overhead. The fallback entityWithIdentifier call should

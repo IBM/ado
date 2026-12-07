@@ -64,8 +64,9 @@ drive it for you using built-in agent skills.
     pip install ado-core
     ```
 
-    You drive everything through the `ado` CLI. See the
-    [CLI reference](../cli-reference/index.md) and work through the
+    You drive everything through the `ado` CLI. Read
+    [The ado CLI](ado-cli.md) for an introduction, see the
+    [CLI reference](../cli-reference/index.md), and work through the
     [examples](examples/index.md) to get up to speed.
 
 === "Path B — AI-assisted"

@@ -766,7 +766,8 @@ property names.
 
 ### Accessing measurement data programmatically
 
-Assuming you have your [context](metastore.md#contexts-and-projects) in a file
+Assuming you have your
+[context](../user-guide/ado-cli.md#contexts-and-projects) in a file
 "my_context.yaml"
 
 ```python

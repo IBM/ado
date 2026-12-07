@@ -18,8 +18,8 @@ related metadata in the ado project associated to the active context.
 - A **project** is a namespace for a set of ado resources (spaces, operations,
   stores). A **context** is the local config pointing to a project's metastore.
   Context name equals project name by construction. If more details are required
-  see `docs/resources/metastore.md` if the source repo is available, otherwise see
-  <https://ibm.github.io/ado/latest/resources/metastore/#contexts-and-projects>.
+  see `docs/user-guide/ado-cli.md` if the source repo is available, otherwise see
+  <https://ibm.github.io/ado/latest/user-guide/ado-cli/#contexts-and-projects>.
 - Users may refer to an ado project using either the term "project" or "context"
 -
 

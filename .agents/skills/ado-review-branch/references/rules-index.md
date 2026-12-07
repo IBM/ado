@@ -63,5 +63,6 @@ every rule that applies to it has a verdict.
   [SKILL.md](../SKILL.md#linting).
 - Testing YAML Resources and Testing ado CLI Commands: checked as
   `docs-accuracy`.
-- Commits and Pull Requests, and Security: not checked by this skill.
+- Commits and Pull Requests, and Security: not checked by this skill. Do not
+  report commit titles or sign-offs.
 - Links: not a rule.

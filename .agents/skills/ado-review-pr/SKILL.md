@@ -86,7 +86,8 @@ separate report.
    step 7 removes it. Create and remove the worktree of the target branch as
    `ado-review-branch` describes. Before its Collate step, apply
    [Using the context](#using-the-context) and append every finding and
-   observation it yields (open previous findings, description mismatches,
+   observation it yields (a nonconforming PR title, open previous findings,
+   description mismatches,
    failing checks that cannot be reproduced, gaps delivered up the stack,
    issues in PRs down the stack, Open findings reported as observations) to the
    progress file as an `F` or `O` entry, so the report and the Collate count
@@ -111,6 +112,15 @@ below with `--jq`, so each call stays within its timeout; set
 `gh pr checks <number>`. Keep the name, state, and link of every failing check.
 The command exits with status 8 while checks are pending; its output is valid
 whatever the exit status.
+
+### Title
+
+Check `title` against the conventional commits format
+`<type>[optional scope]: <description>`, using the types and scopes allowed in
+[CONTRIBUTING.md](../../../CONTRIBUTING.md#commit-and-pr-title-guidelines). The
+project squashes and merges, so the PR title becomes the commit title on the
+main branch. Do not check the titles or the `Signed-off-by` lines of the
+individual commits on the PR branch: they are discarded at merge time.
 
 ### Description
 
@@ -214,6 +224,9 @@ the unposted report. For each, assign one status:
   each for: purpose from the description, the stack position (the PRs down and
   up the stack, with their numbers and states), the previous reviews with a
   count per status, and the failing checks.
+- Report a PR title that does not follow [Title](#title) as a `docs` finding
+  with no file and line, and propose a conforming title. Report no finding
+  about individual commit titles or sign-offs.
 - Use the failing checks as leads. Report one as evidence of a finding only if
   the review reproduces it; list one it cannot reproduce under Observations.
 - Do not report the same finding twice. For a finding that matches a previous

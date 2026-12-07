@@ -5,6 +5,12 @@
 To start developing ado, you need to set up a Python environment. We use `uv`
 for project and dependency management.
 
+> [!NOTE]
+>
+> Developing in this repository is not currently supported on Windows. Windows
+> users who want to develop `ado` should use
+> [WSL](https://learn.microsoft.com/en-us/windows/wsl/install).
+
 ### Installing uv
 
 To install `uv`, refer to the
@@ -63,80 +69,109 @@ source $LOCATION/bin/activate
 uv sync --active --group test --reinstall
 ```
 
-## Code style
+## Pre-commit hooks
 
-> [!NOTE]
+All style, lint, security, and commit message checks run through
+[pre-commit](https://pre-commit.com/). The hooks are defined in
+`.pre-commit-config.yaml`, which is the source of truth for the checks the
+project enforces. Pull requests are expected to pass all of them.
+
+### Prerequisites
+
+> [!IMPORTANT]
 >
-> See the
-> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
-> section to automate this.
+> - A developer virtual environment
+>   [created with uv](#creating-a-development-virtual-environment)
+> - [Docker](https://docs.docker.com/get-started/get-docker/) installed and
+>   running: the markdown linter runs in a container
 
-This repository uses [`ruff format`](https://docs.astral.sh/ruff/formatter/) for
-formatting.
+pre-commit installs the remaining tools (ruff, pydoclint, copywrite, yamlfmt,
+etc.) in isolated environments on first use, so you do not need to install them
+yourself.
 
-You can format your code by:
-
-- Manually running `ruff format tests/ ado/ plugins/`
-- Using the
-  [Ruff extension for VSCode](https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff)
-  and setting it as the default formatter:
-  <https://docs.astral.sh/ruff/editors/settings/>
-
-## Linting code with ruff
-
-> [!NOTE]
->
-> See the
-> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
-> section to automate this.
-
-This repository uses `ruff` to enforce linting rules. Install it using one of
-the methods described in the
-[official `ruff` documentation](https://docs.astral.sh/ruff/installation/). To
-run linting checks, execute:
+### Installing the hooks
 
 ```commandline
-ruff check --exclude website
+uv run pre-commit install
 ```
 
-## Linting docstrings with pydoclint
+This configures git to run the checks before each commit and to validate the
+commit message, preventing the commit if problems are found.
 
-> [!NOTE]
->
-> See the
-> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
-> section to automate this.
+### Running the checks manually
 
-This repository uses [`pydoclint`](https://jsh9.github.io/pydoclint/) to check
-that Google-style docstrings match the code they describe: arguments, return
-values, yields, raised exceptions, and class attributes. It is installed in the
-`dev` dependency group, and its options are in the `[tool.pydoclint]` section of
-`pyproject.toml`. To run it, execute:
+To run every check against the whole repository, run:
 
 ```commandline
-uv run pydoclint .
+uv run pre-commit run -a
 ```
 
-If a violation is a false positive, suppress it inline by adding
-`# noqa: DOCxxx` after the closing quotes of the docstring. See
-[how to ignore violations](https://jsh9.github.io/pydoclint/how_to_ignore.html).
-
-## Linting markdown with markdownlint-cli2
-
-> [!NOTE]
->
-> See the
-> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
-> section to automate this.
-
-This repository uses `markdownlint-cli2` to enforce linting rules on markdown
-files. Install it using one of the methods described in the
-[official documentation](https://github.com/DavidAnson/markdownlint-cli2?tab=readme-ov-file#install).
-To run linting checks, execute:
+To run a single hook, pass its id from `.pre-commit-config.yaml`, for example:
 
 ```commandline
-markdownlint-cli2 "**/*.md" "#.venv" --fix
+uv run pre-commit run -a ruff-check
 ```
+
+### What the hooks check
+
+- **Python formatting and linting** (`ruff-format`, `ruff-check`): `ruff-format`
+  rewrites files in place, so stage them and commit again. For `ruff-check`, fix
+  the reported issues; add a `# noqa` annotation only for false positives.
+- **Docstrings** (`pydoclint`): update the docstring so it matches the function
+  or class. See
+  [how to ignore violations](https://jsh9.github.io/pydoclint/how_to_ignore.html)
+  for false positives.
+- **Secrets** (`detect-secrets`): commit the updated `.secrets.baseline`. If a
+  secret is detected, audit it as described in [Secret scanning](#secret-scanning).
+- **Commit message** (`conventional-pre-commit`): change the message to match
+  [Commit style](#commit-style).
+- **Copyright and license headers** (`add-headers`): commit the files the hook
+  updated.
+- **Spelling** (`codespell`): fix the misspellings or
+  [add an inline ignore comment](https://github.com/codespell-project/codespell?tab=readme-ov-file#inline-ignore).
+- **Lockfile and `requirements.txt`** (`uv-lock`, `uv-export`): commit the
+  updated `uv.lock` and `requirements.txt`. See
+  [Verifying lockfile integrity](#verifying-lockfile-integrity).
+- **Markdown** (`markdownlint-cli2-docker`): the hook fixes most issues
+  automatically, so commit again. For lines that are too long see
+  [Prettier for lines too long](#prettier-for-lines-too-long).
+- **YAML and TOML formatting** (`yamlfmt`, `tombi-format`): commit the files the
+  hook reformatted.
+- **File hygiene** (`pre-commit-hooks`: YAML/JSON syntax, merge markers, large
+  files, debug statements, trailing whitespace, end of file): fix the reported
+  issues or commit the files the hook fixed.
+
+### Secret scanning
+
+The `detect-secrets` hook uses IBM's
+[detect-secrets](https://github.com/ibm/detect-secrets), which is installed as
+part of the [project setup](#project-setup).
+
+To update the secrets database manually, run:
+
+```commandline
+uv run detect-secrets scan --update .secrets.baseline
+```
+
+To audit detected secrets, use:
+
+```commandline
+uv run detect-secrets audit .secrets.baseline
+```
+
+If the hook raises an error but the audit command succeeds with just
+`Nothing to audit!` then run
+`uv run detect-secrets scan --update .secrets.baseline` to perform a full scan
+and then repeat the `audit` command.
+
+### Commit style
+
+Commit messages and pull request titles must follow the conventional commits
+format, with a type and one of the allowed scopes. The `conventional-pre-commit`
+hook validates commit messages, and its `--scopes` argument in
+`.pre-commit-config.yaml` is the list of allowed scopes. The types, the scopes,
+and what each covers are documented in the
+[contributing guide](https://ibm.github.io/ado/latest/developer-guide/contributing/#commit-and-pr-title-guidelines).
 
 ### Prettier for lines too long
 
@@ -188,87 +223,6 @@ Prettier can be run as a CLI tool with:
 npx prettier -w "**/*.md"
 ```
 
-## Secret scanning
-
-> [!NOTE]
->
-> See the
-> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
-> section to automate this.
-
-This repository uses IBM's
-[detect-secrets](https://github.com/ibm/detect-secrets) to scan for secrets
-before the code is pushed to GitHub. The `detect-secret` CLI is automatically
-installed as part of the [project setup](#project-setup).
-
-To update the secrets database manually, run:
-
-```commandline
-detect-secrets scan --update .secrets.baseline
-```
-
-To audit detected secrets, use:
-
-```commandline
-detect-secrets audit .secrets.baseline
-```
-
-If the pre-commit hook raises an error but the audit command succeeds with just
-`Nothing to audit!` then run `detect-secrets scan --update .secrets.baseline` to
-perform a full scan and then repeat the `audit` command.
-
-## Commit style
-
-We require commit messages to use the
-[conventional commit style](https://www.conventionalcommits.org/en/v1.0.0/).
-
-Conventional Commit messages follow the pattern (**NOTE**: the scope is
-optional):
-
-```text
-type(scope): subject
-
-extended body
-```
-
-Where type is one of: build, chore, ci, docs, feat, fix, perf, refactor, revert,
-style, test.
-
-## Copyright and license headers
-
-> [!NOTE]
->
-> See the
-> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
-> section to automate this.
-
-We require copyright and SPDX license headers to be added to the source code.
-This can be automated by using Hashicorp's Copywrite tool:
-<https://github.com/hashicorp/copywrite>
-
-Once installed, run
-
-```shell
-copywrite headers
-```
-
-## YAML file formatting
-
-> [!NOTE]
->
-> See the
-> [Automating checks with pre-commit](#automating-checks-with-pre-commit)
-> section to automate this.
-
-We require YAML files to be properly formatted. This can be automated with
-yamlfmt: <https://github.com/google/yamlfmt>.
-
-Once installed, run
-
-```shell
-yamlfmt .
-```
-
 ## Website link checking
 
 To make it less likely for us to push commits with broken links, we use
@@ -289,67 +243,6 @@ On a different terminal, run the linkchecker:
 linkcheck http://127.0.0.1:8000/ado/ \
                 --skip-file=.linkchecker_skip
 ```
-
-## Automating checks with pre-commit
-
-To automate the checks for code style, linting, and security, you can utilize
-the provided pre-commit hooks.
-
-### Installing the hooks
-
-> [!IMPORTANT]
->
-> Before installing the hooks, make sure you have the following prerequisites:
->
-> - A developer virtual environment
->   [created with uv](#creating-a-development-virtual-environment)
-> - A recent version of [NodeJS](https://nodejs.org/en/download/)
->   - On MacOS we suggest
->     [installing it via brew](https://formulae.brew.sh/formula/node) for ease
->     of use
-> - [Copywrite](https://github.com/hashicorp/copywrite) installed
->   - On MacOS we suggest
->     [installing it via brew](https://github.com/hashicorp/copywrite#getting-started)
->     for ease of use.
-
-```commandline
-pre-commit install
-```
-
-This command will configure pre-commit to run automatically before each commit,
-highlighting any issues and preventing the commit if problems are found.
-
-### Handling pre-commit failures
-
-1. **Ruff format failures**: try committing again, `ruff format` might have
-   reformatted your code in-place.
-   - If ruff format fails to format your code, your files have syntax errors.
-     [Try manually running ruff format](#code-style).
-2. **Ruff linter failures**: run `ruff` as specified in
-   [Linting code with ruff](#linting-code-with-ruff) and fix the code that is
-   causing the failures.
-   - In case of false positives, you might need to add `#noqa` annotations.
-   - If your local ruff installation does not detect any failure you may be
-     using an old version that needs updating.
-3. **Detect secrets failures**: include `.secrets.baseline` in your commit, it
-   was updated by the pre-commit hook.
-   - If secrets are detected, audit them as specified in
-     [Secret scanning](#secret-scanning).
-4. **Commit style failures**: change your commit message to match conventional
-   commits. See [Commit style](#commit-style) for more in-depth information.
-5. **Missing headers**: commit the updated files. It has been updated following
-   running of `copywrite`.
-6. **Misspellings detected by codespell**: fix the misspellings reported or
-   [add an inline ignore comment](https://github.com/codespell-project/codespell?tab=readme-ov-file#inline-ignore).
-7. **uv export failures**: commit the updated `requirements.txt` file. It has
-   been updated following changes to the lock file.
-8. **Markdown linter failures**: `markdownlint-cli2` usually fixes most issues
-   automatically. If you review its error message and still don't see a clear
-   explanation or solution, try recommitting your changes and let the tool
-   re-run.
-9. **pydoclint failures**: update the docstring of the function or class
-   reported so that it matches the code, as specified in
-   [Linting docstrings with pydoclint](#linting-docstrings-with-pydoclint).
 
 ## Making changes to dependencies
 

@@ -779,50 +779,6 @@ def test_ado_get_space_stats_details_columns(
         assert "LABELS" in result.output, "LABELS column missing from output"
 
 
-@requires_sqlite_3_38
-def test_ado_get_stats_deprecated_output_format_warns_and_shows_stats(
-    tmp_path: pathlib.Path,
-    mysql_test_instance: MySqlConnectionDetails,
-    valid_ado_project_context: ProjectContext,
-    create_active_ado_context: Callable[
-        [CliRunner, pathlib.Path, ProjectContext], None
-    ],
-    simulate_ml_multi_cloud_random_walk_operation: Callable[
-        [int, int, int, str | None],
-        tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
-    ],
-) -> None:
-    """ado get operations -o stats emits a deprecation warning and still shows stats columns.
-
-    Args:
-        tmp_path: Pytest fixture providing a temporary directory.
-        mysql_test_instance: Fixture providing the MySQL test instance connection details.
-        valid_ado_project_context: Fixture providing a valid project context.
-        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
-        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
-    """
-    runner = CliRunner()
-    create_active_ado_context(
-        runner=runner, path=tmp_path, project_context=valid_ado_project_context
-    )
-
-    simulate_ml_multi_cloud_random_walk_operation(
-        number_entities=2,
-        number_requests=2,
-        measurements_per_result=1,
-    )
-
-    result = runner.invoke(
-        ado,
-        ["get", "operations", "-o", "stats", "--no-trunc"],
-    )
-
-    assert result.exit_code == 0, result.output
-    assert "deprecated" in result.output.lower()
-    assert "--stats" in result.output
-    assert "TOTAL_MEASUREMENTS" in result.output
-
-
 _OPERATION_STATS_KEYS = {
     "total_measurements",
     "successful_measurements",

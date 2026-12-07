@@ -320,10 +320,10 @@ def test_upgrade_measurement_results_preserves_intermediate_results(
         ).fetchone()
     reloaded = IntermediateMeasurementResult.model_validate(row[0])
     assert reloaded.isIntermediate is True
-    assert [m.property for m in reloaded.measurements] == [
-        m.property for m in result.measurements
+    assert [measurement.property for measurement in reloaded.measurements] == [
+        measurement.property for measurement in result.measurements
     ]
     # MySQL can round the last digit of stored floats
-    assert [m.value for m in reloaded.measurements] == pytest.approx(
-        [m.value for m in result.measurements]
+    assert [measurement.value for measurement in reloaded.measurements] == (
+        pytest.approx([measurement.value for measurement in result.measurements])
     )

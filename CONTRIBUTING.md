@@ -87,8 +87,10 @@ You can get in touch with us by starting a
 ## Setup
 
 To set up your development environment, follow the instructions in our
-[development guide](https://ibm.github.io/ado/latest/developer-guide/getting-started/)
-file.
+[development guide](https://ibm.github.io/ado/latest/developer-guide/developing/).
+This includes installing the
+[pre-commit hooks](https://ibm.github.io/ado/latest/developer-guide/developing/#pre-commit-hooks),
+which we require for all contributions.
 
 ## Testing
 
@@ -144,6 +146,7 @@ Where `type` is one of the following:
 And `scope` is one of the following:
 
 - **active-learning**: changes to ado-active-learning
+- **agents**: changes to AGENTS.md files and agent skills
 - **anomalous-series**: changes to ado-anomalous-series
 - **autoconf**: changes to ado-autoconf
 - **changelog**: changes to the changelog
@@ -155,8 +158,10 @@ And `scope` is one of the following:
   specific category
 - **cplex-mip**: changes to ado-cplex-mip
 - **deps**: changes to dependencies
+- **docs**: changes to the documentation
 - **example-actuator**: changes to the example actuator
 - **hooks**: changes to pre-commit hooks
+- **ordered-pip**: changes to the ordered pip Ray runtime environment utility
 - **profile-space**: changes to ado-profile-space
 - **ray-tune**: changes to ado-ray-tune
 - **sfttrainer**: changes to ado-sfttrainer
@@ -167,49 +172,22 @@ And `scope` is one of the following:
 
 ## Coding style guidelines
 
-We require code and markup to adhere to certain rules. We enforce these rules
-though the tools we mention in
-[our development guide](https://ibm.github.io/ado/latest/developer-guide/developing/),
-namely:
-
-- [Ruff format](https://ibm.github.io/ado/latest/developer-guide/developing/#code-style)
-- [Ruff check](https://ibm.github.io/ado/latest/developer-guide/developing/#linting-code-with-ruff)
-- [Pydoclint](https://ibm.github.io/ado/latest/developer-guide/developing/#linting-docstrings-with-pydoclint)
-- [uv](https://ibm.github.io/ado/latest/developer-guide/developing/#verifying-lockfile-integrity)
-- [Copywrite](https://ibm.github.io/ado/latest/developer-guide/developing/#copyright-and-license-headers)
-- [Markdownlint-cli2](https://ibm.github.io/ado/latest/developer-guide/developing/#linting-markdown-with-markdownlint-cli2)
-- [Yamlfmt](https://github.com/google/yamlfmt)
-
-Before submitting a pull request, you must ensure that all of the following
-checks pass. To verify that your code conforms to these rules you can run the
-following commands:
+We require code and markup to adhere to certain rules, which we enforce with
+[pre-commit hooks](https://ibm.github.io/ado/latest/developer-guide/developing/#pre-commit-hooks).
+Before submitting a pull request, you must ensure that all of the checks pass.
+To verify that your changes conform to these rules, run:
 
 ```commandline
-ruff format --check . --exclude website
-ruff check --exclude website
-pydoclint .
-uv lock --check
-copywrite headers --plan
-markdownlint-cli2 "**/*.md" "#.venv" "#.tox"
-detect-secrets scan --update .secrets.baseline
-detect-secrets audit .secrets.baseline --fail-on-unaudited --fail-on-live --fail-on-audited-real
-yamlfmt -lint -exclude ".venv" -exclude ".tox" .
+uv run pre-commit run -a
 ```
 
-The `uv lock --check` command verifies that the `uv.lock` lockfile is up-to-date
-with the dependencies specified in `pyproject.toml`. If this check fails, run
-`uv lock` to regenerate the lockfile. See the
-[development guide](https://ibm.github.io/ado/latest/developer-guide/developing/#verifying-lockfile-integrity)
-for more details.
+The development guide describes
+[what each hook checks](https://ibm.github.io/ado/latest/developer-guide/developing/#what-the-hooks-check)
+and how to fix failures.
 
 ## Website checks
 
-To minimize broken links, we use linkcheck to spot issues before things are
-merged. After you've installed it and have started serving the website
-[using the instructions provided](https://ibm.github.io/ado/latest/developer-guide/developing/#website-link-checking),
-you can check for broken links with:
-
-```commandline
-linkcheck http://127.0.0.1:8000/ado/ \
-                --skip-file=.linkchecker_skip
-```
+To minimize broken links, we check the website with linkcheck before changes are
+merged. See the
+[development guide](https://ibm.github.io/ado/latest/developer-guide/developing/#website-link-checking)
+for how to run it.

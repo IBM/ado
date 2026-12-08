@@ -712,6 +712,23 @@ parameters:
   debugDirectory: debug_output
 ```
 
+#### Ray version check in AutoGluon
+
+AutoGluon only accepts a narrow range of Ray versions by default. TRIM sets
+`AG_LOOSE_RAY_VERSION=True` when it is imported, so the local process, its child
+processes, and a Ray cluster started locally by `ado` accept any compatible Ray
+version. To restore AutoGluon's strict check, set `AG_LOOSE_RAY_VERSION=False`
+in your environment.
+
+When you run TRIM on a remote Ray cluster, add the variable to the `envVars` of
+your [remote execution context](../advanced/remote-execution.md) so that every
+Ray worker receives it:
+
+```yaml
+envVars:
+  AG_LOOSE_RAY_VERSION: "True"
+```
+
 ---
 
 ## What's Next

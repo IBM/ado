@@ -260,6 +260,92 @@ def test_ado_contexts_marks_only_active_context_with_override(
     assert context_name in marked_lines[0]
 
 
+def test_ado_context_name_override_does_not_modify_configuration(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado -c <context name> to use the registered context for contexts,
+    context, get and create commands, without changing the configuration file.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+    configuration_before = ado_configuration.config_file.read_bytes()
+
+    runner = CliRunner()
+    app_dir_args = ["--override-ado-app-dir", str(tmp_path)]
+
+    context_result = runner.invoke(ado, [*app_dir_args, "-c", context_name, "context"])
+    assert context_result.exit_code == 0, context_result.output
+    assert context_result.output.strip() == context_name
+
+    contexts_result = runner.invoke(
+        ado, [*app_dir_args, "-c", context_name, "contexts"]
+    )
+    assert contexts_result.exit_code == 0, contexts_result.output
+    marked_lines = [
+        line for line in contexts_result.output.splitlines() if "✅" in line
+    ]
+    assert len(marked_lines) == 1
+    assert context_name in marked_lines[0]
+
+    get_result = runner.invoke(
+        ado, [*app_dir_args, "-c", context_name, "get", "spaces"]
+    )
+    assert get_result.exit_code == 0, get_result.output
+
+    create_result = runner.invoke(
+        ado,
+        [
+            *app_dir_args,
+            "-c",
+            context_name,
+            "create",
+            "document",
+            "-f",
+            "tests/fixtures/document.yaml",
+            "--dry-run",
+        ],
+    )
+    assert create_result.exit_code == 0, create_result.output
+    assert "The configuration passed is valid!" in create_result.output
+
+    assert ado_configuration.config_file.read_bytes() == configuration_before
+    assert runner.invoke(ado, [*app_dir_args, "context"]).output.strip() == "local"
+
+
+def test_ado_context_unknown_name_override_fails(tmp_path: Path) -> None:
+    """
+    We expect ado -c <unknown name> to exit with code 1 and, when no contexts
+    are registered, to hint at creating one instead of listing an empty list.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+    """
+    runner = CliRunner()
+    result = runner.invoke(
+        ado,
+        ["--override-ado-app-dir", str(tmp_path), "-c", "unknown", "get", "spaces"],
+    )
+
+    assert result.exit_code == 1
+    assert "unknown is not in the available contexts" in result.output
+    assert "[]" not in result.output
+    assert "There are no available contexts" in result.output
+    assert "ado create context" in result.output
+
+
 def test_ado_configuration_load_resolves_registered_context_name(
     tmp_path: Path,
     valid_ado_sqlite_context_yaml: str,

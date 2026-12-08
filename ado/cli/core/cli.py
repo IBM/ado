@@ -111,23 +111,20 @@ load_cli_plugins()
 
 
 @app.callback(
-    options_metavar="[-c | --context <context_file>] [--remote <remote_context_file>] [-l | --log-level <value>]"
+    options_metavar="[-c | --context <context_name_or_file>] [--remote <remote_context_file>] [-l | --log-level <value>]"
 )
 def common_options(
     ctx: typer.Context,
     project_context_file: Annotated[
-        pathlib.Path | None,
+        str | None,
         typer.Option(
             "--context",
             "-c",
-            help="""Override the active context for ado's current invocation by loading a ProjectContext from a file.
-            No permanent configuration changes will take place.
-
-            Typically used when running on remote Ray clusters.""",
+            help="""Override the active context for ado's current invocation.
+            Provide either the name of a registered context or the path to a ProjectContext file.
+            If a file with the given value exists it takes precedence over a registered context of the same name.
+            No permanent configuration changes will take place.""",
             show_default=False,
-            file_okay=True,
-            dir_okay=False,
-            readable=True,
             rich_help_panel=SHARED_OPTIONS_PANEL_NAME,
         ),
     ] = None,
@@ -173,24 +170,6 @@ def common_options(
     ] = None,
 ) -> None:
     logging.getLogger().setLevel(log_level.value)
-
-    # AP: 25/06/2025
-    # Since project_context_file is Optional, there's no real validation on it,
-    # we must check that the file exists and is a file on our own.
-    if project_context_file:
-        if not project_context_file.exists():
-            console_print(
-                f"{ERROR}The provided path {project_context_file.resolve()} does not exist.",
-                stderr=True,
-            )
-            raise typer.Exit(1)
-
-        if not project_context_file.is_file():
-            console_print(
-                f"{ERROR}The provided path {project_context_file.resolve()} is not a file.",
-                stderr=True,
-            )
-            raise typer.Exit(1)
 
     if remote_context_file:
         if not remote_context_file.exists():

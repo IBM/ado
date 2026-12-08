@@ -198,7 +198,7 @@ CONTEXT_FLAG = RemoteSubmissionFlagSpec(
     hasValue=True,
     valueType="file_path",
     stripFromRemote=True,
-    description="Project context file path",
+    description="Project context name or file path",
 )
 
 FILE_FLAG = RemoteSubmissionFlagSpec(

@@ -15,6 +15,7 @@ dependencies = [
 dynamic = ["version"]
 
 [project.entry-points."ado.operators"]
+flora = "active_learning.flora.operator"
 pkh = "active_learning.pkh.operator"
 
 [project.optional-dependencies]

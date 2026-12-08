@@ -52,6 +52,10 @@ a configuration space after, or instead of, exhaustive measurement.
 - **[Build a surrogate model with PKH](pkh.md)** — Use the PKH operator to
   measure a fixed budget of representative entities, predict every other entity
   in the space, and check the predictions against the ideal gas law.
+- **[FLORA surrogate modeling](flora.md)** — Use the FLORA operator to spend a
+  fixed budget on the entities where Random Forest trees disagree most, predict
+  every other entity in the space, and check the predictions against the
+  titration equations.
 
 ## Fine-tuning
 

@@ -63,7 +63,7 @@ The primary Sample Store used in `ado`, and represented by `samplestore`
 resources, is SQLSampleStore. SQLSampleStore represents storage in SQL tables.
 When you create a `samplestore` resource that uses SQLSampleStore the storage is
 allocated automatically in the SQL db associated with the
-[active context](metastore.md#contexts-and-projects)
+[active context](../user-guide/ado-cli.md#contexts-and-projects)
 
 ## Creating a samplestore
 

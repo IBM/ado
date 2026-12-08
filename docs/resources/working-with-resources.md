@@ -3,25 +3,14 @@
 <!-- markdownlint-disable code-block-style -->
 <!-- markdownlint-disable-next-line first-line-h1 -->
 
-With the **ado** CLI
-you work with _resources_, _actuators and operators_, and
-_contexts_.
-
-**Actuators and operators**
-provide capabilities, and **resources** define how you use them.
-You store the resources in projects along with the measurement data.
-To access a particular project you have a **context** which describes
-its location and access credentials.
+**Resources** define how you use the capabilities provided by actuators and
+operators. They are stored in a project, along with the measurement data.
+See [The ado CLI](../user-guide/ado-cli.md) for how resources relate to
+actuators, operators, and contexts.
 
 This section covers the different resource types, writing
 resource definitions, and using the CLI to create resources from
 the definitions and work with the results.
-
-For more on actuators, operators and contexts see their dedicated sections
-
-- [Working with Actuators](../user-guide/actuators/working-with-actuators.md)
-- [Working with Operators](../user-guide/operators/working-with-operators.md)
-- [Projects & Contexts](metastore.md#contexts-and-projects)
 
 ## Resource Types
 

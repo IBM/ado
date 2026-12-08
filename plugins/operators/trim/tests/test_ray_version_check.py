@@ -21,12 +21,32 @@ try_import_ray()
 """
 
 
-def run_ray_version_check(
-    ag_loose_ray_version: str | None,
+# Imports the plugin, starts a local Ray cluster, and prints the value of
+# AG_LOOSE_RAY_VERSION seen by a Ray worker.
+READ_WORKER_ENV_SCRIPT = """
+import trim  # noqa: F401
+import os
+import ray
+
+ray.init(num_cpus=1)
+
+
+@ray.remote
+def read_ag_loose_ray_version():
+    return os.environ.get("AG_LOOSE_RAY_VERSION")
+
+
+print(ray.get(read_ag_loose_ray_version.remote()))
+"""
+
+
+def run_python_script(
+    script: str, ag_loose_ray_version: str | None
 ) -> subprocess.CompletedProcess:
-    """Run the Ray version check script in a fresh Python process.
+    """Run a Python script in a fresh process.
 
     Args:
+        script: The Python source to run.
         ag_loose_ray_version: Value of AG_LOOSE_RAY_VERSION in the child
             environment, or None to leave it unset.
 
@@ -41,7 +61,7 @@ def run_ray_version_check(
     if ag_loose_ray_version is not None:
         child_env["AG_LOOSE_RAY_VERSION"] = ag_loose_ray_version
     return subprocess.run(  # noqa: S603 - runs a fixed script with this interpreter
-        [sys.executable, "-c", CHECK_RAY_VERSION_SCRIPT],
+        [sys.executable, "-c", script],
         env=child_env,
         capture_output=True,
         text=True,
@@ -63,10 +83,18 @@ def test_importing_trim_relaxes_autogluon_ray_version_check(
         ag_loose_ray_version: Value of AG_LOOSE_RAY_VERSION set before import.
         expect_success: Whether AutoGluon's Ray version check should pass.
     """
-    result = run_ray_version_check(ag_loose_ray_version)
+    result = run_python_script(CHECK_RAY_VERSION_SCRIPT, ag_loose_ray_version)
 
     if expect_success:
         assert result.returncode == 0, result.stderr
     else:
         assert result.returncode != 0
         assert "ray==99.0.0 detected" in result.stderr
+
+
+def test_ray_worker_receives_loose_ray_version_default() -> None:
+    """A worker of a Ray cluster started after importing TRIM sees the default."""
+    result = run_python_script(READ_WORKER_ENV_SCRIPT, None)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip().splitlines()[-1] == "True"

@@ -150,6 +150,7 @@ nav:
   - User Guide:
       - Getting Started: user-guide/getting-started.md
       - ado and Agents: user-guide/ado-and-agents.md
+      - The ado CLI: user-guide/ado-cli.md
       - Resources:
           - Working with resources: resources/working-with-resources.md
           - The metastore: resources/metastore.md

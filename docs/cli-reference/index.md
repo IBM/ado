@@ -18,7 +18,8 @@ multiple backends, executing
 
 This page provides documentation for every command that we support, presented in
 alphabetical order. Refer to the navigation pane on the left to go to the
-section you are more interested in.
+section you are more interested in. For an introduction to what the CLI works
+with, see [The ado CLI](../user-guide/ado-cli.md).
 
 ## ado
 
@@ -77,7 +78,9 @@ ado delete op op-xyz789
 ## ado context
 
 **ado** supports storing configuration and authentication details for multiple
-backends, which in ado terms are called **contexts**.
+backends, which in ado terms are called **contexts**. See
+[Contexts and projects](../user-guide/ado-cli.md#contexts-and-projects) for an
+explanation of projects and contexts.
 
 The complete syntax of the `ado context` command is as follows:
 
@@ -618,7 +621,6 @@ Where:
     - The `config` format displays the `config` field of the matching resources.
     - The `raw` format displays the raw resource as stored in the database,
       performing no validation.
-    - The `stats` format is deprecated (use `--stats` instead).
 
     <!-- prettier-ignore-end -->
 

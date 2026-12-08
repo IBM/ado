@@ -20,7 +20,16 @@ from ado.schema.request import MeasurementRequest, MeasurementRequestStateEnum
 from ado.schema.result import InvalidMeasurementResult, ValidMeasurementResult
 
 
-def test_custom_experiment_unknown_keys_are_dropped() -> None:
+def test_custom_experiment_unknown_keys_are_dropped(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Output keys that are not declared output properties are dropped.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
+
     @custom_experiments.custom_experiment(output_property_identifiers=["x", "y"])
     def f_unknown_dropped(x: int, y: int):
         return {"x": 1, "y": 2, "z": 3, "foo": 4}
@@ -34,7 +43,16 @@ def test_custom_experiment_unknown_keys_are_dropped() -> None:
     assert identifiers == {"x", "y"}
 
 
-def test_custom_experiment_only_unknown_keys_raises_value_error() -> None:
+def test_custom_experiment_only_unknown_keys_raises_value_error(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Returning only undeclared output keys raises ValueError.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
+
     @custom_experiments.custom_experiment(output_property_identifiers=["x2", "y2"])
     def f_only_unknown(x2: int, y2: int):
         return {"z": 3, "foo": 4}  # none of these match the output property identifiers
@@ -47,7 +65,16 @@ def test_custom_experiment_only_unknown_keys_raises_value_error() -> None:
         )
 
 
-def test_custom_experiment_partial_output_keys() -> None:
+def test_custom_experiment_partial_output_keys(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Only the declared output keys that are returned are measured.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
+
     @custom_experiments.custom_experiment(output_property_identifiers=["a", "b", "c"])
     def f_partial(a: int, b: int, c: int):
         return {"a": 10, "junk": 999}
@@ -62,7 +89,16 @@ def test_custom_experiment_partial_output_keys() -> None:
     assert "junk" not in identifiers
 
 
-def test_custom_experiment_exact_output_keys() -> None:
+def test_custom_experiment_exact_output_keys(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Returning exactly the declared output keys measures all of them.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
+
     @custom_experiments.custom_experiment(output_property_identifiers=["foo", "bar"])
     def f_exact(foo: int, bar: int):
         return {"foo": 123, "bar": 456}
@@ -214,8 +250,15 @@ def test_derive_optional_properties_and_parameterization_basic_types_and_unsuppo
         )
 
 
-def test_custom_experiment_executor_invalid_result_status_is_failed() -> None:
-    """When custom experiment produces only InvalidMeasurementResult, status is FAILED."""
+def test_custom_experiment_executor_invalid_result_status_is_failed(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """When custom experiment produces only InvalidMeasurementResult, status is FAILED.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["x"])
     def raises_fn(x: int):
@@ -253,8 +296,15 @@ def test_custom_experiment_executor_invalid_result_status_is_failed() -> None:
     assert isinstance(result.measurements[0], InvalidMeasurementResult)
 
 
-def test_custom_experiment_executor_remote_without_ray_options() -> None:
-    """A custom experiment with no ray_options is wrapped by ray.remote(fn)."""
+def test_custom_experiment_executor_remote_without_ray_options(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """A custom experiment with no ray_options is wrapped by ray.remote(fn).
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y"])
     def ray_options_dispatch_unset(x: int) -> dict[str, int]:
@@ -269,8 +319,15 @@ def test_custom_experiment_executor_remote_without_ray_options() -> None:
     )
 
 
-def test_custom_experiment_executor_remote_empty_ray_options() -> None:
-    """An empty ray_options dict is wrapped by ray.remote(fn)."""
+def test_custom_experiment_executor_remote_empty_ray_options(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """An empty ray_options dict is wrapped by ray.remote(fn).
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(
         output_property_identifiers=["y"],
@@ -288,8 +345,15 @@ def test_custom_experiment_executor_remote_empty_ray_options() -> None:
     )
 
 
-def test_custom_experiment_executor_remote_applies_ray_options() -> None:
-    """Non-empty ray_options, including zeros, are applied to the Ray task."""
+def test_custom_experiment_executor_remote_applies_ray_options(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Non-empty ray_options, including zeros, are applied to the Ray task.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     requested_options = {
         "num_cpus": 2,
@@ -410,8 +474,15 @@ def test_runtime_env_creates_sandbox_venv() -> None:
     )
 
 
-def test_execute_no_queue_required() -> None:
-    """execute() runs in the calling process when no MeasurementQueue is provided."""
+def test_execute_no_queue_required(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """execute() runs in the calling process when no MeasurementQueue is provided.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y", "pid"])
     def execute_no_queue_exp(x: float) -> dict[str, float]:
@@ -431,8 +502,15 @@ def test_execute_no_queue_required() -> None:
     assert measured_values["pid"] == os.getpid()
 
 
-def test_execute_with_use_ray() -> None:
-    """execute(use_ray=True) runs the experiment in a Ray worker process."""
+def test_execute_with_use_ray(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """execute(use_ray=True) runs the experiment in a Ray worker process.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y", "pid"])
     def execute_use_ray_exp(x: float) -> dict[str, float]:
@@ -453,8 +531,15 @@ def test_execute_with_use_ray() -> None:
     assert measured_values["pid"] != os.getpid()
 
 
-def test_execute_with_use_ray_applies_ray_options() -> None:
-    """execute(use_ray=True) reserves the CPUs given in the experiment's ray_options."""
+def test_execute_with_use_ray_applies_ray_options(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """execute(use_ray=True) reserves the CPUs given in the experiment's ray_options.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(
         output_property_identifiers=["y", "cpu"],
@@ -483,8 +568,15 @@ def test_execute_with_use_ray_applies_ray_options() -> None:
     assert measured_values["cpu"] == 0.0
 
 
-def test_submit_use_ray_false_puts_completed_request_on_queue() -> None:
-    """submit() puts the completed request on the queue before returning when use_ray is False."""
+def test_submit_use_ray_false_puts_completed_request_on_queue(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """submit() puts the completed request on the queue before returning when use_ray is False.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(
         output_property_identifiers=["y"],
@@ -528,6 +620,7 @@ def test_execute_unknown_experiment_raises_value_error() -> None:
 
 
 def test_init_skips_experiment_with_no_registered_function(
+    isolated_custom_experiment_registry: None,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -536,6 +629,8 @@ def test_init_skips_experiment_with_no_registered_function(
     The actuator still starts, and the other catalog experiments stay loaded.
 
     Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
         monkeypatch: Pytest fixture used to patch attributes and environment
             variables.
         caplog: Pytest fixture capturing log records.
@@ -566,8 +661,15 @@ def test_init_skips_experiment_with_no_registered_function(
     assert identifier in caplog.text
 
 
-def test_experiment_requires_ray_sandbox_venv() -> None:
-    """Sandbox detection follows use_ray and runtime_env package-manager keys."""
+def test_experiment_requires_ray_sandbox_venv(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Sandbox detection follows use_ray and runtime_env package-manager keys.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     @custom_experiments.custom_experiment(output_property_identifiers=["y"])
     def no_sandbox_exp(x: float) -> dict[str, float]:
@@ -629,11 +731,14 @@ def _entity_with_observed_values(
 
 
 def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
+    isolated_custom_experiment_registry: None,
     observed_input_experiments: tuple[Callable[..., Any], Callable[..., Any]],
 ) -> None:
     """A defaulted parameter that receives an observed input is not inferred as optional.
 
     Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
         observed_input_experiments: Upstream experiment function and downstream
             experiment function that takes the upstream measurement as an observed
             input.
@@ -672,8 +777,15 @@ def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
     assert [prop.identifier for prop in experiment.optionalProperties] == ["scale"]
 
 
-def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
-    """Decoration fails when two inputs would be passed to the same parameter."""
+def test_custom_experiment_rejects_inputs_with_same_parameter_name(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Decoration fails when two inputs would be passed to the same parameter.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
 
     def observed_value_from(experiment_identifier: str) -> ObservedProperty:
         """Return an observed property for the target ``value`` of an experiment.
@@ -740,8 +852,15 @@ def test_custom_experiment_rejects_inputs_with_same_parameter_name() -> None:
             return {"out": value}
 
 
-def test_custom_experiment_rejects_missing_constitutive_parameter() -> None:
-    """Decoration fails when a required constitutive property has no parameter."""
+def test_custom_experiment_rejects_missing_constitutive_parameter(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Decoration fails when a required constitutive property has no parameter.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
     mass = ConstitutiveProperty(
         identifier="mass",
         propertyDomain=PropertyDomain(
@@ -766,8 +885,15 @@ def test_custom_experiment_rejects_missing_constitutive_parameter() -> None:
             return {"out": volume}
 
 
-def test_custom_experiment_rejects_missing_observed_parameter() -> None:
-    """Decoration fails when an observed input's target parameter is absent."""
+def test_custom_experiment_rejects_missing_observed_parameter(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Decoration fails when an observed input's target parameter is absent.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
     density = ObservedProperty(
         targetProperty=AbstractPropertyDescriptor(identifier="density"),
         experimentReference=ExperimentReference(
@@ -793,8 +919,15 @@ def test_custom_experiment_rejects_missing_observed_parameter() -> None:
             return {"out": volume}
 
 
-def test_custom_experiment_rejects_property_listed_twice() -> None:
-    """Decoration fails when the same required property is listed twice."""
+def test_custom_experiment_rejects_property_listed_twice(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Decoration fails when the same required property is listed twice.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
     mass = ConstitutiveProperty(
         identifier="mass",
         propertyDomain=PropertyDomain(

@@ -78,7 +78,7 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=0.23" },
     { name = "pandas", specifier = "<3.0.0" },
     { name = "pydantic" },
-    { name = "ray", specifier = ">=2.43.0,<2.59.0" },
+    { name = "ray", specifier = ">=2.43.0" },
     { name = "torch" },
 ]
 provides-extras = ["libomp"]
@@ -308,7 +308,7 @@ requires-dist = [
     { name = "autogluon-tabular", extras = ["catboost", "xgboost"], marker = "python_full_version < '3.14'", specifier = "==1.6.3" },
     { name = "numpy" },
     { name = "pandas", specifier = ">=2.2.0" },
-    { name = "ray", specifier = ">=2.43.0,<2.59.0" },
+    { name = "ray", specifier = ">=2.43.0" },
     { name = "scikit-learn" },
 ]
 
@@ -737,9 +737,9 @@ catboost = [
     { name = "catboost" },
 ]
 xgboost = [
-    { name = "xgboost", version = "3.2.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and sys_platform == 'darwin') or (python_full_version >= '3.14' and sys_platform == 'darwin')" },
+    { name = "xgboost", version = "3.2.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or python_full_version >= '3.14') and sys_platform == 'darwin'" },
     { name = "xgboost", version = "3.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'darwin'" },
-    { name = "xgboost-cpu", version = "3.2.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' and sys_platform != 'darwin') or (python_full_version >= '3.14' and sys_platform != 'darwin')" },
+    { name = "xgboost-cpu", version = "3.2.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or python_full_version >= '3.14') and sys_platform != 'darwin'" },
     { name = "xgboost-cpu", version = "3.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'darwin'" },
 ]
 
@@ -926,7 +926,7 @@ name = "build"
 version = "1.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "os_name == 'nt' and sys_platform != 'darwin'" },
+    { name = "colorama", marker = "os_name == 'nt'" },
     { name = "packaging" },
     { name = "pyproject-hooks" },
 ]

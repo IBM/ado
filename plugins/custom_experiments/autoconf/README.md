@@ -98,6 +98,13 @@ Install the package e.g. from the root of the ado repository, run:
 pip install plugins/custom_experiments/autoconf
 ```
 
+AutoGluon only accepts a narrow range of Ray versions by default. Importing
+`autoconf` sets `AG_LOOSE_RAY_VERSION=True` unless it is already set, so any
+compatible Ray version is accepted. Set `AG_LOOSE_RAY_VERSION=False` to restore
+AutoGluon's strict check. On a remote Ray cluster, add
+`AG_LOOSE_RAY_VERSION: "True"` to the `envVars` of your remote execution context
+so that every Ray worker receives it.
+
 The recommender requires a trained AutoGluon model. There are two ways to
 provide it:
 

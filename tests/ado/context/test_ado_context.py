@@ -5,6 +5,8 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
+import typer
 from typer.testing import CliRunner
 
 from ado.cli.core.cli import app as ado
@@ -256,6 +258,235 @@ def test_ado_contexts_marks_only_active_context_with_override(
     marked_lines = [line for line in result.output.splitlines() if "✅" in line]
     assert len(marked_lines) == 1
     assert context_name in marked_lines[0]
+
+
+def test_ado_configuration_load_resolves_registered_context_name(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect AdoConfiguration.load to use the registered context named by the
+    override as the context of the invocation, leaving the configuration file
+    and the default context untouched.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+    configuration_before = ado_configuration.config_file.read_bytes()
+
+    overridden_configuration = AdoConfiguration.load(
+        from_project_context=context_name, _override_config_dir=tmp_path
+    )
+
+    assert overridden_configuration.project_context == valid_ado_sqlite_project_context
+    assert overridden_configuration.active_context == context_name
+    assert overridden_configuration.default_context == "local"
+    assert ado_configuration.config_file.read_bytes() == configuration_before
+
+
+def test_ado_configuration_load_resolves_context_file_path(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect AdoConfiguration.load to accept the override as a string path
+    to a context file.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    override_location = tmp_path / "override.yaml"
+    override_location.write_text(valid_ado_sqlite_context_yaml)
+
+    overridden_configuration = AdoConfiguration.load(
+        from_project_context=str(override_location),
+        do_not_fail_on_available_contexts=True,
+        _override_config_dir=tmp_path,
+    )
+
+    assert overridden_configuration.project_context == valid_ado_sqlite_project_context
+
+
+def test_ado_configuration_load_prefers_existing_file_over_context_name(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    We expect an existing file to win over a registered context with the same
+    name as the override value.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+        monkeypatch: Pytest fixture used to change the working directory.
+    """
+    ambiguous_name = "shared"
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    ado_configuration.project_context_path_for_context(ambiguous_name).write_text(
+        valid_ado_sqlite_context_yaml.replace(
+            f"project: {valid_ado_sqlite_project_context.project}",
+            "project: registered-context",
+        )
+    )
+    (tmp_path / ambiguous_name).write_text(valid_ado_sqlite_context_yaml)
+    monkeypatch.chdir(tmp_path)
+
+    overridden_configuration = AdoConfiguration.load(
+        from_project_context=ambiguous_name, _override_config_dir=tmp_path
+    )
+
+    assert overridden_configuration.active_context == (
+        valid_ado_sqlite_project_context.project
+    )
+
+
+def test_ado_configuration_load_resolves_registered_context_name_with_dot(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect a registered context whose name contains a dot to resolve as a
+    context name rather than being rejected as a missing file.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    dotted_name = "proj.v2"
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    ado_configuration.project_context_path_for_context(dotted_name).write_text(
+        valid_ado_sqlite_context_yaml.replace(
+            valid_ado_sqlite_project_context.project, dotted_name
+        )
+    )
+
+    overridden_configuration = AdoConfiguration.load(
+        from_project_context=dotted_name, _override_config_dir=tmp_path
+    )
+
+    assert overridden_configuration.active_context == dotted_name
+
+
+def test_ado_configuration_load_unknown_context_name_lists_available_contexts(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    We expect an unknown context name to exit with code 1, list the available
+    contexts, and leave the configuration file untouched.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        capsys: Pytest fixture capturing the output.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    configuration_before = ado_configuration.config_file.read_bytes()
+    capsys.readouterr()
+
+    with pytest.raises(typer.Exit) as exit_info:
+        AdoConfiguration.load(
+            from_project_context="unknown", _override_config_dir=tmp_path
+        )
+
+    assert exit_info.value.exit_code == 1
+    error_output = capsys.readouterr().err
+    assert "unknown is not in the available contexts" in error_output
+    assert "['local']" in error_output
+    assert ado_configuration.config_file.read_bytes() == configuration_before
+
+
+@pytest.mark.parametrize(
+    "path_like_value", ["missing.yaml", "missing/context", "./a_directory"]
+)
+def test_ado_configuration_load_path_like_override_must_be_an_existing_file(
+    tmp_path: Path,
+    path_like_value: str,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    We expect an override that looks like a path but is missing or is a
+    directory to exit with code 1 and report that it is not a file.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        path_like_value: The override value to load.
+        capsys: Pytest fixture capturing the output.
+        monkeypatch: Pytest fixture used to change the working directory.
+    """
+    (tmp_path / "a_directory").mkdir()
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    configuration_before = ado_configuration.config_file.read_bytes()
+    monkeypatch.chdir(tmp_path)
+    capsys.readouterr()
+
+    with pytest.raises(typer.Exit) as exit_info:
+        AdoConfiguration.load(
+            from_project_context=path_like_value, _override_config_dir=tmp_path
+        )
+
+    assert exit_info.value.exit_code == 1
+    assert "does not exist or is not a file" in capsys.readouterr().err
+    assert ado_configuration.config_file.read_bytes() == configuration_before
+
+
+def test_ado_configuration_load_invalid_registered_context_does_not_modify_configuration(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """
+    We expect an invalid registered context named by the override to exit with
+    code 1 and the validation error, without changing the default context.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        capsys: Pytest fixture capturing the output.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    ado_configuration.project_context_path_for_context("broken").write_text(
+        "invalid yaml content"
+    )
+    configuration_before = ado_configuration.config_file.read_bytes()
+    capsys.readouterr()
+
+    with pytest.raises(typer.Exit) as exit_info:
+        AdoConfiguration.load(
+            from_project_context="broken", _override_config_dir=tmp_path
+        )
+
+    assert exit_info.value.exit_code == 1
+    error_output = capsys.readouterr().err
+    assert "The provided project context was not valid" in error_output
+    assert "default context will be switched" not in error_output
+    assert ado_configuration.config_file.read_bytes() == configuration_before
 
 
 def test_ado_configuration_migrates_legacy_active_context_key(

@@ -14,12 +14,14 @@ except ImportError:  # pragma: nocover
     from yaml import SafeLoader  # type: ignore[assignment]
 
 import ado.metastore.project
+from ado.cli.utils.input.parsers import resolve_path_or_identifier
 from ado.cli.utils.output.prints import (
     ERROR,
     HINT,
     INFO,
     WARN,
     console_print,
+    context_not_in_available_contexts_error_str,
     cyan,
     green,
     magenta,
@@ -89,7 +91,7 @@ class AdoConfiguration(pydantic.BaseModel):
     @classmethod
     def load(
         cls,
-        from_project_context: Path | None = None,
+        from_project_context: str | Path | None = None,
         do_not_fail_on_available_contexts: bool = False,
         _override_config_dir: Path | None = None,
     ) -> "AdoConfiguration":
@@ -97,14 +99,17 @@ class AdoConfiguration(pydantic.BaseModel):
         an instance with default values.
 
         Optionally allows creating an AdoConfiguration instance from
-        a ProjectContext file. A context loaded this way is an override for
-        the current invocation only: it is exposed through ``project_context``
-        and ``active_context``, while ``default_context`` keeps the configured
-        value and nothing is written to the configuration file.
+        a ProjectContext file or from the name of a registered context. A
+        context loaded this way is an override for the current invocation only:
+        it is exposed through ``project_context`` and ``active_context``, while
+        ``default_context`` keeps the configured value and nothing is written
+        to the configuration file.
 
         Args:
-            from_project_context: The path of a project context file to load the context
-                from, instead of the default context.
+            from_project_context: The path of a project context file, or the name
+                of a registered context, to load the context from instead of the
+                default context. An existing file takes precedence over a
+                registered context with the same name.
             do_not_fail_on_available_contexts: Whether to return the configuration
                 instead of exiting when contexts are available but none is set as
                 default.
@@ -119,8 +124,9 @@ class AdoConfiguration(pydantic.BaseModel):
         Raises:
             typer.Abort: If the provided config directory override does not exist
                 or is not a directory.
-            typer.Exit: If the project context is invalid or no default context
-                is set.
+            typer.Exit: If the override is neither an existing file nor a
+                registered context, if the project context is invalid, or if no
+                default context is set.
         """
         # We need to instantiate an AdoConfiguration, as we could already
         # have a valid one on disk which contains the default context.
@@ -147,16 +153,47 @@ class AdoConfiguration(pydantic.BaseModel):
 
         # Now that we have the AdoConfiguration instance, we need to set
         # the project_context (and possibly the default_context).
-        is_override = bool(from_project_context and from_project_context.is_file())
+        # An override is resolved in this order:
+        # 1. An existing file is a context file.
+        # 2. A registered context name is loaded from the contexts directory.
+        #    This is checked before the path-like check as context names
+        #    can contain dots.
+        # 3. A value with a dot or path separator is a missing file.
+        # 4. Anything else is an unknown context name.
+        is_override = bool(from_project_context)
         if is_override:
-            context_path = from_project_context
+            override_value = str(from_project_context)
+            if (
+                override_value in ado_config.available_contexts
+                and not Path(override_value).is_file()
+            ):
+                context_path = ado_config.project_context_path_for_context(
+                    override_value
+                )
+            else:
+                try:
+                    resolved_override = resolve_path_or_identifier(override_value)
+                except FileNotFoundError as error:
+                    console_print(f"{ERROR}{error}", stderr=True)
+                    raise typer.Exit(1) from error
+
+                if isinstance(resolved_override, str):
+                    console_print(
+                        context_not_in_available_contexts_error_str(
+                            override_value, ado_config.available_contexts
+                        ),
+                        stderr=True,
+                    )
+                    raise typer.Exit(1)
+
+                context_path = resolved_override
         else:
             context_path = ado_config.project_context_path_from_default_context()
 
         # If we have a context path, we will attempt to load it.
         # This can happen in two cases:
-        # - We are being asked to load from a context file: it only overrides
-        #   the context of this invocation and nothing is persisted.
+        # - We are being asked to load from a context file or name: it only
+        #   overrides the context of this invocation and nothing is persisted.
         # - The configuration existed and had a default context: it is set as
         #   default context and stored.
         if context_path and context_path.is_file():

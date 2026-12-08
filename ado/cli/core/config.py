@@ -3,6 +3,7 @@
 
 import os
 from pathlib import Path
+from typing import Annotated
 
 import pydantic
 import typer
@@ -41,7 +42,12 @@ class AdoConfiguration(pydantic.BaseModel):
     _app_dir: Path = Path(typer.get_app_dir(ADO_APP_NAME))
     _project_context: ProjectContext | None = None
     _context_override: ProjectContext | None = None
-    default_context: str | None = None
+    default_context: Annotated[
+        str | None,
+        pydantic.Field(
+            description="Name of the context used when no context override is given"
+        ),
+    ] = None
 
     @pydantic.model_validator(mode="before")
     @classmethod
@@ -160,7 +166,7 @@ class AdoConfiguration(pydantic.BaseModel):
         #    can contain dots.
         # 3. A value with a dot or path separator is a missing file.
         # 4. Anything else is an unknown context name.
-        is_override = bool(from_project_context)
+        is_override = from_project_context is not None
         if is_override:
             override_value = str(from_project_context)
             if (

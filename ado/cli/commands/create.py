@@ -69,7 +69,7 @@ def resource_type_callback(
     # and not what we are creating. Here, we perform the stricter
     # validation if we're not running ado create context
     if value != AdoCreateSupportedResourceTypes.CONTEXT:
-        project_context_file = ctx.parent.params["project_context_file"]
+        project_context_name_or_file = ctx.parent.params["project_context_name_or_file"]
 
         override_ado_app_dir_param = ctx.parent.params["override_ado_app_dir"]
         override_ado_app_dir = (
@@ -79,7 +79,7 @@ def resource_type_callback(
         )
 
         ctx.obj = AdoConfiguration.load(
-            from_project_context=project_context_file,
+            from_project_context=project_context_name_or_file,
             _override_config_dir=override_ado_app_dir,
         )
 

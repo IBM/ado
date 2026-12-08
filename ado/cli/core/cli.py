@@ -39,6 +39,7 @@ from ado.cli.commands.upgrade import register_upgrade_command
 from ado.cli.commands.version import register_version_command
 from ado.cli.core.config import AdoConfiguration
 from ado.cli.models.types import AdoLoggingLevel
+from ado.cli.utils.input.parsers import reject_empty_string
 from ado.cli.utils.output.prints import ERROR, console_print
 from ado.cli.utils.remote.dispatch import (
     dispatch as remote_dispatch,
@@ -115,7 +116,7 @@ load_cli_plugins()
 )
 def common_options(
     ctx: typer.Context,
-    project_context_file: Annotated[
+    project_context_name_or_file: Annotated[
         str | None,
         typer.Option(
             "--context",
@@ -126,6 +127,7 @@ def common_options(
             No permanent configuration changes will take place.""",
             show_default=False,
             rich_help_panel=SHARED_OPTIONS_PANEL_NAME,
+            callback=reject_empty_string,
         ),
     ] = None,
     remote_context_file: Annotated[
@@ -199,7 +201,7 @@ def common_options(
         "create",
     )
     ado_config = AdoConfiguration.load(
-        from_project_context=project_context_file,
+        from_project_context=project_context_name_or_file,
         do_not_fail_on_available_contexts=do_not_fail_on_available_contexts,
         _override_config_dir=override_ado_app_dir,
     )

@@ -16,6 +16,24 @@ from ado.cli.utils.resources.mappings import (
 T = TypeVar("T", bound=enum.Enum)
 
 
+def reject_empty_string(value: str | None) -> str | None:
+    """Validates that a Typer option value, when provided, is not an empty string.
+
+    Args:
+        value: The option value, or None if the option was not provided.
+
+    Returns:
+        The value unchanged.
+
+    Raises:
+        typer.BadParameter: If the value is an empty string.
+    """
+    if value == "":
+        raise typer.BadParameter("must not be an empty string")
+
+    return value
+
+
 def parse_key_value_pairs(
     pairs: list[str] | None,
     separator: str = "=",

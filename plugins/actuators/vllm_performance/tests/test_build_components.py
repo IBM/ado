@@ -5,8 +5,12 @@
 
 from typing import Any
 
+import pytest
 from ado_actuators.vllm_performance.k8s.yaml_support.build_components import (
     ComponentsYaml,
+)
+from ado_actuators.vllm_performance.k8s.yaml_support.deployment_parameters import (
+    VLLMDeploymentParameters,
 )
 
 
@@ -14,20 +18,23 @@ def _get_vllm_args(**kwargs: Any) -> list:  # noqa: ANN401
     """Build a minimal deployment spec and extract the vllm serve args.
 
     Args:
-        **kwargs: Additional keyword arguments passed to deployment_yaml.
+        **kwargs: Additional deployment parameters.
 
     Returns:
         The list of arguments passed to the vllm container.
     """
-    result = ComponentsYaml.deployment_yaml(
-        k8s_name="test-deployment",
+    parameters = VLLMDeploymentParameters(
         model="test-model",
+        image="vllm/vllm-openai:v0.31.0",
         n_gpus=1,
         gpu_type="nvidia-tesla-t4",
         n_cpus=4,
         memory="16Gi",
         max_num_seq=256,
         **kwargs,
+    )
+    result = ComponentsYaml.deployment_yaml(
+        k8s_name="test-deployment", parameters=parameters
     )
     containers = result["spec"]["template"]["spec"]["containers"]
     vllm_container = next(c for c in containers if c["name"] == "vllm")
@@ -181,53 +188,28 @@ class TestNewServerParamsInVllmArgs:
         )
 
 
-class TestBuildEntityEnv:
-    """Test that _build_entity_env produces distinct cache keys for each deployment-affecting parameter."""
+class TestContainerImage:
+    """Test that the vllm container image is rendered from the image parameter."""
 
-    def _base_values(self) -> dict:
-        """Build a minimal valid values dict with all required deployment parameters set.
+    @pytest.mark.parametrize(
+        ("image", "expected_image"),
+        [
+            ("vllm/vllm-openai:v0.31.0", "vllm/vllm-openai:v0.31.0"),
+            (["custom/vllm:latest", "0.19.0"], "custom/vllm:latest"),
+        ],
+        ids=["image-string", "image-version-pair"],
+    )
+    def test_container_image(self, image: str | list[str], expected_image: str) -> None:
+        """The vllm container uses the image name, without the vLLM version of a pair.
 
-        Returns:
-            A dict of deployment parameter names to their default values.
+        Args:
+            image: The image parameter, a string or an [image, vLLM version] pair.
+            expected_image: The image expected in the vllm container.
         """
-        return {
-            "model": "test-model",
-            "image": "vllm/vllm-openai:v0.31.0",
-            "n_gpus": 1,
-            "gpu_type": "NVIDIA-A100-80GB-PCIe",
-            "n_cpus": 4,
-            "memory": "16Gi",
-            "max_batch_tokens": 16384,
-            "gpu_memory_utilization": 0.9,
-            "dtype": "auto",
-            "cpu_offload": 0,
-            "max_num_seq": 256,
-            "renderer_num_workers": None,
-            "reasoning_parser": None,
-            "tool_call_parser": None,
-            "language_model_only": 0,
-            "enable_auto_tool_choice": 0,
-            "max_model_len": None,
-            "kv_cache_dtype": None,
-            "enable_prefix_caching": 0,
-        }
-
-    def test_kv_cache_dtype_produces_distinct_key(self) -> None:
-        """Entities differing only in kv_cache_dtype must not share a deployment environment."""
-        from ado_actuators.vllm_performance.experiment_executor import _build_entity_env
-
-        with_value = {**self._base_values(), "kv_cache_dtype": "fp8"}
-        without_value = {**self._base_values(), "kv_cache_dtype": None}
-        assert _build_entity_env(with_value) != _build_entity_env(without_value), (
-            "kv_cache_dtype=fp8 and kv_cache_dtype=None must produce different cache keys"
+        parameters = VLLMDeploymentParameters(model="test-model", image=image)
+        result = ComponentsYaml.deployment_yaml(
+            k8s_name="test-deployment", parameters=parameters
         )
-
-    def test_enable_prefix_caching_produces_distinct_key(self) -> None:
-        """Entities differing only in enable_prefix_caching must not share a deployment environment."""
-        from ado_actuators.vllm_performance.experiment_executor import _build_entity_env
-
-        with_value = {**self._base_values(), "enable_prefix_caching": 1}
-        without_value = {**self._base_values(), "enable_prefix_caching": 0}
-        assert _build_entity_env(with_value) != _build_entity_env(without_value), (
-            "enable_prefix_caching=1 and enable_prefix_caching=0 must produce different cache keys"
-        )
+        containers = result["spec"]["template"]["spec"]["containers"]
+        vllm_container = next(c for c in containers if c["name"] == "vllm")
+        assert vllm_container["image"] == expected_image

@@ -12,12 +12,41 @@ from ado.schema.property import ConstitutiveProperty
 
 
 @pytest.fixture
-def observed_input_experiments() -> tuple[Callable[..., Any], Callable[..., Any]]:
+def isolated_custom_experiment_registry(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove custom experiments registered during the test when it ends.
+
+    Loads the shared custom experiment catalog, including experiments from
+    entry points, then replaces the catalog's experiment dictionary and the
+    registered-function dictionary with copies. Monkeypatch restores the
+    originals at teardown.
+
+    Args:
+        monkeypatch: Pytest monkeypatch fixture for the requesting test.
+    """
+    custom_experiments.CustomExperiments.catalog()
+    catalog = custom_experiments._custom_experiments_catalog
+    monkeypatch.setattr(catalog, "_experiments", dict(catalog._experiments))
+    monkeypatch.setattr(
+        custom_experiments,
+        "_custom_experiment_functions",
+        dict(custom_experiments._custom_experiment_functions),
+    )
+
+
+@pytest.fixture
+def observed_input_experiments(
+    isolated_custom_experiment_registry: None,
+) -> tuple[Callable[..., Any], Callable[..., Any]]:
     """Return an upstream experiment and a downstream experiment using its output.
 
     The downstream experiment requires the constitutive property ``input_value``
     and the upstream experiment's ``upstream_value`` output, and returns their
-    sum as ``total``.
+    sum as ``total``. Both are removed from the custom experiment registry when
+    the test ends.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the
+            experiments registered here when the test ends.
 
     Returns:
         Tuple of ``(upstream, downstream)`` decorated experiment functions.

@@ -209,7 +209,7 @@ def get_resource(
             "--output",
             "-o",
             rich_help_panel=OUTPUT_CONFIGURATION_OPTIONS,
-            help="Output information in a different format. The 'json', 'raw', and 'yaml' formats will output the entire resource. The 'name' format outputs only resource identifiers (similar to kubectl get -o name). The 'csv' format outputs the same data as the table, as CSV. The 'stats' format is deprecated, use --stats instead. Not all formats may be supported by all resources.",
+            help="Output information in a different format. The 'json', 'raw', and 'yaml' formats will output the entire resource. The 'name' format outputs only resource identifiers (similar to kubectl get -o name). The 'csv' format outputs the same data as the table, as CSV. Not all formats may be supported by all resources.",
         ),
     ] = AdoGetSupportedOutputFormats.TABLE.value,
     exclude_default: Annotated[
@@ -395,9 +395,8 @@ def get_resource(
         output_format: Output information in a different format. The 'json', 'raw',
             and 'yaml' formats will output the entire resource. The 'name' format
             outputs only resource identifiers (similar to kubectl get -o name). The
-            'csv' format outputs the same data as the table, as CSV. The 'stats'
-            format is deprecated, use --stats instead. Not all formats may be
-            supported by all resources.
+            'csv' format outputs the same data as the table, as CSV. Not all
+            formats may be supported by all resources.
         exclude_default: Exclude/Include fields using default values in the output.
         exclude_unset: Exclude/Include fields that have not been set in the output.
         exclude_none: Exclude/Include fields that have a null/None value in the
@@ -531,15 +530,6 @@ def get_resource(
             stderr=True,
         )
         output_format = AdoGetSupportedOutputFormats.TABLE
-
-    if output_format == AdoGetSupportedOutputFormats.STATS:
-        console_print(
-            f"{WARN}The '{AdoGetSupportedOutputFormats.STATS.value}' output format is deprecated. "
-            "Use '--stats' instead.",
-            stderr=True,
-        )
-        output_format = AdoGetSupportedOutputFormats.TABLE
-        show_stats = True
 
     if show_stats and output_format not in {
         AdoGetSupportedOutputFormats.TABLE,

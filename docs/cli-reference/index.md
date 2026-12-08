@@ -621,7 +621,6 @@ Where:
     - The `config` format displays the `config` field of the matching resources.
     - The `raw` format displays the raw resource as stored in the database,
       performing no validation.
-    - The `stats` format is deprecated (use `--stats` instead).
 
     <!-- prettier-ignore-end -->
 

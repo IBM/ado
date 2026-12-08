@@ -119,7 +119,7 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=0.23" },
     { name = "pandas", specifier = "<3.0.0" },
     { name = "pydantic" },
-    { name = "ray", specifier = ">=2.43.0,<2.59.0" },
+    { name = "ray", specifier = ">=2.43.0" },
     { name = "torch" },
 ]
 provides-extras = ["libomp"]
@@ -353,7 +353,7 @@ requires-dist = [
     { name = "autogluon-tabular", extras = ["catboost", "xgboost"], marker = "python_full_version < '3.14'", specifier = "==1.6.3" },
     { name = "numpy" },
     { name = "pandas", specifier = ">=2.2.0" },
-    { name = "ray", specifier = ">=2.43.0,<2.59.0" },
+    { name = "ray", specifier = ">=2.43.0" },
     { name = "scikit-learn" },
 ]
 

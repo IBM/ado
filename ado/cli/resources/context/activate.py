@@ -27,8 +27,8 @@ def activate_context(context_name: str, ado_configuration: AdoConfiguration) -> 
         )
         raise typer.Exit(1)
 
-    if ado_configuration.active_context == context_name:
-        console_print(f"Context {context_name} is already active.", stderr=True)
+    if ado_configuration.default_context == context_name:
+        console_print(f"Context {context_name} is already the default.", stderr=True)
         return
 
     # Do not allow switching to an invalid context
@@ -42,6 +42,6 @@ def activate_context(context_name: str, ado_configuration: AdoConfiguration) -> 
         )
         raise typer.Exit(1) from e
 
-    ado_configuration.active_context = context_name
+    ado_configuration.default_context = context_name
     ado_configuration.store()
     console_print(f"{SUCCESS}Now using context {context_name}", stderr=True)

@@ -1,6 +1,7 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -41,8 +42,8 @@ def test_ado_context_override_sets_active_context(
     random_identifier: Callable[[], str],
 ) -> None:
     """
-    We expect ado to have the context from valid_ado_project_context
-    as active context.
+    We expect ado to print the context from valid_ado_project_context
+    as the active context.
 
     Args:
         valid_ado_project_context: Project context the test runs against.
@@ -66,6 +67,228 @@ def test_ado_context_override_sets_active_context(
 
     assert result.exit_code == 0
     assert result.output.strip() == valid_ado_project_context.project
+
+
+def test_ado_context_override_does_not_modify_configuration(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado to leave the configuration file untouched when a context
+    is provided with -c, while still using the override as the active context.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    override_location = tmp_path / "override.yaml"
+    override_location.write_text(valid_ado_sqlite_context_yaml)
+    configuration_before = ado_configuration.config_file.read_bytes()
+
+    runner = CliRunner()
+    for command in (["context"], ["contexts"], ["get", "spaces"]):
+        result = runner.invoke(ado, ["-c", str(override_location), *command])
+        assert result.exit_code == 0, result.output
+        assert ado_configuration.config_file.read_bytes() == configuration_before
+
+    context_result = runner.invoke(ado, ["-c", str(override_location), "context"])
+    assert context_result.output.strip() == valid_ado_sqlite_project_context.project
+
+    # Without -c the default context is the active one
+    plain_context_result = runner.invoke(ado, ["context"])
+    assert plain_context_result.output.strip() == "local"
+
+
+def test_ado_context_invalid_override_does_not_modify_configuration(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado to fail on an invalid -c context file without switching the
+    default context to local.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    configured_context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(
+        configured_context_name
+    ).write_text(valid_ado_sqlite_context_yaml)
+    runner = CliRunner()
+    assert runner.invoke(ado, ["context", configured_context_name]).exit_code == 0
+    configuration_before = ado_configuration.config_file.read_bytes()
+
+    invalid_override_location = tmp_path / "invalid.yaml"
+    invalid_override_location.write_text("invalid yaml content")
+    result = runner.invoke(ado, ["-c", str(invalid_override_location), "get", "spaces"])
+
+    assert result.exit_code == 1
+    assert "The provided project context was not valid:" in result.output
+    assert "default context will be switched" not in result.output
+    assert ado_configuration.config_file.read_bytes() == configuration_before
+    assert (
+        AdoConfiguration.model_validate_json(
+            ado_configuration.config_file.read_text()
+        ).default_context
+        == configured_context_name
+    )
+
+
+def test_ado_context_override_activates_context_when_configured_context_differs(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado -c X context X to persist X as the default context when the
+    default context (local) is a different one.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+    override_location = tmp_path / "override.yaml"
+    override_location.write_text(valid_ado_sqlite_context_yaml)
+
+    runner = CliRunner()
+    result = runner.invoke(ado, ["-c", str(override_location), "context", context_name])
+
+    assert result.exit_code == 0, result.output
+    assert f"Success! Now using context {context_name}" in result.output
+    assert (
+        AdoConfiguration.model_validate_json(
+            ado_configuration.config_file.read_text()
+        ).default_context
+        == context_name
+    )
+
+    reactivate_result = runner.invoke(ado, ["context", context_name])
+    assert reactivate_result.exit_code == 0, reactivate_result.output
+    assert f"Context {context_name} is already the default." in reactivate_result.output
+
+
+def test_ado_context_override_delete_keeps_different_default_context(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado -c X delete context X to leave the default context
+    (local) untouched when it is a different one.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+    override_location = tmp_path / "override.yaml"
+    override_location.write_text(valid_ado_sqlite_context_yaml)
+
+    runner = CliRunner()
+    result = runner.invoke(
+        ado, ["-c", str(override_location), "delete", "context", context_name]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert context_name not in ado_configuration.available_contexts
+    assert (
+        AdoConfiguration.model_validate_json(
+            ado_configuration.config_file.read_text()
+        ).default_context
+        == "local"
+    )
+
+
+def test_ado_contexts_marks_only_active_context_with_override(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado contexts to mark the context given with -c as active, and not
+    the default context (local).
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+    override_location = tmp_path / "override.yaml"
+    override_location.write_text(valid_ado_sqlite_context_yaml)
+
+    runner = CliRunner()
+    result = runner.invoke(ado, ["-c", str(override_location), "contexts"])
+
+    assert result.exit_code == 0, result.output
+    marked_lines = [line for line in result.output.splitlines() if "✅" in line]
+    assert len(marked_lines) == 1
+    assert context_name in marked_lines[0]
+
+
+def test_ado_configuration_migrates_legacy_active_context_key(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado to read the default context from a configuration file that
+    uses the legacy active_context key, and to write it back as default_context.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+    ado_configuration.config_file.write_text(
+        json.dumps({"active_context": context_name})
+    )
+
+    result = CliRunner().invoke(ado, ["context"])
+
+    assert result.exit_code == 0, result.output
+    assert result.output.strip() == context_name
+    stored_configuration = json.loads(ado_configuration.config_file.read_text())
+    assert stored_configuration == {"default_context": context_name}
 
 
 def test_ado_context_cannot_set_nonexisting_context(

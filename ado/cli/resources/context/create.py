@@ -74,8 +74,8 @@ def create_context(parameters: AdoCreateCommandParameters) -> str | None:
     destination.write_text(context_configuration.model_dump_json())
     console_print(SUCCESS, stderr=True)
 
-    if parameters.ado_configuration.active_context is None:
-        parameters.ado_configuration.active_context = context_configuration.project
+    if parameters.ado_configuration.default_context is None:
+        parameters.ado_configuration.default_context = context_configuration.project
         parameters.ado_configuration.store()
         console_print(
             f"{INFO}{context_configuration.project} is now your default context",

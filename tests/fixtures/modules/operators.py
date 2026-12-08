@@ -34,11 +34,13 @@ def expected_characterize_operators() -> list[str]:
         The names of the expected characterize operators.
     """
 
-    operators = ["detect_anomalous_series", "pkh", "profile", "trim"]
+    operators = ["detect_anomalous_series", "flora", "pkh", "profile", "trim"]
     if sys.version_info >= (3, 14):
-        # TODO: add pkh and trim back once their plugins support Python 3.14+.
+        # TODO: add flora, pkh and trim back once their plugins support Python 3.14+.
         operators = [
-            operator for operator in operators if operator not in {"pkh", "trim"}
+            operator
+            for operator in operators
+            if operator not in {"flora", "pkh", "trim"}
         ]
 
     return operators

@@ -120,4 +120,20 @@ def test_default_injected_for_entities_of_intermediate_and_invalid_results(
         orient="records"
     )
     assert len(expected_rows) == 2
-    assert sorted(injected_rows, key=str) == sorted(expected_rows, key=str)
+
+    # Entities are returned in no fixed order and dictionaries compare equal
+    # regardless of key order, so sort on the sorted items of each row
+    def row_sort_key(row: dict) -> list[tuple]:
+        """Return the items of a row sorted by property identifier.
+
+        Args:
+            row: A mapping of property identifier to value.
+
+        Returns:
+            The items of the row ordered by property identifier.
+        """
+        return sorted(row.items())
+
+    assert sorted(injected_rows, key=row_sort_key) == sorted(
+        expected_rows, key=row_sort_key
+    )

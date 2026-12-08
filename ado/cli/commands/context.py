@@ -124,7 +124,6 @@ def list_contexts(
         exclude_unset=True,
         field_selectors=[{}],
         matching_point=None,
-        matching_space_id=None,
         matching_space=None,
         minimize_output=True,
         no_trunc=False,

@@ -288,7 +288,7 @@ Find **Spaces that match these spaces** (refinement, expansion, or parallel
 configurations)
 
 ```bash
-uv run ado get spaces --matching-space-id SPACE_ID --details \
+uv run ado get spaces --matching-space SPACE_ID --details \
   -o csv --output-file /tmp/ado-matching-spaces.csv
 ```
 

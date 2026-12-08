@@ -1,5 +1,6 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
+import pathlib
 import typing
 
 import pydantic
@@ -79,7 +80,7 @@ def get_discovery_space(parameters: AdoGetCommandParameters) -> None:
 
         return
 
-    if parameters.matching_space or parameters.matching_space_id:
+    if parameters.matching_space:
         from ado.cli.utils.resources.handlers import handle_ado_get
 
         matching_spaces = _find_spaces_matching_space(parameters)
@@ -161,17 +162,7 @@ def _find_spaces_matching_space(
         project_context=parameters.ado_configuration.project_context
     )
 
-    if parameters.matching_space:
-        if (
-            not parameters.matching_space.exists()
-            or not parameters.matching_space.is_file()
-        ):
-            console_print(
-                f"{ERROR}{parameters.matching_space.resolve()} does not exist or is not a file.",
-                stderr=True,
-            )
-            raise typer.Exit(1)
-
+    if isinstance(parameters.matching_space, pathlib.Path):
         with Status("Validating input") as spinner:
             try:
                 space_configuration = DiscoverySpaceConfiguration.model_validate(
@@ -187,7 +178,7 @@ def _find_spaces_matching_space(
     else:
         with Status(ADO_SPINNER_QUERYING_DB):
             space_resource: DiscoverySpaceResource = sql_store.getResource(
-                identifier=parameters.matching_space_id,
+                identifier=parameters.matching_space,
                 kind=CoreResourceKinds.DISCOVERYSPACE,
                 raise_error_if_no_resource=True,
             )

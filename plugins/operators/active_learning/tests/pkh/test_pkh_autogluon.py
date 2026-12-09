@@ -26,6 +26,7 @@ from active_learning.pkh.data import (  # noqa: E402
     feature_frame,
 )
 from active_learning.pkh.operator import pkh  # noqa: E402
+from autogluon.tabular import TabularPredictor  # noqa: E402
 
 
 def test_winning_ensemble_refits_on_all_measured_rows() -> None:
@@ -279,6 +280,71 @@ def test_bagged_refit_reports_retained_training_rows(
         },
     )
     _, metadata = predict_unmeasured(frame, labels, "y", parameters)
-    rows = int(metadata["predictorTrainingRows"])
-    assert 0 < rows < 39
-    assert f"{rows} of 39 measured rows" in caplog.text
+    # Only the bagged preset yields a bag wrapper; medium_quality gives Dummy_FULL.
+    assert metadata == {
+        "predictor": "Dummy_BAG_L1_FULL",
+        "predictorTrainingRows": "31",
+    }
+    assert "31 of 39 measured rows" in caplog.text
+
+
+def test_knn_accepts_categorical_features_with_valid_raw_types(
+    make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
+) -> None:
+    """Allow a categorical-only space when the KNN declares the raw types it accepts.
+
+    Args:
+        make_pkh_space: Factory of finite spaces over one SQLite store.
+    """
+    space = make_pkh_space(
+        [
+            ConstitutiveProperty(
+                identifier="x", propertyDomain=PropertyDomain(values=list("abcdefgh"))
+            )
+        ]
+    )
+    parameters = PKHParameters(
+        targetOutput="self",
+        numberEntities=7,
+        finalPredictor="autogluon",
+        autoGluon={
+            "hyperparameters": {
+                "KNN": {
+                    "n_neighbors": 1,
+                    "ag_args_fit": {"valid_raw_types": ["category"]},
+                }
+            }
+        },
+    )
+    validate_knn_prediction(parameters, parameters.numberEntities, space.entitySpace)
+
+
+def test_time_limit_and_jobs_reach_the_predictor_fit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pass the configured time limit and CPU count to AutoGluon's fit.
+
+    Args:
+        monkeypatch: Pytest fixture used to record the fit arguments.
+    """
+    fit_options = {}
+    fit = TabularPredictor.fit
+
+    def recording_fit(
+        self: TabularPredictor, *args: object, **kwargs: object
+    ) -> object:
+        fit_options.update(kwargs)
+        return fit(self, *args, **kwargs)
+
+    monkeypatch.setattr(TabularPredictor, "fit", recording_fit)
+    frame = pd.DataFrame({"x": range(9)})
+    labels = frame["x"].astype(float).mask(frame.index == 8)
+    parameters = PKHParameters(
+        targetOutput="y",
+        numberEntities=1,
+        nJobs=2,
+        autoGluon={"timeLimit": 17},
+    )
+    predict_unmeasured(frame, labels, "y", parameters)
+    assert fit_options["time_limit"] == 17
+    assert fit_options["num_cpus"] == 2

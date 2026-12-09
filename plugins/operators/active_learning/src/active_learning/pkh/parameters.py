@@ -188,6 +188,10 @@ class PKHParameters(GenericOperatorParameters):
     def prediction_hyperparameters(self) -> dict[str, ModelSettings] | None:
         """Return explicit model settings, or None to use the preset's models.
 
+        When no families are configured for ``random_forest``, return
+        ``{"RF": [{}]}``. Every ``CAT`` variant defaults ``allow_const_label`` to
+        True, unless the variant sets it.
+
         Returns:
             The model settings by family, or None when AutoGluon should choose.
         """

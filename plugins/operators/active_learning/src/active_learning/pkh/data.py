@@ -370,7 +370,9 @@ def feature_frame(
     discovery_space: DiscoverySpace,
     coordinates: dict[str, list],
 ) -> pd.DataFrame:
-    """Build model inputs with one categorical code per distinct coordinate value.
+    """Build model inputs, coding only non-numeric properties by distinct value.
+
+    Numeric and binary properties stay numeric columns.
 
     Args:
         discovery_space: The space that defines the feature properties.

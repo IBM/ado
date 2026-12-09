@@ -3,7 +3,7 @@
 
 """Test PKH's configuration constraints and optional dependencies."""
 
-from importlib.util import find_spec
+import sys
 
 import pytest
 from active_learning.pkh.parameters import PKHParameters
@@ -82,9 +82,13 @@ def test_rejects_invalid_configuration(
         )
 
 
-@pytest.mark.skipif(find_spec("catboost") is not None, reason="catboost is installed")
-def test_missing_backend_fails_preflight() -> None:
-    """Report a configured family's missing backend before PKH starts measuring."""
+def test_missing_backend_fails_preflight(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Report a configured family's missing backend before PKH starts measuring.
+
+    Args:
+        monkeypatch: Pytest fixture used to make catboost unimportable.
+    """
+    monkeypatch.setitem(sys.modules, "catboost", None)
     parameters = PKHParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",

@@ -84,6 +84,11 @@ drive it for you using built-in agent skills.
     The tool scans your project dependencies and installs bundled skills into
     your workspace for your agent-enabled IDE to use automatically.
 
+    !!! note "Using Claude?"
+
+        Add the `--claude` option (`uvx library-skills install --all -y --claude`)
+        so the skills are also installed in `.claude/skills/`.
+
     **Option 2: clone the repository**
 
     Clone the repository and set up the environment:

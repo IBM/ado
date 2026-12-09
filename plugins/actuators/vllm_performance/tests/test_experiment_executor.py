@@ -5,7 +5,6 @@
 
 import queue
 import re
-from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -24,32 +23,12 @@ from ado_actuators.vllm_performance.k8s.yaml_support.deployment_parameters impor
     VLLMDeploymentParameters,
 )
 
-from ado.modules.operators.console_output import RichConsoleQueue
 from ado.schema.entity import Entity
 from ado.schema.property import ConstitutivePropertyDescriptor
 from ado.schema.property_value import ConstitutivePropertyValue
 from ado.schema.reference import ExperimentReference
 from ado.schema.request import MeasurementRequest, MeasurementRequestStateEnum
 from ado.schema.result import InvalidMeasurementResult
-
-
-@pytest.fixture(scope="module")
-def ray_console_queue() -> Iterator[None]:
-    """Provide a local Ray runtime with the named console queue actor.
-
-    Yields:
-        None, while the runtime and the console queue actor are available.
-    """
-    started_ray = not ray.is_initialized()
-    if started_ray:
-        ray.init(ignore_reinit_error=True)
-    console_queue = RichConsoleQueue.options(
-        name="RichConsoleQueue", get_if_exists=True
-    ).remote()
-    yield
-    ray.kill(console_queue)
-    if started_ray:
-        ray.shutdown()
 
 
 def test_create_environment_rejects_unsupported_threadpool() -> None:
@@ -77,27 +56,49 @@ def test_create_environment_requests_environment_for_all_parameters() -> None:
 
     @ray.remote
     class RecordingEnvironmentManager:
-        """Environment manager that records the definitions it is asked for."""
+        """Environment manager that records the definitions it is asked for.
+
+        It starts with no recorded definitions.
+        """
 
         def __init__(self) -> None:
             self.definitions: list[str] = []
 
         def environment_usage(self) -> dict[str, int]:
+            """Report the environment usage.
+
+            Returns:
+                A usage dictionary with a maximum of one environment.
+            """
             return {"max": 1}
 
         def get_environment(self, model: str, definition: str) -> Environment:
+            """Record the definition and return a ready environment.
+
+            Args:
+                model: The model the environment serves.
+                definition: The environment definition requested.
+
+            Returns:
+                A ready environment for the given model and definition.
+            """
             self.definitions.append(definition)
             return Environment(
                 model=model, configuration=definition, state=EnvironmentState.READY
             )
 
         def get_experiment_pvc_name(self) -> None:
-            return None
+            """Return no experiment PVC name."""
 
         def get_otlp_traces_endpoint(self) -> None:
-            return None
+            """Return no OTLP traces endpoint."""
 
         def get_definitions(self) -> list[str]:
+            """Return the definitions recorded so far.
+
+            Returns:
+                The environment definitions requested, in request order.
+            """
             return self.definitions
 
     parameters = VLLMDeploymentParameters(

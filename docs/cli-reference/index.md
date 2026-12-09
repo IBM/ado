@@ -570,8 +570,7 @@ ado get RESOURCE_TYPE [RESOURCE_ID] [--output | -o <default | csv | yaml | json 
                                     [--label | -l <key=value>] \
                                     [--details] [--show-deprecated] \
                                     [--matching-point <point.yaml>] \
-                                    [--matching-space <space.yaml>] \
-                                    [--matching-space-id <space-id>] \
+                                    [--matching-space <space.yaml | space-id>] \
                                     [--related-to <kind=id>]
 ```
 
@@ -681,8 +680,8 @@ Where:
     - is **not** supported for `actuator`, `experiment`, `operator`, or `context`
       resource types.
     - cannot be combined with a direct `RESOURCE_ID` argument or `--use-latest`.
-    - can be combined with `--filter`, `--label`, `--matching-point`,
-      `--matching-space`, and `--matching-space-id` to further narrow results.
+    - can be combined with `--filter`, `--label`, `--matching-point`, and
+      `--matching-space` to further narrow results.
 
 ### Searching and Filtering
 
@@ -703,12 +702,15 @@ for detailed information on the following options, including syntax.
   set of experiments applied to it
 - The `--matching-space` option allows searching for `discoveryspaces` which
   match a given
-  [configuration YAML](../resources/discovery-spaces.md#structure-of-the-discoveryspace-yaml-configuration).
-  Displays `ENTITY_SPACE_MATCH`, `BASE_EXPERIMENT_MATCH`, `VERSION_MATCH`, and
-  `PARAMETERIZATION_MATCH` columns describing how candidate spaces relate to
-  the reference.
-- The `--matching-space-id` option works in the same way as `--matching-space`
-  but allows the user to provide a space id instead of a configuration.
+  [configuration YAML](../resources/discovery-spaces.md#structure-of-the-discoveryspace-yaml-configuration)
+  or the identifier of an existing space. Displays `ENTITY_SPACE_MATCH`,
+  `BASE_EXPERIMENT_MATCH`, `VERSION_MATCH`, and `PARAMETERIZATION_MATCH`
+  columns describing how candidate spaces relate to the reference. A value
+  containing a `.` or a path separator is treated as a file path; any other
+  value is treated as a space identifier.
+- The `--matching-space-id` option is deprecated and will be removed in a
+  future release. It is an alias of `--matching-space` and cannot be combined
+  with it.
 
 ### Examples
 

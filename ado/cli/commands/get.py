@@ -31,10 +31,12 @@ from ado.cli.resources.sample_store.get import get_sample_store
 from ado.cli.utils.input.parsers import (
     enum_choice_with_plural_parser,
     parse_key_value_pairs,
+    resolve_path_or_identifier,
     resource_shorthands_to_full_names,
 )
 from ado.cli.utils.output.prints import (
     ERROR,
+    HINT,
     INFO,
     WARN,
     console_print,
@@ -310,10 +312,11 @@ def get_resource(
         ),
     ] = None,
     matching_space: Annotated[
-        pathlib.Path | None,
+        str | None,
         typer.Option(
             help="""
-            Provide a space YAML file as a reference to find matching spaces. Only for spaces.
+            Provide a space YAML file or an existing space ID as a reference to find
+            matching spaces. Only for spaces.
 
             A space matches if it shares at least one experiment with the reference
             and its entity space overlaps with or is hierarchically related to the reference.
@@ -321,9 +324,6 @@ def get_resource(
             If set, disregards --filter and --label, and uses the table output format
             (or csv if requested).
             """,
-            file_okay=True,
-            dir_okay=False,
-            exists=True,
             show_default=False,
             rich_help_panel=DISCOVERY_SPACE_ONLY_OPTIONS,
         ),
@@ -332,15 +332,9 @@ def get_resource(
         str | None,
         typer.Option(
             help="""
-            Provide an existing space ID as a reference to find matching spaces. Only for spaces.
-            Takes precedence over --matching-space.
-
-            A space matches if it shares at least one experiment with the reference
-            and its entity space overlaps with or is hierarchically related to the reference.
-
-            If set, disregards --filter and --label, and uses the table output format
-            (or csv if requested).
+            Deprecated: use --matching-space instead.
             """,
+            hidden=True,
             show_default=False,
             rich_help_panel=DISCOVERY_SPACE_ONLY_OPTIONS,
         ),
@@ -417,17 +411,13 @@ def get_resource(
             provided.
         matching_point: Provide a point configuration to match a space. Only for
             spaces. If set, disregards --filter and --label.
-        matching_space: Provide a space YAML file as a reference to find matching
-            spaces. Only for spaces. A space matches if it shares at least one
-            experiment with the reference and its entity space overlaps with or is
-            hierarchically related to the reference. If set, disregards --filter and
-            --label, and uses the table output format (or csv if requested).
-        matching_space_id: Provide an existing space ID as a reference to find
-            matching spaces. Only for spaces. Takes precedence over
-            --matching-space. A space matches if it shares at least one experiment
-            with the reference and its entity space overlaps with or is
-            hierarchically related to the reference. If set, disregards --filter and
-            --label, and uses the table output format (or csv if requested).
+        matching_space: Provide a space YAML file or an existing space ID as a
+            reference to find matching spaces. Only for spaces. A space matches if
+            it shares at least one experiment with the reference and its entity
+            space overlaps with or is hierarchically related to the reference. If
+            set, disregards --filter and --label, and uses the table output format
+            (or csv if requested).
+        matching_space_id: Deprecated alias of --matching-space.
         related_to: Filter results to resources related to the given source
             resource, including through multi-hop relationships. Specify as kind=id
             (e.g. samplestore=store-123). Incompatible with specifying a direct
@@ -505,7 +495,7 @@ def get_resource(
         matching_point or matching_space or matching_space_id
     ):
         console_print(
-            f"{ERROR}--matching-point, --matching-space-id and --matching-space can only be used with "
+            f"{ERROR}--matching-point and --matching-space can only be used with "
             f"{AdoGetSupportedResourceTypes.DISCOVERY_SPACE.value}",
             stderr=True,
         )
@@ -513,23 +503,42 @@ def get_resource(
 
     if matching_space and matching_space_id:
         console_print(
-            f"{WARN}--matching-space-id should not be used together with --matching-space.\n"
-            f"{INFO}--matching-space will be ignored.",
+            f"{ERROR}--matching-space-id cannot be used together with --matching-space.\n"
+            f"{HINT}--matching-space-id is deprecated: use only --matching-space.",
             stderr=True,
         )
-        matching_space = None
+        raise typer.Exit(1)
 
-    if (matching_space or matching_space_id) and output_format not in {
+    if matching_space_id:
+        console_print(
+            f"{WARN}--matching-space-id is deprecated and will be removed in a "
+            "future release. Use --matching-space instead.",
+            stderr=True,
+        )
+        matching_space = matching_space_id
+
+    if matching_space and output_format not in {
         AdoGetSupportedOutputFormats.TABLE,
         AdoGetSupportedOutputFormats.CSV,
     }:
         console_print(
-            f"{WARN}--matching-space and --matching-space-id only support "
+            f"{WARN}--matching-space only supports "
             f"the {AdoGetSupportedOutputFormats.TABLE.value} and "
             f"{AdoGetSupportedOutputFormats.CSV.value} output formats.",
             stderr=True,
         )
         output_format = AdoGetSupportedOutputFormats.TABLE
+
+    resolved_matching_space: pathlib.Path | str | None = None
+    if matching_space:
+        try:
+            resolved_matching_space = resolve_path_or_identifier(matching_space)
+        except FileNotFoundError:
+            console_print(
+                f"{ERROR}{matching_space} does not exist or is not a file.",
+                stderr=True,
+            )
+            raise typer.Exit(1) from None
 
     if show_stats and output_format not in {
         AdoGetSupportedOutputFormats.TABLE,
@@ -581,8 +590,7 @@ def get_resource(
         field_selectors=filter_conditions,
         include_properties=include_properties,
         matching_point=matching_point,
-        matching_space_id=matching_space_id,
-        matching_space=matching_space,
+        matching_space=resolved_matching_space,
         minimize_output=minimize_output,
         no_trunc=no_trunc,
         output_file=output_file,

@@ -1,5 +1,7 @@
 # ado and Agents
 
+<!-- markdownlint-disable code-block-style -->
+
 ado's typed resources, expressive CLI, and bundled agent skills make it a
 natural fit for agentic research workflows. Once prompted with a research
 problem, an agent can design the Discovery Space, write new experiments or reuse
@@ -50,6 +52,12 @@ uvx library-skills install --all -y
 The tool scans all packages in your project's dependencies and installs all
 bundled skills from every dependency— not just those from `ado-core`. Your agent
 will then pick them up automatically.
+
+!!! note "Using Claude?"
+
+    Claude Code reads skills from `.claude/skills/`. Add the `--claude` option
+    (`uvx library-skills install --all -y --claude`) so the skills are installed
+    there as well as in `.agents/skills/`.
 
 If you want finer-grained control over which skills to install, omit `--all -y`
 and the tool will prompt you to choose:

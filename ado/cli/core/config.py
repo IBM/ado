@@ -164,7 +164,8 @@ class AdoConfiguration(pydantic.BaseModel):
         # 2. A registered context name is loaded from the contexts directory.
         #    This is checked before the path-like check as context names
         #    can contain dots.
-        # 3. A value with a dot or path separator is a missing file.
+        # 3. An existing path that is not a file, or a value with a dot or
+        #    path separator, is a missing file.
         # 4. Anything else is an unknown context name.
         is_override = from_project_context is not None
         if is_override:
@@ -177,6 +178,14 @@ class AdoConfiguration(pydantic.BaseModel):
                     override_value
                 )
             else:
+                override_path = Path(override_value)
+                if override_path.exists() and not override_path.is_file():
+                    console_print(
+                        f"{ERROR}{override_value} does not exist or is not a file.",
+                        stderr=True,
+                    )
+                    raise typer.Exit(1)
+
                 try:
                     resolved_override = resolve_path_or_identifier(override_value)
                 except FileNotFoundError as error:

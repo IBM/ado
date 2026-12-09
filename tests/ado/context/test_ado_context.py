@@ -11,6 +11,7 @@ from typer.testing import CliRunner
 
 from ado.cli.core.cli import app as ado
 from ado.cli.core.config import AdoConfiguration
+from ado.core.document.config import DocumentConfiguration
 from ado.metastore.project import ProjectContext
 from ado.utilities.output import pydantic_model_as_yaml
 
@@ -298,6 +299,63 @@ def test_ado_context_name_override_does_not_modify_configuration(
     assert runner.invoke(ado, [*app_dir_args, "context"]).output.strip() == "local"
 
 
+def test_ado_context_name_override_creates_resource_in_that_context(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado -c <context name> create to store the resource in the store
+    of that context and not in the store of the default context.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+
+    document_file = tmp_path / "document.json"
+    document_file.write_text(
+        DocumentConfiguration(
+            content="# Report\n", metadata={"name": "Context override report"}
+        ).model_dump_json()
+    )
+
+    runner = CliRunner()
+    app_dir_args = ["--override-ado-app-dir", str(tmp_path)]
+    create_result = runner.invoke(
+        ado,
+        [
+            *app_dir_args,
+            "-c",
+            context_name,
+            "create",
+            "document",
+            "-f",
+            str(document_file),
+        ],
+    )
+    assert create_result.exit_code == 0, create_result.output
+    document_id = create_result.output.strip().rsplit(maxsplit=1)[-1]
+
+    overridden_result = runner.invoke(
+        ado, [*app_dir_args, "-c", context_name, "get", "documents"]
+    )
+    assert overridden_result.exit_code == 0, overridden_result.output
+    assert document_id in overridden_result.output
+
+    default_result = runner.invoke(ado, [*app_dir_args, "get", "documents"])
+    assert default_result.exit_code == 0, default_result.output
+    assert document_id not in default_result.output
+
+
 def test_ado_context_empty_override_fails(tmp_path: Path) -> None:
     """
     We expect ado -c "" to fail with a usage error instead of using the default
@@ -339,6 +397,10 @@ def test_ado_create_context_with_override_sets_default_when_none_is_set(
     ado_configuration = AdoConfiguration.load(
         do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
     )
+    override_location = tmp_path / "override.yaml"
+    override_location.write_text(
+        ado_configuration.project_context_path_for_context("local").read_text()
+    )
     ado_configuration.config_file.unlink()
     context_file = tmp_path / "new-context.yaml"
     context_file.write_text(valid_ado_sqlite_context_yaml)
@@ -350,7 +412,7 @@ def test_ado_create_context_with_override_sets_default_when_none_is_set(
             "--override-ado-app-dir",
             str(tmp_path),
             "-c",
-            "local",
+            str(override_location),
             "create",
             "context",
             "-f",
@@ -488,7 +550,8 @@ def test_ado_configuration_load_unknown_context_name_lists_available_contexts(
 
 
 @pytest.mark.parametrize(
-    "path_like_value", ["missing.yaml", "missing/context", "./a_directory"]
+    "path_like_value",
+    ["missing.yaml", "missing/context", "./a_directory", "a_directory"],
 )
 def test_ado_configuration_load_path_like_override_must_be_an_existing_file(
     tmp_path: Path,

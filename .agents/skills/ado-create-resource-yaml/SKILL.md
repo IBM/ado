@@ -173,7 +173,7 @@ uv run ado get spaces --matching-space space.yaml --details \
   --output-file /tmp/ado-matching-spaces.txt
 
 # Match by space ID
-uv run ado get spaces --matching-space-id space-abc123 --details \
+uv run ado get spaces --matching-space space-abc123 --details \
   --output-file /tmp/ado-matching-spaces.txt
 
 # Filter by label

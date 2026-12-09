@@ -279,7 +279,7 @@ def test_get_spaces_csv_matching_space_id(
     make_continuous_space_resource: Callable[..., DiscoverySpaceResource],
     experiment_reference: ExperimentReference,
 ) -> None:
-    """csv is not downgraded to table when combined with --matching-space-id.
+    """csv is not downgraded to table when combined with --matching-space.
 
     Args:
         tmp_path: Pytest fixture providing a temporary directory.
@@ -306,7 +306,7 @@ def test_get_spaces_csv_matching_space_id(
 
     result = runner.invoke(
         ado,
-        ["get", "spaces", "-o", "csv", "--matching-space-id", "csv-ref"],
+        ["get", "spaces", "-o", "csv", "--matching-space", "csv-ref"],
     )
     assert result.exit_code == 0, result.stderr
     assert "only support" not in result.stderr

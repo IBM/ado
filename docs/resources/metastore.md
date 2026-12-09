@@ -38,14 +38,17 @@ space. A candidate space is returned if **both** of the following hold:
 - Its **entity space** overlaps with or is hierarchically related to the
   reference space (not disjoint or undefined)
 
-This search can be performed in two ways:
+This search can be performed in two ways, both using the flag
+`--matching-space`:
 
-- Using as reference an existing discovery space identifier via the flag
-  `--matching-space-id`
+- Using as reference an existing discovery space identifier
 - Providing a
-  [DiscoverySpace configuration YAML](discovery-spaces.md#structure-of-the-discoveryspace-yaml-configuration)
-  to the flag `--matching-space`. This is useful to find similar spaces without
-  actually creating one first.
+  [DiscoverySpace configuration YAML](discovery-spaces.md#structure-of-the-discoveryspace-yaml-configuration).
+  This is useful to find similar spaces without actually creating one first.
+
+A value containing a `.` or a path separator is treated as a file path; any
+other value is treated as a space identifier. The flag `--matching-space-id` is
+a deprecated alias of `--matching-space`.
 
 The output includes four match columns:
 

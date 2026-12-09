@@ -201,7 +201,7 @@ uv run ado get space --matching-point point.yaml --details \
   -o csv --output-file /tmp/ado-matching-point.csv
 
 # Match spaces similar to another space (by ID)
-uv run ado get space --matching-space-id space-abc123-456def --details \
+uv run ado get space --matching-space space-abc123-456def --details \
   -o csv --output-file /tmp/ado-matching-spaces.csv
 
 # Match spaces similar to a space configuration (without creating it)
@@ -209,8 +209,9 @@ uv run ado get space --matching-space space.yaml --details \
   -o csv --output-file /tmp/ado-matching-spaces.csv
 ```
 
-**Note**: `--matching-point`, `--matching-space`, and `--matching-space-id` are
-exclusive to spaces and override `--filter` and `--label`.
+**Note**: `--matching-point` and `--matching-space` are exclusive to spaces and
+override `--filter` and `--label`. `--matching-space` accepts either a space
+configuration file or a space ID.
 
 ### Related Resources
 
@@ -244,8 +245,7 @@ uv run ado get $RESOURCETYPE --related-to kind=SOURCE_ID
 
 Not supported for `actuator`, `experiment`, `operator`, or `context`. Cannot be
 combined with a direct resource ID or `--use-latest`. Can be combined with
-`--filter`, `--label`, `--matching-point`, `--matching-space`, and
-`--matching-space-id`.
+`--filter`, `--label`, `--matching-point`, and `--matching-space`.
 
 **Examples:**
 

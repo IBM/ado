@@ -186,7 +186,7 @@ uv run ado show related space SPACE_ID
 
 ### Step 4: Find Similar spaces
 
-`ado get space --matching-space-id SPACE_ID --details` finds spaces with related
+`ado get space --matching-space SPACE_ID --details` finds spaces with related
 entity and experiment spaces. The output includes four columns:
 
 - `ENTITY_SPACE_MATCH`: relationship between the entity spaces (`= IDENTICAL`,
@@ -206,7 +206,7 @@ rules, aggregation semantics, and memoization conditions.
 Use this to understand research progression and why this space was created.
 
 ```bash
-uv run ado get space --matching-space-id SPACE_ID --details \
+uv run ado get space --matching-space SPACE_ID --details \
   --output-file /tmp/ado-matching-spaces.txt
 ```
 

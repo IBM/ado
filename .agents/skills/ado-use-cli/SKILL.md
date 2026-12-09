@@ -152,8 +152,8 @@ uv run ado get operations --related-to discoveryspace=SPACE_ID \
 (`kind=id`), including through multi-hop relationships. Shorthand aliases work
 (e.g. `store=STORE_ID`). Not supported for `actuator`, `experiment`, `operator`,
 or `context`. Cannot be combined with a direct resource ID or `--use-latest`.
-Can be combined with `--filter`, `--label`, `--matching-point`,
-`--matching-space`, and `--matching-space-id`.
+Can be combined with `--filter`, `--label`, `--matching-point`, and
+`--matching-space`.
 
 `--stats` adds statistics columns to the table and csv output. With `-o yaml`
 or `-o json` the statistics are added under `metadata.stats` using lowercase

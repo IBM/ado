@@ -33,8 +33,7 @@ class AdoGetCommandParameters(pydantic.BaseModel):
     field_selectors: list[dict[str, str]]
     include_properties: list[str] | None = None
     matching_point: pathlib.Path | None
-    matching_space_id: str | None
-    matching_space: pathlib.Path | None
+    matching_space: pathlib.Path | str | None
     minimize_output: bool
     no_trunc: bool | list[str]
     output_file: pathlib.Path | None

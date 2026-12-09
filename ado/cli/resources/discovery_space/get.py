@@ -46,6 +46,19 @@ if typing.TYPE_CHECKING:
 
 
 def get_discovery_space(parameters: AdoGetCommandParameters) -> None:
+    """Retrieve discovery spaces and print them in the requested output format.
+
+    The retrieval mode depends on the parameters:
+
+    - If ``matching_point`` is set, lists the spaces that contain that point.
+    - Else if ``matching_space`` is set, lists the spaces that match the given
+      space configuration file or existing space identifier.
+    - Otherwise, lists or fetches discovery spaces using the standard
+      resource handler.
+
+    Args:
+        parameters: The parameters of the ``ado get`` command.
+    """
 
     if parameters.matching_point:
         from ado.cli.utils.resources.handlers import handle_ado_get
@@ -157,6 +170,28 @@ def _find_spaces_matching_point(
 def _find_spaces_matching_space(
     parameters: AdoGetCommandParameters,
 ) -> "pd.DataFrame":
+    """Find the discovery spaces that match a reference space.
+
+    The reference space is read from ``parameters.matching_space``, which is
+    either a path to a space configuration YAML file or the identifier of an
+    existing discovery space in the metastore. Candidate spaces are
+    pre-filtered on the reference space's experiment identifiers, then
+    compared to it on entity space and measurement space. Spaces whose entity
+    space or base experiments are undefined or disjoint are excluded.
+
+    Args:
+        parameters: The parameters of the ``ado get`` command. The
+            ``matching_space`` and ``show_details`` fields are used.
+
+    Returns:
+        A DataFrame with one row per matching space, sorted by age
+        descending. It is empty if no spaces match. Unless
+        ``parameters.show_details`` is set, only the default columns are
+        included.
+
+    Raises:
+        typer.Exit: If the space configuration file is not valid.
+    """
 
     sql_store = get_sql_store(
         project_context=parameters.ado_configuration.project_context

@@ -39,7 +39,7 @@ from ado.cli.commands.upgrade import register_upgrade_command
 from ado.cli.commands.version import register_version_command
 from ado.cli.core.config import AdoConfiguration
 from ado.cli.models.types import AdoLoggingLevel
-from ado.cli.utils.input.parsers import reject_empty_string
+from ado.cli.utils.input.parsers import reject_blank_string
 from ado.cli.utils.output.prints import ERROR, console_print
 from ado.cli.utils.remote.dispatch import (
     dispatch as remote_dispatch,
@@ -127,7 +127,7 @@ def common_options(
             No permanent configuration changes will take place.""",
             show_default=False,
             rich_help_panel=SHARED_OPTIONS_PANEL_NAME,
-            callback=reject_empty_string,
+            callback=reject_blank_string,
         ),
     ] = None,
     remote_context_file: Annotated[
@@ -171,6 +171,11 @@ def common_options(
         pathlib.Path | None, typer.Option(help="For testing only", hidden=True)
     ] = None,
 ) -> None:
+    """Handles the options shared by all ado commands.
+
+    Sets the logging level, dispatches to a remote Ray cluster if requested, and
+    loads the ado configuration, using the context given with --context if any.
+    """  # noqa: DOC101, DOC103, DOC501, DOC502, DOC503
     logging.getLogger().setLevel(log_level.value)
 
     if remote_context_file:

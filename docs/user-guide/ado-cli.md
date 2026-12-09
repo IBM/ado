@@ -222,7 +222,7 @@ You can also override the active context for a single invocation using
 ado -c materials-evaluation get spaces
 ```
 
-This does not change the active context stored in the configuration, making it
+This does not change the default context stored in the configuration, making it
 safe to use in concurrent scripts or parallel terminal sessions.
 
 !!! warning "Breaking change in ado 2.5.0"

@@ -234,8 +234,8 @@ def test_ado_context_name_override_does_not_modify_configuration(
     valid_ado_sqlite_project_context: ProjectContext,
 ) -> None:
     """
-    We expect ado -c <context name> to use the registered context for contexts,
-    context, get and create commands, without changing the configuration file.
+    We expect ado -c <context name> to use the registered context for the context
+    and contexts commands, without changing the configuration file.
 
     Args:
         tmp_path: Temporary directory unique to the test.
@@ -267,27 +267,6 @@ def test_ado_context_name_override_does_not_modify_configuration(
     ]
     assert len(marked_lines) == 1
     assert context_name in marked_lines[0]
-
-    get_result = runner.invoke(
-        ado, [*app_dir_args, "-c", context_name, "get", "spaces"]
-    )
-    assert get_result.exit_code == 0, get_result.output
-
-    create_result = runner.invoke(
-        ado,
-        [
-            *app_dir_args,
-            "-c",
-            context_name,
-            "create",
-            "document",
-            "-f",
-            "tests/fixtures/document.yaml",
-            "--dry-run",
-        ],
-    )
-    assert create_result.exit_code == 0, create_result.output
-    assert "The configuration passed is valid!" in create_result.output
 
     overridden_configuration = AdoConfiguration.load(
         from_project_context=context_name, _override_config_dir=tmp_path
@@ -356,13 +335,16 @@ def test_ado_context_name_override_creates_resource_in_that_context(
     assert document_id not in default_result.output
 
 
-def test_ado_context_empty_override_fails(tmp_path: Path) -> None:
+@pytest.mark.parametrize("blank_override", ["", "   "])
+def test_ado_context_blank_override_fails(tmp_path: Path, blank_override: str) -> None:
     """
-    We expect ado -c "" to fail with a usage error instead of using the default
-    context, leaving the configuration file untouched.
+    We expect ado -c with an empty or blank value to fail with a usage error
+    instead of using the default context, leaving the configuration file
+    untouched.
 
     Args:
         tmp_path: Temporary directory unique to the test.
+        blank_override: The empty or blank value passed to -c.
     """
     ado_configuration = AdoConfiguration.load(
         do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
@@ -371,11 +353,12 @@ def test_ado_context_empty_override_fails(tmp_path: Path) -> None:
 
     runner = CliRunner()
     result = runner.invoke(
-        ado, ["--override-ado-app-dir", str(tmp_path), "-c", "", "context"]
+        ado,
+        ["--override-ado-app-dir", str(tmp_path), "-c", blank_override, "context"],
     )
 
     assert result.exit_code == 2
-    assert "must not be an empty string" in result.output
+    assert "must not be empty or blank" in result.output
     assert ado_configuration.config_file.read_bytes() == configuration_before
 
 
@@ -483,7 +466,7 @@ def test_ado_configuration_load_prefers_existing_file_over_context_name(
         from_project_context=ambiguous_name, _override_config_dir=tmp_path
     )
 
-    assert overridden_configuration.active_context == (
+    assert overridden_configuration.context_in_use == (
         valid_ado_sqlite_project_context.project
     )
 
@@ -516,7 +499,7 @@ def test_ado_configuration_load_resolves_registered_context_name_with_dot(
         from_project_context=dotted_name, _override_config_dir=tmp_path
     )
 
-    assert overridden_configuration.active_context == dotted_name
+    assert overridden_configuration.context_in_use == dotted_name
 
 
 def test_ado_configuration_load_unknown_context_name_lists_available_contexts(

@@ -70,7 +70,7 @@ def get_context(
     }:
         contexts_df = _prepare_context_dataframe(
             contexts=available_contexts,
-            active_context=parameters.ado_configuration.active_context,
+            active_context=parameters.ado_configuration.context_in_use,
             use_emoji_for_active=parameters.output_format
             != AdoGetSupportedOutputFormats.CSV,
         )

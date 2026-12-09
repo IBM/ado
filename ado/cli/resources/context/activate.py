@@ -16,6 +16,17 @@ from ado.cli.utils.output.prints import (
 
 
 def activate_context(context_name: str, ado_configuration: AdoConfiguration) -> None:
+    """Sets a registered context as the default context and stores the configuration.
+
+    Reports that the context is already the default and returns if it is.
+
+    Args:
+        context_name: The name of the registered context to set as default.
+        ado_configuration: The configuration in which to set the default context.
+
+    Raises:
+        typer.Exit: If the context is not registered or is not valid.
+    """
 
     available_contexts = ado_configuration.available_contexts
     if context_name not in available_contexts:

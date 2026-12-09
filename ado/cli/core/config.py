@@ -107,7 +107,7 @@ class AdoConfiguration(pydantic.BaseModel):
         Optionally allows creating an AdoConfiguration instance from
         a ProjectContext file or from the name of a registered context. A
         context loaded this way is an override for the current invocation only:
-        it is exposed through ``project_context`` and ``active_context``, while
+        it is exposed through ``project_context`` and ``context_in_use``, while
         ``default_context`` keeps the configured value and nothing is written
         to the configuration file.
 
@@ -304,7 +304,7 @@ class AdoConfiguration(pydantic.BaseModel):
         return self._project_context
 
     @property
-    def active_context(self) -> str | None:
+    def context_in_use(self) -> str | None:
         """Return the name of the context in use for this invocation.
 
         Returns:

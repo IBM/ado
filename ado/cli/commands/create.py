@@ -61,6 +61,20 @@ def resource_type_callback(
     param: typer.CallbackParam,
     value: AdoCreateSupportedResourceTypes,
 ) -> AdoCreateSupportedResourceTypes:
+    """Validates the resource type and loads the ado configuration for it.
+
+    Unless the resource type is a context, the configuration is loaded using the
+    context name or file given to the parent command and stored in the Typer
+    context object.
+
+    Args:
+        ctx: The Typer context of the create command.
+        param: The parameter this callback is attached to.
+        value: The resource type being created.
+
+    Returns:
+        The resource type, unchanged.
+    """
     # AP: 27/05/2025
     # To avoid making it impossible to run ado create context
     # when there is no default context, we need to disable

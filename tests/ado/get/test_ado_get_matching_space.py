@@ -6,6 +6,7 @@ import pathlib
 from collections.abc import Callable
 
 import pandas as pd
+import pytest
 from typer.testing import CliRunner
 
 from ado.cli.core.cli import app as ado
@@ -39,7 +40,7 @@ def test_get_space_matching_space_id(
     backdate_resource: Callable[[str, CoreResourceKinds, dt.datetime], None],
     experiment_reference: ExperimentReference,
 ) -> None:
-    """ado get space --matching-space-id returns matching spaces and displays match columns.
+    """ado get space --matching-space with a space ID returns matching spaces and displays match columns.
 
     Args:
         tmp_path: Pytest fixture providing a temporary directory.
@@ -122,7 +123,7 @@ def test_get_space_matching_space_id(
         )
 
     result = runner.invoke(
-        ado, ["get", "space", "--matching-space-id", "reference-space", "--no-trunc"]
+        ado, ["get", "space", "--matching-space", "reference-space", "--no-trunc"]
     )
     assert result.exit_code == 0, result.output
 
@@ -265,7 +266,7 @@ def test_get_space_matching_space_version_and_parameterization(
     defaultParameterization: list[ConstitutivePropertyValue],
     customParameterization: list[ConstitutivePropertyValue],
 ) -> None:
-    """ado get space --matching-space-id --details displays version and parameterization matches.
+    """ado get space --matching-space --details displays version and parameterization matches.
 
     Args:
         tmp_path: Pytest fixture providing a temporary directory.
@@ -327,7 +328,7 @@ def test_get_space_matching_space_version_and_parameterization(
         [
             "get",
             "space",
-            "--matching-space-id",
+            "--matching-space",
             "reference-space",
             "--details",
             "--no-trunc",
@@ -359,3 +360,109 @@ def test_get_space_matching_space_version_and_parameterization(
     assert expected_output in result.output, (
         f"Expected output:\n{expected_output}\nnot found in:\n{result.output}"
     )
+
+
+@requires_sqlite_3_38
+def test_get_space_matching_space_id_flag_is_deprecated(
+    tmp_path: pathlib.Path,
+    mysql_test_instance: MySqlConnectionDetails,
+    create_resources: Callable[[list[ADOResource]], None],
+    valid_ado_project_context: ProjectContext,
+    create_active_ado_context: Callable[
+        [CliRunner, pathlib.Path, ProjectContext], None
+    ],
+    make_continuous_space_resource: Callable[..., DiscoverySpaceResource],
+    experiment_reference: ExperimentReference,
+) -> None:
+    """The deprecated --matching-space-id warns and behaves like --matching-space.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        create_resources: Fixture that adds resources to the SQL resource store.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        make_continuous_space_resource: Fixture that builds a discovery space resource with continuous dimensions.
+        experiment_reference: Fixture providing an experiment reference.
+    """
+    runner = CliRunner()
+    create_active_ado_context(
+        runner=runner, path=tmp_path, project_context=valid_ado_project_context
+    )
+    exp_a = experiment_reference.model_copy(
+        update={"experimentIdentifier": "exp1", "experimentVersion": "1.0.0"}
+    )
+    create_resources(
+        [
+            make_continuous_space_resource("space-ref", [0, 10], [exp_a], name="Ref"),
+            make_continuous_space_resource("space-same", [0, 10], [exp_a], name="Same"),
+        ]
+    )
+
+    result = runner.invoke(
+        ado, ["get", "space", "--matching-space-id", "space-ref", "-o", "csv"]
+    )
+    assert result.exit_code == 0, result.stderr
+    assert "deprecated" in result.stderr
+    assert "--matching-space" in result.stderr
+    assert "space-ref" in result.stdout
+    assert "space-same" in result.stdout
+
+
+@requires_sqlite_3_38
+@pytest.mark.parametrize(
+    ("arguments", "expected_error"),
+    [
+        (
+            ["get", "space", "--matching-space", "missing.yaml"],
+            "does not exist or is not a file",
+        ),
+        (
+            ["get", "space", "--matching-space", "missing"],
+            "does not contain a resource with id",
+        ),
+        (
+            [
+                "get",
+                "space",
+                "--matching-space",
+                "space-a",
+                "--matching-space-id",
+                "space-b",
+            ],
+            "cannot be used together",
+        ),
+        (
+            ["get", "samplestore", "--matching-space", "space-a"],
+            "can only be used with",
+        ),
+    ],
+)
+def test_get_space_matching_space_invalid_input(
+    tmp_path: pathlib.Path,
+    mysql_test_instance: MySqlConnectionDetails,
+    valid_ado_project_context: ProjectContext,
+    create_active_ado_context: Callable[
+        [CliRunner, pathlib.Path, ProjectContext], None
+    ],
+    arguments: list[str],
+    expected_error: str,
+) -> None:
+    """Invalid --matching-space input exits with code 1 and a descriptive error.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        mysql_test_instance: Fixture providing the MySQL test instance connection details.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        arguments: The ado CLI arguments to invoke.
+        expected_error: Text expected in the error output.
+    """
+    runner = CliRunner()
+    create_active_ado_context(
+        runner=runner, path=tmp_path, project_context=valid_ado_project_context
+    )
+
+    result = runner.invoke(ado, arguments)
+    assert result.exit_code == 1, result.stderr
+    assert expected_error in " ".join(result.stderr.split())

@@ -1,5 +1,6 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
+import pathlib
 import typing
 
 import pydantic
@@ -45,6 +46,19 @@ if typing.TYPE_CHECKING:
 
 
 def get_discovery_space(parameters: AdoGetCommandParameters) -> None:
+    """Retrieve discovery spaces and print them in the requested output format.
+
+    The retrieval mode depends on the parameters:
+
+    - If ``matching_point`` is set, lists the spaces that contain that point.
+    - Else if ``matching_space`` is set, lists the spaces that match the given
+      space configuration file or existing space identifier.
+    - Otherwise, lists or fetches discovery spaces using the standard
+      resource handler.
+
+    Args:
+        parameters: The parameters of the ``ado get`` command.
+    """
 
     if parameters.matching_point:
         from ado.cli.utils.resources.handlers import handle_ado_get
@@ -79,7 +93,7 @@ def get_discovery_space(parameters: AdoGetCommandParameters) -> None:
 
         return
 
-    if parameters.matching_space or parameters.matching_space_id:
+    if parameters.matching_space:
         from ado.cli.utils.resources.handlers import handle_ado_get
 
         matching_spaces = _find_spaces_matching_space(parameters)
@@ -156,22 +170,34 @@ def _find_spaces_matching_point(
 def _find_spaces_matching_space(
     parameters: AdoGetCommandParameters,
 ) -> "pd.DataFrame":
+    """Find the discovery spaces that match a reference space.
+
+    The reference space is read from ``parameters.matching_space``, which is
+    either a path to a space configuration YAML file or the identifier of an
+    existing discovery space in the metastore. Candidate spaces are
+    pre-filtered on the reference space's experiment identifiers, then
+    compared to it on entity space and measurement space. Spaces whose entity
+    space or base experiments are undefined or disjoint are excluded.
+
+    Args:
+        parameters: The parameters of the ``ado get`` command. The
+            ``matching_space`` and ``show_details`` fields are used.
+
+    Returns:
+        A DataFrame with one row per matching space, sorted by age
+        descending. It is empty if no spaces match. Unless
+        ``parameters.show_details`` is set, only the default columns are
+        included.
+
+    Raises:
+        typer.Exit: If the space configuration file is not valid.
+    """
 
     sql_store = get_sql_store(
         project_context=parameters.ado_configuration.project_context
     )
 
-    if parameters.matching_space:
-        if (
-            not parameters.matching_space.exists()
-            or not parameters.matching_space.is_file()
-        ):
-            console_print(
-                f"{ERROR}{parameters.matching_space.resolve()} does not exist or is not a file.",
-                stderr=True,
-            )
-            raise typer.Exit(1)
-
+    if isinstance(parameters.matching_space, pathlib.Path):
         with Status("Validating input") as spinner:
             try:
                 space_configuration = DiscoverySpaceConfiguration.model_validate(
@@ -187,7 +213,7 @@ def _find_spaces_matching_space(
     else:
         with Status(ADO_SPINNER_QUERYING_DB):
             space_resource: DiscoverySpaceResource = sql_store.getResource(
-                identifier=parameters.matching_space_id,
+                identifier=parameters.matching_space,
                 kind=CoreResourceKinds.DISCOVERYSPACE,
                 raise_error_if_no_resource=True,
             )

@@ -3,6 +3,7 @@
 
 """Tests for the VLLMDeploymentParameters model."""
 
+import re
 from typing import Any
 
 import pydantic
@@ -73,6 +74,44 @@ class TestParsingEntityValues:
         """A dtype outside the supported vLLM types fails validation."""
         with pytest.raises(pydantic.ValidationError):
             VLLMDeploymentParameters.model_validate(_entity_values(dtype="int3"))
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            "language_model_only",
+            "enable_auto_tool_choice",
+            "enable_prefix_caching",
+            "skip_tokenizer_init",
+            "enforce_eager",
+        ],
+    )
+    @pytest.mark.parametrize("value", [None, 2, "maybe"])
+    def test_invalid_flag_value_is_rejected(
+        self, field: str, value: int | str | None
+    ) -> None:
+        """A flag value that is not boolean-like fails validation.
+
+        Args:
+            field: The flag field to set.
+            value: A value that is not interpretable as a boolean.
+        """
+        with pytest.raises(pydantic.ValidationError):
+            VLLMDeploymentParameters.model_validate(_entity_values(**{field: value}))
+
+    @pytest.mark.parametrize(
+        ("value", "expected"), [("1", True), ("true", True), ("0", False)]
+    )
+    def test_string_flag_value_is_parsed(self, value: str, expected: bool) -> None:
+        """A boolean-like string sets the flag.
+
+        Args:
+            value: The string flag value.
+            expected: The expected flag state.
+        """
+        parameters = VLLMDeploymentParameters.model_validate(
+            _entity_values(enforce_eager=value)
+        )
+        assert parameters.enforce_eager is expected
 
     def test_lifecycle(self) -> None:
         """Create, dump, and recreate from the dump gives an equal model."""
@@ -202,15 +241,43 @@ class TestImage:
         assert parameters.image_name == expected_name
 
     @pytest.mark.parametrize(
-        "image", ["", ["custom/vllm:latest"], ["custom/vllm:latest", "0.19.0", "x"]]
+        "image",
+        [
+            "",
+            3,
+            ["custom/vllm:latest"],
+            ["custom/vllm:latest", "0.19.0", "x"],
+            ["", "0.19.0"],
+            ["custom/vllm:latest", ""],
+        ],
     )
-    def test_invalid_image_is_rejected(self, image: str | list[str]) -> None:
-        """An empty image or an image list that is not [name, version] fails validation.
+    def test_invalid_image_is_rejected(self, image: str | int | list[str]) -> None:
+        """An invalid image fails validation with a single error.
+
+        An empty image, an image of another type, or an image list that is not
+        a [name, version] pair of non-empty strings is reported by the matching
+        union member only.
 
         Args:
             image: The image entity value.
         """
-        with pytest.raises(pydantic.ValidationError):
+        with pytest.raises(pydantic.ValidationError) as exception_info:
+            VLLMDeploymentParameters.model_validate(_entity_values(image=image))
+        assert exception_info.value.error_count() == 1
+
+    @pytest.mark.parametrize("image", [3, None])
+    def test_image_of_unsupported_type_reports_expected_formats(
+        self, image: int | None
+    ) -> None:
+        """An image that is neither a string nor a list names the accepted formats.
+
+        Args:
+            image: The image entity value.
+        """
+        with pytest.raises(
+            pydantic.ValidationError,
+            match=re.escape("image must be a string or an [image, vLLM version] pair"),
+        ):
             VLLMDeploymentParameters.model_validate(_entity_values(image=image))
 
     @pytest.mark.parametrize(

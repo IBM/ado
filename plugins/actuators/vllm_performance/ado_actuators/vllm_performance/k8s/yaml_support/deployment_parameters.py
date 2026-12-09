@@ -5,13 +5,13 @@
 
 import logging
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Any
 
 import pydantic
 from ado_actuators.vllm_performance.k8s import VLLMVersionExtractionError
 from ado_actuators.vllm_performance.version_utils import VLLMVersionChecker
 
-from ado.utilities.pydantic import Defaultable
+from ado.utilities.pydantic import Defaultable, NonEmptyStr
 
 logger = logging.getLogger(__name__)
 
@@ -36,12 +36,39 @@ class VLLMDtype(Enum):
     FLOAT32 = "float32"
 
 
+def _image_discriminator(value: Any) -> str | None:  # noqa: ANN401
+    """Select the member of the image union that a value belongs to.
+
+    Args:
+        value: The raw value of the image parameter.
+
+    Returns:
+        The tag of the union member matching the type of the value, or None if
+        the value is neither a string nor a list or tuple.
+    """
+    if isinstance(value, str):
+        return "image"
+    if isinstance(value, list | tuple):
+        return "image_version_pair"
+    return None
+
+
 class VLLMDeploymentParameters(pydantic.BaseModel):
     """Parameters defining a vLLM deployment, parsed from entity property values."""  # noqa: DOC601, DOC603
 
     model: Annotated[str, pydantic.Field(description="The LLM model to serve")]
     image: Annotated[
-        Annotated[str, pydantic.StringConstraints(min_length=1)] | tuple[str, str],
+        Annotated[NonEmptyStr, pydantic.Tag("image")]
+        | Annotated[
+            tuple[NonEmptyStr, NonEmptyStr], pydantic.Tag("image_version_pair")
+        ],
+        pydantic.Discriminator(
+            _image_discriminator,
+            custom_error_type="invalid_image",
+            custom_error_message=(
+                "image must be a string or an [image, vLLM version] pair"
+            ),
+        ),
         pydantic.Field(
             description="The vLLM container image, or an [image, vLLM version] pair"
         ),

@@ -3,11 +3,12 @@
 # Build a surrogate model with PKH
 
 In this tutorial, you model the pressure of a gas from its temperature, volume,
-and amount. These conditions form a grid of 1,215 combinations, and measuring
-all of them takes 1,215 experiments. Predictive Kernel Herding (PKH) measures 20
-of them and predicts the other 1,195 with a **surrogate model**, a model trained
-on the measurements. You then check the predictions against the ideal gas law,
-$P = nRT/V$, and measure 20 more conditions to see the predictions improve.
+and amount. These conditions form the same grid of 1,215 combinations as in the
+[TRIM tutorial](trim.md), and measuring all of them takes 1,215 experiments.
+Predictive Kernel Herding (PKH) measures 20 of them and predicts the other 1,195
+with a **surrogate model**, a model trained on the measurements. You then check
+the predictions against the ideal gas law, $P = nRT/V$, and measure 20 more
+conditions to see the predictions improve.
 
 ## Prerequisites
 

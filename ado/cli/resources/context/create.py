@@ -29,7 +29,23 @@ from ado.utilities.location import (
 
 
 def create_context(parameters: AdoCreateCommandParameters) -> str | None:
+    """Creates a context from the configuration file in the given parameters.
 
+    Unless this is a dry run, the context file is written to the contexts
+    directory and, if the context uses a SQLite store, the directory of its
+    database is created. If no default context is set, the new context becomes
+    the default context and the configuration is stored.
+
+    Args:
+        parameters: The parameters of the ado create command.
+
+    Returns:
+        The name of the created context, or None if this is a dry run.
+
+    Raises:
+        typer.Exit: If the context is not valid or the database directory
+            cannot be created.
+    """
     try:
         context_configuration = ProjectContext.model_validate(
             yaml.load(
@@ -74,8 +90,8 @@ def create_context(parameters: AdoCreateCommandParameters) -> str | None:
     destination.write_text(context_configuration.model_dump_json())
     console_print(SUCCESS, stderr=True)
 
-    if parameters.ado_configuration.active_context is None:
-        parameters.ado_configuration.active_context = context_configuration.project
+    if parameters.ado_configuration.default_context is None:
+        parameters.ado_configuration.default_context = context_configuration.project
         parameters.ado_configuration.store()
         console_print(
             f"{INFO}{context_configuration.project} is now your default context",

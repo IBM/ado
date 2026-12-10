@@ -125,10 +125,24 @@ def no_related_resources_error_str(
 def context_not_in_available_contexts_error_str(
     requested_context: str, available_contexts: list[str]
 ) -> str:
-    return (
-        f"{ERROR}{requested_context} is not in the available contexts.\n"
-        f"{HINT}The available contexts are {sorted(available_contexts)}"
-    )
+    """Builds the error shown when a requested context is not registered.
+
+    Args:
+        requested_context: The name of the context that was requested.
+        available_contexts: The names of the registered contexts.
+
+    Returns:
+        An error message with a hint listing the available contexts, or a
+        hint to create a context with ``ado create context`` when there are
+        none.
+    """
+    error = f"{ERROR}{requested_context} is not in the available contexts.\n"
+    if not available_contexts:
+        return (
+            f"{error}{HINT}There are no available contexts. "
+            f"You can create one with {cyan('ado create context -f <context-file.yaml>')}"
+        )
+    return f"{error}{HINT}The available contexts are {sorted(available_contexts)}"
 
 
 def unknown_experiment_error_str(error: UnknownExperimentError) -> str:

@@ -66,8 +66,8 @@ def delete_context(parameters: AdoDeleteCommandParameters) -> None:
 
     configuration_file.unlink()
 
-    if resource_id == parameters.ado_configuration.active_context:
-        parameters.ado_configuration.active_context = None
+    if resource_id == parameters.ado_configuration.default_context:
+        parameters.ado_configuration.default_context = None
         parameters.ado_configuration.store()
         console_print(
             f"{WARN}{resource_id} was your default context.\n"

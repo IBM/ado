@@ -196,9 +196,9 @@ OVERRIDE_ADO_APP_DIR_FLAG = RemoteSubmissionFlagSpec(
 CONTEXT_FLAG = RemoteSubmissionFlagSpec(
     names=frozenset({"-c", "--context"}),
     hasValue=True,
-    valueType="file_path",
+    valueType="string",
     stripFromRemote=True,
-    description="Project context file path",
+    description="Project context name or file path",
 )
 
 FILE_FLAG = RemoteSubmissionFlagSpec(

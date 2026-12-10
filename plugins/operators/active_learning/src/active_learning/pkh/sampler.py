@@ -23,7 +23,7 @@ from active_learning.pkh.data import (
     validate_target_output,
     walk_measurement_labels,
 )
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 from ado.core.discoveryspace.samplers import BaseSampler
 from ado.core.discoveryspace.space import DiscoverySpace, Entity
 
@@ -49,7 +49,7 @@ class PKHState(ForestSamplingState):
         *,
         initial_measured_indices: list[int],
         initial_labels: list[float],
-        params: PKHParameters,
+        params: PKHOperatorParameters,
     ) -> None:
         super().__init__(
             features,
@@ -156,7 +156,7 @@ class PKHSampleSelector(BaseSampler):
         params: PKH configuration for the sampling run.
     """
 
-    def __init__(self, params: PKHParameters) -> None:
+    def __init__(self, params: PKHOperatorParameters) -> None:
         self.params = params
 
     @classmethod
@@ -180,13 +180,13 @@ class PKHSampleSelector(BaseSampler):
         return True
 
     @classmethod
-    def parameters_model(cls) -> type[PKHParameters]:
+    def parameters_model(cls) -> type[PKHOperatorParameters]:
         """Return the PKH parameter model.
 
         Returns:
             The parameter model class.
         """
-        return PKHParameters
+        return PKHOperatorParameters
 
     def entityIterator(
         self,

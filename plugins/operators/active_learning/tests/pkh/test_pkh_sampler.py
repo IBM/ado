@@ -9,7 +9,7 @@ from contextlib import ExitStack, contextmanager
 import numpy as np
 import pytest
 import ray
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 from active_learning.pkh.sampler import PKHSampleSelector, PKHState
 
 from ado.core.discoveryspace.space import DiscoverySpace
@@ -48,7 +48,7 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
         features,
         initial_measured_indices=initial,
         initial_labels=labels[initial].tolist(),
-        params=PKHParameters(
+        params=PKHOperatorParameters(
             targetOutput="response",
             numberEntities=5,
             pilotSize=6,
@@ -119,7 +119,7 @@ def test_one_label_pilot_draws_a_second_candidate_before_herding() -> None:
             np.arange(9).reshape(-1, 1),
             initial_measured_indices=[0],
             initial_labels=[1.0],
-            params=PKHParameters(
+            params=PKHOperatorParameters(
                 targetOutput="response", numberEntities=3, pilotSize=1, seed=seed
             ),
         ).select_next()
@@ -137,7 +137,7 @@ def test_oversized_pilot_selects_each_candidate_once() -> None:
         np.arange(10).reshape(-1, 1),
         initial_measured_indices=[],
         initial_labels=[],
-        params=PKHParameters(
+        params=PKHOperatorParameters(
             targetOutput="response", numberEntities=10, pilotSize=12, seed=0
         ),
     )
@@ -214,7 +214,7 @@ async def test_live_target_changes_the_next_selection(
         record_pkh_measurement(space, entity, "prior-walk", target, value)
 
     sampler = PKHSampleSelector(
-        PKHParameters(
+        PKHOperatorParameters(
             targetOutput="self",
             numberEntities=2,
             pilotSize=4,
@@ -253,7 +253,7 @@ async def test_sampler_requires_current_target_before_another_selection(
     """
     with _discovery_space_manager(categorical_space) as manager:
         sampler = PKHSampleSelector(
-            PKHParameters(targetOutput="self", numberEntities=2)
+            PKHOperatorParameters(targetOutput="self", numberEntities=2)
         )
         stream = sampler._entity_stream(manager, "pkh-walk")
         [first] = await anext(stream)
@@ -277,7 +277,9 @@ async def test_remote_iterator_requires_single_entity_batches(
     Args:
         categorical_space: Space with five distinct categorical coordinates.
     """
-    sampler = PKHSampleSelector(PKHParameters(targetOutput="self", numberEntities=2))
+    sampler = PKHSampleSelector(
+        PKHOperatorParameters(targetOutput="self", numberEntities=2)
+    )
     with (
         _discovery_space_manager(categorical_space) as manager,
         pytest.raises(ValueError, match="requires batchsize=1"),

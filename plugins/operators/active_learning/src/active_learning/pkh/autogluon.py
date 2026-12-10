@@ -18,7 +18,7 @@ from autogluon.tabular.configs.presets_configs import tabular_presets_dict
 from joblib import effective_n_jobs
 
 from active_learning.pkh.data import is_numeric_feature
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 from ado.schema.entityspace import EntitySpaceRepresentation
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,9 @@ _AUTOGLUON_SEED_MODULUS = 2**31
 
 
 def validate_knn_prediction(
-    parameters: PKHParameters, label_count: int, entity_space: EntitySpaceRepresentation
+    parameters: PKHOperatorParameters,
+    label_count: int,
+    entity_space: EntitySpaceRepresentation,
 ) -> None:
     """Check an explicit KNN's features and default validation budget.
 
@@ -125,7 +127,7 @@ def predict_unmeasured(
     frame: pd.DataFrame,
     labels: pd.Series,
     target_name: str,
-    parameters: PKHParameters,
+    parameters: PKHOperatorParameters,
 ) -> tuple[np.ndarray, dict[str, str]]:
     """Predict missing target values and return the selected model's metadata labels.
 

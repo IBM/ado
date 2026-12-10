@@ -6,7 +6,7 @@
 import sys
 
 import pytest
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 
 BASE_PARAMETERS = {"targetOutput": "y", "numberEntities": 4}
 
@@ -30,12 +30,12 @@ def test_catboost_settings_survive_serialization(
         variants: CatBoost variants as configured.
         expected: Variants expected after validation.
     """
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",
         autoGluon={"hyperparameters": {"CAT": variants}, "timeLimit": 15},
     )
-    restored = PKHParameters.model_validate(parameters.model_dump())
+    restored = PKHOperatorParameters.model_validate(parameters.model_dump())
     assert restored == parameters
     assert restored.prediction_hyperparameters() == {"CAT": expected}
 
@@ -75,7 +75,7 @@ def test_rejects_invalid_configuration(
         message: Fragment of the expected error message.
     """
     with pytest.raises(ValueError, match=message):
-        PKHParameters(
+        PKHOperatorParameters(
             **BASE_PARAMETERS,
             finalPredictor=final_predictor,
             autoGluon={"hyperparameters": hyperparameters},
@@ -89,7 +89,7 @@ def test_missing_backend_fails_preflight(monkeypatch: pytest.MonkeyPatch) -> Non
         monkeypatch: Pytest fixture used to make catboost unimportable.
     """
     monkeypatch.setitem(sys.modules, "catboost", None)
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",
         autoGluon={"hyperparameters": {"CAT": {}}},

@@ -18,7 +18,7 @@ from active_learning.pkh.data import (
     validate_target_output,
     walk_measurement_labels,
 )
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 from active_learning.pkh.sampler import PKHState
 from ado.core.datacontainer.resource import (
     DataContainer,
@@ -45,7 +45,7 @@ _MIN_AUTOGLUON_LABELS = 4
 
 def _complete_dataset(
     discovery_space: DiscoverySpace,
-    parameters: PKHParameters,
+    parameters: PKHOperatorParameters,
     target: ObservedProperty,
     sampled_labels: dict[str, int | float | None],
 ) -> tuple[DataContainerResource, float | None]:
@@ -137,7 +137,7 @@ def _complete_dataset(
 def _output_after_sampling(
     walk: OperationOutput,
     discovery_space: DiscoverySpace,
-    parameters: PKHParameters,
+    parameters: PKHOperatorParameters,
     target: ObservedProperty,
 ) -> OperationOutput:
     """Return the child operation, with the completed dataset and MMD² on success.
@@ -183,8 +183,8 @@ def _output_after_sampling(
 
 @characterize_operation(
     name="pkh",
-    configuration_model=PKHParameters,
-    example_configuration=PKHParameters.example_configuration(),
+    configuration_model=PKHOperatorParameters,
+    example_configuration=PKHOperatorParameters.example_configuration(),
     description=(
         "Predictive Kernel Herding (PKH) active learning characterization operator."
     ),
@@ -195,7 +195,7 @@ def pkh(
     discoverySpace: DiscoverySpace,
     operationInfo: FunctionOperationInfo | None = None,
     *,
-    parameters: PKHParameters,
+    parameters: PKHOperatorParameters,
 ) -> OperationOutput:
     """Measure entities with PKH and return the completed table for the finite space.
 

@@ -8,7 +8,7 @@ from collections.abc import Callable
 import numpy as np
 import pandas as pd
 import pytest
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.schema.domain import PropertyDomain, VariableTypeEnum
@@ -34,7 +34,7 @@ def test_winning_ensemble_refits_on_all_measured_rows() -> None:
     frame = pd.DataFrame({"x": range(160)})
     labels = frame["x"].astype(float) ** 2
     labels.iloc[[15, 145]] = np.nan
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=2,
         finalPredictor="autogluon",
@@ -54,7 +54,7 @@ def test_predictions_use_full_data_refit() -> None:
     coordinates = np.arange(8, dtype=float)
     frame = pd.DataFrame({"x": np.concatenate((coordinates, coordinates + 0.1))})
     labels = frame["x"].where(frame.index < len(coordinates)) ** 2
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=len(coordinates),
         finalPredictor="autogluon",
@@ -68,7 +68,7 @@ def test_default_preset_selects_a_predictor() -> None:
     """Predict missing labels using the model candidates from the preset."""
     frame = pd.DataFrame({"x": range(17)})
     labels = frame["x"].astype(float).mask(frame.index == 16)
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=1,
         finalPredictor="autogluon",
@@ -97,7 +97,7 @@ def test_requested_model_fit_failure(
     """
     frame = pd.DataFrame({"x": range(9)})
     labels = frame["x"].astype(float).mask(frame.index == 8)
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=1,
         finalPredictor="autogluon",
@@ -114,7 +114,7 @@ def test_validation_tie_uses_stable_model_order() -> None:
     frame = pd.DataFrame({"x": [0.0, 1.0, 2.0, 3.0, 1.4]})
     labels = pd.Series([0.0, 10.0, 0.0, 0.0, np.nan])
     first_model = {"n_estimators": 250, "max_depth": 1}
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=4,
         finalPredictor="autogluon",
@@ -129,7 +129,7 @@ def test_validation_tie_uses_stable_model_order() -> None:
     )
     values, metadata = predict_unmeasured(frame, labels, "y", parameters)
     assert metadata["predictor"] == "RandomForest_FULL"
-    reference = PKHParameters(
+    reference = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=4,
         autoGluon={"hyperparameters": {"RF": first_model}},
@@ -209,7 +209,7 @@ def test_knn_preflight_rejects_infeasible_settings(
             )
         ]
     )
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="self",
         numberEntities=len(coordinates) - 1,
         finalPredictor="autogluon",
@@ -241,7 +241,7 @@ def test_knn_can_use_binary_coordinates(
             ),
         ]
     )
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=6,
         finalPredictor="autogluon",
@@ -265,7 +265,7 @@ def test_bagged_refit_reports_retained_training_rows(
     frame = pd.DataFrame({"x": range(40)})
     labels = frame["x"].astype(float)
     labels.iloc[-1] = np.nan
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=1,
         seed=2**32 - 1,
@@ -303,7 +303,7 @@ def test_knn_accepts_categorical_features_with_valid_raw_types(
             )
         ]
     )
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="self",
         numberEntities=7,
         finalPredictor="autogluon",
@@ -339,7 +339,7 @@ def test_time_limit_and_jobs_reach_the_predictor_fit(
     monkeypatch.setattr(TabularPredictor, "fit", recording_fit)
     frame = pd.DataFrame({"x": range(9)})
     labels = frame["x"].astype(float).mask(frame.index == 8)
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=1,
         nJobs=2,

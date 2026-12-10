@@ -16,7 +16,6 @@ from pydantic import (
 )
 
 from ado.core.operation.config import GenericOperatorParameters
-from ado.utilities.pydantic import Defaultable
 
 ModelSettings = Annotated[
     list[dict[str, Any]],
@@ -57,7 +56,7 @@ class ActiveLearningAutoGluonParameters(BaseModel):
     ] = None
 
 
-class PKHParameters(GenericOperatorParameters):
+class PKHOperatorParameters(GenericOperatorParameters):
     """Configuration for PKH selection, measurement, and final prediction.
 
     Attributes:
@@ -136,7 +135,7 @@ class PKHParameters(GenericOperatorParameters):
         ),
     ] = "random_forest"
     autoGluon: Annotated[
-        Defaultable[ActiveLearningAutoGluonParameters],
+        ActiveLearningAutoGluonParameters,
         Field(
             default_factory=ActiveLearningAutoGluonParameters,
             description="AutoGluon fit options for completing the prediction table.",

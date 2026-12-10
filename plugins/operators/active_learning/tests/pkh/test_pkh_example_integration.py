@@ -14,7 +14,7 @@ import pandas as pd
 import pytest
 from active_learning.pkh.data import candidate_entities
 from active_learning.pkh.operator import pkh
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 from typer.testing import CliRunner
 
 from ado.cli.core.cli import app
@@ -45,6 +45,34 @@ def _ado_output(tmp_path: Path, *arguments: str) -> str:
     )
     assert result.exit_code == 0, result.output
     return result.stdout
+
+
+@pytest.mark.parametrize(
+    "operation_file",
+    sorted((Path(__file__).parents[2] / "examples").rglob("operation_pkh*.yaml")),
+    ids=lambda path: path.name,
+)
+def test_example_operations_are_valid(tmp_path: Path, operation_file: Path) -> None:
+    """Accept every PKH example operation that the documentation includes.
+
+    Args:
+        tmp_path: Pytest-provided temporary directory.
+        operation_file: An example operation shipped with the plugin.
+    """
+    result = CliRunner().invoke(
+        app,
+        [
+            "--override-ado-app-dir",
+            str(tmp_path),
+            "create",
+            "operation",
+            "-f",
+            str(operation_file),
+            "--dry-run",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "The configuration passed is valid!" in result.output
 
 
 @pytest.mark.timeout(900)
@@ -113,7 +141,7 @@ def test_oversized_budget_returns_failed_child_walk(
             concentrations.
     """
     space = make_robotic_lab_space([0.1])
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="adsorption_plateau_value", numberEntities=2
     )
     with chdir(tmp_path):
@@ -184,7 +212,7 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
             .values(representation=legacy_entity.model_dump_json())
         )
 
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput=target.targetProperty.identifier, numberEntities=1
     )
     with chdir(tmp_path):

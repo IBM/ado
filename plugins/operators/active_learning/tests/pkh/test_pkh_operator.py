@@ -16,7 +16,7 @@ from active_learning.pkh.data import (
     feature_frame,
     validate_target_output,
 )
-from active_learning.pkh.parameters import PKHParameters
+from active_learning.pkh.parameters import PKHOperatorParameters
 from active_learning.pkh.sampler import PKHState
 
 from ado.core.datacontainer.resource import DataContainerResource
@@ -60,7 +60,7 @@ def test_failures_return_child_operation_and_cause(
     child_walk.exitStatus = OperationResourceStatus(
         event="finished", exit_state=walk_state, message="Child walk finished"
     )
-    parameters = PKHParameters(targetOutput="self", numberEntities=1)
+    parameters = PKHOperatorParameters(targetOutput="self", numberEntities=1)
     target = validate_target_output(parameters.targetOutput, categorical_space)
     result = operator._output_after_sampling(
         child_walk, categorical_space, parameters, target
@@ -105,7 +105,7 @@ def test_publication_uses_the_child_walks_measurement(
     result = operator._output_after_sampling(
         child_walk,
         categorical_space,
-        PKHParameters(targetOutput="self", numberEntities=1),
+        PKHOperatorParameters(targetOutput="self", numberEntities=1),
         target,
     )
     assert result.resources[0] == child_walk.operation
@@ -161,7 +161,7 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         record_pkh_measurement(space, entity, "pkh-walk", target, value)
         sampled[entity.identifier] = value
 
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="self",
         numberEntities=4,
         finalPredictor="autogluon",
@@ -225,7 +225,7 @@ def test_publication_rejects_nonfinite_predictions(
         entity = space.entitySpace.entity_for_point({"x": coordinate})
         record_pkh_measurement(space, entity, "pkh-walk", target, 10**39)
         sampled[entity.identifier] = 10**39
-    parameters = PKHParameters(targetOutput="self", numberEntities=4)
+    parameters = PKHOperatorParameters(targetOutput="self", numberEntities=4)
     with pytest.raises(ValueError, match="Non-finite predictions"):
         operator._complete_dataset(space, parameters, target, sampled)
 
@@ -245,7 +245,9 @@ def test_published_mixed_coordinates_and_targets(
     frame = feature_frame(categorical_space, candidate_coordinates(candidates))
     assert frame["code"][0] != frame["code"][1]
     target = validate_target_output("self", categorical_space)
-    parameters = PKHParameters(targetOutput="self", numberEntities=1, nEstimators=3)
+    parameters = PKHOperatorParameters(
+        targetOutput="self", numberEntities=1, nEstimators=3
+    )
     sampled = {candidates[1].identifier: 2**53 + 1}
     dataset, _ = operator._complete_dataset(
         categorical_space, parameters, target, sampled
@@ -266,7 +268,9 @@ def test_prediction_budget_counts_only_the_selected_target(
     Args:
         categorical_space: Space with five distinct categorical coordinates.
     """
-    parameters = PKHParameters(targetOutput="selected-selected-self", numberEntities=1)
+    parameters = PKHOperatorParameters(
+        targetOutput="selected-selected-self", numberEntities=1
+    )
     with pytest.raises(ValueError, match=r"at least 4.*at most 2"):
         operator.pkh.__wrapped__(categorical_space, parameters=parameters)
 
@@ -324,7 +328,7 @@ def test_publication_reports_the_forest_discrepancy_in_metadata(
         entity = space.entitySpace.entity_for_point({"x": coordinate})
         record_pkh_measurement(space, entity, walk.operation.identifier, target, value)
 
-    parameters = PKHParameters(
+    parameters = PKHOperatorParameters(
         targetOutput="self",
         numberEntities=len(observations),
         finalPredictor="autogluon",

@@ -1,0 +1,21 @@
+# Copyright IBM Corporation 2025, 2026
+# SPDX-License-Identifier: MIT
+inputs:
+  discoverySpace:
+    identifier: calculate_pressure_0-0-0
+    kind: discoveryspace
+operation:
+  module:
+    operationType: characterize
+    operatorName: pkh
+  parameters:
+    targetOutput: pressure
+    numberEntities: 20
+    finalPredictor: autogluon
+    autoGluon:
+      presets: good_quality
+      timeLimit: 120
+      hyperparameters:
+        RF: {}
+        XT: {}
+        LR: {}

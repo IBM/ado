@@ -59,30 +59,27 @@ that the
     `autogluon` extra with
     `pip install -e "plugins/operators/active_learning[autogluon]"`.
 
-2. Save this operation as `operation_pkh.yaml`. Only `targetOutput` and
-   `numberEntities` are required:
+2. Use this operation, which sets only the required `targetOutput` and
+   `numberEntities`:
+
+    <!-- prettier-ignore-start -->
 
     ```yaml
-    inputs:
-      discoverySpace:
-        identifier: <your-space-identifier>
-        kind: discoveryspace
-    operation:
-      module:
-        operationType: characterize
-        operatorName: pkh
-      parameters:
-        targetOutput: pressure   # property to model
-        numberEntities: 20       # new entities to measure, pilot included
+    {%
+      include-markdown "../../../plugins/operators/active_learning/examples/ideal_gas/operation_pkh_minimal.yaml"
+    %}
     ```
+
+    <!-- prettier-ignore-end -->
 
 3. Run the operation on the latest space in your active context:
 
     ```bash
-    ado create operation -f operation_pkh.yaml --use-latest space
+    ado create operation --use-latest space \
+      -f plugins/operators/active_learning/examples/ideal_gas/operation_pkh_minimal.yaml
     ```
 
-    `--use-latest space` replaces the placeholder identifier. When the
+    `--use-latest space` replaces the space identifier in the file. When the
     operation finishes, use the printed identifier to
     [read the results](#read-the-results).
 
@@ -315,31 +312,27 @@ preset's validation settings for `KNN`.
 
 === "Tune the Random Forest"
 
+    <!-- prettier-ignore-start -->
+
     ```yaml
-    parameters:
-      targetOutput: pressure
-      numberEntities: 20
-      autoGluon:
-        hyperparameters:
-          RF:
-            n_estimators: 500
+    {%
+      include-markdown "../../../plugins/operators/active_learning/examples/ideal_gas/operation_pkh_tuned_rf.yaml"
+    %}
     ```
+
+    <!-- prettier-ignore-end -->
 
 === "Select among model families"
 
+    <!-- prettier-ignore-start -->
+
     ```yaml
-    parameters:
-      targetOutput: pressure
-      numberEntities: 20
-      finalPredictor: autogluon
-      autoGluon:
-        presets: good_quality
-        timeLimit: 120
-        hyperparameters:
-          RF: {}
-          XT: {}
-          LR: {}
+    {%
+      include-markdown "../../../plugins/operators/active_learning/examples/ideal_gas/operation_pkh_autogluon.yaml"
+    %}
     ```
+
+    <!-- prettier-ignore-end -->
 
 ## Read the results
 

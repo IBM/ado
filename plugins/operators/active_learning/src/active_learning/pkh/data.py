@@ -26,8 +26,6 @@ from ado.schema.observed_property import ObservedProperty, ObservedPropertyValue
 from ado.schema.property_value import ConstitutivePropertyValue, ValueTypeEnum
 from ado.schema.result import ValidMeasurementResult
 
-# SQLite accepts at least 999 bind parameters per statement on older builds.
-_IDENTIFIER_CHUNK_SIZE = 500
 _MAX_FOREST_COORDINATE = float(np.finfo(np.float32).max)
 
 
@@ -273,7 +271,9 @@ def measured_labels(
 ) -> dict[str, int | float]:
     """Refresh and return finite labels of the observed property, by entity identifier.
 
-    Pass the current candidate pool to reuse its identifiers and coordinates.
+    Reload the stored entities with all their measurement results, then read the
+    labels of the candidates that are stored. Pass the current candidate pool to
+    reuse its identifiers and coordinates.
 
     Args:
         discovery_space: The space whose sample store holds the measurements.
@@ -288,24 +288,25 @@ def measured_labels(
     """
     if entities is None:
         entities = candidate_entities(discovery_space)
+    sample_store = discovery_space.sample_store
+    # Reload the entities and restart the result cursor, then attach every result.
+    sample_store.get_entities(require_measurements=False, refresh=True)
+    sample_store.refresh()
+    stored = {
+        entity.identifier: entity
+        for entity in sample_store.get_entities(require_measurements=True)
+    }
     labels = {}
-    for start in range(0, len(entities), _IDENTIFIER_CHUNK_SIZE):
-        chunk = {
-            entity.identifier: entity
-            for entity in entities[start : start + _IDENTIFIER_CHUNK_SIZE]
-        }
-        for entity in discovery_space.sample_store.get_entities(
-            identifiers=set(chunk), require_measurements=True, refresh=True
-        ):
-            if _point_key(entity) != _point_key(chunk[entity.identifier]):
-                raise ValueError(
-                    f"Stored entity '{entity.identifier}' has different coordinates "
-                    "from the PKH candidate."
-                )
-            if (
-                label := target_label(entity.observedPropertyValues, target)
-            ) is not None:
-                labels[entity.identifier] = label
+    for candidate in entities:
+        if (entity := stored.get(candidate.identifier)) is None:
+            continue
+        if _point_key(entity) != _point_key(candidate):
+            raise ValueError(
+                f"Stored entity '{entity.identifier}' has different coordinates "
+                "from the PKH candidate."
+            )
+        if (label := target_label(entity.observedPropertyValues, target)) is not None:
+            labels[entity.identifier] = label
     return labels
 
 

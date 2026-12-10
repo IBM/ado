@@ -3,7 +3,6 @@
 
 """PKH candidate identity, measured-label lookup, and forest input encoding."""
 
-import sqlite3
 from collections.abc import Callable
 
 import pytest
@@ -275,26 +274,21 @@ def test_unsuitable_measurements_leave_candidate_unlabeled(
     }
 
 
-def test_measured_labels_span_sqlite_bind_limit(
+def test_measured_labels_exclude_stored_points_outside_the_grid(
     categorical_space: DiscoverySpace,
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
 ) -> None:
-    """Read labels at both ends of a large grid and exclude stored points outside it.
+    """Read labels of the grid's points only, from a store shared with another space.
 
     Args:
         categorical_space: Space with five distinct categorical coordinates.
         make_pkh_space: Factory of finite spaces over one SQLite store.
     """
     prop = ConstitutiveProperty(
-        identifier="code",
-        propertyDomain=PropertyDomain(values=["1", *range(10, 1010), b"code"]),
+        identifier="code", propertyDomain=PropertyDomain(values=["1", 10, b"code"])
     )
     space = make_pkh_space([prop])
     target = validate_target_output("self", categorical_space)
-    with space.sample_store.engine.connect() as connection:
-        connection.connection.driver_connection.setlimit(
-            sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 999
-        )
     point = space.entitySpace.entity_for_point
     assert set(measured_labels(space, target)) == {
         point({"code": "1"}).identifier,

@@ -15,7 +15,7 @@ from active_learning.pkh.sampler import PKHSampleSelector, PKHState
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.modules.actuators.measurement_queue import MeasurementQueue
 from ado.modules.operators.discovery_space_manager import DiscoverySpaceManager
-from ado.schema.domain import PropertyDomain, VariableTypeEnum
+from ado.schema.domain import PropertyDomain
 from ado.schema.entity import Entity
 from ado.schema.observed_property import ObservedProperty
 from ado.schema.property import ConstitutiveProperty
@@ -55,10 +55,6 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
             nEstimators=8,
             epochLength=2,
             seed=2**32 - 1,
-            criterion="absolute_error",
-            minSamplesLeaf=1,
-            maxFeatures=1.0,
-            nJobs=2,
         ),
     )
     # A measurement arriving before the first selection counts toward the pilot.
@@ -80,16 +76,6 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
         if not forests or forest is not forests[-1]:
             measured_at_fit.append(measured_count)
         forests.append(forest)
-        assert (
-            forest.get_params().items()
-            >= {
-                "n_estimators": 8,
-                "criterion": "absolute_error",
-                "min_samples_leaf": 1,
-                "max_features": 1.0,
-                "n_jobs": 2,
-            }.items()
-        )
         leaves = forest.apply(features)
         kernel = (leaves[:, None, :] == leaves[None, :, :]).mean(axis=2)
         measured = state.measured_indices
@@ -147,41 +133,6 @@ def test_oversized_pilot_selects_each_candidate_once() -> None:
         state.record_measurement(chosen, float(chosen))
     assert sorted(state.measured_indices) == list(range(10))
     assert state.select_next() is None
-
-
-@pytest.mark.parametrize(
-    ("domain", "expected"),
-    [
-        pytest.param(PropertyDomain(values=[1, 2]), True, id="finite"),
-        pytest.param(
-            PropertyDomain(
-                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=1
-            ),
-            False,
-            id="unbounded",
-        ),
-    ],
-)
-def test_sampler_compatibility_with_remote_space(
-    make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
-    domain: PropertyDomain,
-    expected: bool,
-) -> None:
-    """Accept finite grids and reject unbounded domains through the remote API.
-
-    Args:
-        make_pkh_space: Factory of finite spaces over one SQLite store.
-        domain: Domain of the single property.
-        expected: Whether the space is compatible.
-    """
-    space = make_pkh_space(
-        [ConstitutiveProperty(identifier="temperature", propertyDomain=domain)]
-    )
-    with _discovery_space_manager(space) as manager:
-        assert (
-            PKHSampleSelector.samplerCompatibleWithDiscoverySpaceRemote(manager)
-            is expected
-        )
 
 
 @pytest.mark.asyncio

@@ -148,27 +148,38 @@ def test_publication_matches_predictions_to_unmeasured_entities(
     space = make_pkh_space(
         [
             ConstitutiveProperty(
-                identifier="x",
-                propertyDomain=PropertyDomain(values=coordinates),
+                identifier="x", propertyDomain=PropertyDomain(values=coordinates)
             )
         ]
     )
     target = validate_target_output("self", space)
+    walk = OperationOutput(
+        operation=OperationResource(
+            operationType="explore",
+            operatorIdentifier="random_walk",
+            config={
+                "inputs": {"discoverySpace": space.reference},
+                "operation": {
+                    "module": {
+                        "operatorName": "random_walk",
+                        "operationType": "explore",
+                    },
+                },
+            },
+        )
+    )
+    walk.operation.metadata["entities_submitted"] = len(observations)
     point = space.entitySpace.entity_for_point
-    sampled = {}
     for coordinate, value in observations.items():
-        entity = point({"x": coordinate})
-        record_pkh_measurement(space, entity, "pkh-walk", target, value)
-        sampled[entity.identifier] = value
+        record_pkh_measurement(
+            space, point({"x": coordinate}), walk.operation.identifier, target, value
+        )
 
     parameters = PKHOperatorParameters(
         targetOutput="self",
-        numberEntities=4,
+        numberEntities=len(observations),
         finalPredictor="autogluon",
         autoGluon={"hyperparameters": {"KNN": {"n_neighbors": 1}}},
-    )
-    dataset, mmd_squared = operator._complete_dataset(
-        space, parameters, target, sampled
     )
     state = PKHState(
         np.array(coordinates).reshape(-1, 1),
@@ -179,7 +190,11 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         params=parameters,
     )
     state.fit_forest_and_histograms()
-    assert mmd_squared == pytest.approx(state.mmd_squared())
+    result = operator._output_after_sampling(walk, space, parameters, target)
+    assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
+    assert result.metadata["pkhMmdSquared"] > 0
+    assert result.metadata["pkhMmdSquared"] == pytest.approx(state.mmd_squared())
+    dataset = result.resources[1]
     assert dataset.config.metadata.labels == {
         "predictor": "KNeighbors_FULL",
         "predictorTrainingRows": "4",
@@ -280,70 +295,3 @@ def test_prediction_budget_counts_only_the_selected_target(
         operator._complete_dataset(
             categorical_space, parameters, target, {other_lab.identifier: None}
         )
-
-
-@pytest.mark.skipif(
-    sys.version_info >= (3, 14), reason="AutoGluon requires Python < 3.14"
-)
-def test_publication_reports_the_forest_discrepancy_in_metadata(
-    make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
-    record_pkh_measurement: Callable[
-        [DiscoverySpace, Entity, str, ObservedProperty, int], None
-    ],
-) -> None:
-    """Publish the sample's MMD² of a partly measured pool as operation metadata.
-
-    Args:
-        make_pkh_space: Factory of finite spaces over one SQLite store.
-        record_pkh_measurement: Function writing one measurement of a given operation to
-            the catalog.
-    """
-    coordinates = [0, 1, 2, 3, 100, 101, 102]
-    observations = {0: 10, 2: 10, 100: 90, 102: 90}
-    space = make_pkh_space(
-        [
-            ConstitutiveProperty(
-                identifier="x", propertyDomain=PropertyDomain(values=coordinates)
-            )
-        ]
-    )
-    target = validate_target_output("self", space)
-    walk = OperationOutput(
-        operation=OperationResource(
-            operationType="explore",
-            operatorIdentifier="random_walk",
-            config={
-                "inputs": {"discoverySpace": space.reference},
-                "operation": {
-                    "module": {
-                        "operatorName": "random_walk",
-                        "operationType": "explore",
-                    },
-                },
-            },
-        )
-    )
-    walk.operation.metadata["entities_submitted"] = len(observations)
-    for coordinate, value in observations.items():
-        entity = space.entitySpace.entity_for_point({"x": coordinate})
-        record_pkh_measurement(space, entity, walk.operation.identifier, target, value)
-
-    parameters = PKHOperatorParameters(
-        targetOutput="self",
-        numberEntities=len(observations),
-        finalPredictor="autogluon",
-        autoGluon={"hyperparameters": {"KNN": {"n_neighbors": 1}}},
-    )
-    state = PKHState(
-        np.array(coordinates).reshape(-1, 1),
-        initial_measured_indices=[
-            coordinates.index(coordinate) for coordinate in observations
-        ],
-        initial_labels=list(observations.values()),
-        params=parameters,
-    )
-    state.fit_forest_and_histograms()
-    result = operator._output_after_sampling(walk, space, parameters, target)
-    assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
-    assert result.metadata["pkhMmdSquared"] > 0
-    assert result.metadata["pkhMmdSquared"] == pytest.approx(state.mmd_squared())

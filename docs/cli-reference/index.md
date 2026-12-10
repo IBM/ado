@@ -27,12 +27,15 @@ with, see [The ado CLI](../user-guide/ado-cli.md).
 commands.
 
 ```commandline
-ado [--context | -c <context-file.yaml>] \
+ado [--context | -c <context-name | context-file.yaml>] \
     [--log-level | -l <value>]
 ```
 
-- `--context | -c` allows overriding the active context with one loaded from a
-  file. This feature should only be used when running on remote Ray clusters.
+- `--context | -c` overrides the active context for the current invocation.
+  Provide either the name of a registered context or the path to a
+  `ProjectContext` file. If a file with the given value exists, it takes
+  precedence over a registered context of the same name. No permanent
+  configuration changes take place.
 - `--log-level | -l` configures the logging level. This does not affect child
   processes.
 

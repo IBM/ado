@@ -64,11 +64,11 @@ def manage_contexts(
         activate_context(context_name, ado_configuration)
         return
 
-    if ado_configuration.active_context is None:
+    if ado_configuration.context_in_use is None:
         console_print(ADO_NO_ACTIVE_CONTEXT_ERROR, stderr=True)
         raise typer.Exit(1)
 
-    console_print(ado_configuration.active_context)
+    console_print(ado_configuration.context_in_use)
 
 
 LIST_CONTEXTS_HELP = """
@@ -144,7 +144,7 @@ def list_contexts(
     # Warn user if no context is active only when using the TABLE format
     if (
         output_format == AdoGetSupportedOutputFormats.TABLE
-        and ado_configuration.active_context is None
+        and ado_configuration.context_in_use is None
     ):
         console_print(ADO_NO_ACTIVE_CONTEXT_ERROR, stderr=True)
 

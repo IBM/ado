@@ -61,6 +61,20 @@ def resource_type_callback(
     param: typer.CallbackParam,
     value: AdoCreateSupportedResourceTypes,
 ) -> AdoCreateSupportedResourceTypes:
+    """Validates the resource type and loads the ado configuration for it.
+
+    Unless the resource type is a context, the configuration is loaded using the
+    context name or file given to the parent command and stored in the Typer
+    context object.
+
+    Args:
+        ctx: The Typer context of the create command.
+        param: The parameter this callback is attached to.
+        value: The resource type being created.
+
+    Returns:
+        The resource type, unchanged.
+    """
     # AP: 27/05/2025
     # To avoid making it impossible to run ado create context
     # when there is no default context, we need to disable
@@ -69,10 +83,7 @@ def resource_type_callback(
     # and not what we are creating. Here, we perform the stricter
     # validation if we're not running ado create context
     if value != AdoCreateSupportedResourceTypes.CONTEXT:
-        project_context_param = ctx.parent.params["project_context_file"]
-        project_context_file = (
-            pathlib.Path(project_context_param) if project_context_param else None
-        )
+        project_context_name_or_file = ctx.parent.params["project_context_name_or_file"]
 
         override_ado_app_dir_param = ctx.parent.params["override_ado_app_dir"]
         override_ado_app_dir = (
@@ -82,7 +93,7 @@ def resource_type_callback(
         )
 
         ctx.obj = AdoConfiguration.load(
-            from_project_context=project_context_file,
+            from_project_context=project_context_name_or_file,
             _override_config_dir=override_ado_app_dir,
         )
 

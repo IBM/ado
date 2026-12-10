@@ -39,6 +39,7 @@ from ado.cli.commands.upgrade import register_upgrade_command
 from ado.cli.commands.version import register_version_command
 from ado.cli.core.config import AdoConfiguration
 from ado.cli.models.types import AdoLoggingLevel
+from ado.cli.utils.input.parsers import reject_blank_string
 from ado.cli.utils.output.prints import ERROR, console_print
 from ado.cli.utils.remote.dispatch import (
     dispatch as remote_dispatch,
@@ -111,24 +112,22 @@ load_cli_plugins()
 
 
 @app.callback(
-    options_metavar="[-c | --context <context_file>] [--remote <remote_context_file>] [-l | --log-level <value>]"
+    options_metavar="[-c | --context <context_name_or_file>] [--remote <remote_context_file>] [-l | --log-level <value>]"
 )
 def common_options(
     ctx: typer.Context,
-    project_context_file: Annotated[
-        pathlib.Path | None,
+    project_context_name_or_file: Annotated[
+        str | None,
         typer.Option(
             "--context",
             "-c",
-            help="""Override the active context for ado's current invocation by loading a ProjectContext from a file.
-            No permanent configuration changes will take place.
-
-            Typically used when running on remote Ray clusters.""",
+            help="""Override the active context for ado's current invocation.
+            Provide either the name of a registered context or the path to a ProjectContext file.
+            If a file with the given value exists it takes precedence over a registered context of the same name.
+            No permanent configuration changes will take place.""",
             show_default=False,
-            file_okay=True,
-            dir_okay=False,
-            readable=True,
             rich_help_panel=SHARED_OPTIONS_PANEL_NAME,
+            callback=reject_blank_string,
         ),
     ] = None,
     remote_context_file: Annotated[
@@ -172,25 +171,12 @@ def common_options(
         pathlib.Path | None, typer.Option(help="For testing only", hidden=True)
     ] = None,
 ) -> None:
+    """Handles the options shared by all ado commands.
+
+    Sets the logging level, dispatches to a remote Ray cluster if requested, and
+    loads the ado configuration, using the context given with --context if any.
+    """  # noqa: DOC101, DOC103, DOC501, DOC502, DOC503
     logging.getLogger().setLevel(log_level.value)
-
-    # AP: 25/06/2025
-    # Since project_context_file is Optional, there's no real validation on it,
-    # we must check that the file exists and is a file on our own.
-    if project_context_file:
-        if not project_context_file.exists():
-            console_print(
-                f"{ERROR}The provided path {project_context_file.resolve()} does not exist.",
-                stderr=True,
-            )
-            raise typer.Exit(1)
-
-        if not project_context_file.is_file():
-            console_print(
-                f"{ERROR}The provided path {project_context_file.resolve()} is not a file.",
-                stderr=True,
-            )
-            raise typer.Exit(1)
 
     if remote_context_file:
         if not remote_context_file.exists():
@@ -220,7 +206,7 @@ def common_options(
         "create",
     )
     ado_config = AdoConfiguration.load(
-        from_project_context=project_context_file,
+        from_project_context=project_context_name_or_file,
         do_not_fail_on_available_contexts=do_not_fail_on_available_contexts,
         _override_config_dir=override_ado_app_dir,
     )

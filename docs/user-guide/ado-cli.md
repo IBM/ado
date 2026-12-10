@@ -214,6 +214,27 @@ then work with the project of the active context.
 To see the active context, run `ado context` with no arguments. The active
 context is also marked with "✅" in the output of `ado get contexts`.
 
+You can also override the active context for a single invocation using
+`--context` or `-c`, passing either a registered context name or the path to a
+`ProjectContext` file:
+
+```commandline
+ado -c materials-evaluation get spaces
+```
+
+This does not change the default context stored in the configuration, making it
+safe to use in concurrent scripts or parallel terminal sessions.
+
+!!! warning "Breaking change in ado 2.5.0"
+
+    Starting from `ado` 2.5.0, the configuration `ado` stores on your machine
+    has changed. Your existing configuration is migrated automatically the first
+    time you run a command with the new version, but the migrated configuration
+    cannot be read by earlier versions of `ado`. If you use an earlier version
+    after upgrading, for example in a shared environment or after a downgrade,
+    it will report that no context is set. Run `ado context $CONTEXT_NAME` with
+    that version to set it again.
+
 ### Deleting contexts
 
 You can delete a context using:

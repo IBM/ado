@@ -21,7 +21,7 @@ from ado.utilities.pydantic import Defaultable
 ModelSettings = Annotated[
     list[dict[str, Any]],
     BeforeValidator(
-        lambda value: value if isinstance(value, list) else [value],
+        lambda value: [value] if isinstance(value, dict) else value,
         json_schema_input_type=dict[str, Any] | list[dict[str, Any]],
     ),
     Field(min_length=1),

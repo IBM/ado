@@ -19,10 +19,8 @@ from ado.modules.actuators.executor_supervisor import (
 )
 from ado.modules.actuators.measurement_queue import MeasurementQueue, NullQueue
 from ado.modules.actuators.standard import StandardActuator
-from ado.modules.module import (
-    ModuleConf,
-    ModuleTypeEnum,
-)
+from ado.modules.module import ModuleConf, ModuleTypeEnum
+from ado.schema.constraint import PropertyConstraint
 from ado.schema.entity import Entity
 from ado.schema.experiment import Experiment
 from ado.schema.observed_property import (
@@ -366,6 +364,7 @@ def custom_experiment(
     use_ray: bool = True,
     ray_options: dict | None = None,
     version: str | None = None,
+    constraints: list[PropertyConstraint] | None = None,
 ) -> Callable[
     [Callable[..., Any]],  # noqa: ANN401
     Callable[[tuple[Any, ...], dict[str, Any]], Any],  # noqa: ANN401
@@ -387,6 +386,7 @@ def custom_experiment(
             The keys and allowed values are defined by RayRemoteOptions.
         version: Algorithm version string in strict SemVer format (``"MAJOR.MINOR.PATCH"``).
             Can be None.
+        constraints: Constraints on the values of the required constitutive and optional properties.
 
     Returns:
         A decorator that wraps a function to work with ado's custom experiment system.
@@ -398,6 +398,8 @@ def custom_experiment(
             - No optional properties provided and they could not be derived from signature.
             - Function parameter names did not include the parameter name of every property.
             - Two properties map to the same function parameter.
+            - A constraint references a property that is not a required constitutive or optional property.
+            - There are constraints with duplicate names
 
     Example:
 
@@ -456,40 +458,42 @@ def custom_experiment(
                 _required_properties=required_properties,
                 _optional_properties=_optional_properties,
             )
+
+            # Create an ExperimentModuleConf instance describing where the function is
+            metadata["module"] = ExperimentModuleConf(
+                moduleType=ModuleTypeEnum.EXPERIMENT,
+                moduleName=func.__module__,
+                moduleFunction=func.__name__,
+            )
+
+            # Create and store the Experiment instance
+            experiment = Experiment(
+                actuatorIdentifier="custom_experiments",
+                identifier=func.__name__,
+                requiredProperties=tuple(_required_properties),
+                optionalProperties=tuple(_optional_properties),
+                targetProperties=[
+                    AbstractPropertyDescriptor(identifier=p)
+                    for p in output_property_identifiers
+                ],
+                defaultParameterization=tuple(
+                    [
+                        ConstitutivePropertyValue(
+                            property=ConstitutivePropertyDescriptor(identifier=k),
+                            value=v,
+                        )
+                        for k, v in _parameterization.items()
+                    ]
+                ),
+                deprecated=False,
+                metadata=metadata,
+                version=version,
+                constraints=tuple(constraints or []),
+            )
         except ValueError as error:
             raise ValueError(
                 f"Unable to generate custom experiment for {func.__name__} via decorator.\n\t{error}"
             ) from error
-
-        # Create an ExperimentModuleConf instance describing where the function is
-        metadata["module"] = ExperimentModuleConf(
-            moduleType=ModuleTypeEnum.EXPERIMENT,
-            moduleName=func.__module__,
-            moduleFunction=func.__name__,
-        )
-
-        # Create and store the Experiment instance
-        experiment = Experiment(
-            actuatorIdentifier="custom_experiments",
-            identifier=func.__name__,
-            requiredProperties=tuple(_required_properties),
-            optionalProperties=tuple(_optional_properties),
-            targetProperties=[
-                AbstractPropertyDescriptor(identifier=p)
-                for p in output_property_identifiers
-            ],
-            defaultParameterization=tuple(
-                [
-                    ConstitutivePropertyValue(
-                        property=ConstitutivePropertyDescriptor(identifier=k), value=v
-                    )
-                    for k, v in _parameterization.items()
-                ]
-            ),
-            deprecated=False,
-            metadata=metadata,
-            version=version,
-        )
         func._experiment = experiment
 
         # Add the experiment to the module-level catalog

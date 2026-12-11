@@ -24,7 +24,7 @@ from ado.schema.experiment import (
     ParameterizedExperiment,
 )
 from ado.schema.observed_property import ObservedProperty
-from ado.schema.property import AbstractPropertyDescriptor
+from ado.schema.property import AbstractPropertyDescriptor, ConstitutiveProperty
 from ado.schema.reference import (
     ExperimentReference,
     identifier_for_parameterized_experiment,
@@ -559,23 +559,65 @@ class MeasurementSpace:
     def compatibleEntitySpace(self) -> EntitySpaceRepresentation:
         """Return an entity space compatible with the experiments.
 
+        The dimensions are the constitutive properties required by any experiment,
+        in order of first appearance, with the metadata of the first definition.
+        The domain of each dimension is the intersection of its domains across
+        every experiment that declares the property as required or optional.
+
         Returns:
             An entity space representation compatible with the experiments in the measurement space.
+
+        Raises:
+            ValueError: If an experiment has a custom parameterization for a property
+                required by an experiment in the space, or if the domains of a
+                property across experiments have no point in common.
         """
 
         # Note: the constitutive properties are not hashable due to ProbabilityFunction
-        cps = []
-        for e in self.experiments:
-            cps.extend(e.requiredConstitutiveProperties)
+        dimensions: dict[str, ConstitutiveProperty] = {}
+        for experiment in self.experiments:
+            for cp in experiment.requiredConstitutiveProperties:
+                dimensions.setdefault(cp.identifier, cp)
 
-        # TODO: Different experiments may have different domains for same target
-        # This method should take that into account
-        # Here if there are multiple we will just be using the domain of the last one
-        mapping = {cp.identifier: cp for cp in cps}
+        for experiment in self.experiments:
+            if not isinstance(experiment, ParameterizedExperiment):
+                continue
+            for value in experiment.parameterization:
+                if value.property.identifier in dimensions:
+                    raise ValueError(
+                        f"The property {value.property.identifier} is required by an experiment "
+                        f"in the measurement space but also has a custom parameterization. "
+                        f"It is inconsistent for a property to have a custom parameterization in the measurement space "
+                        f"and also be a dimension of the entityspace.\n"
+                        f"The experiment with the custom parameterization is:\n{render_to_string(experiment)}"
+                    )
 
-        cp_ids = list(set(mapping.keys()))
-        cps = [mapping[i] for i in cp_ids]
-        return EntitySpaceRepresentation(constitutiveProperties=cps)
+        domains = {
+            identifier: cp.propertyDomain for identifier, cp in dimensions.items()
+        }
+        for experiment in self.experiments:
+            for cp in (
+                *experiment.requiredConstitutiveProperties,
+                *experiment.optionalProperties,
+            ):
+                if cp.identifier not in domains:
+                    continue
+                try:
+                    domains[cp.identifier] = domains[cp.identifier].intersection(
+                        cp.propertyDomain
+                    )
+                except ValueError as error:
+                    raise ValueError(
+                        f"Cannot create an entity space for property {cp.identifier} as its domains "
+                        f"in the measurement space's experiments are incompatible: {error}"
+                    ) from error
+
+        return EntitySpaceRepresentation(
+            constitutiveProperties=[
+                cp.model_copy(update={"propertyDomain": domains[identifier]})
+                for identifier, cp in dimensions.items()
+            ]
+        )
 
     def checkEntitySpaceCompatible(
         self, entitySpace: "EntitySpaceRepresentation", strict: bool = True

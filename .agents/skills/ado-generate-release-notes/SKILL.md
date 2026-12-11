@@ -137,7 +137,7 @@ section for each component that has entries, in this order:
 - `## 🎛️ Profile Space X.Y.Z` (scopes: `profile-space`, `profile_space`)
 - `## 📋 Example Actuator X.Y.Z` (scopes: `example-actuator`,
   `example_actuator`)
-- `## 🌳 Active Learning (PKH) X.Y.Z` (scope: `active-learning`)
+- `## 🧭 Active Learning X.Y.Z` (scope: `active-learning`)
 
 Replace `X.Y.Z` with the version from the component's latest tag (Step 4).
 If no tag exists for the component, omit the version from the header.

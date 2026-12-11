@@ -16,6 +16,9 @@ from typer.testing import CliRunner
 
 from ado.cli.core.cli import app as ado
 from ado.core.discoveryspace.config import DiscoverySpaceConfiguration
+from ado.modules.actuators import custom_experiments
+from ado.schema.domain import PropertyDomain, VariableTypeEnum
+from ado.schema.property import ConstitutiveProperty
 
 
 def test_template_space(
@@ -183,3 +186,79 @@ def test_template_space_from_experiment_minified_domains(
         assert "parameters" not in prob_fn or prob_fn["parameters"] is not None, (
             f"probabilityFunction.parameters should be absent (or non-null) in {prop_name!r}"
         )
+
+
+def test_template_space_from_experiments_with_disjoint_domains(
+    isolated_custom_experiment_registry: None,
+) -> None:
+    """Template creation fails cleanly when experiments require disjoint domains.
+
+    Args:
+        isolated_custom_experiment_registry: Fixture that removes the experiments
+            registered by this test when it ends.
+    """
+    shared_property_low = ConstitutiveProperty(
+        identifier="shared_input",
+        propertyDomain=PropertyDomain(
+            variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+            domainRange=[0, 5],
+        ),
+    )
+    shared_property_high = ConstitutiveProperty(
+        identifier="shared_input",
+        propertyDomain=PropertyDomain(
+            variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+            domainRange=[10, 20],
+        ),
+    )
+
+    @custom_experiments.custom_experiment(
+        output_property_identifiers=["disjoint_low_output"],
+        required_properties=[shared_property_low],
+    )
+    def disjoint_low_exp(shared_input: float) -> dict[str, float]:
+        """Return the input unchanged.
+
+        Args:
+            shared_input: Value of the shared constitutive input.
+
+        Returns:
+            Dictionary with ``disjoint_low_output`` set to ``shared_input``.
+        """
+        return {"disjoint_low_output": shared_input}
+
+    @custom_experiments.custom_experiment(
+        output_property_identifiers=["disjoint_high_output"],
+        required_properties=[shared_property_high],
+    )
+    def disjoint_high_exp(shared_input: float) -> dict[str, float]:
+        """Return the input unchanged.
+
+        Args:
+            shared_input: Value of the shared constitutive input.
+
+        Returns:
+            Dictionary with ``disjoint_high_output`` set to ``shared_input``.
+        """
+        return {"disjoint_high_output": shared_input}
+
+    runner = CliRunner()
+    result = runner.invoke(
+        ado,
+        [
+            "template",
+            "space",
+            "--from-experiment",
+            "disjoint_low_exp",
+            "--from-experiment",
+            "disjoint_high_exp",
+        ],
+    )
+    assert result.exit_code == 1
+    assert (
+        "Cannot create template from experiments with incompatible domains"
+        in result.output
+    )
+    assert "shared_input" in result.output
+    assert "Traceback" not in result.output
+    assert not isinstance(result.exception, ValueError)

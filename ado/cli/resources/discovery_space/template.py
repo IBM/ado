@@ -4,11 +4,14 @@
 import pathlib
 import typing
 
+import typer
 from rich.status import Status
 
 from ado.cli.models.parameters import AdoTemplateCommandParameters
 from ado.cli.utils.output.prints import (
     ADO_SPINNER_GETTING_OUTPUT_READY,
+    ERROR,
+    console_print,
 )
 from ado.cli.utils.resources.experiments import (
     _ado_lookup_cli_experiment,
@@ -34,15 +37,23 @@ def template_discovery_space(parameters: AdoTemplateCommandParameters) -> None:
             for experiment_id in parameters.from_experiments
         ]
 
-        with Status(ADO_SPINNER_GETTING_OUTPUT_READY):
+        with Status(ADO_SPINNER_GETTING_OUTPUT_READY) as status:
             measurement_space = (
                 MeasurementSpace.measurementSpaceFromExperimentReferences(
                     experimentReferences=experiment_references
                 )
             )
-            entity_space: EntitySpaceRepresentation = (
-                measurement_space.compatibleEntitySpace()
-            )
+            try:
+                entity_space: EntitySpaceRepresentation = (
+                    measurement_space.compatibleEntitySpace()
+                )
+            except ValueError as error:
+                status.stop()
+                console_print(
+                    f"{ERROR}Cannot create template from experiments with incompatible domains:\n{error}",
+                    stderr=True,
+                )
+                raise typer.Exit(1) from error
 
             model_instance = DiscoverySpaceConfiguration(
                 sampleStoreIdentifier="default",

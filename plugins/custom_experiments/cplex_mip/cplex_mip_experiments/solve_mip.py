@@ -1011,7 +1011,7 @@ def apply_search_parameters(
         best_bound_interval: Best-bound interval (CPX_PARAM_BBINTERVAL).
         symmetry: Symmetry breaking (CPX_PARAM_SYMMETRY).
         qpmakepsd: Indefinite-objective repair (CPX_PARAM_QPMAKEPSDIND).
-        polish_after_s: Seconds before solution polishing (CPX_PARAM_POLISHAFTERTIME).
+        polish_after_s: Seconds after which CPLEX starts solution polishing (CPX_PARAM_POLISHAFTERTIME).
         local_branching: Local branching heuristic (CPX_PARAM_LBHEUR).
         heuristic_effort: Heuristic effort (CPXPARAM_MIP_Strategy_HeuristicEffort).
         submip_node_limit: Heuristic sub-MIP node limit (CPXPARAM_MIP_SubMIP_NodeLimit).

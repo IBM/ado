@@ -1038,12 +1038,8 @@ def intersect_discrete_domains(
     if shared_range is None:
         return None
 
-    lower, upper, interval = shared_range.to_unscaled()
-    return PropertyDomain(
-        domainRange=[lower, upper],
-        interval=interval,
-        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
-        probabilityFunction=probability_function,
+    return PropertyDomain.from_scaled_discrete_domain_range(
+        shared_range, probability_function
     )
 
 
@@ -1126,14 +1122,11 @@ def intersect_continuous_with_discrete(
     if aligned_lower >= upper_limit:
         return None
 
-    lower, upper, interval = ScaledDiscreteDomainRange(
-        lower=aligned_lower, upper=upper_limit, interval=grid_interval
-    ).to_unscaled()
-    return PropertyDomain(
-        domainRange=[lower, upper],
-        interval=interval,
-        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
-        probabilityFunction=probability_function,
+    return PropertyDomain.from_scaled_discrete_domain_range(
+        ScaledDiscreteDomainRange(
+            lower=aligned_lower, upper=upper_limit, interval=grid_interval
+        ),
+        probability_function,
     )
 
 
@@ -1626,6 +1619,32 @@ class PropertyDomain(pydantic.BaseModel):
             lower=min(self.domainRange),
             upper=max(self.domainRange),
             interval=self.interval,
+        )
+
+    @classmethod
+    def from_scaled_discrete_domain_range(
+        cls,
+        scaled_range: ScaledDiscreteDomainRange,
+        probability_function: "ProbabilityFunction",
+    ) -> "PropertyDomain":
+        """Creates a discrete domain from a range in scaled integer coordinates.
+
+        This is the inverse of scaled_discrete_domain_range.
+
+        Args:
+            scaled_range: The range of the domain in scaled integer coordinates.
+            probability_function: The probability function of the domain.
+
+        Returns:
+            A DISCRETE_VARIABLE_TYPE PropertyDomain with the unscaled
+            domainRange and interval of scaled_range.
+        """
+        lower, upper, interval = scaled_range.to_unscaled()
+        return cls(
+            domainRange=[lower, upper],
+            interval=interval,
+            variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+            probabilityFunction=probability_function,
         )
 
     def scaled_discrete_domain_range(self) -> ScaledDiscreteDomainRange:

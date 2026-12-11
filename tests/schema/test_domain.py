@@ -3012,12 +3012,21 @@ def test_property_domain_scaled_discrete_domain_range(
 ) -> None:
     """A discrete domain with a range and interval exposes its scaled range.
 
+    The domain is recreated from its scaled range.
+
     Args:
         property_domain_explicit_discrete_with_domain_range_and_interval: Fixture providing a discrete property domain defined by a domain range and an interval.
     """
-    scaled_range = property_domain_explicit_discrete_with_domain_range_and_interval.scaled_discrete_domain_range()
+    domain = property_domain_explicit_discrete_with_domain_range_and_interval
+    scaled_range = domain.scaled_discrete_domain_range()
     assert scaled_range == ScaledDiscreteDomainRange.from_unscaled(5, 12, 2)
     assert scaled_range.size == 4
+    assert (
+        PropertyDomain.from_scaled_discrete_domain_range(
+            scaled_range, domain.probabilityFunction
+        )
+        == domain
+    )
 
 
 @pytest.mark.parametrize(

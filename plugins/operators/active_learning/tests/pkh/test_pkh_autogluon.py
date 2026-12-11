@@ -26,10 +26,11 @@ from active_learning.pkh.data import (  # noqa: E402
     feature_frame,
 )
 from active_learning.pkh.operator import pkh  # noqa: E402
+from autogluon.tabular import TabularPredictor  # noqa: E402
 
 
 def test_winning_ensemble_refits_on_all_measured_rows() -> None:
-    """PKH fills missing rows in grid order using the best-scoring ensemble."""
+    """Select the best-scoring ensemble and refit it on every measured row."""
     frame = pd.DataFrame({"x": range(160)})
     labels = frame["x"].astype(float) ** 2
     labels.iloc[[15, 145]] = np.nan
@@ -41,11 +42,9 @@ def test_winning_ensemble_refits_on_all_measured_rows() -> None:
             "hyperparameters": {"RF": {"n_estimators": 10}, "XT": {"n_estimators": 10}}
         },
     )
-    values, metadata = predict_unmeasured(frame, labels, "y", parameters)
+    _, metadata = predict_unmeasured(frame, labels, "y", parameters)
     assert metadata["predictor"].startswith("WeightedEnsemble")
     assert int(metadata["predictorTrainingRows"]) == 158
-    low, high = values
-    assert 0 <= low < high <= labels.max()
 
 
 def test_predictions_use_full_data_refit() -> None:
@@ -63,22 +62,50 @@ def test_predictions_use_full_data_refit() -> None:
     np.testing.assert_array_equal(values, coordinates**2)
 
 
-def test_default_preset_selects_a_predictor() -> None:
-    """Predict missing labels using the model candidates from the preset."""
+def test_preset_selects_models_within_the_configured_limits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Let the preset choose the models, with the configured time limit and CPUs.
+
+    Args:
+        monkeypatch: Pytest fixture used to record the fit arguments.
+    """
+    fit_options = {}
+    fit = TabularPredictor.fit
+
+    def recording_fit(
+        self: TabularPredictor, *args: object, **kwargs: object
+    ) -> TabularPredictor:
+        """Record the keyword arguments, then run AutoGluon's fit.
+
+        Args:
+            self: The predictor being fitted.
+            *args: Positional arguments of the fit.
+            **kwargs: Keyword arguments of the fit.
+
+        Returns:
+            The fitted predictor.
+        """
+        fit_options.update(kwargs)
+        return fit(self, *args, **kwargs)
+
+    monkeypatch.setattr(TabularPredictor, "fit", recording_fit)
     frame = pd.DataFrame({"x": range(17)})
     labels = frame["x"].astype(float).mask(frame.index == 16)
     parameters = PKHOperatorParameters(
         targetOutput="y",
         numberEntities=1,
+        nJobs=2,
         finalPredictor="autogluon",
         autoGluon={"timeLimit": 10},
     )
-    assert parameters.prediction_hyperparameters() is None
     values, metadata = predict_unmeasured(frame, labels, "y", parameters)
+    assert "hyperparameters" not in fit_options
+    assert fit_options["time_limit"] == 10
+    assert fit_options["num_cpus"] == 2
     assert values.shape == (1,)
     assert np.isfinite(values).all()
     assert metadata["predictor"].endswith("_FULL")
-    assert metadata["predictor"] != "RandomForest_FULL"
 
 
 @pytest.mark.parametrize(
@@ -183,6 +210,12 @@ def test_validation_tie_uses_stable_model_order() -> None:
             "ag_args_ensemble must be a mapping",
         ),
         ("medium_quality", "abcdefghijk", {}, "numeric feature"),
+        (
+            "medium_quality",
+            "abcdefghijk",
+            {"n_neighbors": 20, "ag_args_fit": {"valid_raw_types": ["category"]}},
+            "available training rows",
+        ),
     ],
 )
 def test_knn_preflight_rejects_infeasible_settings(

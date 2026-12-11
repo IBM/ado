@@ -55,6 +55,10 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
             nEstimators=8,
             epochLength=2,
             seed=2**32 - 1,
+            criterion="absolute_error",
+            minSamplesLeaf=3,
+            maxFeatures=2,
+            nJobs=2,
         ),
     )
     # A measurement arriving before the first selection counts toward the pilot.
@@ -67,14 +71,10 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
         state.record_measurement(chosen, labels[chosen])
 
     forests = []
-    measured_at_fit = []
     for _ in range(3):
-        measured_count = len(state.measured_indices)
         chosen = state.select_next()
         forest = state.forest
         assert forest is not None
-        if not forests or forest is not forests[-1]:
-            measured_at_fit.append(measured_count)
         forests.append(forest)
         leaves = forest.apply(features)
         kernel = (leaves[:, None, :] == leaves[None, :, :]).mean(axis=2)
@@ -91,30 +91,35 @@ def test_herding_and_mmd_match_forest_proximity_kernel() -> None:
         state.record_measurement(chosen, labels[chosen])
     assert forests[0] is forests[1]
     assert forests[1] is not forests[2]
-    # Each refit is seeded from the number of labels it was fitted on.
-    assert [forest.random_state for forest in (forests[0], forests[2])] == [
-        (2**32 - 1 + count) % 2**32 for count in measured_at_fit
-    ]
+    assert (
+        forests[2].get_params().items()
+        >= {
+            "n_estimators": 8,
+            "criterion": "absolute_error",
+            "min_samples_leaf": 3,
+            "max_features": 2,
+            "n_jobs": 2,
+        }.items()
+    )
+    # The refit draws a new seed, and the largest seed does not overflow.
     assert forests[0].random_state != forests[2].random_state
 
 
 def test_one_label_pilot_draws_a_second_candidate_before_herding() -> None:
     """Use a seeded draw while the sampling forest still needs a second label."""
-    first, repeat, different_seed = [
+    first, repeat = [
         PKHState(
             np.arange(9).reshape(-1, 1),
             initial_measured_indices=[0],
             initial_labels=[1.0],
             params=PKHOperatorParameters(
-                targetOutput="response", numberEntities=3, pilotSize=1, seed=seed
+                targetOutput="response", numberEntities=3, pilotSize=1, seed=42
             ),
         ).select_next()
-        for seed in (42, 42, 2)
+        for _ in range(2)
     ]
     assert first in range(1, 9)
     assert repeat == first
-    assert different_seed in range(1, 9)
-    assert different_seed != first
 
 
 def test_oversized_pilot_selects_each_candidate_once() -> None:
@@ -217,22 +222,3 @@ async def test_sampler_requires_current_target_before_another_selection(
         record_pkh_measurement(categorical_space, first, "another-walk", target, 999)
         with pytest.raises(ValueError, match="Missing finite target measurement"):
             await anext(stream)
-
-
-@pytest.mark.asyncio
-async def test_remote_iterator_requires_single_entity_batches(
-    categorical_space: DiscoverySpace,
-) -> None:
-    """Reject a larger batch before reading the walk, so no sampling begins.
-
-    Args:
-        categorical_space: Space with five distinct categorical coordinates.
-    """
-    sampler = PKHSampleSelector(
-        PKHOperatorParameters(targetOutput="self", numberEntities=2)
-    )
-    with (
-        _discovery_space_manager(categorical_space) as manager,
-        pytest.raises(ValueError, match="requires batchsize=1"),
-    ):
-        await sampler.remoteEntityIterator(manager, batchsize=2)

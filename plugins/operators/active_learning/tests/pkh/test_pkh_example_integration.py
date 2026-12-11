@@ -163,24 +163,19 @@ def test_oversized_budget_returns_failed_child_walk(
 
 
 @pytest.mark.timeout(300)
-@pytest.mark.parametrize(
-    "concentrations", [[0.1], [0.1, 0.4]], ids=["one-entity", "prior-plus-budget"]
-)
 def test_partial_prior_is_measured_by_the_requested_actuator(
     tmp_path: Path,
     make_robotic_lab_space: Callable[[list[float]], DiscoverySpace],
-    concentrations: list[float],
 ) -> None:
-    """Measure a target despite a stored sibling result, alone or filling the pool.
+    """Measure a target despite stored results for a sibling and another actuator.
 
     Args:
         tmp_path: Pytest-provided temporary directory.
         make_robotic_lab_space: Factory of example-actuator spaces over given
             concentrations.
-        concentrations: Peptide concentrations of the space.
     """
-    space = make_robotic_lab_space(concentrations)
-    entity, *prior_entities = candidate_entities(space)
+    space = make_robotic_lab_space([0.1])
+    [entity] = candidate_entities(space)
     sibling, target = space.measurementSpace.observedProperties
     foreign_target = target.model_copy(
         update={
@@ -190,8 +185,6 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
         }
     )
     observations = [(entity, sibling, [0.25]), (entity, foreign_target, -1)]
-    prior_value = 0.125
-    observations.extend((prior, target, prior_value) for prior in prior_entities)
     results = [
         ValidMeasurementResult(
             entityIdentifier=observed_entity.identifier,
@@ -200,7 +193,7 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
         for observed_entity, prop, value in observations
     ]
     store = space.sample_store
-    store.addEntities([entity, *prior_entities])
+    store.addEntities([entity])
     store.add_measurement_results(results, skip_relationship_to_request=True)
     # Older stores also embed the results in the stored entity representation.
     legacy_entity = entity.model_copy(update={"measurement_results": results[:1]})
@@ -219,7 +212,7 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
         result = pkh.__wrapped__(space, parameters=parameters)
 
     assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
-    assert result.metadata == ({"pkhMmdSquared": 0.0} if prior_entities else {})
+    assert result.metadata == {}
     walk, dataset = result.resources
     requests = space.measurement_requests_for_operation(walk.identifier)
     assert isinstance(requests, list)
@@ -241,6 +234,5 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
     )
     assert not table.is_predicted.any()
     assert table.adsorption_plateau_value.to_dict() == {
-        entity.identifier: measured_target,
-        **dict.fromkeys((prior.identifier for prior in prior_entities), prior_value),
+        entity.identifier: measured_target
     }

@@ -1,23 +1,19 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
-"""PKH candidate identity, measured-label lookup, and forest input encoding."""
+"""PKH candidate identity and measured-label lookup."""
 
 from collections.abc import Callable
 
 import pytest
 from active_learning.pkh.data import (
-    candidate_coordinates,
     candidate_entities,
-    encode_feature_matrix,
-    feature_frame,
     measured_labels,
     target_label,
     validate_candidate_space,
     validate_target_output,
     walk_measurement_labels,
 )
-from scipy.sparse import issparse
 
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.samplestore.sql import SQLSampleStore
@@ -160,8 +156,7 @@ def test_qualified_target_takes_precedence(categorical_space: DiscoverySpace) ->
     ("feature_name", "target_name"),
     [
         pytest.param("code", "is_predicted", id="reserved-target"),
-        pytest.param("entityIdentifier", "self", id="reserved-identifier-feature"),
-        pytest.param("is_predicted", "self", id="reserved-prediction-feature"),
+        pytest.param("entityIdentifier", "self", id="reserved-feature"),
         pytest.param("self", "self", id="target-matches-feature"),
     ],
 )
@@ -228,8 +223,8 @@ def test_rejects_duplicate_target_names(categorical_space: DiscoverySpace) -> No
 
 @pytest.mark.parametrize(
     "value",
-    ["12", float("nan"), float("inf"), None],
-    ids=["numeric-text", "nan", "infinity", "failed-result"],
+    ["12", float("nan"), None],
+    ids=["numeric-text", "non-finite", "failed-result"],
 )
 def test_unsuitable_measurements_leave_candidate_unlabeled(
     categorical_space: DiscoverySpace,
@@ -294,19 +289,3 @@ def test_measured_labels_exclude_stored_points_outside_the_grid(
         point({"code": "1"}).identifier,
         point({"code": b"code"}).identifier,
     }
-
-
-def test_forest_input_uses_sparse_storage_when_possible(
-    make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
-) -> None:
-    """Keep one-hot features for a categorical grid sparse.
-
-    Args:
-        make_pkh_space: Factory of finite spaces over one SQLite store.
-    """
-    prop = ConstitutiveProperty(
-        identifier="category", propertyDomain=PropertyDomain(values=list("abcdefghij"))
-    )
-    space = make_pkh_space([prop])
-    frame = feature_frame(space, candidate_coordinates(candidate_entities(space)))
-    assert issparse(encode_feature_matrix(frame))

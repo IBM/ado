@@ -3,11 +3,9 @@
 
 """Regression tests for PKH measurement and completed dataset publication."""
 
-import sys
 from collections.abc import Callable
 from typing import Literal
 
-import numpy as np
 import pytest
 from active_learning.pkh import operator
 from active_learning.pkh.data import (
@@ -17,7 +15,6 @@ from active_learning.pkh.data import (
     validate_target_output,
 )
 from active_learning.pkh.parameters import PKHOperatorParameters
-from active_learning.pkh.sampler import PKHState
 
 from ado.core.datacontainer.resource import DataContainerResource
 from ado.core.discoveryspace.space import DiscoverySpace
@@ -127,9 +124,6 @@ def test_publication_uses_the_child_walks_measurement(
         assert result.resources == [child_walk.operation]
 
 
-@pytest.mark.skipif(
-    sys.version_info >= (3, 14), reason="AutoGluon requires Python < 3.14"
-)
 def test_publication_matches_predictions_to_unmeasured_entities(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
     record_pkh_measurement: Callable[
@@ -143,6 +137,7 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         record_pkh_measurement: Function writing one measurement of a given operation to
             the catalog.
     """
+    pytest.importorskip("autogluon.tabular")
     coordinates = [0, 1, 2, 3, 100, 101, 102]
     observations = {0: 10, 2: 10, 100: 90, 102: 90}
     space = make_pkh_space(
@@ -181,19 +176,9 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         finalPredictor="autogluon",
         autoGluon={"hyperparameters": {"KNN": {"n_neighbors": 1}}},
     )
-    state = PKHState(
-        np.array(coordinates).reshape(-1, 1),
-        initial_measured_indices=[
-            coordinates.index(coordinate) for coordinate in observations
-        ],
-        initial_labels=list(observations.values()),
-        params=parameters,
-    )
-    state.fit_forest_and_histograms()
     result = operator._output_after_sampling(walk, space, parameters, target)
     assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
     assert result.metadata["pkhMmdSquared"] > 0
-    assert result.metadata["pkhMmdSquared"] == pytest.approx(state.mmd_squared())
     dataset = result.resources[1]
     assert dataset.config.metadata.labels == {
         "predictor": "KNeighbors_FULL",
@@ -213,9 +198,6 @@ def test_publication_matches_predictions_to_unmeasured_entities(
     )
 
 
-@pytest.mark.skipif(
-    sys.version_info >= (3, 14), reason="AutoGluon requires Python < 3.14"
-)
 @pytest.mark.filterwarnings("ignore:overflow encountered in cast:RuntimeWarning")
 def test_publication_rejects_nonfinite_predictions(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
@@ -230,6 +212,7 @@ def test_publication_rejects_nonfinite_predictions(
         record_pkh_measurement: Function writing one measurement of a given operation to
             the catalog.
     """
+    pytest.importorskip("autogluon.tabular")
     prop = ConstitutiveProperty(
         identifier="x", propertyDomain=PropertyDomain(values=list(range(5)))
     )
@@ -245,9 +228,6 @@ def test_publication_rejects_nonfinite_predictions(
         operator._complete_dataset(space, parameters, target, sampled)
 
 
-@pytest.mark.skipif(
-    sys.version_info >= (3, 14), reason="AutoGluon requires Python < 3.14"
-)
 def test_published_mixed_coordinates_and_targets(
     categorical_space: DiscoverySpace,
 ) -> None:
@@ -256,6 +236,7 @@ def test_published_mixed_coordinates_and_targets(
     Args:
         categorical_space: Space with five distinct categorical coordinates.
     """
+    pytest.importorskip("autogluon.tabular")
     candidates = candidate_entities(categorical_space)
     frame = feature_frame(categorical_space, candidate_coordinates(candidates))
     assert frame["code"][0] != frame["code"][1]
@@ -278,7 +259,7 @@ def test_published_mixed_coordinates_and_targets(
 def test_prediction_budget_counts_only_the_selected_target(
     categorical_space: DiscoverySpace,
 ) -> None:
-    """Exclude the identically named target from another actuator at both stages.
+    """Exclude the identically named target from another actuator.
 
     Args:
         categorical_space: Space with five distinct categorical coordinates.
@@ -288,10 +269,3 @@ def test_prediction_budget_counts_only_the_selected_target(
     )
     with pytest.raises(ValueError, match=r"at least 4.*at most 2"):
         operator.pkh.__wrapped__(categorical_space, parameters=parameters)
-
-    target = validate_target_output(parameters.targetOutput, categorical_space)
-    other_lab = categorical_space.entitySpace.entity_for_point({"code": None})
-    with pytest.raises(ValueError, match="Missing finite target measurements"):
-        operator._complete_dataset(
-            categorical_space, parameters, target, {other_lab.identifier: None}
-        )

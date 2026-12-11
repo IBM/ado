@@ -1570,7 +1570,10 @@ Where:
   experiment you want in your space. It may include an `@M.m.p` version suffix,
   a major version identifier such as `@v1`, or use the form
   `actuator_id.experiment_id` when multiple actuators implement the same
-  experiment identifier. If unset, a generic space will be output.
+  experiment identifier. It can be specified multiple times; each dimension's
+  domain is then the intersection of the property's domains across the
+  experiments, and the command fails if they have no value in common. If unset,
+  a generic space will be output.
 - `--local-context` (**exclusive for contexts**) creates a template using SQLite
   instead of MySQL.
 - `--no-parameters-only-schema` (**exclusive for operations**) when used with

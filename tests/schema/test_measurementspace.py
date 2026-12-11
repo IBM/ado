@@ -1,6 +1,7 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 import re
+from collections.abc import Callable
 
 import pytest
 
@@ -12,6 +13,7 @@ from ado.modules.actuators.errors import (
 from ado.modules.actuators.registry import (
     ActuatorRegistry,
 )
+from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.entityspace import EntitySpaceRepresentation
 from ado.schema.experiment import Experiment, ParameterizedExperiment
 from ado.schema.measurementspace import (
@@ -613,6 +615,331 @@ def test_check_entity_space_compatibility_optional_in_entity_space(
         "Expected an entity space containing an optional constitutive property of an experiment,"
         "and where the domain of this property was not a sub-domain of the experiments, to fail"
     )
+
+
+def test_compatible_entity_space_intersects_required_domains_in_first_seen_order(
+    mock_parameterizable_experiment: Experiment,
+    make_experiment_with_required_properties: Callable[
+        [str, list[ConstitutiveProperty]], Experiment
+    ],
+    requiredProperties: list[ConstitutiveProperty],
+) -> None:
+    """Required domains are intersected and dimensions follow first appearance.
+
+    Args:
+        mock_parameterizable_experiment: Experiment requiring the test_req properties.
+        make_experiment_with_required_properties: Factory for experiments requiring given properties.
+        requiredProperties: The required constitutive properties fixture.
+    """
+
+    first_required_property, second_required_property, third_required_property = (
+        requiredProperties
+    )
+    narrowed_second_property = second_required_property.model_copy(
+        update={
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+                domainRange=[5, 10],
+                interval=1,
+            )
+        }
+    )
+    narrowed_third_property = third_required_property.model_copy(
+        update={
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+                values=[4, 5, 6, 9],
+            )
+        }
+    )
+    measurement_space = MeasurementSpace(
+        MeasurementSpaceConfiguration(
+            experiments=[
+                make_experiment_with_required_properties(
+                    "narrow", [narrowed_third_property, narrowed_second_property]
+                ),
+                mock_parameterizable_experiment,
+            ]
+        )
+    )
+
+    entity_space = measurement_space.compatibleEntitySpace()
+
+    assert [cp.identifier for cp in entity_space.constitutiveProperties] == [
+        third_required_property.identifier,
+        second_required_property.identifier,
+        first_required_property.identifier,
+    ]
+    assert (
+        entity_space.propertyWithIdentifier(
+            second_required_property.identifier
+        ).propertyDomain
+        == narrowed_second_property.propertyDomain
+    )
+    assert entity_space.propertyWithIdentifier(
+        third_required_property.identifier
+    ).propertyDomain.values == [
+        4,
+        5,
+        6,
+    ]
+    assert (
+        entity_space.propertyWithIdentifier(first_required_property.identifier)
+        == first_required_property
+    )
+    assert measurement_space.checkEntitySpaceCompatible(entity_space, strict=True)
+
+
+def test_compatible_entity_space_intersects_required_and_optional_domains(
+    mock_parameterizable_experiment: Experiment,
+    make_experiment_with_required_properties: Callable[
+        [str, list[ConstitutiveProperty]], Experiment
+    ],
+    optionalProperties: list[ConstitutiveProperty],
+) -> None:
+    """A dimension is also restricted by experiments declaring it as optional.
+
+    Args:
+        mock_parameterizable_experiment: Experiment with the test_opt optional properties.
+        make_experiment_with_required_properties: Factory for experiments requiring given properties.
+        optionalProperties: The optional constitutive properties fixture.
+    """
+
+    optional_opt2 = optionalProperties[1]
+    wider_opt2 = optional_opt2.model_copy(
+        update={
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+                domainRange=[-20, 20],
+                interval=1,
+            )
+        }
+    )
+    measurement_space = MeasurementSpace(
+        MeasurementSpaceConfiguration(
+            experiments=[
+                mock_parameterizable_experiment,
+                make_experiment_with_required_properties("wider", [wider_opt2]),
+            ]
+        )
+    )
+
+    entity_space = measurement_space.compatibleEntitySpace()
+
+    assert (
+        entity_space.propertyWithIdentifier(optional_opt2.identifier).propertyDomain
+        == optional_opt2.propertyDomain
+    )
+    assert measurement_space.checkEntitySpaceCompatible(entity_space, strict=True)
+
+
+def test_compatible_entity_space_reduces_binary_to_single_value(
+    make_experiment_with_required_properties: Callable[
+        [str, list[ConstitutiveProperty]], Experiment
+    ],
+    requiredProperties: list[ConstitutiveProperty],
+) -> None:
+    """A domain containing only one of {0, 1} intersects a binary domain to a single value.
+
+    Args:
+        make_experiment_with_required_properties: Factory for experiments requiring given properties.
+        requiredProperties: The required constitutive properties fixture.
+    """
+
+    second_required_property = requiredProperties[1]
+    binary_second_property = second_required_property.model_copy(
+        update={
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE
+            )
+        }
+    )
+    excluding_zero_second_property = second_required_property.model_copy(
+        update={
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+                domainRange=[1, 20],
+                interval=1,
+            )
+        }
+    )
+    measurement_space = MeasurementSpace(
+        MeasurementSpaceConfiguration(
+            experiments=[
+                make_experiment_with_required_properties(
+                    "binary", [binary_second_property]
+                ),
+                make_experiment_with_required_properties(
+                    "excluding_zero", [excluding_zero_second_property]
+                ),
+            ]
+        )
+    )
+
+    entity_space = measurement_space.compatibleEntitySpace()
+
+    domain = entity_space.propertyWithIdentifier(
+        second_required_property.identifier
+    ).propertyDomain
+    assert domain.variableType == VariableTypeEnum.DISCRETE_VARIABLE_TYPE
+    assert domain.values == [1]
+    assert measurement_space.checkEntitySpaceCompatible(entity_space, strict=True)
+
+
+def test_compatible_entity_space_keeps_metadata_of_first_seen_property(
+    make_experiment_with_required_properties: Callable[
+        [str, list[ConstitutiveProperty]], Experiment
+    ],
+    requiredProperties: list[ConstitutiveProperty],
+) -> None:
+    """Metadata comes from the first experiment that declares the property.
+
+    Args:
+        make_experiment_with_required_properties: Factory for experiments requiring given properties.
+        requiredProperties: The required constitutive properties fixture.
+    """
+
+    first_required_property = requiredProperties[0]
+    first = first_required_property.model_copy(
+        update={"metadata": {"description": "first"}}
+    )
+    second = first_required_property.model_copy(
+        update={
+            "metadata": {"description": "second"},
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE,
+                values=["Y", "W", "Z"],
+            ),
+        }
+    )
+    measurement_space = MeasurementSpace(
+        MeasurementSpaceConfiguration(
+            experiments=[
+                make_experiment_with_required_properties("first", [first]),
+                make_experiment_with_required_properties("second", [second]),
+            ]
+        )
+    )
+
+    dimension = measurement_space.compatibleEntitySpace().propertyWithIdentifier(
+        first_required_property.identifier
+    )
+
+    assert dimension.metadata == {"description": "first"}
+    assert dimension.propertyDomain.values == ["Y", "W"]
+
+
+def test_compatible_entity_space_raises_for_disjoint_required_domains(
+    mock_parameterizable_experiment: Experiment,
+    make_experiment_with_required_properties: Callable[
+        [str, list[ConstitutiveProperty]], Experiment
+    ],
+    requiredProperties: list[ConstitutiveProperty],
+) -> None:
+    """Disjoint required domains raise an error naming the property.
+
+    Args:
+        mock_parameterizable_experiment: Experiment requiring the test_req properties.
+        make_experiment_with_required_properties: Factory for experiments requiring given properties.
+        requiredProperties: The required constitutive properties fixture.
+    """
+
+    second_required_property = requiredProperties[1]
+    disjoint_second_property = second_required_property.model_copy(
+        update={
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+                domainRange=[30, 40],
+                interval=1,
+            )
+        }
+    )
+    measurement_space = MeasurementSpace(
+        MeasurementSpaceConfiguration(
+            experiments=[
+                mock_parameterizable_experiment,
+                make_experiment_with_required_properties(
+                    "disjoint", [disjoint_second_property]
+                ),
+            ]
+        )
+    )
+
+    with pytest.raises(ValueError, match=second_required_property.identifier):
+        measurement_space.compatibleEntitySpace()
+
+
+def test_compatible_entity_space_raises_for_disjoint_optional_domain(
+    mock_parameterizable_experiment: Experiment,
+    make_experiment_with_required_properties: Callable[
+        [str, list[ConstitutiveProperty]], Experiment
+    ],
+    optionalProperties: list[ConstitutiveProperty],
+) -> None:
+    """A required domain disjoint from an optional one raises an error naming the property.
+
+    Args:
+        mock_parameterizable_experiment: Experiment with the test_opt optional properties.
+        make_experiment_with_required_properties: Factory for experiments requiring given properties.
+        optionalProperties: The optional constitutive properties fixture.
+    """
+
+    optional_opt2 = optionalProperties[1]
+    disjoint_opt2 = optional_opt2.model_copy(
+        update={
+            "propertyDomain": PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+                domainRange=[20, 30],
+                interval=1,
+            )
+        }
+    )
+    measurement_space = MeasurementSpace(
+        MeasurementSpaceConfiguration(
+            experiments=[
+                mock_parameterizable_experiment,
+                make_experiment_with_required_properties("disjoint", [disjoint_opt2]),
+            ]
+        )
+    )
+
+    with pytest.raises(ValueError, match=optional_opt2.identifier):
+        measurement_space.compatibleEntitySpace()
+
+
+def test_compatible_entity_space_raises_for_custom_parameterization_collision(
+    parameterized_experiment: ParameterizedExperiment,
+    make_experiment_with_required_properties: Callable[
+        [str, list[ConstitutiveProperty]], Experiment
+    ],
+    optionalProperties: list[ConstitutiveProperty],
+) -> None:
+    """A property required by one experiment cannot be custom parameterized by another.
+
+    Args:
+        parameterized_experiment: Experiment with a custom parameterization of test_opt1 and test_opt2.
+        make_experiment_with_required_properties: Factory for experiments requiring given properties.
+        optionalProperties: The optional constitutive properties fixture.
+    """
+
+    # parameterized_experiment has a custom parameterization of test_opt1 and test_opt2
+    parameterized_property = optionalProperties[0]
+    measurement_space = MeasurementSpace(
+        MeasurementSpaceConfiguration(
+            experiments=[
+                parameterized_experiment,
+                make_experiment_with_required_properties(
+                    "requires_opt1", [parameterized_property]
+                ),
+            ]
+        )
+    )
+
+    with pytest.raises(
+        ValueError,
+        match=f"{parameterized_property.identifier}.*custom parameterization",
+    ):
+        measurement_space.compatibleEntitySpace()
 
 
 def test_experiments_applied_to_entity_single(

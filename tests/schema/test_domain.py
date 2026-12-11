@@ -17,6 +17,8 @@ from ado.schema.domain import (
     VariableTypeEnum,
     _internal_range_values,
     _to_scaled_int,
+    intersect_continuous_domains,
+    intersect_with_binary_domain,
 )
 
 
@@ -632,6 +634,17 @@ def test_discrete_property_is_subdomain_of_continuous() -> None:
     )
 
     assert discretePropertyDomain.isSubDomain(continuousPropertyDomain)
+
+
+def test_unbounded_continuous_is_not_subdomain_of_bounded_continuous() -> None:
+    """An unbounded continuous domain is not contained in a bounded one"""
+
+    bounded = PropertyDomain(domainRange=[0, 10])
+    unbounded = PropertyDomain(variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE)
+
+    assert not unbounded.isSubDomain(bounded)
+    assert bounded.isSubDomain(unbounded)
+    assert unbounded.isSubDomain(unbounded)
 
 
 def test_binary_property_is_subdomain_of_discrete() -> None:
@@ -1958,6 +1971,556 @@ def test_overlaps_open_categorical_always_true() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Tests for ScaledDiscreteDomainRange.intersection() and PropertyDomain.intersection()
+# ---------------------------------------------------------------------------
+
+
+def test_scaled_discrete_domain_range_intersection_aligns_offset_grids() -> None:
+    """The intersection of offset grids is the grid of shared values"""
+    # [1, 4, 7, ..., 28] and [2, 7, 12, ..., 27] share 7 and 22
+    first = ScaledDiscreteDomainRange.from_unscaled(lower=1, upper=30, interval=3)
+    second = ScaledDiscreteDomainRange.from_unscaled(lower=2, upper=30, interval=5)
+    expected = ScaledDiscreteDomainRange.from_unscaled(lower=7, upper=30, interval=15)
+
+    assert first.intersection(second) == expected
+    assert second.intersection(first) == expected
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        pytest.param((0, 20, 2), (1, 20, 2), id="interleaved-grids"),
+        pytest.param((0, 10, 1), (10, 20, 1), id="adjacent-windows"),
+        pytest.param((0, 0, 1), (0, 10, 1), id="empty-range"),
+    ],
+)
+def test_scaled_discrete_domain_range_intersection_is_none_when_disjoint(
+    first: tuple[int, int, int], second: tuple[int, int, int]
+) -> None:
+    """Ranges with no shared element have no intersection
+
+    Args:
+        first: The lower bound, upper bound and interval of the first range.
+        second: The lower bound, upper bound and interval of the second range.
+    """
+    first_range = ScaledDiscreteDomainRange.from_unscaled(
+        lower=first[0], upper=first[1], interval=first[2]
+    )
+    second_range = ScaledDiscreteDomainRange.from_unscaled(
+        lower=second[0], upper=second[1], interval=second[2]
+    )
+
+    assert first_range.intersection(second_range) is None
+    assert second_range.intersection(first_range) is None
+    assert not first_range.overlaps(second_range)
+
+
+def test_intersection_of_equal_domains_returns_self() -> None:
+    """Equal domains, including identifier domains, intersect to the first domain"""
+    first = PropertyDomain(domainRange=[0, 10])
+    second = PropertyDomain(domainRange=[0, 10])
+
+    assert first.intersection(second) is first
+
+    first_identifier = PropertyDomain(
+        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+    second_identifier = PropertyDomain(
+        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+
+    assert first_identifier.intersection(second_identifier) is first_identifier
+
+
+def test_intersection_with_unknown_domain_returns_other_domain() -> None:
+    """UNKNOWN is the identity of the intersection, including for identifiers"""
+    unknown = PropertyDomain(variableType=VariableTypeEnum.UNKNOWN_VARIABLE_TYPE)
+    identifier = PropertyDomain(
+        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+    others = [
+        PropertyDomain(domainRange=[0, 10]),
+        PropertyDomain(values=["A", "B"]),
+        identifier,
+    ]
+
+    for other in others:
+        assert unknown.intersection(other) is other
+        assert other.intersection(unknown) is other
+
+
+def test_intersection_of_differing_identifier_domains_raises() -> None:
+    """Identifier domains are only reconcilable if they are equal"""
+    first = PropertyDomain(
+        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+    second = PropertyDomain(
+        values=["identifier-2"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+
+    with pytest.raises(
+        ValueError, match="Cannot reconcile differing identifier property domains"
+    ):
+        first.intersection(second)
+
+
+def test_intersection_of_identifier_with_non_identifier_domain_raises() -> None:
+    """An identifier domain cannot be intersected with a non-identifier domain"""
+    identifier = PropertyDomain(
+        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+    continuous = PropertyDomain(domainRange=[0, 10])
+
+    for first, second in [(identifier, continuous), (continuous, identifier)]:
+        with pytest.raises(
+            ValueError,
+            match="Cannot intersect identifier variable type with CONTINUOUS_VARIABLE_TYPE",
+        ):
+            first.intersection(second)
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "expected"),
+    [
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10]),
+            PropertyDomain(domainRange=[5, 15]),
+            PropertyDomain(domainRange=[5, 10]),
+            id="continuous-continuous",
+        ),
+        pytest.param(
+            PropertyDomain(values=["a", "b", "c"]),
+            PropertyDomain(values=["b", "c", "d"]),
+            PropertyDomain(values=["b", "c"]),
+            id="categorical-categorical",
+        ),
+        pytest.param(
+            PropertyDomain(values=[1, 2, 3, 4]),
+            PropertyDomain(values=[3, 4, 5]),
+            PropertyDomain(values=[3, 4]),
+            id="explicit-explicit",
+        ),
+        pytest.param(
+            PropertyDomain(values=[1, 2, 3, 4, 5, 6]),
+            PropertyDomain(domainRange=[0, 10], interval=2),
+            PropertyDomain(values=[2, 4, 6]),
+            id="explicit-grid",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 100], interval=6),
+            PropertyDomain(domainRange=[0, 100], interval=4),
+            PropertyDomain(domainRange=[0, 100], interval=12),
+            id="grid-grid-lcm-interval",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[1, 30], interval=3),
+            PropertyDomain(domainRange=[2, 30], interval=5),
+            PropertyDomain(domainRange=[7, 30], interval=15),
+            id="grid-grid-offset-lattice",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 30], interval=3),
+            PropertyDomain(domainRange=[0, 12], interval=2),
+            PropertyDomain(domainRange=[0, 12], interval=6),
+            id="grid-grid-different-upper-bounds",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[4, 40], interval=6),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4
+            ),
+            PropertyDomain(domainRange=[4, 40], interval=12),
+            id="bounded-grid-unbounded-grid",
+        ),
+        pytest.param(
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=0.1
+            ),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=0.25
+            ),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=0.5
+            ),
+            id="unbounded-unbounded-float-lcm",
+        ),
+        pytest.param(
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=2
+            ),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=3
+            ),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=6
+            ),
+            id="unbounded-unbounded-int-lcm",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0.5, 10]),
+            PropertyDomain(domainRange=[0, 20], interval=3),
+            PropertyDomain(domainRange=[3, 10], interval=3),
+            id="continuous-bounded-grid-rounds-lower-up-to-grid",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0.5, 30]),
+            PropertyDomain(domainRange=[0, 20], interval=3),
+            PropertyDomain(domainRange=[3, 20], interval=3),
+            id="continuous-bounded-grid-clips-upper-to-grid",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[3, 20]),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4
+            ),
+            PropertyDomain(domainRange=[4, 20], interval=4),
+            id="continuous-unbounded-grid",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[-5, 5]),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=3
+            ),
+            PropertyDomain(domainRange=[-3, 5], interval=3),
+            id="continuous-unbounded-grid-negative-lower",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0.05, 1]),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=0.1
+            ),
+            PropertyDomain(domainRange=[0.1, 1], interval=0.1),
+            id="continuous-unbounded-float-grid",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10]),
+            PropertyDomain(values=[2, 4, 12]),
+            PropertyDomain(values=[2, 4]),
+            id="continuous-explicit",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10]),
+            PropertyDomain(values=["a", 3, 5, 12, True]),
+            PropertyDomain(values=[3, 5]),
+            id="continuous-categorical-keeps-numbers-only",
+        ),
+        pytest.param(
+            PropertyDomain(variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE),
+            PropertyDomain(values=["a", 4, True]),
+            PropertyDomain(values=[4]),
+            id="unbounded-continuous-categorical",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10], interval=2),
+            PropertyDomain(values=["a", 2, 3, 4, True]),
+            PropertyDomain(values=[2, 4]),
+            id="grid-categorical",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 1]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            PropertyDomain(values=[0]),
+            id="continuous-binary-only-zero",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[1, 5]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            PropertyDomain(values=[1]),
+            id="continuous-binary-only-one",
+        ),
+        pytest.param(
+            PropertyDomain(values=[0, 5]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            PropertyDomain(values=[0]),
+            id="explicit-binary",
+        ),
+        pytest.param(
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=2
+            ),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            PropertyDomain(values=[0]),
+            id="unbounded-grid-binary",
+        ),
+        pytest.param(
+            PropertyDomain(values=[1, "x"]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            PropertyDomain(values=[1]),
+            id="categorical-binary-only-one",
+        ),
+        pytest.param(
+            PropertyDomain(values=[False, "x"]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            PropertyDomain(values=[0]),
+            id="categorical-binary-false-counts-as-zero",
+        ),
+    ],
+)
+def test_intersection_of_non_nested_domains(
+    first: PropertyDomain, second: PropertyDomain, expected: PropertyDomain
+) -> None:
+    """Non-nested domains intersect to the domain of their common points
+
+    Args:
+        first: The first domain to intersect.
+        second: The second domain to intersect.
+        expected: The expected intersection.
+    """
+    result = first.intersection(second)
+
+    assert result == expected
+    assert second.intersection(first) == expected
+    assert PropertyDomain.model_validate(result.model_dump()) == result
+
+
+def test_intersection_of_unbounded_grid_with_bounded_continuous_domain_has_expected_values() -> (
+    None
+):
+    """The reduced domains enumerate exactly the shared values"""
+    result = PropertyDomain(domainRange=[0.05, 1]).intersection(
+        PropertyDomain(
+            variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=0.1
+        )
+    )
+    assert result.domain_values == [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+
+    result = PropertyDomain(domainRange=[4, 40], interval=6).intersection(
+        PropertyDomain(variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4)
+    )
+    assert result.domain_values == [4, 16, 28]
+
+
+def test_intersection_of_binary_with_domains_containing_both_values_is_binary() -> None:
+    """A domain containing 0 and 1 intersects binary to binary"""
+    binary = PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE)
+    others = [
+        PropertyDomain(domainRange=[-1, 2]),
+        PropertyDomain(values=[0, 1, 5]),
+        PropertyDomain(values=[0, 1, "x"]),
+        binary,
+    ]
+
+    for other in others:
+        for result in (binary.intersection(other), other.intersection(binary)):
+            assert result.variableType == VariableTypeEnum.BINARY_VARIABLE_TYPE
+
+    for other in others[:-1]:
+        result = intersect_with_binary_domain(other, ProbabilityFunction())
+        assert result == binary
+
+
+def test_intersect_continuous_domains_without_ranges_is_unbounded() -> None:
+    """Two unbounded continuous domains intersect to an unbounded continuous domain"""
+    unbounded = PropertyDomain(variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE)
+    probability_function = ProbabilityFunction(
+        identifier=ProbabilityFunctionsEnum.NORMAL
+    )
+
+    result = intersect_continuous_domains(unbounded, unbounded, probability_function)
+
+    assert result == PropertyDomain(
+        variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
+    assert result.domainRange is None
+
+
+def test_intersection_of_open_categorical_with_enumerable_domains_returns_them() -> (
+    None
+):
+    """Open categorical contains every enumerable domain"""
+    open_categorical = PropertyDomain(
+        variableType=VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
+    )
+    others = [
+        PropertyDomain(domainRange=[0, 10], interval=2),
+        PropertyDomain(values=["A", "B"]),
+        PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+    ]
+
+    for other in others:
+        assert open_categorical.intersection(other) == other
+        assert other.intersection(open_categorical) == other
+
+    other_open_categorical = PropertyDomain(
+        values=["A"], variableType=VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
+    )
+    assert (
+        open_categorical.intersection(other_open_categorical).variableType
+        == VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
+    )
+
+
+@pytest.mark.parametrize(
+    "numeric_domain",
+    [
+        pytest.param(PropertyDomain(domainRange=[0, 10]), id="continuous"),
+        pytest.param(
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=1
+            ),
+            id="unbounded-grid",
+        ),
+    ],
+)
+def test_intersection_of_open_categorical_with_numeric_domain_raises(
+    numeric_domain: PropertyDomain,
+) -> None:
+    """Open categorical cannot be reconciled with domains that are not enumerable
+
+    Args:
+        numeric_domain: A domain that cannot be enumerated.
+    """
+    open_categorical = PropertyDomain(
+        variableType=VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
+    )
+
+    for first, second in [
+        (open_categorical, numeric_domain),
+        (numeric_domain, open_categorical),
+    ]:
+        with pytest.raises(ValueError, match="Cannot intersect"):
+            first.intersection(second)
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10]),
+            PropertyDomain(domainRange=[10, 20]),
+            id="continuous-continuous",
+        ),
+        pytest.param(
+            PropertyDomain(values=["a"]),
+            PropertyDomain(values=["b"]),
+            id="categorical-categorical",
+        ),
+        pytest.param(
+            PropertyDomain(values=[1, 2]),
+            PropertyDomain(values=[3]),
+            id="explicit-explicit",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 20], interval=2),
+            PropertyDomain(domainRange=[1, 20], interval=2),
+            id="grid-grid-interleaved",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[3, 30], interval=6),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4
+            ),
+            id="bounded-grid-unbounded-grid",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10]),
+            PropertyDomain(domainRange=[10, 20], interval=1),
+            id="continuous-grid-outside-bounds",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[1, 3]),
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4
+            ),
+            id="continuous-unbounded-grid-without-multiple",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10]),
+            PropertyDomain(values=[10, 11]),
+            id="continuous-explicit",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10]),
+            PropertyDomain(values=["a", 10]),
+            id="continuous-categorical",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0, 10], interval=2),
+            PropertyDomain(values=["a", 3]),
+            id="grid-categorical",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[2, 5]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            id="continuous-binary",
+        ),
+        pytest.param(
+            PropertyDomain(values=[2, 3]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            id="explicit-binary",
+        ),
+        pytest.param(
+            PropertyDomain(values=["x"]),
+            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
+            id="categorical-binary",
+        ),
+    ],
+)
+def test_intersection_of_disjoint_domains_raises(
+    first: PropertyDomain, second: PropertyDomain
+) -> None:
+    """Domains with no common point have no intersection
+
+    Args:
+        first: The first domain to intersect.
+        second: The second domain to intersect.
+    """
+    for left, right in [(first, second), (second, first)]:
+        with pytest.raises(ValueError, match="have no values in common"):
+            left.intersection(right)
+
+
+def test_intersection_probability_function_handling() -> None:
+    """Subdomains and overlapping domains keep a shared probability function or reset it."""
+    normal = ProbabilityFunction(
+        identifier=ProbabilityFunctionsEnum.NORMAL, parameters={"mean": 5}
+    )
+    other_normal = ProbabilityFunction(
+        identifier=ProbabilityFunctionsEnum.NORMAL, parameters={"mean": 7}
+    )
+
+    # A subdomain with the same probability function is preserved
+    outer_same = PropertyDomain(domainRange=[0, 10], probabilityFunction=normal)
+    inner_same = PropertyDomain(domainRange=[2, 5], probabilityFunction=normal)
+    assert outer_same.intersection(inner_same) is inner_same
+    assert inner_same.intersection(outer_same) is inner_same
+
+    # A subdomain with a differing probability function resets to the default
+    outer = PropertyDomain(domainRange=[0, 10])
+    inner = PropertyDomain(domainRange=[2, 5], probabilityFunction=normal)
+    assert outer.intersection(inner).probabilityFunction == ProbabilityFunction()
+    assert inner.intersection(outer).probabilityFunction == ProbabilityFunction()
+
+    # Identical ranges with differing probability functions reset to the default
+    same_range_first = PropertyDomain(domainRange=[0, 10], probabilityFunction=normal)
+    same_range_second = PropertyDomain(
+        domainRange=[0, 10], probabilityFunction=other_normal
+    )
+    assert (
+        same_range_first.intersection(same_range_second).probabilityFunction
+        == ProbabilityFunction()
+    )
+    assert (
+        same_range_second.intersection(same_range_first).probabilityFunction
+        == ProbabilityFunction()
+    )
+
+    # A new domain keeps a probability function shared by both parents
+    first = PropertyDomain(domainRange=[0, 10], probabilityFunction=normal)
+    second = PropertyDomain(domainRange=[5, 15], probabilityFunction=normal)
+    assert first.intersection(second).probabilityFunction == normal
+
+    # A new domain resets differing probability functions to the default
+    differing = PropertyDomain(domainRange=[5, 15], probabilityFunction=other_normal)
+    assert first.intersection(differing).probabilityFunction == ProbabilityFunction()
+    assert (
+        first.intersection(PropertyDomain(domainRange=[5, 15])).probabilityFunction
+        == ProbabilityFunction()
+    )
+
+
+# ---------------------------------------------------------------------------
 # Tests for PropertyDomain.compact_representation
 # ---------------------------------------------------------------------------
 
@@ -2532,6 +3095,14 @@ def test_scaled_discrete_range_model_lifecycle() -> None:
     ) == (original)
     assert restored.size == original.size
     assert restored.last == original.last
+    assert original.to_unscaled() == (0.1, 0.4, 0.1)
+    assert all(isinstance(value, float) for value in original.to_unscaled())
+    assert ScaledDiscreteDomainRange.from_unscaled(*original.to_unscaled()) == original
+    whole_number_bounds = ScaledDiscreteDomainRange.from_unscaled(
+        0, 10, 2
+    ).to_unscaled()
+    assert whole_number_bounds == (0, 10, 2)
+    assert all(isinstance(value, int) for value in whole_number_bounds)
 
 
 def test_scaled_discrete_range_empty_has_no_last_element() -> None:

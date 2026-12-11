@@ -24,6 +24,24 @@ if typing.TYPE_CHECKING:
 
 
 def template_discovery_space(parameters: AdoTemplateCommandParameters) -> None:
+    """Writes a discoveryspace template and, optionally, its JSON schema.
+
+    Without experiments, the template is a default DiscoverySpaceConfiguration.
+    With experiments, the template references them and its entity space is the
+    one compatible with all of them: each dimension's domain is the
+    intersection of the property's domains across the experiments. If those
+    domains have no value in common, an error is printed and typer.Exit(1) is
+    raised.
+
+    Args:
+        parameters: The template command parameters: the experiments to build
+            the template from, the output file, and whether to include the
+            schema.
+
+    Raises:
+        typer.Exit: With exit code 1 if the experiments' domains are
+            incompatible.
+    """
     from ado.cli.utils.pydantic.serializers import (
         serialise_pydantic_model,
         serialise_pydantic_model_json_schema,

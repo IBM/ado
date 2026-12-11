@@ -632,8 +632,10 @@ def test_compatible_entity_space_intersects_required_domains_in_first_seen_order
         requiredProperties: The required constitutive properties fixture.
     """
 
-    req1, req2, req3 = requiredProperties
-    narrow_req2 = req2.model_copy(
+    first_required_property, second_required_property, third_required_property = (
+        requiredProperties
+    )
+    narrowed_second_property = second_required_property.model_copy(
         update={
             "propertyDomain": PropertyDomain(
                 variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
@@ -642,7 +644,7 @@ def test_compatible_entity_space_intersects_required_domains_in_first_seen_order
             )
         }
     )
-    narrow_req3 = req3.model_copy(
+    narrowed_third_property = third_required_property.model_copy(
         update={
             "propertyDomain": PropertyDomain(
                 variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
@@ -654,7 +656,7 @@ def test_compatible_entity_space_intersects_required_domains_in_first_seen_order
         MeasurementSpaceConfiguration(
             experiments=[
                 make_experiment_with_required_properties(
-                    "narrow", [narrow_req3, narrow_req2]
+                    "narrow", [narrowed_third_property, narrowed_second_property]
                 ),
                 mock_parameterizable_experiment,
             ]
@@ -664,22 +666,27 @@ def test_compatible_entity_space_intersects_required_domains_in_first_seen_order
     entity_space = measurement_space.compatibleEntitySpace()
 
     assert [cp.identifier for cp in entity_space.constitutiveProperties] == [
-        req3.identifier,
-        req2.identifier,
-        req1.identifier,
+        third_required_property.identifier,
+        second_required_property.identifier,
+        first_required_property.identifier,
     ]
     assert (
-        entity_space.propertyWithIdentifier(req2.identifier).propertyDomain
-        == narrow_req2.propertyDomain
+        entity_space.propertyWithIdentifier(
+            second_required_property.identifier
+        ).propertyDomain
+        == narrowed_second_property.propertyDomain
     )
     assert entity_space.propertyWithIdentifier(
-        req3.identifier
+        third_required_property.identifier
     ).propertyDomain.values == [
         4,
         5,
         6,
     ]
-    assert entity_space.propertyWithIdentifier(req1.identifier) == req1
+    assert (
+        entity_space.propertyWithIdentifier(first_required_property.identifier)
+        == first_required_property
+    )
     assert measurement_space.checkEntitySpaceCompatible(entity_space, strict=True)
 
 
@@ -739,15 +746,15 @@ def test_compatible_entity_space_reduces_binary_to_single_value(
         requiredProperties: The required constitutive properties fixture.
     """
 
-    req2 = requiredProperties[1]
-    binary_req2 = req2.model_copy(
+    second_required_property = requiredProperties[1]
+    binary_second_property = second_required_property.model_copy(
         update={
             "propertyDomain": PropertyDomain(
                 variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE
             )
         }
     )
-    excluding_zero_req2 = req2.model_copy(
+    excluding_zero_second_property = second_required_property.model_copy(
         update={
             "propertyDomain": PropertyDomain(
                 variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
@@ -759,9 +766,11 @@ def test_compatible_entity_space_reduces_binary_to_single_value(
     measurement_space = MeasurementSpace(
         MeasurementSpaceConfiguration(
             experiments=[
-                make_experiment_with_required_properties("binary", [binary_req2]),
                 make_experiment_with_required_properties(
-                    "excluding_zero", [excluding_zero_req2]
+                    "binary", [binary_second_property]
+                ),
+                make_experiment_with_required_properties(
+                    "excluding_zero", [excluding_zero_second_property]
                 ),
             ]
         )
@@ -769,7 +778,9 @@ def test_compatible_entity_space_reduces_binary_to_single_value(
 
     entity_space = measurement_space.compatibleEntitySpace()
 
-    domain = entity_space.propertyWithIdentifier(req2.identifier).propertyDomain
+    domain = entity_space.propertyWithIdentifier(
+        second_required_property.identifier
+    ).propertyDomain
     assert domain.variableType == VariableTypeEnum.DISCRETE_VARIABLE_TYPE
     assert domain.values == [1]
     assert measurement_space.checkEntitySpaceCompatible(entity_space, strict=True)
@@ -788,9 +799,11 @@ def test_compatible_entity_space_keeps_metadata_of_first_seen_property(
         requiredProperties: The required constitutive properties fixture.
     """
 
-    req1 = requiredProperties[0]
-    first = req1.model_copy(update={"metadata": {"description": "first"}})
-    second = req1.model_copy(
+    first_required_property = requiredProperties[0]
+    first = first_required_property.model_copy(
+        update={"metadata": {"description": "first"}}
+    )
+    second = first_required_property.model_copy(
         update={
             "metadata": {"description": "second"},
             "propertyDomain": PropertyDomain(
@@ -809,7 +822,7 @@ def test_compatible_entity_space_keeps_metadata_of_first_seen_property(
     )
 
     dimension = measurement_space.compatibleEntitySpace().propertyWithIdentifier(
-        req1.identifier
+        first_required_property.identifier
     )
 
     assert dimension.metadata == {"description": "first"}
@@ -831,8 +844,8 @@ def test_compatible_entity_space_raises_for_disjoint_required_domains(
         requiredProperties: The required constitutive properties fixture.
     """
 
-    req2 = requiredProperties[1]
-    disjoint_req2 = req2.model_copy(
+    second_required_property = requiredProperties[1]
+    disjoint_second_property = second_required_property.model_copy(
         update={
             "propertyDomain": PropertyDomain(
                 variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
@@ -845,12 +858,14 @@ def test_compatible_entity_space_raises_for_disjoint_required_domains(
         MeasurementSpaceConfiguration(
             experiments=[
                 mock_parameterizable_experiment,
-                make_experiment_with_required_properties("disjoint", [disjoint_req2]),
+                make_experiment_with_required_properties(
+                    "disjoint", [disjoint_second_property]
+                ),
             ]
         )
     )
 
-    with pytest.raises(ValueError, match=req2.identifier):
+    with pytest.raises(ValueError, match=second_required_property.identifier):
         measurement_space.compatibleEntitySpace()
 
 

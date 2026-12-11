@@ -576,8 +576,10 @@ class MeasurementSpace:
         # Note: the constitutive properties are not hashable due to ProbabilityFunction
         dimensions: dict[str, ConstitutiveProperty] = {}
         for experiment in self.experiments:
-            for cp in experiment.requiredConstitutiveProperties:
-                dimensions.setdefault(cp.identifier, cp)
+            for constitutive_property in experiment.requiredConstitutiveProperties:
+                dimensions.setdefault(
+                    constitutive_property.identifier, constitutive_property
+                )
 
         for experiment in self.experiments:
             if not isinstance(experiment, ParameterizedExperiment):
@@ -593,29 +595,32 @@ class MeasurementSpace:
                     )
 
         domains = {
-            identifier: cp.propertyDomain for identifier, cp in dimensions.items()
+            identifier: constitutive_property.propertyDomain
+            for identifier, constitutive_property in dimensions.items()
         }
         for experiment in self.experiments:
-            for cp in (
+            for constitutive_property in (
                 *experiment.requiredConstitutiveProperties,
                 *experiment.optionalProperties,
             ):
-                if cp.identifier not in domains:
+                if constitutive_property.identifier not in domains:
                     continue
                 try:
-                    domains[cp.identifier] = domains[cp.identifier].intersection(
-                        cp.propertyDomain
-                    )
+                    domains[constitutive_property.identifier] = domains[
+                        constitutive_property.identifier
+                    ].intersection(constitutive_property.propertyDomain)
                 except ValueError as error:
                     raise ValueError(
-                        f"Cannot create an entity space for property {cp.identifier} as its domains "
+                        f"Cannot create an entity space for property {constitutive_property.identifier} as its domains "
                         f"in the measurement space's experiments are incompatible: {error}"
                     ) from error
 
         return EntitySpaceRepresentation(
             constitutiveProperties=[
-                cp.model_copy(update={"propertyDomain": domains[identifier]})
-                for identifier, cp in dimensions.items()
+                constitutive_property.model_copy(
+                    update={"propertyDomain": domains[identifier]}
+                )
+                for identifier, constitutive_property in dimensions.items()
             ]
         )
 

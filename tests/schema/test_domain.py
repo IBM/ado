@@ -17,6 +17,8 @@ from ado.schema.domain import (
     VariableTypeEnum,
     _internal_range_values,
     _to_scaled_int,
+    intersect_continuous_domains,
+    intersect_with_binary_domain,
 )
 
 
@@ -2014,11 +2016,20 @@ def test_scaled_discrete_domain_range_intersection_is_none_when_disjoint(
 
 
 def test_intersection_of_equal_domains_returns_self() -> None:
-    """Equal domains intersect to the first domain itself"""
+    """Equal domains, including identifier domains, intersect to the first domain"""
     first = PropertyDomain(domainRange=[0, 10])
     second = PropertyDomain(domainRange=[0, 10])
 
     assert first.intersection(second) is first
+
+    first_identifier = PropertyDomain(
+        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+    second_identifier = PropertyDomain(
+        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+    )
+
+    assert first_identifier.intersection(second_identifier) is first_identifier
 
 
 def test_intersection_with_unknown_domain_returns_other_domain() -> None:
@@ -2108,6 +2119,12 @@ def test_intersection_of_identifier_with_non_identifier_domain_raises() -> None:
             id="grid-grid-offset-lattice",
         ),
         pytest.param(
+            PropertyDomain(domainRange=[0, 30], interval=3),
+            PropertyDomain(domainRange=[0, 12], interval=2),
+            PropertyDomain(domainRange=[0, 12], interval=6),
+            id="grid-grid-different-upper-bounds",
+        ),
+        pytest.param(
             PropertyDomain(domainRange=[4, 40], interval=6),
             PropertyDomain(
                 variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4
@@ -2144,6 +2161,12 @@ def test_intersection_of_identifier_with_non_identifier_domain_raises() -> None:
             PropertyDomain(domainRange=[0, 20], interval=3),
             PropertyDomain(domainRange=[3, 10], interval=3),
             id="continuous-bounded-grid-rounds-lower-up-to-grid",
+        ),
+        pytest.param(
+            PropertyDomain(domainRange=[0.5, 30]),
+            PropertyDomain(domainRange=[0, 20], interval=3),
+            PropertyDomain(domainRange=[3, 20], interval=3),
+            id="continuous-bounded-grid-clips-upper-to-grid",
         ),
         pytest.param(
             PropertyDomain(domainRange=[3, 20]),
@@ -2280,6 +2303,26 @@ def test_intersection_of_binary_with_domains_containing_both_values_is_binary() 
     for other in others:
         for result in (binary.intersection(other), other.intersection(binary)):
             assert result.variableType == VariableTypeEnum.BINARY_VARIABLE_TYPE
+
+    for other in others[:-1]:
+        result = intersect_with_binary_domain(other, ProbabilityFunction())
+        assert result == binary
+
+
+def test_intersect_continuous_domains_without_ranges_is_unbounded() -> None:
+    """Two unbounded continuous domains intersect to an unbounded continuous domain"""
+    unbounded = PropertyDomain(variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE)
+    probability_function = ProbabilityFunction(
+        identifier=ProbabilityFunctionsEnum.NORMAL
+    )
+
+    result = intersect_continuous_domains(unbounded, unbounded, probability_function)
+
+    assert result == PropertyDomain(
+        variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
+    assert result.domainRange is None
 
 
 def test_intersection_of_open_categorical_with_enumerable_domains_returns_them() -> (
@@ -3033,8 +3076,13 @@ def test_scaled_discrete_range_model_lifecycle() -> None:
     assert restored.size == original.size
     assert restored.last == original.last
     assert original.to_unscaled() == (0.1, 0.4, 0.1)
+    assert all(isinstance(value, float) for value in original.to_unscaled())
     assert ScaledDiscreteDomainRange.from_unscaled(*original.to_unscaled()) == original
-    assert ScaledDiscreteDomainRange.from_unscaled(0, 10, 2).to_unscaled() == (0, 10, 2)
+    whole_number_bounds = ScaledDiscreteDomainRange.from_unscaled(
+        0, 10, 2
+    ).to_unscaled()
+    assert whole_number_bounds == (0, 10, 2)
+    assert all(isinstance(value, int) for value in whole_number_bounds)
 
 
 def test_scaled_discrete_range_empty_has_no_last_element() -> None:

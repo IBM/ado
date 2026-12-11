@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 inputs:
   discoverySpace:
-    identifier: calculate_pressure_0-0-0
+    identifier: space-abc123-456def
     kind: discoveryspace
 operation:
   module:

@@ -19,16 +19,8 @@ from ado.modules.actuators.executor_supervisor import (
 )
 from ado.modules.actuators.measurement_queue import MeasurementQueue, NullQueue
 from ado.modules.actuators.standard import StandardActuator
-from ado.modules.module import (
-    ModuleConf,
-    ModuleTypeEnum,
-    load_module_class_or_function,
-)
+from ado.modules.module import ModuleConf, ModuleTypeEnum
 from ado.schema.constraint import PropertyConstraint
-from ado.schema.entity import (
-    CheckRequiredObservedPropertyValuesPresent,
-    Entity,
-)
 from ado.schema.entity import Entity
 from ado.schema.experiment import Experiment
 from ado.schema.observed_property import (
@@ -394,7 +386,7 @@ def custom_experiment(
             The keys and allowed values are defined by RayRemoteOptions.
         version: Algorithm version string in strict SemVer format (``"MAJOR.MINOR.PATCH"``).
             Can be None.
-        constraints: Constraints on the values of the required and optional properties.
+        constraints: Constraints on the values of the required constitutive and optional properties.
 
     Returns:
         A decorator that wraps a function to work with ado's custom experiment system.

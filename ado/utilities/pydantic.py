@@ -232,6 +232,8 @@ def validate_strict_semver(value: str) -> str:
 
 StrictSemVerStr = Annotated[str, AfterValidator(validate_strict_semver)]
 
+NonEmptyStr = Annotated[str, pydantic.StringConstraints(min_length=1)]
+
 
 def semver_major(version: StrictSemVerStr) -> int:
     """Extract the MAJOR component from a strict SemVer string.

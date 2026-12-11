@@ -2,10 +2,10 @@
 name = "ado-active-learning"
 description = "Active learning characterization operators for ADO discovery spaces."
 readme = "README.md"
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11,<3.14"
 dependencies = [
   "ado-core>=2.4.1.dev0",
-  "autogluon-tabular==1.6.3 ; python_full_version < '3.14'",
+  "autogluon-tabular==1.6.3",
   "joblib",
   "numpy",
   "pandas>=2.2.0",
@@ -19,7 +19,7 @@ pkh = "active_learning.pkh.operator"
 
 [project.optional-dependencies]
 autogluon = [
-  "autogluon-tabular[catboost,lightgbm,xgboost]==1.6.3 ; python_full_version < '3.14'",
+  "autogluon-tabular[catboost,lightgbm,xgboost]==1.6.3",
 ]
 
 [build-system]

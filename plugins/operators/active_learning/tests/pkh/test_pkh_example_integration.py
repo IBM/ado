@@ -4,7 +4,6 @@
 """Run the PKH example and inspect the resources published by the operator."""
 
 import re
-import sys
 from collections.abc import Callable
 from contextlib import chdir
 from io import StringIO
@@ -82,7 +81,7 @@ def test_pkh_ideal_gas_example(tmp_path: Path) -> None:
     Args:
         tmp_path: Pytest-provided temporary directory.
     """
-    budget = 8 if sys.version_info >= (3, 14) else 6
+    budget = 6
     operation_file = Path(
         "plugins/operators/active_learning/examples/ideal_gas/operation_pkh.yaml"
     ).resolve()

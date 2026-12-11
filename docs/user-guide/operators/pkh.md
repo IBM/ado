@@ -39,8 +39,10 @@ operation starts.
   which can return several outputs.
 - **A numeric target.** `targetOutput` names one numeric output, and every
   measured entity must return a finite value for it.
-- **For predictions,** Python 3.11–3.13 and at least four measured targets.
-  PKH checks both before it starts measuring.
+- **Python 3.11–3.13.** The final predictor uses AutoGluon, which does not
+  support Python 3.14 yet.
+- **At least four measured targets for predictions.** PKH checks this before it
+  starts measuring.
 
 ## Run PKH
 
@@ -54,8 +56,8 @@ that the
     pip install -e . -e plugins/operators/active_learning
     ```
 
-    On Python 3.11–3.13, this installs AutoGluon for the final predictor. To
-    let AutoGluon also use CatBoost, LightGBM, and XGBoost, install the
+    This installs AutoGluon for the final predictor. To let AutoGluon also
+    use CatBoost, LightGBM, and XGBoost, install the
     `autogluon` extra with
     `pip install -e "plugins/operators/active_learning[autogluon]"`.
 
@@ -418,7 +420,7 @@ ado show stats operation <random_walk identifier>
 | :--- | :--- | :--- |
 | `PKH requires at least 4 target labels for AutoGluon and can reach at most …` | Existing labels plus `numberEntities` leave fewer than four labels for the final predictor. | Increase `numberEntities`, or measure every entity so that no prediction is needed. |
 | `PKH requires a finite domain for constitutive property '…'` | An input property is continuous or unbounded. | Give the property explicit values, or a range with an interval. |
-| `PKH prediction could not load …` | The run needs predictions, and Python is 3.14 or the backend of a configured model family is missing. | Run PKH on Python 3.11–3.13 with `ado-active-learning[autogluon]` installed. |
+| `PKH prediction could not load …` | AutoGluon, or the backend of a configured model family, cannot be imported. PKH checks this when it validates the operation. | Install `ado-active-learning[autogluon]`. |
 | `targetOutput '…' must identify exactly one observed property` | The target is missing or ambiguous. | Use a unique target name or its qualified observed-property identifier. |
 | `PKH requires exactly 1 experiment` | The measurement space has zero or several experiments. | Use a space with one experiment. It can return several outputs. |
 | `random_forest accepts only RF hyperparameters.` | `autoGluon.hyperparameters` names another family. | Use only `RF`, or set `finalPredictor: autogluon` to compare families. |

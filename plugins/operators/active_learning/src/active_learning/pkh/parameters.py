@@ -205,8 +205,12 @@ class PKHOperatorParameters(GenericOperatorParameters):
             ]
         return models
 
-    def validate_autogluon_installation(self) -> None:
+    @model_validator(mode="after")
+    def validate_autogluon_installation(self) -> Self:
         """Import the backend of each configured model family and AutoGluon.
+
+        Returns:
+            The validated parameters.
 
         Raises:
             ValueError: If a backend or AutoGluon cannot be imported.
@@ -220,10 +224,10 @@ class PKHOperatorParameters(GenericOperatorParameters):
                 importlib.import_module(module)
             except (ImportError, OSError, ValueError) as error:
                 raise ValueError(
-                    f"PKH prediction could not load {module}. Install "
-                    "'ado-active-learning[autogluon]' on Python 3.11 through 3.13: "
-                    f"{error}"
+                    f"PKH prediction could not load {module}. Install the "
+                    f"'autogluon' extra of ado-active-learning: {error}"
                 ) from error
+        return self
 
     @classmethod
     def example_configuration(cls) -> Self:

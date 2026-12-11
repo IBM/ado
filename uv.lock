@@ -58,14 +58,14 @@ name = "ado-active-learning"
 source = { editable = "plugins/operators/active_learning" }
 dependencies = [
     { name = "ado-core" },
-    { name = "autogluon-tabular", marker = "python_full_version < '3.14'" },
+    { name = "autogluon-tabular" },
     { name = "joblib" },
-    { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version != '3.13.*'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.13.*'" },
     { name = "pandas" },
     { name = "scikit-learn" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' or python_full_version >= '3.14'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and python_full_version < '3.14'" },
 ]
 
 [package.optional-dependencies]
@@ -76,8 +76,8 @@ autogluon = [
 [package.metadata]
 requires-dist = [
     { name = "ado-core", specifier = ">=2.4.1.dev0" },
-    { name = "autogluon-tabular", marker = "python_full_version < '3.14'", specifier = "==1.6.3" },
-    { name = "autogluon-tabular", extras = ["catboost", "lightgbm", "xgboost"], marker = "python_full_version < '3.14' and extra == 'autogluon'", specifier = "==1.6.3" },
+    { name = "autogluon-tabular", specifier = "==1.6.3" },
+    { name = "autogluon-tabular", extras = ["catboost", "lightgbm", "xgboost"], marker = "extra == 'autogluon'", specifier = "==1.6.3" },
     { name = "joblib" },
     { name = "numpy" },
     { name = "pandas", specifier = ">=2.2.0" },
@@ -184,7 +184,7 @@ docs = [
     { name = "pymdown-extensions", version = "13.1.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
 ]
 test = [
-    { name = "ado-active-learning" },
+    { name = "ado-active-learning", marker = "python_full_version < '3.14'" },
     { name = "ado-active-learning", extra = ["autogluon"], marker = "python_full_version < '3.14' and sys_platform == 'linux'" },
     { name = "ado-anomalous-series" },
     { name = "ado-autoconf", marker = "python_full_version < '3.14'" },
@@ -256,7 +256,7 @@ docs = [
     { name = "pymdown-extensions", specifier = ">=10.15" },
 ]
 test = [
-    { name = "ado-active-learning", editable = "plugins/operators/active_learning" },
+    { name = "ado-active-learning", marker = "python_full_version < '3.14'", editable = "plugins/operators/active_learning" },
     { name = "ado-active-learning", extras = ["autogluon"], marker = "python_full_version < '3.14' and sys_platform == 'linux'", editable = "plugins/operators/active_learning" },
     { name = "ado-anomalous-series", editable = "plugins/operators/anomalous_series" },
     { name = "ado-autoconf", marker = "python_full_version < '3.14'", editable = "plugins/custom_experiments/autoconf" },

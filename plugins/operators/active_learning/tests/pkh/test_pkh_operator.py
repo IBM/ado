@@ -149,7 +149,6 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         record_pkh_measurement: Function writing one measurement of a given operation to
             the catalog.
     """
-    pytest.importorskip("autogluon.tabular")
     coordinates = [0, 1, 2, 3, 100, 101, 102]
     observations = {0: 10, 2: 10, 100: 90, 102: 90}
     space = make_pkh_space(
@@ -210,7 +209,6 @@ def test_publication_rejects_nonfinite_predictions(
         record_pkh_measurement: Function writing one measurement of a given operation to
             the catalog.
     """
-    pytest.importorskip("autogluon.tabular")
     prop = ConstitutiveProperty(
         identifier="x", propertyDomain=PropertyDomain(values=list(range(5)))
     )
@@ -234,7 +232,6 @@ def test_published_mixed_coordinates_and_targets(
     Args:
         categorical_space: Space with five distinct categorical coordinates.
     """
-    pytest.importorskip("autogluon.tabular")
     candidates = candidate_entities(categorical_space)
     frame = feature_frame(categorical_space, candidate_coordinates(candidates))
     assert frame["code"][0] != frame["code"][1]

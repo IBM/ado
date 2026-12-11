@@ -30,6 +30,7 @@ def test_catboost_settings_survive_serialization(
         variants: CatBoost variants as configured.
         expected: Variants expected after validation.
     """
+    pytest.importorskip("catboost")
     parameters = PKHOperatorParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",
@@ -82,17 +83,16 @@ def test_rejects_invalid_configuration(
         )
 
 
-def test_missing_backend_fails_preflight(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Report a configured family's missing backend before PKH starts measuring.
+def test_missing_backend_fails_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reject parameters that configure a family whose backend cannot be imported.
 
     Args:
         monkeypatch: Pytest fixture used to make catboost unimportable.
     """
     monkeypatch.setitem(sys.modules, "catboost", None)
-    parameters = PKHOperatorParameters(
-        **BASE_PARAMETERS,
-        finalPredictor="autogluon",
-        autoGluon={"hyperparameters": {"CAT": {}}},
-    )
     with pytest.raises(ValueError, match="could not load catboost"):
-        parameters.validate_autogluon_installation()
+        PKHOperatorParameters(
+            **BASE_PARAMETERS,
+            finalPredictor="autogluon",
+            autoGluon={"hyperparameters": {"CAT": {}}},
+        )

@@ -36,8 +36,10 @@ def expected_characterize_operators() -> list[str]:
 
     operators = ["detect_anomalous_series", "pkh", "profile", "trim"]
     if sys.version_info >= (3, 14):
-        # TODO: add trim back once their plugins support Python 3.14+.
-        operators = [operator for operator in operators if operator != "trim"]
+        # TODO: add pkh and trim back once their plugins support Python 3.14+.
+        operators = [
+            operator for operator in operators if operator not in {"pkh", "trim"}
+        ]
 
     return operators
 

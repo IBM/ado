@@ -230,7 +230,6 @@ def pkh(
                 f"PKH requires at least {_MIN_AUTOGLUON_LABELS} target labels "
                 f"for AutoGluon and can reach at most {attainable}."
             )
-        parameters.validate_autogluon_installation()
         from active_learning.pkh.autogluon import validate_knn_prediction
 
         validate_knn_prediction(parameters, attainable, discoverySpace.entitySpace)

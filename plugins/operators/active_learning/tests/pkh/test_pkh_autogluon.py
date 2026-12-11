@@ -8,25 +8,22 @@ from collections.abc import Callable
 import numpy as np
 import pandas as pd
 import pytest
-from active_learning.pkh.parameters import PKHOperatorParameters
-
-from ado.core.discoveryspace.space import DiscoverySpace
-from ado.schema.domain import PropertyDomain, VariableTypeEnum
-from ado.schema.property import ConstitutiveProperty
-
-pytest.importorskip("autogluon.tabular")
-
-from active_learning.pkh.autogluon import (  # noqa: E402
+from active_learning.pkh.autogluon import (
     predict_unmeasured,
     validate_knn_prediction,
 )
-from active_learning.pkh.data import (  # noqa: E402
+from active_learning.pkh.data import (
     candidate_coordinates,
     candidate_entities,
     feature_frame,
 )
-from active_learning.pkh.operator import pkh  # noqa: E402
-from autogluon.tabular import TabularPredictor  # noqa: E402
+from active_learning.pkh.operator import pkh
+from active_learning.pkh.parameters import PKHOperatorParameters
+from autogluon.tabular import TabularPredictor
+
+from ado.core.discoveryspace.space import DiscoverySpace
+from ado.schema.domain import PropertyDomain, VariableTypeEnum
+from ado.schema.property import ConstitutiveProperty
 
 
 def test_winning_ensemble_refits_on_all_measured_rows() -> None:

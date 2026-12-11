@@ -70,7 +70,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ado-core", specifier = ">=2.4.1.dev0" },
+    { name = "ado-core", specifier = ">=2.4.0" },
     { name = "autogluon-tabular", extras = ["catboost", "lightgbm", "xgboost"], specifier = "==1.6.3" },
     { name = "joblib" },
     { name = "numpy" },

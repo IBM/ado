@@ -3,6 +3,7 @@
 
 """Predictive Kernel Herding (PKH) characterize operator for ADO."""
 
+import inspect
 import logging
 
 import numpy as np
@@ -41,6 +42,14 @@ logger = logging.getLogger(__name__)
 
 # AutoGluon's default holdout leaves only one training row with three labels.
 _MIN_AUTOGLUON_LABELS = 4
+
+# Request Ray where ado-core supports the option. ado-core 2.4.0 starts Ray for
+# every operation.
+_RAY_OPTION = (
+    {"requires_ray": True}
+    if "requires_ray" in inspect.signature(characterize_operation).parameters
+    else {}
+)
 
 
 def _complete_dataset(
@@ -189,7 +198,7 @@ def _output_after_sampling(
         "Predictive Kernel Herding (PKH) active learning characterization operator."
     ),
     version="0.1.0",
-    requires_ray=True,
+    **_RAY_OPTION,
 )
 def pkh(
     discoverySpace: DiscoverySpace,

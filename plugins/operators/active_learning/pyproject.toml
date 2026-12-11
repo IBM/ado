@@ -4,7 +4,7 @@ description = "Active learning characterization operators for ADO discovery spac
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
-  "ado-core>=2.4.1.dev0",
+  "ado-core>=2.4.0",
   "autogluon-tabular[catboost,lightgbm,xgboost]==1.6.3",
   "joblib",
   "numpy",

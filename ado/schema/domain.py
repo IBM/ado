@@ -179,6 +179,21 @@ def _to_scaled_int(
     return int(scaled_value)
 
 
+def _from_scaled_int(scaled_value: int) -> int | float:
+    """Converts a value in scaled integer coordinates back to its unscaled value.
+
+    Args:
+        scaled_value: A value multiplied by _DISCRETE_DOMAIN_SCALE_FACTOR.
+
+    Returns:
+        An int if the unscaled value is whole, otherwise a float.
+    """
+    if scaled_value % _DISCRETE_DOMAIN_SCALE_FACTOR == 0:
+        return scaled_value // _DISCRETE_DOMAIN_SCALE_FACTOR
+
+    return float(Decimal(scaled_value).scaleb(-_DISCRETE_DOMAIN_DECIMAL_PLACES))
+
+
 _UNSET: typing.Any = object()
 
 
@@ -263,6 +278,21 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
             interval=_to_scaled_int(interval),
         )
 
+    def to_unscaled(self) -> tuple[int | float, int | float, int | float]:
+        """Returns the lower bound, upper bound and interval in unscaled values.
+
+        This is the inverse of from_unscaled.
+
+        Returns:
+            The inclusive lower bound, exclusive upper bound and interval, each
+            an int if its value is whole and a float otherwise.
+        """
+        return (
+            _from_scaled_int(self.lower),
+            _from_scaled_int(self.upper),
+            _from_scaled_int(self.interval),
+        )
+
     def contains(
         self,
         *,
@@ -299,25 +329,32 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
             and (scaled_value - self.lower) % self.interval == 0
         )
 
-    def overlaps(self, other: "ScaledDiscreteDomainRange") -> bool:
-        """Returns True if this range and the other share at least one element.
+    def intersection(
+        self, other: "ScaledDiscreteDomainRange"
+    ) -> "ScaledDiscreteDomainRange | None":
+        """Returns the range of the elements shared by this range and the other.
+
+        The shared elements are the first shared element plus whole multiples
+        of the least common multiple of the two intervals, up to the upper
+        limit of the window covered by both ranges.
 
         Args:
-            other: The range to compare against.
+            other: The range to intersect with.
 
         Returns:
-            True if the ranges share an element.
+            A range whose elements are exactly the elements common to both
+            ranges, or None if the ranges share no element.
         """
         # An empty range has no elements to share.
         if self.last is None or other.last is None:
-            return False
+            return None
 
         # Any shared element lies in [shared_lower_limit, shared_upper_limit],
         # the window covered by both ranges.
         shared_lower_limit = max(self.lower, other.lower)
         shared_upper_limit = min(self.last, other.last)
         if shared_lower_limit > shared_upper_limit:
-            return False
+            return None
 
         # self.lower + a * self.interval == other.lower + b * other.interval
         # has an integer solution only if the gcd of the intervals divides the
@@ -325,7 +362,7 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
         intervals_gcd = math.gcd(self.interval, other.interval)
         lower_bounds_difference = other.lower - self.lower
         if lower_bounds_difference % intervals_gcd != 0:
-            return False
+            return None
 
         # Chinese Remainder Theorem: solves the congruence for the smallest
         # non-negative step count of this range that lands on the other
@@ -356,9 +393,27 @@ class ScaledDiscreteDomainRange(pydantic.BaseModel):
             ) // shared_values_period
             smallest_shared_value += steps_to_reach_lower_limit * shared_values_period
 
-        # The ranges overlap if the smallest shared value inside the window does
-        # not exceed the window's upper limit.
-        return smallest_shared_value <= shared_upper_limit
+        # The ranges share an element if the smallest shared value inside the
+        # window does not exceed the window's upper limit.
+        if smallest_shared_value > shared_upper_limit:
+            return None
+
+        return ScaledDiscreteDomainRange(
+            lower=smallest_shared_value,
+            upper=min(self.upper, other.upper),
+            interval=shared_values_period,
+        )
+
+    def overlaps(self, other: "ScaledDiscreteDomainRange") -> bool:
+        """Returns True if this range and the other share at least one element.
+
+        Args:
+            other: The range to compare against.
+
+        Returns:
+            True if the ranges share an element.
+        """
+        return self.intersection(other) is not None
 
     def is_subdomain_of(self, other: "ScaledDiscreteDomainRange") -> bool:
         """Returns True if every element of this range is an element of the other.
@@ -448,10 +503,15 @@ def is_subdomain_of_continuous_domain(
         True if the testDomain is a subdomain of the continuousDomain
     """
     if testDomain.variableType == VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE:
-        return continuousDomain.domainRange is None or (
-            min(continuousDomain.domainRange) <= min(testDomain.domainRange)
-            and max(continuousDomain.domainRange) >= max(testDomain.domainRange)
-        )
+        if continuousDomain.domainRange is None:
+            return True
+
+        if testDomain.domainRange is None:
+            return False
+
+        return min(continuousDomain.domainRange) <= min(testDomain.domainRange) and max(
+            continuousDomain.domainRange
+        ) >= max(testDomain.domainRange)
     if testDomain.variableType in [
         VariableTypeEnum.UNKNOWN_VARIABLE_TYPE,
         VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE,
@@ -868,6 +928,280 @@ def overlaps_with_open_categorical_domain(
         True
     """
     return True
+
+
+def intersect_continuous_domains(
+    first: "PropertyDomain",
+    second: "PropertyDomain",
+    probability_function: "ProbabilityFunction",
+) -> "PropertyDomain | None":
+    """Returns the intersection of two continuous domains.
+
+    The intersection of [l1, u1) and [l2, u2) is [max(l1, l2), min(u1, u2)).
+    A domain without a domainRange does not restrict the intersection.
+
+    Args:
+        first: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE.
+        second: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE.
+        probability_function: The probability function of the result.
+
+    Returns:
+        The intersection as a CONTINUOUS_VARIABLE_TYPE PropertyDomain, or None
+        if the domains have no point in common.
+    """
+    bounded_ranges = [
+        domain.domainRange
+        for domain in (first, second)
+        if domain.domainRange is not None
+    ]
+    if not bounded_ranges:
+        return PropertyDomain(
+            variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+            probabilityFunction=probability_function,
+        )
+
+    lower = max(min(bounds) for bounds in bounded_ranges)
+    upper = min(max(bounds) for bounds in bounded_ranges)
+    if lower >= upper:
+        return None
+
+    return PropertyDomain(
+        domainRange=[lower, upper],
+        variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
+
+
+def intersect_discrete_domains(
+    first: "PropertyDomain",
+    second: "PropertyDomain",
+    probability_function: "ProbabilityFunction",
+) -> "PropertyDomain | None":
+    """Returns the intersection of two discrete domains.
+
+    Domains with explicit values are intersected by filtering their values.
+    Bounded grids are intersected exactly using scaled integer arithmetic, and
+    an unbounded grid is treated as the multiples of its interval.
+
+    Args:
+        first: A PropertyDomain with variableType DISCRETE_VARIABLE_TYPE.
+        second: A PropertyDomain with variableType DISCRETE_VARIABLE_TYPE.
+        probability_function: The probability function of the result.
+
+    Returns:
+        The intersection as a DISCRETE_VARIABLE_TYPE PropertyDomain, or None
+        if the domains have no value in common.
+    """
+    if first.values is not None or second.values is not None:
+        explicit, other = (
+            (first, second) if first.values is not None else (second, first)
+        )
+        values = [value for value in explicit.values if other.valueInDomain(value)]
+        if not values:
+            return None
+
+        return PropertyDomain(
+            values=values,
+            variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+            probabilityFunction=probability_function,
+        )
+
+    if first.domainRange is None and second.domainRange is None:
+        return PropertyDomain(
+            interval=_from_scaled_int(
+                math.lcm(
+                    _to_scaled_int(first.interval), _to_scaled_int(second.interval)
+                )
+            ),
+            variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+            probabilityFunction=probability_function,
+        )
+
+    if first.domainRange is not None and second.domainRange is not None:
+        shared_range = first.scaled_discrete_domain_range().intersection(
+            second.scaled_discrete_domain_range()
+        )
+    else:
+        bounded, unbounded = (
+            (first, second) if first.domainRange is not None else (second, first)
+        )
+        bounded_range = bounded.scaled_discrete_domain_range()
+        unbounded_interval = _to_scaled_int(unbounded.interval)
+        # The multiples of the interval, starting at or below the bounded range
+        enclosing_range = ScaledDiscreteDomainRange(
+            lower=bounded_range.lower // unbounded_interval * unbounded_interval,
+            upper=bounded_range.upper,
+            interval=unbounded_interval,
+        )
+        shared_range = bounded_range.intersection(enclosing_range)
+
+    if shared_range is None:
+        return None
+
+    lower, upper, interval = shared_range.to_unscaled()
+    return PropertyDomain(
+        domainRange=[lower, upper],
+        interval=interval,
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
+
+
+def intersect_categorical_domains(
+    first: "PropertyDomain",
+    second: "PropertyDomain",
+    probability_function: "ProbabilityFunction",
+) -> "PropertyDomain | None":
+    """Returns the intersection of two categorical domains.
+
+    Args:
+        first: A PropertyDomain with variableType CATEGORICAL_VARIABLE_TYPE.
+        second: A PropertyDomain with variableType CATEGORICAL_VARIABLE_TYPE.
+        probability_function: The probability function of the result.
+
+    Returns:
+        A CATEGORICAL_VARIABLE_TYPE PropertyDomain with the values of first
+        that are also in second, in the order of first. None if there are no
+        such values.
+    """
+    values = [value for value in first.values if value in second.values]
+    if not values:
+        return None
+
+    return PropertyDomain(
+        values=values,
+        variableType=VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
+
+
+def intersect_continuous_with_discrete(
+    continuous: "PropertyDomain",
+    discrete: "PropertyDomain",
+    probability_function: "ProbabilityFunction",
+) -> "PropertyDomain | None":
+    """Returns the discrete values that lie within a bounded continuous domain.
+
+    A discrete grid is clipped to the continuous range [lower, upper), with
+    its lower bound rounded up to the first grid point at or above the
+    continuous lower bound. An unbounded discrete grid is the multiples of its
+    interval.
+
+    Args:
+        continuous: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE
+            and a domainRange.
+        discrete: A PropertyDomain with variableType DISCRETE_VARIABLE_TYPE.
+        probability_function: The probability function of the result.
+
+    Returns:
+        A DISCRETE_VARIABLE_TYPE PropertyDomain of the discrete values within
+        the continuous range, or None if there are no such values.
+    """
+    if discrete.values is not None:
+        values = [value for value in discrete.values if continuous.valueInDomain(value)]
+        if not values:
+            return None
+
+        return PropertyDomain(
+            values=values,
+            variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+            probabilityFunction=probability_function,
+        )
+
+    lower_limit = _to_scaled_int(min(continuous.domainRange))
+    upper_limit = _to_scaled_int(max(continuous.domainRange))
+    if discrete.domainRange is None:
+        grid_anchor = 0
+        grid_interval = _to_scaled_int(discrete.interval)
+    else:
+        discrete_range = discrete.scaled_discrete_domain_range()
+        grid_anchor = discrete_range.lower
+        grid_interval = discrete_range.interval
+        lower_limit = max(lower_limit, discrete_range.lower)
+        upper_limit = min(upper_limit, discrete_range.upper)
+
+    # Exact integer ceiling division of the distance from the anchor
+    steps_to_lower_limit = -(-(lower_limit - grid_anchor) // grid_interval)
+    aligned_lower = grid_anchor + steps_to_lower_limit * grid_interval
+    if aligned_lower >= upper_limit:
+        return None
+
+    lower, upper, interval = ScaledDiscreteDomainRange(
+        lower=aligned_lower, upper=upper_limit, interval=grid_interval
+    ).to_unscaled()
+    return PropertyDomain(
+        domainRange=[lower, upper],
+        interval=interval,
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
+
+
+def intersect_categorical_with_numeric_domain(
+    categorical: "PropertyDomain",
+    numeric: "PropertyDomain",
+    probability_function: "ProbabilityFunction",
+) -> "PropertyDomain | None":
+    """Returns the numeric values of a categorical domain lying in a numeric domain.
+
+    Args:
+        categorical: A PropertyDomain with variableType CATEGORICAL_VARIABLE_TYPE.
+        numeric: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE or
+            DISCRETE_VARIABLE_TYPE.
+        probability_function: The probability function of the result.
+
+    Returns:
+        A DISCRETE_VARIABLE_TYPE PropertyDomain with the values of categorical
+        that are non-boolean numbers in numeric, or None if there are no such
+        values.
+    """
+    values = [
+        value
+        for value in categorical.values
+        if isinstance(value, (numbers.Number, np.number))
+        and not isinstance(value, bool)
+        and numeric.valueInDomain(value)
+    ]
+    if not values:
+        return None
+
+    return PropertyDomain(
+        values=values,
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
+
+
+def intersect_with_binary_domain(
+    domain: "PropertyDomain", probability_function: "ProbabilityFunction"
+) -> "PropertyDomain | None":
+    """Returns the intersection of a domain with the binary domain {0, 1}.
+
+    Args:
+        domain: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE,
+            DISCRETE_VARIABLE_TYPE or CATEGORICAL_VARIABLE_TYPE.
+        probability_function: The probability function of the result.
+
+    Returns:
+        A BINARY_VARIABLE_TYPE PropertyDomain if domain contains both 0 and 1,
+        a DISCRETE_VARIABLE_TYPE PropertyDomain with values [0] or [1] if it
+        contains only one of them, or None if it contains neither.
+    """
+    binary_values_in_domain = [value for value in (0, 1) if domain.valueInDomain(value)]
+    if not binary_values_in_domain:
+        return None
+
+    if len(binary_values_in_domain) == 2:
+        return PropertyDomain(
+            variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE,
+            probabilityFunction=probability_function,
+        )
+
+    return PropertyDomain(
+        values=binary_values_in_domain,
+        variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        probabilityFunction=probability_function,
+    )
 
 
 class ProbabilityFunction(pydantic.BaseModel):
@@ -1443,6 +1777,124 @@ class PropertyDomain(pydantic.BaseModel):
                 openCategoricalDomain=other, testDomain=self
             )
         raise ValueError(f"Internal error: Unknown variable type {other.variableType}")
+
+    def intersection(self, other: "PropertyDomain") -> "PropertyDomain":
+        """Returns the domain of the points common to self and other.
+
+        If one domain is a subdomain of the other, that subdomain is returned
+        with its own probability function. Otherwise a new domain is created
+        that keeps the probability function shared by both domains, or the
+        default probability function if they differ.
+
+        Args:
+            other: The domain to intersect with.
+
+        Returns:
+            A PropertyDomain containing exactly the points present in both
+            domains.
+
+        Raises:
+            ValueError: If the domains have no point in common, if they are
+                identifier domains that differ or an identifier domain is
+                intersected with a non-identifier domain, or if the variable
+                types cannot be reconciled (open categorical with a continuous
+                or unbounded discrete domain).
+        """
+        if self == other:
+            return self
+
+        if self.variableType == VariableTypeEnum.UNKNOWN_VARIABLE_TYPE:
+            return other
+
+        if other.variableType == VariableTypeEnum.UNKNOWN_VARIABLE_TYPE:
+            return self
+
+        if VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE in (
+            self.variableType,
+            other.variableType,
+        ):
+            if self.variableType == other.variableType:
+                raise ValueError(
+                    "Cannot reconcile differing identifier property domains"
+                )
+
+            non_identifier_domain = (
+                other
+                if self.variableType == VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
+                else self
+            )
+            raise ValueError(
+                "Cannot intersect identifier variable type with "
+                f"{non_identifier_domain.variableType}"
+            )
+
+        if self.isSubDomain(other):
+            return self
+
+        if other.isSubDomain(self):
+            return other
+
+        probability_function = (
+            self.probabilityFunction
+            if self.probabilityFunction == other.probabilityFunction
+            else ProbabilityFunction()
+        )
+        domains_by_type = {self.variableType: self, other.variableType: other}
+        variable_types = set(domains_by_type)
+
+        if variable_types == {VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE}:
+            result = intersect_continuous_domains(self, other, probability_function)
+        elif variable_types == {VariableTypeEnum.DISCRETE_VARIABLE_TYPE}:
+            result = intersect_discrete_domains(self, other, probability_function)
+        elif variable_types == {VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE}:
+            result = intersect_categorical_domains(self, other, probability_function)
+        elif VariableTypeEnum.BINARY_VARIABLE_TYPE in variable_types:
+            non_binary_domain = (
+                other
+                if self.variableType == VariableTypeEnum.BINARY_VARIABLE_TYPE
+                else self
+            )
+            result = intersect_with_binary_domain(
+                non_binary_domain, probability_function
+            )
+        elif variable_types == {
+            VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+            VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+        }:
+            result = intersect_continuous_with_discrete(
+                continuous=domains_by_type[VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE],
+                discrete=domains_by_type[VariableTypeEnum.DISCRETE_VARIABLE_TYPE],
+                probability_function=probability_function,
+            )
+        elif VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE in variable_types and (
+            variable_types
+            <= {
+                VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE,
+                VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
+                VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
+            }
+        ):
+            categorical_domain = domains_by_type[
+                VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE
+            ]
+            result = intersect_categorical_with_numeric_domain(
+                categorical=categorical_domain,
+                numeric=other if categorical_domain is self else self,
+                probability_function=probability_function,
+            )
+        else:
+            raise ValueError(
+                f"Cannot intersect {self.variableType} with {other.variableType}"
+            )
+
+        if result is None:
+            raise ValueError(
+                f"The {self.variableType} domain {self.compact_representation()} and "
+                f"the {other.variableType} domain {other.compact_representation()} "
+                "have no values in common"
+            )
+
+        return result
 
     @property
     def size(self) -> float | int:

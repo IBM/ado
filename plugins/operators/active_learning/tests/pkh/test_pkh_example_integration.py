@@ -19,6 +19,8 @@ from typer.testing import CliRunner
 from ado.cli.core.cli import app
 from ado.core.datacontainer.resource import DataContainerResource
 from ado.core.discoveryspace.space import DiscoverySpace
+from ado.core.metadata import ConfigurationMetadata
+from ado.core.operation.config import FunctionOperationInfo
 from ado.core.operation.resource import (
     OperationExitStateEnum,
     OperationResource,
@@ -166,7 +168,9 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
     tmp_path: Path,
     make_robotic_lab_space: Callable[[list[float]], DiscoverySpace],
 ) -> None:
-    """Measure a target despite stored results for a sibling and another actuator.
+    """Measure a target despite stored sibling and other-actuator results.
+
+    The child walk is described by its own metadata, not the PKH operation's.
 
     Args:
         tmp_path: Pytest-provided temporary directory.
@@ -208,11 +212,16 @@ def test_partial_prior_is_measured_by_the_requested_actuator(
         targetOutput=target.targetProperty.identifier, numberEntities=1
     )
     with chdir(tmp_path):
-        result = pkh.__wrapped__(space, parameters=parameters)
+        result = pkh.__wrapped__(
+            space,
+            FunctionOperationInfo(metadata=ConfigurationMetadata(name="PKH run")),
+            parameters=parameters,
+        )
 
     assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
     assert result.metadata == {}
     walk, dataset = result.resources
+    assert walk.config.metadata.name == "PKH sampling"
     requests = space.measurement_requests_for_operation(walk.identifier)
     assert isinstance(requests, list)
     [request] = requests

@@ -31,14 +31,7 @@ _BASE_REGRESSORS = {"DUMMY", "KNN", "LR", "RF", "XT", *_MODEL_BACKENDS}
 
 
 class ActiveLearningAutoGluonParameters(BaseModel):
-    """Fit arguments for AutoGluon's final predictor.
-
-    Attributes:
-        model_config: Pydantic configuration that rejects unknown fields.
-        presets: AutoGluon training preset.
-        timeLimit: Time limit in seconds for the initial validation fit.
-        hyperparameters: AutoGluon hyperparameters by model family.
-    """
+    """Fit arguments for AutoGluon's final predictor."""  # noqa: DOC601, DOC603
 
     model_config = ConfigDict(extra="forbid")
 
@@ -57,23 +50,7 @@ class ActiveLearningAutoGluonParameters(BaseModel):
 
 
 class PKHOperatorParameters(GenericOperatorParameters):
-    """Configuration for PKH selection, measurement, and final prediction.
-
-    Attributes:
-        pilotSize: Total pilot labels, including existing measurements.
-        epochLength: Measurements between sampling forest refits.
-        nEstimators: Trees in the sampling forest.
-        minSamplesLeaf: Minimum training samples per sampling forest leaf.
-        maxFeatures: Features per split: count, fraction, sqrt, log2, or null.
-        criterion: Sampling forest split criterion.
-        seed: Random seed for pilot, forests, and ties.
-        nJobs: CPU jobs for the sampling forest and final predictor.
-        targetOutput: Unique target name or qualified observed property.
-        numberEntities: New entities to measure, including any pilot additions.
-        finalPredictor: Whether to use only Random Forest models or let
-            AutoGluon select a model by validation RMSE.
-        autoGluon: AutoGluon fit options for completing the prediction table.
-    """
+    """Configuration for PKH selection, measurement, and final prediction."""  # noqa: DOC601, DOC603
 
     pilotSize: Annotated[
         PositiveInt,

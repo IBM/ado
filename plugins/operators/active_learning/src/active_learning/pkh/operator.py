@@ -248,8 +248,17 @@ def pkh(
             parameters=parameters,
         ),
     )
+    # Describe the nested walk with its own metadata and keep the other fields.
+    walk_info = (operationInfo or FunctionOperationInfo()).model_copy(
+        update={
+            "metadata": ConfigurationMetadata(
+                name="PKH sampling",
+                description="Measures the entities that PKH selects.",
+            )
+        }
+    )
     try:
-        walk = random_walk(discoverySpace, operationInfo, parameters=sampling)
+        walk = random_walk(discoverySpace, walk_info, parameters=sampling)
     except OperationException as error:
         return OperationOutput(
             resources=[error.operation],

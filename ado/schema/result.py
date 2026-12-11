@@ -194,10 +194,21 @@ class ValidMeasurementResult(MeasurementResult):
     def validate_measurements(
         cls, value: list[ObservedPropertyValue]
     ) -> list[ObservedPropertyValue]:
+        """Validate the measured values of a result.
 
+        Args:
+            value: The measured values.
+
+        Returns:
+            The measured values, unchanged.
+
+        Raises:
+            ValueError: If there are no measured values or they come from more
+                than one experiment.
+        """
         if len(value) == 0:
             raise ValueError(
-                "A valid measurement result must included at least on measured value - none given"
+                f"{cls.__name__} must include at least one measured value - none given"
             )
 
         refs = list({v.property.experimentReference for v in value})
@@ -405,7 +416,8 @@ def measurement_result_type_discriminator(
             return "Intermediate"
         if result.get("measurements", None):
             return "Valid"
-        if result.get("reason", None):
+        # The reason can be an empty string, so test for the key, not its value
+        if "reason" in result:
             return "Invalid"
 
     raise ValueError(

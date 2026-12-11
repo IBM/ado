@@ -90,10 +90,18 @@ def test_valid_measurement_result_mismatch_properties(
 def test_valid_measurement_result_no_properties(
     entity: Entity, result_class: type[ValidMeasurementResult]
 ) -> None:
+    """Valid and intermediate results reject empty measurements and name their class.
 
+    Args:
+        entity: Fixture returning an entity.
+        result_class: The measurement result class under test.
+    """
     import pydantic
 
-    with pytest.raises(pydantic.ValidationError):
+    with pytest.raises(
+        pydantic.ValidationError,
+        match=f"{result_class.__name__} must include at least one measured value - none given",
+    ):
         # Test init
         result_class(entityIdentifier=entity.identifier, measurements=[])
 
@@ -672,6 +680,33 @@ def test_measurement_result_type_discriminator(
 
     with pytest.raises(ValueError, match="Unable to determine measurement result type"):
         measurement_result_type_discriminator({"entityIdentifier": entity.identifier})
+
+
+def test_measurement_result_type_discriminator_accepts_empty_reason(
+    entity: Entity,
+) -> None:
+    """An invalid result whose reason is the empty string is still invalid.
+
+    Args:
+        entity: Fixture returning an entity.
+    """
+
+    invalid_result = InvalidMeasurementResult(
+        entityIdentifier=entity.identifier,
+        reason="",
+        experimentReference=ExperimentReference(
+            experimentIdentifier="testexp", actuatorIdentifier="testact"
+        ),
+    )
+
+    assert (
+        measurement_result_type_discriminator(invalid_result)
+        == MeasurementResultStateEnum.INVALID
+    )
+    assert (
+        measurement_result_type_discriminator(invalid_result.model_dump())
+        == MeasurementResultStateEnum.INVALID
+    )
 
 
 def test_measurement_result_type_union_validates_intermediate_result(

@@ -1781,10 +1781,8 @@ class PropertyDomain(pydantic.BaseModel):
     def intersection(self, other: "PropertyDomain") -> "PropertyDomain":
         """Returns the domain of the points common to self and other.
 
-        If one domain is a subdomain of the other, that subdomain is returned
-        with its own probability function. Otherwise a new domain is created
-        that keeps the probability function shared by both domains, or the
-        default probability function if they differ.
+        The returned domain keeps the probability function shared by both
+        domains, or uses the default probability function if they differ.
 
         Args:
             other: The domain to intersect with.
@@ -1828,17 +1826,30 @@ class PropertyDomain(pydantic.BaseModel):
                 f"{non_identifier_domain.variableType}"
             )
 
-        if self.isSubDomain(other):
-            return self
-
-        if other.isSubDomain(self):
-            return other
-
         probability_function = (
             self.probabilityFunction
             if self.probabilityFunction == other.probabilityFunction
             else ProbabilityFunction()
         )
+
+        if self.isSubDomain(other):
+            return (
+                self
+                if self.probabilityFunction == probability_function
+                else self.model_copy(
+                    update={"probabilityFunction": probability_function}
+                )
+            )
+
+        if other.isSubDomain(self):
+            return (
+                other
+                if other.probabilityFunction == probability_function
+                else other.model_copy(
+                    update={"probabilityFunction": probability_function}
+                )
+            )
+
         domains_by_type = {self.variableType: self, other.variableType: other}
         variable_types = set(domains_by_type)
 

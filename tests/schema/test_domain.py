@@ -2472,7 +2472,7 @@ def test_intersection_of_disjoint_domains_raises(
 
 
 def test_intersection_probability_function_handling() -> None:
-    """Subdomains keep their own probability function, new domains share or reset it"""
+    """Subdomains and overlapping domains keep a shared probability function or reset it."""
     normal = ProbabilityFunction(
         identifier=ProbabilityFunctionsEnum.NORMAL, parameters={"mean": 5}
     )
@@ -2480,11 +2480,31 @@ def test_intersection_probability_function_handling() -> None:
         identifier=ProbabilityFunctionsEnum.NORMAL, parameters={"mean": 7}
     )
 
-    # A subdomain keeps its own probability function
+    # A subdomain with the same probability function is preserved
+    outer_same = PropertyDomain(domainRange=[0, 10], probabilityFunction=normal)
+    inner_same = PropertyDomain(domainRange=[2, 5], probabilityFunction=normal)
+    assert outer_same.intersection(inner_same) is inner_same
+    assert inner_same.intersection(outer_same) is inner_same
+
+    # A subdomain with a differing probability function resets to the default
     outer = PropertyDomain(domainRange=[0, 10])
     inner = PropertyDomain(domainRange=[2, 5], probabilityFunction=normal)
-    assert outer.intersection(inner) is inner
-    assert inner.intersection(outer) is inner
+    assert outer.intersection(inner).probabilityFunction == ProbabilityFunction()
+    assert inner.intersection(outer).probabilityFunction == ProbabilityFunction()
+
+    # Identical ranges with differing probability functions reset to the default
+    same_range_first = PropertyDomain(domainRange=[0, 10], probabilityFunction=normal)
+    same_range_second = PropertyDomain(
+        domainRange=[0, 10], probabilityFunction=other_normal
+    )
+    assert (
+        same_range_first.intersection(same_range_second).probabilityFunction
+        == ProbabilityFunction()
+    )
+    assert (
+        same_range_second.intersection(same_range_first).probabilityFunction
+        == ProbabilityFunction()
+    )
 
     # A new domain keeps a probability function shared by both parents
     first = PropertyDomain(domainRange=[0, 10], probabilityFunction=normal)

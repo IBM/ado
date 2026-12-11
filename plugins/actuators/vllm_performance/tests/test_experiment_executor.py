@@ -161,7 +161,6 @@ def test_invalid_deployment_parameters_are_reported_as_failed_measurement(
     )
     state_update_queue: queue.Queue = queue.Queue()
 
-    # env_manager is unused: validation fails before an environment is requested
     run_resource_and_workload_experiment._function(
         request=request,
         experiment=experiment,

@@ -1999,3 +1999,20 @@ class TestCplexControlProperties:
 
         assert seen == pytest.approx([value])
         assert result["objective_values"] == pytest.approx([-1.0])
+
+
+@pytest.mark.skipif(not HAS_CPLEX, reason="CPLEX Python API not installed")
+def test_apply_search_parameters_sets_random_seed(
+    cplex_model: Any,  # noqa: ANN401
+) -> None:
+    """apply_search_parameters writes the given seed onto the CPLEX model.
+
+    Args:
+        cplex_model: Silenced CPLEX model used to read the random seed back.
+    """
+    from cplex_mip_experiments.solve_mip import apply_search_parameters
+
+    default_seed = int(cplex_model.parameters.randomseed.default())
+    seed = 17 if default_seed != 17 else 18
+    apply_search_parameters(cplex_model, seed=seed, n_threads=1)
+    assert cplex_model.parameters.randomseed.get() == seed

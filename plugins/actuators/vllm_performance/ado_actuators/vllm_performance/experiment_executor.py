@@ -6,8 +6,8 @@ import logging
 import subprocess
 import time
 import traceback
-from typing import Any
 
+import pydantic
 import ray
 from ado_actuators.vllm_performance.actuator_parameters import (
     VLLMPerformanceTestParameters,
@@ -18,19 +18,16 @@ from ado_actuators.vllm_performance.env_manager import (
     EnvironmentState,
 )
 from ado_actuators.vllm_performance.k8s import (
-    InvalidImageStructureError,
     K8sConnectionError,
     K8sEnvironmentCreationError,
     UnsupportedThreadpoolConfigurationError,
-    VLLMVersionExtractionError,
 )
 from ado_actuators.vllm_performance.k8s.create_environment import (
     create_test_environment,
 )
-from ado_actuators.vllm_performance.k8s.yaml_support.build_components import (
-    VLLMDtype,
+from ado_actuators.vllm_performance.k8s.yaml_support.deployment_parameters import (
+    VLLMDeploymentParameters,
 )
-from ado_actuators.vllm_performance.version_utils import VLLMVersionChecker
 from ado_actuators.vllm_performance.vllm_performance_test.benchmark_models import (
     BenchmarkParameters,
     BenchmarkResult,
@@ -59,92 +56,9 @@ from ado.utilities.support import (
 logger = logging.getLogger(__name__)
 
 
-def _is_threadpool_requested(values: dict[str, Any]) -> bool:
-    """Determine whether threadpool-related functionality is requested.
-
-    Threadpool is implied whenever renderer_num_workers is explicitly provided
-    with an integer positive value. A value of 0 means "no threadpool".
-
-    Args:
-        values: Dictionary containing entity parameter values.
-
-    Returns:
-        True if threadpool functionality is requested, False otherwise.
-
-    Raises:
-        ValueError: If renderer_num_workers is negative.
-    """
-    renderer_workers = values.get("renderer_num_workers")
-    if renderer_workers is None:
-        return False
-
-    renderer_workers_int = int(renderer_workers)
-    if renderer_workers_int < 0:
-        raise ValueError(
-            f"renderer_num_workers must be non-negative, got {renderer_workers}"
-        )
-
-    return renderer_workers_int != 0
-
-
-def _build_entity_env(values: dict[str, str]) -> str:
-    """Build entity based environment parameters.
-
-    This is the list of entity parameters that define the environment:
-        * model name
-        * image name
-        * number of gpus
-        * gpu type
-        * number of cpus
-        * memory
-        * max batch tokens
-        * max number of sequences
-        * gpu memory utilization
-        * data type
-        * cpu offload
-        * renderer_num_workers
-        * reasoning_parser
-        * tool_call_parser
-        * language_model_only
-        * enable_auto_tool_choice
-        * max_model_len
-        * kv_cache_dtype
-        * enable_prefix_caching
-
-    Args:
-        values: Experiment values dictionary.
-
-    Returns:
-        JSON string defining the environment parameters.
-    """
-    env_values = {
-        "model": values.get("model"),
-        "image": values.get("image"),
-        "n_gpus": values.get("n_gpus"),
-        "gpu_type": values.get("gpu_type"),
-        "n_cpus": values.get("n_cpus"),
-        "memory": values.get("memory"),
-        "max_batch_tokens": values.get("max_batch_tokens"),
-        "gpu_memory_utilization": values.get("gpu_memory_utilization"),
-        "dtype": values.get("dtype"),
-        "cpu_offload": values.get("cpu_offload"),
-        "max_num_seq": values.get("max_num_seq"),
-        "renderer_num_workers": values.get("renderer_num_workers"),
-        "reasoning_parser": values.get("reasoning_parser"),
-        "tool_call_parser": values.get("tool_call_parser"),
-        "language_model_only": values.get("language_model_only"),
-        "enable_auto_tool_choice": values.get("enable_auto_tool_choice"),
-        "max_model_len": values.get("max_model_len"),
-        "kv_cache_dtype": values.get("kv_cache_dtype"),
-        "enable_prefix_caching": values.get("enable_prefix_caching"),
-    }
-    return json.dumps(env_values)
-
-
 def _create_environment(
-    values: dict[str, str],
+    parameters: VLLMDeploymentParameters,
     actuator: VLLMPerformanceTestParameters,
-    node_selector: dict[str, str],
     request_id: str,
     env_manager: ActorHandle[EnvironmentManager],
     check_interval: int = 5,
@@ -158,9 +72,8 @@ def _create_environment(
     to be used.
 
     Args:
-        values: Entity parameters defining the environment.
+        parameters: Parameters defining the vLLM deployment.
         actuator: Actuator configuration parameters.
-        node_selector: Kubernetes node selector dictionary.
         request_id: The request identifier associated with this environment.
         env_manager: Environment manager actor handle.
         check_interval: Polling interval in seconds.
@@ -170,23 +83,23 @@ def _create_environment(
         Tuple containing the Kubernetes environment name and the environment definition JSON string.
 
     Raises:
-        InvalidImageStructureError: If the image structure is invalid.
-        UnsupportedThreadpoolConfigurationError: If threadpool configuration is unsupported.
+        UnsupportedThreadpoolConfigurationError: If a threadpool is requested but
+            the vLLM version of the image does not support it.
         K8sEnvironmentCreationError: If environment creation fails.
-        Exception: If waiting for the environment times out or fails.
     """
     from ado.modules.operators.console_output import (
         RichConsoleSpinnerMessage,
     )
 
+    if parameters.threadpool_requested and not parameters.supports_threadpool():
+        raise UnsupportedThreadpoolConfigurationError(
+            f"Threadpool requested but not supported by image {parameters.image_name}"
+        )
+
     console = ray.get_actor(name="RichConsoleQueue")
     environment_usage = ray.get(env_manager.environment_usage.remote())
 
-    # get model for experiment
-    model = values.get("model")
-
-    # create environment definition
-    definition = _build_entity_env(values=values)
+    definition = parameters.model_dump_json()
     console.put.remote(
         message=RichConsoleSpinnerMessage(
             id=request_id,
@@ -195,12 +108,11 @@ def _create_environment(
         )
     )
     while True:
-        try:
-            env: Environment = ray.get(
-                env_manager.get_environment.remote(model=model, definition=definition)
+        env: Environment = ray.get(
+            env_manager.get_environment.remote(
+                model=parameters.model, definition=definition
             )
-        except Exception as e:
-            raise e
+        )
         if env is not None:
             console.put.remote(
                 message=RichConsoleSpinnerMessage(
@@ -247,95 +159,12 @@ def _create_environment(
                     )
                 )
                 try:
-                    image_value = values.get("image", "")
-                    if not image_value:
-                        raise InvalidImageStructureError("Image value cannot be empty")
-                    logger.info(f"Evaluating image value: {image_value}")
-                    if isinstance(image_value, str):
-                        try:
-                            vllm_version_str = (
-                                VLLMVersionChecker.extract_version_from_image(
-                                    image_value
-                                )
-                            )
-                        except VLLMVersionExtractionError as e:
-                            logger.error(f"Failed to extract version from image: {e}")
-                            vllm_version_str = image_value
-
-                        if vllm_version_str is not None:
-                            is_threadpool_allowed = (
-                                VLLMVersionChecker.supports_threadpool(vllm_version_str)
-                            )
-                        else:
-                            # Assume threadpool is allowed if cannot infer vllm version
-                            is_threadpool_allowed = True
-                        image_name = image_value
-                    elif isinstance(image_value, list):
-                        if len(image_value) != 2:
-                            raise InvalidImageStructureError(
-                                f"Image value as list must have exactly 2 elements "
-                                f"[image_name, version], got {len(image_value)} in {image_value}"
-                            )
-                        is_threadpool_allowed = VLLMVersionChecker.supports_threadpool(
-                            image_value[1]
-                        )
-                        image_name = image_value[0]
-                    else:
-                        raise InvalidImageStructureError(
-                            f"Invalid type for image: {type(image_value)}"
-                        )
-
-                    threadpool_requested = _is_threadpool_requested(values)
-                    if threadpool_requested and not is_threadpool_allowed:
-                        raise UnsupportedThreadpoolConfigurationError(
-                            f"Threadpool requested but not supported by image {image_name}"
-                        )
-
-                    renderer_num_workers = int(values.get("renderer_num_workers", 0))
                     create_test_environment(
                         k8s_name=env.k8s_name,
-                        model=model,
-                        in_cluster=actuator.in_cluster,
-                        verify_ssl=actuator.verify_ssl,
-                        image=image_name,
-                        image_pull_secret_name=actuator.image_pull_secret_name,
-                        deployment_template=actuator.deployment_template,
-                        service_template=actuator.service_template,
-                        n_gpus=int(values.get("n_gpus")),
-                        gpu_type=values.get("gpu_type"),
-                        node_selector=node_selector,
-                        n_cpus=int(values.get("n_cpus")),
-                        memory=values.get("memory"),
-                        max_batch_tokens=int(values.get("max_batch_tokens")),
-                        gpu_memory_utilization=float(
-                            values.get("gpu_memory_utilization")
-                        ),
-                        dtype=VLLMDtype(values.get("dtype", "auto")),
-                        cpu_offload=int(values.get("cpu_offload")),
-                        max_num_seq=int(values.get("max_num_seq")),
-                        hf_token=actuator.hf_token,
-                        namespace=actuator.namespace,
+                        parameters=parameters,
+                        actuator_parameters=actuator,
                         pvc_name=pvc_name,
-                        skip_tokenizer_init=values.get("skip_tokenizer_init", 0) == 1,
-                        enforce_eager=values.get("enforce_eager", 0) == 1,
-                        io_processor_plugin=values.get("io_processor_plugin"),
                         otlp_traces_endpoint=otlp_traces_endpoint,
-                        renderer_num_workers=(
-                            renderer_num_workers if renderer_num_workers > 0 else None
-                        ),
-                        reasoning_parser=values.get("reasoning_parser"),
-                        tool_call_parser=values.get("tool_call_parser"),
-                        language_model_only=values.get("language_model_only", 0) == 1,
-                        enable_auto_tool_choice=values.get("enable_auto_tool_choice", 0)
-                        == 1,
-                        max_model_len=(
-                            int(values["max_model_len"])
-                            if values.get("max_model_len") is not None
-                            else None
-                        ),
-                        kv_cache_dtype=values.get("kv_cache_dtype"),
-                        enable_prefix_caching=values.get("enable_prefix_caching", 0)
-                        == 1,
                         check_interval=check_interval,
                         timeout=timeout,
                     )
@@ -470,7 +299,6 @@ def run_resource_and_workload_experiment(
     experiment: Experiment | ParameterizedExperiment,
     state_update_queue: MeasurementQueue,
     actuator_parameters: VLLMPerformanceTestParameters,
-    node_selector: dict[str, str],
     env_manager: ActorHandle,
     local_port: int,
 ) -> None:
@@ -483,7 +311,6 @@ def run_resource_and_workload_experiment(
         experiment: Definition of experiment.
         state_update_queue: Update queue for reporting progress.
         actuator_parameters: Actuator parameters.
-        node_selector: Node selector dictionary.
         env_manager: Environment manager actor handle.
         local_port: Local port to use for port forwarding.
     """
@@ -508,11 +335,13 @@ def run_resource_and_workload_experiment(
 
             logger.info(f"Creating K8s environment for {entity.identifier}")
 
+            # Will raise a pydantic.ValidationError if the deployment parameters are invalid
+            deployment_parameters = VLLMDeploymentParameters.model_validate(values)
+
             # Will raise an K8sEnvironmentCreationError if the environment could not be created
             k8s_name, definition = _create_environment(
-                values=values,
+                parameters=deployment_parameters,
                 actuator=actuator_parameters,
-                node_selector=node_selector,
                 env_manager=env_manager,
                 request_id=request.requestid,
             )
@@ -640,7 +469,7 @@ def run_resource_and_workload_experiment(
             K8sEnvironmentCreationError,
             K8sConnectionError,
             UnsupportedThreadpoolConfigurationError,
-            InvalidImageStructureError,
+            pydantic.ValidationError,
             VLLMBenchmarkError,
         ) as error:
             logger.error(f"Error running tests for entity {entity.identifier}: {error}")

@@ -12,8 +12,15 @@ from ado_actuators.vllm_performance.actuator_parameters import (
 from ado_actuators.vllm_performance.k8s.yaml_support.build_components import (
     ComponentsYaml,
 )
+from ado_actuators.vllm_performance.k8s.yaml_support.deployment_parameters import (
+    VLLMDeploymentParameters,
+)
 
 from ado.core.actuatorconfiguration.config import ActuatorConfiguration
+
+_DEPLOYMENT_PARAMETERS = VLLMDeploymentParameters(
+    model="test-model", image="vllm/vllm-openai:v0.31.0"
+)
 
 
 class TestOTLPTracesEndpointParameter:
@@ -108,7 +115,7 @@ class TestDeploymentYAMLWithOTLP:
         """Test deployment YAML generation without OTLP endpoint"""
         yaml_dict = ComponentsYaml.deployment_yaml(
             k8s_name="test-deployment",
-            model="test-model",
+            parameters=_DEPLOYMENT_PARAMETERS,
             otlp_traces_endpoint=None,
         )
 
@@ -123,7 +130,7 @@ class TestDeploymentYAMLWithOTLP:
         otlp_url = "http://jaeger:4318/v1/traces"
         yaml_dict = ComponentsYaml.deployment_yaml(
             k8s_name="test-deployment",
-            model="test-model",
+            parameters=_DEPLOYMENT_PARAMETERS,
             otlp_traces_endpoint=otlp_url,
         )
 
@@ -141,7 +148,7 @@ class TestDeploymentYAMLWithOTLP:
         otlp_url = "http://jaeger:4318/v1/traces"
         yaml_dict = ComponentsYaml.deployment_yaml(
             k8s_name="test-deployment",
-            model="test-model",
+            parameters=_DEPLOYMENT_PARAMETERS,
             otlp_traces_endpoint=otlp_url,
         )
 
@@ -155,7 +162,7 @@ class TestDeploymentYAMLWithOTLP:
         """Test that OTEL_SERVICE_NAME is not set when OTLP endpoint is not provided"""
         yaml_dict = ComponentsYaml.deployment_yaml(
             k8s_name="test-deployment",
-            model="test-model",
+            parameters=_DEPLOYMENT_PARAMETERS,
             otlp_traces_endpoint=None,
         )
 
@@ -174,7 +181,7 @@ class TestDeploymentYAMLWithOTLP:
         k8s_name = "test-deployment-12345"
         yaml_dict = ComponentsYaml.deployment_yaml(
             k8s_name=k8s_name,
-            model="test-model",
+            parameters=_DEPLOYMENT_PARAMETERS,
             otlp_traces_endpoint=otlp_url,
         )
 

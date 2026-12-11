@@ -583,6 +583,28 @@ parameters:
 > When the limit is reached and a new environment is needed, the actuator
 > evicts the oldest free environment to make room.
 
+### Deployment parameter validation
+
+The deployment parameters of an entity are validated before a vLLM deployment is
+requested. If any value is invalid, no deployment is created and the entity gets
+an error measurement describing the invalid values. Examples of invalid values
+include an empty `image`, a negative `renderer_num_workers`, a `dtype` that vLLM
+does not support, and a non-numeric `n_gpus`.
+
+The on/off parameters `enforce_eager`, `skip_tokenizer_init`,
+`language_model_only`, `enable_auto_tool_choice` and `enable_prefix_caching`
+must be boolean-like: `0`/`1`, `true`/`false` or their string forms. In earlier
+versions only the value `1` turned a parameter on and any other value, including
+`None` and `2`, turned it off. These parameters now behave as follows:
+
+- `None`, numbers other than `0` and `1` (for example `2`), and strings that are
+  not boolean-like cause an error measurement instead of a deployment with the
+  parameter turned off
+- String values such as `"1"` and `"true"` turn the parameter on
+
+Values within the declared domains of the experiments (`0` and `1`) are
+unaffected.
+
 ### Handling benchmark failures
 
 Once deployments are created and the vLLM health endpoint is responding to

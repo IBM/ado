@@ -56,10 +56,8 @@ that the
     pip install -e . -e plugins/operators/active_learning
     ```
 
-    This installs AutoGluon for the final predictor. To let AutoGluon also
-    use CatBoost, LightGBM, and XGBoost, install the
-    `autogluon` extra with
-    `pip install -e "plugins/operators/active_learning[autogluon]"`.
+    This installs AutoGluon, with CatBoost, LightGBM, and XGBoost, for the
+    final predictor.
 
 2. Use this operation, which sets only the required `targetOutput` and
    `numberEntities`:
@@ -290,7 +288,9 @@ Both modes refit the chosen model on all labels before they predict. Model
 selection scores each model on a validation split of the labels, so with few
 labels the comparison is noisy. In the tutorial's 20-label run, the default
 Random Forest predicted the remaining pressures more accurately than the
-`medium_quality` preset.
+`medium_quality` preset. For a small budget with `finalPredictor: autogluon`,
+set `presets: best_quality`. It usually gives a better final predictor, at the
+cost of a longer computation time.
 
 #### `autoGluon`
 
@@ -302,9 +302,8 @@ Settings for the final predictor in both modes:
   refit on all labels runs after it.
 - `hyperparameters`: model settings by family, passed to `TabularPredictor.fit`
   (default `None`). The families are `CAT`, `DUMMY`, `GBM`, `KNN`, `LR`, `RF`,
-  `XGB`, and `XT`. `CAT`, `GBM`, and `XGB` need the `autogluon` extra. With
-  `random_forest`, use only `RF`. With `autogluon` and `None`, the preset
-  chooses the models.
+  `XGB`, and `XT`. With `random_forest`, use only `RF`. With `autogluon` and
+  `None`, the preset chooses the models.
 
 A small training split can hold a single target value, so PKH sets
 `allow_const_label: true` on `CAT` models unless you set it. An explicit `KNN`
@@ -420,7 +419,7 @@ ado show stats operation <random_walk identifier>
 | :--- | :--- | :--- |
 | `PKH requires at least 4 target labels for AutoGluon and can reach at most …` | Existing labels plus `numberEntities` leave fewer than four labels for the final predictor. | Increase `numberEntities`, or measure every entity so that no prediction is needed. |
 | `PKH requires a finite domain for constitutive property '…'` | An input property is continuous or unbounded. | Give the property explicit values, or a range with an interval. |
-| `PKH prediction could not load …` | AutoGluon, or the backend of a configured model family, cannot be imported. PKH checks this when it validates the operation. | Install `ado-active-learning[autogluon]`. |
+| `PKH prediction could not load …` | AutoGluon, or the backend of a configured model family, cannot be imported. PKH checks this when it validates the operation. | Reinstall `ado-active-learning`. On macOS, XGBoost and LightGBM also need OpenMP: `brew install libomp`. |
 | `targetOutput '…' must identify exactly one observed property` | The target is missing or ambiguous. | Use a unique target name or its qualified observed-property identifier. |
 | `PKH requires exactly 1 experiment` | The measurement space has zero or several experiments. | Use a space with one experiment. It can return several outputs. |
 | `random_forest accepts only RF hyperparameters.` | `autoGluon.hyperparameters` names another family. | Use only `RF`, or set `finalPredictor: autogluon` to compare families. |

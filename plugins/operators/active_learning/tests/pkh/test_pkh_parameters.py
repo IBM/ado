@@ -30,7 +30,6 @@ def test_catboost_settings_survive_serialization(
         variants: CatBoost variants as configured.
         expected: Variants expected after validation.
     """
-    pytest.importorskip("catboost")
     parameters = PKHOperatorParameters(
         **BASE_PARAMETERS,
         finalPredictor="autogluon",

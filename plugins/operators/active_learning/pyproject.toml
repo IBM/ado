@@ -5,7 +5,7 @@ readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
   "ado-core>=2.4.1.dev0",
-  "autogluon-tabular==1.6.3",
+  "autogluon-tabular[catboost,lightgbm,xgboost]==1.6.3",
   "joblib",
   "numpy",
   "pandas>=2.2.0",
@@ -16,11 +16,6 @@ dynamic = ["version"]
 
 [project.entry-points."ado.operators"]
 pkh = "active_learning.pkh.operator"
-
-[project.optional-dependencies]
-autogluon = [
-  "autogluon-tabular[catboost,lightgbm,xgboost]==1.6.3",
-]
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]

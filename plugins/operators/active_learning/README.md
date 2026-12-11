@@ -31,12 +31,8 @@ From the root of an `ado` checkout:
 pip install -e . -e plugins/operators/active_learning
 ```
 
-This installs AutoGluon for the final predictor. To add CatBoost, LightGBM,
-and XGBoost to model selection, install the extra:
-
-```bash
-pip install -e "plugins/operators/active_learning[autogluon]"
-```
+This installs AutoGluon, with CatBoost, LightGBM, and XGBoost, for the final
+predictor.
 
 ## Learn more
 

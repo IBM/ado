@@ -224,8 +224,7 @@ class PKHOperatorParameters(GenericOperatorParameters):
                 importlib.import_module(module)
             except (ImportError, OSError, ValueError) as error:
                 raise ValueError(
-                    f"PKH prediction could not load {module}. Install the "
-                    f"'autogluon' extra of ado-active-learning: {error}"
+                    f"PKH prediction could not load {module}: {error}"
                 ) from error
         return self
 

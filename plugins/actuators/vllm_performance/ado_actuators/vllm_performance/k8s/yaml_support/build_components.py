@@ -4,12 +4,14 @@
 import json
 import logging
 import uuid
-from enum import Enum
 from pathlib import Path
 from typing import Any
 
 import pydantic
 import yaml
+from ado_actuators.vllm_performance.k8s.yaml_support.deployment_parameters import (
+    VLLMDeploymentParameters,
+)
 
 try:
     from yaml import CSafeDumper as SafeDumper
@@ -24,26 +26,6 @@ logger = logging.getLogger(__name__)
 DEFAULT_PVC_TEMPLATE = "pvc.yaml"
 DEFAULT_DEPLOYMENT_TEMPLATE = "deployment.yaml"
 DEFAULT_SERVICE_TEMPLATE = "service.yaml"
-
-
-class VLLMDtype(Enum):
-    """Data types supported by vLLM.
-
-    Attributes:
-        AUTO: Automatically select data type.
-        HALF: Half precision float (FP16).
-        FLOAT16: 16-bit floating point.
-        BFLOAT16: Brain floating point 16.
-        FLOAT: Standard single-precision float.
-        FLOAT32: 32-bit floating point.
-    """
-
-    AUTO = "auto"
-    HALF = "half"
-    FLOAT16 = "float16"
-    BFLOAT16 = "bfloat16"
-    FLOAT = "float"
-    FLOAT32 = "float32"
 
 
 class ComponentsYaml:
@@ -96,67 +78,25 @@ class ComponentsYaml:
     @staticmethod
     def deployment_yaml(
         k8s_name: str,
-        model: str,
-        gpu_type: str = "NVIDIA-A100-80GB-PCIe",
+        parameters: VLLMDeploymentParameters,
         node_selector: dict[str, str] | None = None,
-        image: str = "vllm/vllm-openai:v0.31.0",
         image_pull_secret_name: str = "",
-        n_gpus: int = 1,
-        n_cpus: int = 8,
-        memory: str = "128Gi",
-        max_batch_tokens: int = 16384,
-        gpu_memory_utilization: float = 0.9,
-        dtype: VLLMDtype = VLLMDtype.AUTO,
-        cpu_offload: int = 0,
-        max_num_seq: int = 256,
         template: str | None = None,
         claim_name: str | None = None,
         hf_token: str | None = None,
-        enforce_eager: bool = False,
-        skip_tokenizer_init: bool = False,
-        io_processor_plugin: str | None = None,
         otlp_traces_endpoint: pydantic.AnyUrl | None = None,
-        renderer_num_workers: int | None = None,
-        reasoning_parser: str | None = None,
-        tool_call_parser: str | None = None,
-        language_model_only: bool = False,
-        enable_auto_tool_choice: bool = False,
-        max_model_len: int | None = None,
-        kv_cache_dtype: str | None = None,
-        enable_prefix_caching: bool = False,
     ) -> dict[str, Any]:
         """Generate deployment yaml.
 
         Args:
             k8s_name: Deployment name.
-            model: Model name.
-            gpu_type: GPU type, for example NVIDIA-A100-80GB-PCIe, Tesla-V100-PCIE-16GB, etc.
+            parameters: Parameters defining the vLLM deployment.
             node_selector: Optional node selector.
-            image: Image name to use.
             image_pull_secret_name: Name of the image pull secret.
-            n_gpus: Number of GPUs to use in vLLM.
-            n_cpus: Number of CPUs for vLLM pod.
-            memory: Memory for vLLM pod.
-            max_batch_tokens: VLLM parameter - maximum number of batched tokens per iteration.
-            gpu_memory_utilization: VLLM parameter - GPU memory utilization.
-            dtype: VLLM parameter - data type for model weights and activations.
-            cpu_offload: VLLM parameter - the space in GiB to offload to CPU, per GPU.
-            max_num_seq: VLLM parameter - Maximum number of sequences per iteration.
             template: Template for deployment YAML.
             claim_name: PVC name.
             hf_token: HuggingFace token.
-            enforce_eager: Flag to enforce using PyTorch eager mode.
-            skip_tokenizer_init: Flag to skip tokenizer initialization in vLLM.
-            io_processor_plugin: Name of the IO processor plugin to be used by vLLM.
             otlp_traces_endpoint: OpenTelemetry traces endpoint URL.
-            renderer_num_workers: Number of renderer workers when threadpool is enabled.
-            reasoning_parser: VLLM reasoning parser to use (e.g. qwen3, deepseek_r1).
-            tool_call_parser: VLLM tool call parser to use (e.g. qwen3_coder, hermes).
-            language_model_only: Flag to run vLLM in language-model-only mode.
-            enable_auto_tool_choice: Flag to enable automatic tool choice in vLLM.
-            max_model_len: Maximum number of tokens the model can process and remember at once.
-            kv_cache_dtype: KV cache data type (e.g. fp8, turboquant_k8v4); if None, vLLM default is used.
-            enable_prefix_caching: Flag to enable prefix caching in vLLM.
 
         Returns:
             The deployment yaml as a dictionary.
@@ -205,7 +145,7 @@ class ComponentsYaml:
         # update template spec
         spec = d_template["spec"]
         # node selector
-        spec["nodeSelector"] = {"nvidia.com/gpu.product": gpu_type}
+        spec["nodeSelector"] = {"nvidia.com/gpu.product": parameters.gpu_type}
 
         if len(node_selector) > 0:
             spec["nodeSelector"].update(node_selector)
@@ -219,54 +159,54 @@ class ComponentsYaml:
             )
 
         vllm_serve_args = [
-            model,
+            parameters.model,
             "--max-num-batched-tokens",
-            f"{max_batch_tokens}",
+            f"{parameters.max_batch_tokens}",
             "--gpu-memory-utilization",
-            f"{gpu_memory_utilization}",
+            f"{parameters.gpu_memory_utilization}",
             "--cpu-offload-gb",
-            f"{cpu_offload}",
+            f"{parameters.cpu_offload}",
             "--max-num-seq",
-            f"{max_num_seq}",
+            f"{parameters.max_num_seq}",
             "--tensor-parallel-size",
-            f"{n_gpus}",
+            f"{parameters.n_gpus}",
             "--dtype",
-            dtype.value,
+            parameters.dtype.value,
         ]
 
-        if enforce_eager:
+        if parameters.enforce_eager:
             vllm_serve_args.append("--enforce-eager")
-        if skip_tokenizer_init:
+        if parameters.skip_tokenizer_init:
             vllm_serve_args.append("--skip-tokenizer-init")
-        if io_processor_plugin is not None:
+        if parameters.io_processor_plugin is not None:
             vllm_serve_args.append("--io-processor-plugin")
-            vllm_serve_args.append(io_processor_plugin)
+            vllm_serve_args.append(parameters.io_processor_plugin)
             vllm_serve_args.append("--enable-mm-embeds")
         if otlp_traces_endpoint is not None:
             vllm_serve_args.append("--otlp-traces-endpoint")
             vllm_serve_args.append(str(otlp_traces_endpoint))
-        if renderer_num_workers is not None and renderer_num_workers > 0:
+        if parameters.threadpool_requested:
             vllm_serve_args.extend(
                 [
                     "--renderer-num-workers",
-                    str(renderer_num_workers),
+                    str(parameters.renderer_num_workers),
                     "--mm-processor-cache-gb",
                     "0",
                 ]
             )
-        if reasoning_parser is not None:
-            vllm_serve_args.extend(["--reasoning-parser", reasoning_parser])
-        if tool_call_parser is not None:
-            vllm_serve_args.extend(["--tool-call-parser", tool_call_parser])
-        if language_model_only:
+        if parameters.reasoning_parser is not None:
+            vllm_serve_args.extend(["--reasoning-parser", parameters.reasoning_parser])
+        if parameters.tool_call_parser is not None:
+            vllm_serve_args.extend(["--tool-call-parser", parameters.tool_call_parser])
+        if parameters.language_model_only:
             vllm_serve_args.append("--language-model-only")
-        if enable_auto_tool_choice:
+        if parameters.enable_auto_tool_choice:
             vllm_serve_args.append("--enable-auto-tool-choice")
-        if max_model_len is not None:
-            vllm_serve_args.extend(["--max-model-len", str(max_model_len)])
-        if kv_cache_dtype is not None:
-            vllm_serve_args.extend(["--kv-cache-dtype", kv_cache_dtype])
-        if enable_prefix_caching:
+        if parameters.max_model_len is not None:
+            vllm_serve_args.extend(["--max-model-len", str(parameters.max_model_len)])
+        if parameters.kv_cache_dtype is not None:
+            vllm_serve_args.extend(["--kv-cache-dtype", parameters.kv_cache_dtype])
+        if parameters.enable_prefix_caching:
             vllm_serve_args.append("--enable-prefix-caching")
         else:
             vllm_serve_args.append("--no-enable-prefix-caching")
@@ -277,16 +217,16 @@ class ComponentsYaml:
         container["command"] = ["vllm", "serve"]
         container["args"] = vllm_serve_args
         # image
-        container["image"] = image
+        container["image"] = parameters.image_name
         # resources
         requests = container["resources"]["requests"]
-        requests["cpu"] = str(n_cpus)
-        requests["memory"] = memory
-        requests["nvidia.com/gpu"] = str(n_gpus)
+        requests["cpu"] = str(parameters.n_cpus)
+        requests["memory"] = parameters.memory
+        requests["nvidia.com/gpu"] = str(parameters.n_gpus)
         limits = container["resources"]["limits"]
-        limits["cpu"] = str(n_cpus)
-        limits["memory"] = memory
-        limits["nvidia.com/gpu"] = str(n_gpus)
+        limits["cpu"] = str(parameters.n_cpus)
+        limits["memory"] = parameters.memory
+        limits["nvidia.com/gpu"] = str(parameters.n_gpus)
 
         if container.get("env") is None:
             container["env"] = []
@@ -399,10 +339,11 @@ if __name__ == "__main__":
     t_k8s_name = ComponentsYaml.get_k8s_name(model=t_model)
     deployment = ComponentsYaml.deployment_yaml(
         k8s_name=t_k8s_name,
-        model=t_model,
+        parameters=VLLMDeploymentParameters(
+            model=t_model, image="quay.io/dataprep1/data-prep-kit/vllm_image:0.1"
+        ),
         claim_name="vllm-support",
         node_selector={"kubernetes.io/hostname": "cpu16"},
-        image="quay.io/dataprep1/data-prep-kit/vllm_image:0.1",
     )
     print(f"Deployment YAML: \n{yaml.dump(deployment, Dumper=SafeDumper)}")
     service = ComponentsYaml.service_yaml(k8s_name=t_k8s_name)

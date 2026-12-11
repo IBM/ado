@@ -292,7 +292,6 @@ class VLLMPerformanceTest(ActuatorBase):
                 experiment=experiment,
                 state_update_queue=self._stateUpdateQueue,
                 actuator_parameters=self.actuator_parameters,
-                node_selector=self.actuator_parameters.node_selector,
                 env_manager=self.env_manager,
                 local_port=self.local_port,
             )

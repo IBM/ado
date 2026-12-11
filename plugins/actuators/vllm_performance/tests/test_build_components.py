@@ -5,8 +5,12 @@
 
 from typing import Any
 
+import pytest
 from ado_actuators.vllm_performance.k8s.yaml_support.build_components import (
     ComponentsYaml,
+)
+from ado_actuators.vllm_performance.k8s.yaml_support.deployment_parameters import (
+    VLLMDeploymentParameters,
 )
 
 
@@ -14,14 +18,14 @@ def _get_vllm_args(**kwargs: Any) -> list:  # noqa: ANN401
     """Build a minimal deployment spec and extract the vllm serve args.
 
     Args:
-        **kwargs: Additional keyword arguments passed to deployment_yaml.
+        **kwargs: Additional deployment parameters.
 
     Returns:
         The list of arguments passed to the vllm container.
     """
-    result = ComponentsYaml.deployment_yaml(
-        k8s_name="test-deployment",
+    parameters = VLLMDeploymentParameters(
         model="test-model",
+        image="vllm/vllm-openai:v0.31.0",
         n_gpus=1,
         gpu_type="nvidia-tesla-t4",
         n_cpus=4,
@@ -29,8 +33,13 @@ def _get_vllm_args(**kwargs: Any) -> list:  # noqa: ANN401
         max_num_seq=256,
         **kwargs,
     )
+    result = ComponentsYaml.deployment_yaml(
+        k8s_name="test-deployment", parameters=parameters
+    )
     containers = result["spec"]["template"]["spec"]["containers"]
-    vllm_container = next(c for c in containers if c["name"] == "vllm")
+    vllm_container = next(
+        container for container in containers if container["name"] == "vllm"
+    )
     return vllm_container["args"]
 
 
@@ -181,53 +190,117 @@ class TestNewServerParamsInVllmArgs:
         )
 
 
-class TestBuildEntityEnv:
-    """Test that _build_entity_env produces distinct cache keys for each deployment-affecting parameter."""
+class TestContainerImage:
+    """Test that the vllm container image is rendered from the image parameter."""
 
-    def _base_values(self) -> dict:
-        """Build a minimal valid values dict with all required deployment parameters set.
+    @pytest.mark.parametrize(
+        ("image", "expected_image"),
+        [
+            ("vllm/vllm-openai:v0.31.0", "vllm/vllm-openai:v0.31.0"),
+            (["custom/vllm:latest", "0.19.0"], "custom/vllm:latest"),
+        ],
+        ids=["image-string", "image-version-pair"],
+    )
+    def test_container_image(self, image: str | list[str], expected_image: str) -> None:
+        """The vllm container uses the image name, without the vLLM version of a pair.
 
-        Returns:
-            A dict of deployment parameter names to their default values.
+        Args:
+            image: The image parameter, a string or an [image, vLLM version] pair.
+            expected_image: The image expected in the vllm container.
         """
-        return {
-            "model": "test-model",
-            "image": "vllm/vllm-openai:v0.31.0",
-            "n_gpus": 1,
-            "gpu_type": "NVIDIA-A100-80GB-PCIe",
-            "n_cpus": 4,
-            "memory": "16Gi",
-            "max_batch_tokens": 16384,
-            "gpu_memory_utilization": 0.9,
-            "dtype": "auto",
-            "cpu_offload": 0,
-            "max_num_seq": 256,
-            "renderer_num_workers": None,
-            "reasoning_parser": None,
-            "tool_call_parser": None,
-            "language_model_only": 0,
-            "enable_auto_tool_choice": 0,
-            "max_model_len": None,
-            "kv_cache_dtype": None,
-            "enable_prefix_caching": 0,
+        parameters = VLLMDeploymentParameters(model="test-model", image=image)
+        result = ComponentsYaml.deployment_yaml(
+            k8s_name="test-deployment", parameters=parameters
+        )
+        containers = result["spec"]["template"]["spec"]["containers"]
+        vllm_container = next(
+            container for container in containers if container["name"] == "vllm"
+        )
+        assert vllm_container["image"] == expected_image
+
+
+def _deployment_with_non_default_parameters(**kwargs: Any) -> dict[str, Any]:  # noqa: ANN401
+    """Render a deployment from parameters that differ from every default.
+
+    Args:
+        **kwargs: Arguments forwarded to ComponentsYaml.deployment_yaml.
+
+    Returns:
+        The deployment yaml as a dictionary.
+    """
+    parameters = VLLMDeploymentParameters(
+        model="org/other-model",
+        image="vllm/vllm-openai:v0.31.0",
+        n_gpus=2,
+        gpu_type="NVIDIA-A100-SXM4-80GB",
+        n_cpus=12,
+        memory="64Gi",
+        max_batch_tokens=8192,
+        gpu_memory_utilization=0.75,
+        dtype="bfloat16",
+        cpu_offload=8,
+        max_num_seq=64,
+        renderer_num_workers=4,
+        io_processor_plugin="terratorch_segmentation",
+        skip_tokenizer_init=True,
+        enforce_eager=True,
+    )
+    return ComponentsYaml.deployment_yaml(
+        k8s_name="test-deployment", parameters=parameters, **kwargs
+    )
+
+
+class TestDeploymentRenderedFromParameters:
+    """Test that every deployment parameter is rendered into the deployment yaml."""
+
+    def test_vllm_serve_args(self) -> None:
+        """Each parameter is rendered into the vllm serve arguments."""
+        deployment = _deployment_with_non_default_parameters()
+        containers = deployment["spec"]["template"]["spec"]["containers"]
+        args = next(
+            container for container in containers if container["name"] == "vllm"
+        )["args"]
+
+        assert args[0] == "org/other-model"
+        for flag, expected_value in [
+            ("--max-num-batched-tokens", "8192"),
+            ("--gpu-memory-utilization", "0.75"),
+            ("--cpu-offload-gb", "8"),
+            ("--max-num-seq", "64"),
+            ("--tensor-parallel-size", "2"),
+            ("--dtype", "bfloat16"),
+            ("--io-processor-plugin", "terratorch_segmentation"),
+            ("--renderer-num-workers", "4"),
+            ("--mm-processor-cache-gb", "0"),
+        ]:
+            assert flag in args, f"{flag} not found in: {args}"
+            assert args[args.index(flag) + 1] == expected_value
+        for flag in ["--enforce-eager", "--skip-tokenizer-init", "--enable-mm-embeds"]:
+            assert flag in args, f"{flag} not found in: {args}"
+
+    def test_pod_resources(self) -> None:
+        """The pod requests and limits follow n_cpus, memory and n_gpus."""
+        deployment = _deployment_with_non_default_parameters()
+        containers = deployment["spec"]["template"]["spec"]["containers"]
+        resources = next(
+            container for container in containers if container["name"] == "vllm"
+        )["resources"]
+
+        expected = {"cpu": "12", "memory": "64Gi", "nvidia.com/gpu": "2"}
+        for section in ("requests", "limits"):
+            for resource, expected_value in expected.items():
+                assert resources[section][resource] == expected_value
+
+    def test_node_selector_and_image_pull_secret(self) -> None:
+        """The gpu type, extra node selector and image pull secret are rendered."""
+        deployment = _deployment_with_non_default_parameters(
+            node_selector={"kubernetes.io/hostname": "node-1"},
+            image_pull_secret_name="my-pull-secret",  # noqa: S106
+        )
+        pod_spec = deployment["spec"]["template"]["spec"]
+
+        assert pod_spec["nodeSelector"] == {
+            "nvidia.com/gpu.product": "NVIDIA-A100-SXM4-80GB",
+            "kubernetes.io/hostname": "node-1",
         }
-
-    def test_kv_cache_dtype_produces_distinct_key(self) -> None:
-        """Entities differing only in kv_cache_dtype must not share a deployment environment."""
-        from ado_actuators.vllm_performance.experiment_executor import _build_entity_env
-
-        with_value = {**self._base_values(), "kv_cache_dtype": "fp8"}
-        without_value = {**self._base_values(), "kv_cache_dtype": None}
-        assert _build_entity_env(with_value) != _build_entity_env(without_value), (
-            "kv_cache_dtype=fp8 and kv_cache_dtype=None must produce different cache keys"
-        )
-
-    def test_enable_prefix_caching_produces_distinct_key(self) -> None:
-        """Entities differing only in enable_prefix_caching must not share a deployment environment."""
-        from ado_actuators.vllm_performance.experiment_executor import _build_entity_env
-
-        with_value = {**self._base_values(), "enable_prefix_caching": 1}
-        without_value = {**self._base_values(), "enable_prefix_caching": 0}
-        assert _build_entity_env(with_value) != _build_entity_env(without_value), (
-            "enable_prefix_caching=1 and enable_prefix_caching=0 must produce different cache keys"
-        )
+        assert pod_spec["imagePullSecrets"] == [{"name": "my-pull-secret"}]

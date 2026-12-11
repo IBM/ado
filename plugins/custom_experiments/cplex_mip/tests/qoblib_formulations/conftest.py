@@ -5,17 +5,15 @@
 
 from __future__ import annotations
 
-import gzip
-import lzma
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     import cplex
 
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "qoblib"
 A010_L1E3 = "a010_t10_orig_b004_l1e-3"
 
 #: A non-convex binary QP with one equality row: choose exactly two of four items.
@@ -36,43 +34,20 @@ End
 
 
 @pytest.fixture(scope="session")
-def qoblib_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Decompress the QOBLIB fixtures into ``lp/`` and ``mst/`` of a directory.
+def a010_l1e3_structure(a010_l1e3_model: cplex.Cplex) -> Any:  # noqa: ANN401
+    """Derive the portfolio structure of the a010 lambda 1e-3 QOBLIB model.
 
     Args:
-        tmp_path_factory: Factory for the session temporary directory.
+        a010_l1e3_model: The original a010 lambda 1e-3 model.
 
     Returns:
-        Directory holding ``lp/bqp_<instance>.lp`` and ``mst/<name>.mst``. The
-        CPLEX solution ``cplex_a010_l1e3_inc_-8397.mst.gz`` is written as
-        ``mst/a010_l1e3_inc_-8397.mst``.
+        The portfolio structure of the model.
     """
-    root = tmp_path_factory.mktemp("qoblib")
-    (root / "lp").mkdir()
-    (root / "mst").mkdir()
-    for path in FIXTURES.glob("*.lp.xz"):
-        (root / "lp" / path.name.removesuffix(".xz")).write_bytes(
-            lzma.decompress(path.read_bytes())
-        )
-    for path in FIXTURES.glob("*.mst.gz"):
-        name = path.name.removesuffix(".gz").removeprefix("cplex_")
-        (root / "mst" / name).write_bytes(gzip.decompress(path.read_bytes()))
-    return root
+    from cplex_mip_experiments.qoblib_formulations.portfolio_structure import (
+        portfolio_structure,
+    )
 
-
-@pytest.fixture(scope="session")
-def a010_l1e3_model(qoblib_dir: Path) -> cplex.Cplex:
-    """Read the original a010 lambda 1e-3 QOBLIB model.
-
-    Args:
-        qoblib_dir: Directory with the decompressed QOBLIB fixtures.
-
-    Returns:
-        The CPLEX model of ``bqp_a010_t10_orig_b004_l1e-3.lp``.
-    """
-    from cplex_mip_experiments.qoblib_formulations.lp_model import read_model
-
-    return read_model(qoblib_dir / "lp" / f"bqp_{A010_L1E3}.lp")
+    return portfolio_structure(a010_l1e3_model)
 
 
 @pytest.fixture(scope="session")

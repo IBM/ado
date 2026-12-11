@@ -145,6 +145,7 @@ Where `type` is one of the following:
 
 And `scope` is one of the following:
 
+- **active-learning**: changes to ado-active-learning
 - **agents**: changes to AGENTS.md files and agent skills
 - **anomalous-series**: changes to ado-anomalous-series
 - **autoconf**: changes to ado-autoconf

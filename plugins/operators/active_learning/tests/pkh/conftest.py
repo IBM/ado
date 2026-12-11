@@ -13,6 +13,12 @@ from typer.testing import CliRunner
 from ado.cli.core.cli import app
 from ado.cli.core.config import AdoConfiguration
 from ado.core.discoveryspace.space import DiscoverySpace
+from ado.core.operation.config import (
+    DiscoveryOperationConfiguration,
+    DiscoveryOperationEnum,
+    DiscoveryOperationResourceConfiguration,
+    OperatorReference,
+)
 from ado.core.operation.operation import OperationOutput
 from ado.core.operation.resource import OperationResource
 from ado.core.samplestore.sql import SQLSampleStore
@@ -30,30 +36,41 @@ from ado.utilities.location import SQLiteStoreConfiguration
 
 
 @pytest.fixture
-def child_walk(categorical_space: DiscoverySpace) -> OperationOutput:
-    """Create the RandomWalk output associated with the categorical space.
-
-    Args:
-        categorical_space: Space with five distinct categorical coordinates.
+def make_pkh_child_random_walk_operation_output() -> Callable[
+    [DiscoverySpace], OperationOutput
+]:
+    """Create outputs of the RandomWalk operation that PKH runs as its child.
 
     Returns:
-        The RandomWalk output for the categorical space.
+        A factory taking a discovery space and returning a RandomWalk output for it.
     """
-    return OperationOutput(
-        operation=OperationResource(
-            operationType="explore",
-            operatorIdentifier="random_walk",
-            config={
-                "inputs": {"discoverySpace": categorical_space.reference},
-                "operation": {
-                    "module": {
-                        "operatorName": "random_walk",
-                        "operationType": "explore",
-                    },
-                },
-            },
+
+    def create(space: DiscoverySpace) -> OperationOutput:
+        """Create a RandomWalk output whose operation takes the space as input.
+
+        Args:
+            space: The space the RandomWalk operation samples.
+
+        Returns:
+            The RandomWalk output.
+        """
+        return OperationOutput(
+            operation=OperationResource(
+                operationType=DiscoveryOperationEnum.EXPLORE,
+                operatorIdentifier="random_walk",
+                config=DiscoveryOperationResourceConfiguration(
+                    inputs={"discoverySpace": space.reference},
+                    operation=DiscoveryOperationConfiguration(
+                        module=OperatorReference(
+                            operatorName="random_walk",
+                            operationType=DiscoveryOperationEnum.EXPLORE,
+                        )
+                    ),
+                ),
+            )
         )
-    )
+
+    return create
 
 
 @pytest.fixture

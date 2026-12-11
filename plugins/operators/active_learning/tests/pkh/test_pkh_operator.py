@@ -21,7 +21,6 @@ from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.operation import OperationOutput
 from ado.core.operation.resource import (
     OperationExitStateEnum,
-    OperationResource,
     OperationResourceStatus,
 )
 from ado.schema.domain import PropertyDomain
@@ -40,7 +39,9 @@ from ado.schema.property import ConstitutiveProperty
 )
 def test_failures_return_child_operation_and_cause(
     categorical_space: DiscoverySpace,
-    child_walk: OperationOutput,
+    make_pkh_child_random_walk_operation_output: Callable[
+        [DiscoverySpace], OperationOutput
+    ],
     walk_state: str,
     expected_state: OperationExitStateEnum,
     expected_message: str,
@@ -49,11 +50,13 @@ def test_failures_return_child_operation_and_cause(
 
     Args:
         categorical_space: Space with five distinct categorical coordinates.
-        child_walk: RandomWalk output associated with the categorical space.
+        make_pkh_child_random_walk_operation_output: Factory of outputs of the
+            RandomWalk operation that PKH runs as its child.
         walk_state: Final state of the child walk.
         expected_state: Exit state PKH should report.
         expected_message: Fragment of the expected status message.
     """
+    child_walk = make_pkh_child_random_walk_operation_output(categorical_space)
     child_walk.exitStatus = OperationResourceStatus(
         event="finished", exit_state=walk_state, message="Child walk finished"
     )
@@ -70,7 +73,9 @@ def test_failures_return_child_operation_and_cause(
 @pytest.mark.parametrize("child_result", ["missing", "sibling", "target"])
 def test_publication_uses_the_child_walks_measurement(
     categorical_space: DiscoverySpace,
-    child_walk: OperationOutput,
+    make_pkh_child_random_walk_operation_output: Callable[
+        [DiscoverySpace], OperationOutput
+    ],
     record_pkh_measurement: Callable[
         [DiscoverySpace, Entity, str, ObservedProperty, int], None
     ],
@@ -80,12 +85,14 @@ def test_publication_uses_the_child_walks_measurement(
 
     Args:
         categorical_space: Space with five distinct categorical coordinates.
-        child_walk: RandomWalk output associated with the categorical space.
+        make_pkh_child_random_walk_operation_output: Factory of outputs of the
+            RandomWalk operation that PKH runs as its child.
         record_pkh_measurement: Function writing one measurement of a given operation to
             the catalog.
         child_result: Whether the walk's own target is missing, or only a sibling or the
             target is present.
     """
+    child_walk = make_pkh_child_random_walk_operation_output(categorical_space)
     child_walk.operation.metadata["entities_submitted"] = 1
     entity = categorical_space.entitySpace.entity_for_point({"code": None})
     target, _, sibling = categorical_space.measurementSpace.observedProperties
@@ -126,6 +133,9 @@ def test_publication_uses_the_child_walks_measurement(
 
 def test_publication_matches_predictions_to_unmeasured_entities(
     make_pkh_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
+    make_pkh_child_random_walk_operation_output: Callable[
+        [DiscoverySpace], OperationOutput
+    ],
     record_pkh_measurement: Callable[
         [DiscoverySpace, Entity, str, ObservedProperty, int], None
     ],
@@ -134,6 +144,8 @@ def test_publication_matches_predictions_to_unmeasured_entities(
 
     Args:
         make_pkh_space: Factory of finite spaces over one SQLite store.
+        make_pkh_child_random_walk_operation_output: Factory of outputs of the
+            RandomWalk operation that PKH runs as its child.
         record_pkh_measurement: Function writing one measurement of a given operation to
             the catalog.
     """
@@ -148,21 +160,7 @@ def test_publication_matches_predictions_to_unmeasured_entities(
         ]
     )
     target = validate_target_output("self", space)
-    walk = OperationOutput(
-        operation=OperationResource(
-            operationType="explore",
-            operatorIdentifier="random_walk",
-            config={
-                "inputs": {"discoverySpace": space.reference},
-                "operation": {
-                    "module": {
-                        "operatorName": "random_walk",
-                        "operationType": "explore",
-                    },
-                },
-            },
-        )
-    )
+    walk = make_pkh_child_random_walk_operation_output(space)
     walk.operation.metadata["entities_submitted"] = len(observations)
     point = space.entitySpace.entity_for_point
     for coordinate, value in observations.items():

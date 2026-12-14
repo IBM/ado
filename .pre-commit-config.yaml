@@ -56,7 +56,7 @@ repos:
       - id: uv-export
         args: ["--frozen", "--no-emit-project", "--no-default-groups", "--output-file=requirements.txt"]
   - repo: https://github.com/hashicorp/copywrite
-    rev: v0.25.3-alpha
+    rev: v0.25.3
     hooks:
       - id: add-headers
   - repo: https://github.com/DavidAnson/markdownlint-cli2

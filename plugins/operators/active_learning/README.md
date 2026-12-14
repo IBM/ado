@@ -31,8 +31,8 @@ From the root of an `ado` checkout:
 pip install -e . -e plugins/operators/active_learning
 ```
 
-This installs AutoGluon, with CatBoost, LightGBM, and XGBoost, for the final
-predictor.
+This installs AutoGluon, with CatBoost, LightGBM, XGBoost, and a PyTorch neural
+network (a multilayer perceptron), for the final predictor.
 
 ## Learn more
 

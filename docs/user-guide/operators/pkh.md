@@ -56,8 +56,8 @@ that the
     pip install -e . -e plugins/operators/active_learning
     ```
 
-    This installs AutoGluon, with CatBoost, LightGBM, and XGBoost, for the
-    final predictor.
+    This installs AutoGluon, with CatBoost, LightGBM, XGBoost, and a PyTorch
+    neural network (a multilayer perceptron), for the final predictor.
 
 2. Use this operation, which sets only the required `targetOutput` and
    `numberEntities`:
@@ -301,9 +301,9 @@ Settings for the final predictor in both modes:
 - `timeLimit`: time limit in seconds for the initial fit (default `60`). The
   refit on all labels runs after it.
 - `hyperparameters`: model settings by family, passed to `TabularPredictor.fit`
-  (default `None`). The families are `CAT`, `DUMMY`, `GBM`, `KNN`, `LR`, `RF`,
-  `XGB`, and `XT`. With `random_forest`, use only `RF`. With `autogluon` and
-  `None`, the preset chooses the models.
+  (default `None`). The families are `CAT`, `DUMMY`, `GBM`, `KNN`, `LR`,
+  `NN_TORCH`, `RF`, `XGB`, and `XT`. With `random_forest`, use only `RF`. With
+  `autogluon` and `None`, the preset chooses the models.
 
 A small training split can hold a single target value, so PKH sets
 `allow_const_label: true` on `CAT` models unless you set it. An explicit `KNN`

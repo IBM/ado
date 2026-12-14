@@ -26,7 +26,12 @@ ModelSettings = Annotated[
     Field(min_length=1),
 ]
 
-_MODEL_BACKENDS = {"CAT": "catboost", "GBM": "lightgbm", "XGB": "xgboost"}
+_MODEL_BACKENDS = {
+    "CAT": "catboost",
+    "GBM": "lightgbm",
+    "NN_TORCH": "torch",
+    "XGB": "xgboost",
+}
 _BASE_REGRESSORS = {"DUMMY", "KNN", "LR", "RF", "XT", *_MODEL_BACKENDS}
 
 

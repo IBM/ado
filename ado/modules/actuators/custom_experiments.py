@@ -440,6 +440,25 @@ def custom_experiment(
     def decorator(
         func: Callable[..., Any],  # noqa: ANN401
     ) -> Callable[[tuple[Any, ...], dict[str, Any]], Any]:  # noqa: ANN401
+        """Register func as a custom experiment and return a validating wrapper.
+
+        Infers any required properties, optional properties, and parameterization
+        that were not supplied, and checks that each property maps to a distinct
+        parameter of func. Builds the experiment, including its version and
+        constraints, records the module that defines func, and adds the
+        experiment to the custom-experiments catalog.
+
+        Args:
+            func: The function to register as a custom experiment.
+
+        Returns:
+            A wrapper that checks call arguments against the experiment and then
+            calls func.
+
+        Raises:
+            ValueError: If the experiment cannot be built for func.
+        """
+
         # If we were not given information on required/optional properties
         # or parameterization try to infer it
         # This function will log a critical error message and raise exception

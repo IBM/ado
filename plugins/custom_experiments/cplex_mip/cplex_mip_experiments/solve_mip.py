@@ -969,6 +969,74 @@ def _collect_parallel_seed_results(
     return results
 
 
+def apply_search_parameters(
+    model: object,
+    *,
+    seed: int,
+    n_threads: int,
+    mip_emphasis: int = 0,
+    node_selection: int = 1,
+    variable_selection: int = 0,
+    heuristic_frequency: int = 0,
+    rins_frequency: int = 0,
+    cut_passes: int = 0,
+    qtolin: int = -1,
+    presolve: int = 1,
+    node_subalgorithm: int = 0,
+    search_strategy: int = 0,
+    best_bound_interval: int = 7,
+    symmetry: int = -1,
+    qpmakepsd: int = 1,
+    polish_after_s: float = 1e75,
+    local_branching: int = 0,
+    heuristic_effort: float = 1.0,
+    submip_node_limit: int = 500,
+) -> None:
+    """Set the random seed, thread count and MIP search parameters on a CPLEX model.
+
+    Args:
+        model: CPLEX model.
+        seed: CPLEX random seed (CPX_PARAM_RANDOMSEED).
+        n_threads: Number of threads (CPX_PARAM_THREADS).
+        mip_emphasis: MIP emphasis (CPX_PARAM_MIPEMPHASIS).
+        node_selection: Node selection strategy (CPX_PARAM_NODESEL).
+        variable_selection: Variable selection strategy (CPX_PARAM_VARSEL).
+        heuristic_frequency: Heuristic frequency (CPX_PARAM_HEURFREQ).
+        rins_frequency: RINS frequency (CPX_PARAM_RINSHEUR).
+        cut_passes: Root cutting-plane passes (CPX_PARAM_CUTPASSES).
+        qtolin: Quadratic-term linearization (CPX_PARAM_QTOLIN).
+        presolve: Presolve switch (CPX_PARAM_PREIND).
+        node_subalgorithm: Node relaxation algorithm (CPX_PARAM_SUBALG).
+        search_strategy: MIP search method (CPX_PARAM_MIPSEARCH).
+        best_bound_interval: Best-bound interval (CPX_PARAM_BBINTERVAL).
+        symmetry: Symmetry breaking (CPX_PARAM_SYMMETRY).
+        qpmakepsd: Indefinite-objective repair (CPX_PARAM_QPMAKEPSDIND).
+        polish_after_s: Seconds after which CPLEX starts solution polishing (CPX_PARAM_POLISHAFTERTIME).
+        local_branching: Local branching heuristic (CPX_PARAM_LBHEUR).
+        heuristic_effort: Heuristic effort (CPXPARAM_MIP_Strategy_HeuristicEffort).
+        submip_node_limit: Heuristic sub-MIP node limit (CPXPARAM_MIP_SubMIP_NodeLimit).
+    """
+    model.parameters.randomseed.set(seed)
+    model.parameters.threads.set(n_threads)
+    model.parameters.emphasis.mip.set(mip_emphasis)
+    model.parameters.mip.strategy.nodeselect.set(node_selection)
+    model.parameters.mip.strategy.variableselect.set(variable_selection)
+    model.parameters.mip.strategy.heuristicfreq.set(heuristic_frequency)
+    model.parameters.mip.strategy.rinsheur.set(rins_frequency)
+    model.parameters.mip.limits.cutpasses.set(cut_passes)
+    model.parameters.preprocessing.qtolin.set(qtolin)
+    model.parameters.preprocessing.presolve.set(presolve)
+    model.parameters.mip.strategy.subalgorithm.set(node_subalgorithm)
+    model.parameters.mip.strategy.search.set(search_strategy)
+    model.parameters.mip.strategy.bbinterval.set(best_bound_interval)
+    model.parameters.preprocessing.symmetry.set(symmetry)
+    model.parameters.preprocessing.qpmakepsd.set(qpmakepsd)
+    model.parameters.mip.polishafter.time.set(polish_after_s)
+    model.parameters.mip.strategy.lbheur.set(local_branching)
+    model.parameters.mip.strategy.heuristiceffort.set(heuristic_effort)
+    model.parameters.mip.submip.nodelimit.set(submip_node_limit)
+
+
 def _run_single_seed(
     *,
     mps_file: str,
@@ -1087,25 +1155,28 @@ def _run_single_seed(
             solve_status=warm_start_error,
         )
 
-    model.parameters.randomseed.set(seed)
-    model.parameters.threads.set(n_threads)
-    model.parameters.emphasis.mip.set(mip_emphasis)
-    model.parameters.mip.strategy.nodeselect.set(node_selection)
-    model.parameters.mip.strategy.variableselect.set(variable_selection)
-    model.parameters.mip.strategy.heuristicfreq.set(heuristic_frequency)
-    model.parameters.mip.strategy.rinsheur.set(rins_frequency)
-    model.parameters.mip.limits.cutpasses.set(cut_passes)
-    model.parameters.preprocessing.qtolin.set(qtolin)
-    model.parameters.preprocessing.presolve.set(presolve)
-    model.parameters.mip.strategy.subalgorithm.set(node_subalgorithm)
-    model.parameters.mip.strategy.search.set(search_strategy)
-    model.parameters.mip.strategy.bbinterval.set(best_bound_interval)
-    model.parameters.preprocessing.symmetry.set(symmetry)
-    model.parameters.preprocessing.qpmakepsd.set(qpmakepsd)
-    model.parameters.mip.polishafter.time.set(polish_after_s)
-    model.parameters.mip.strategy.lbheur.set(local_branching)
-    model.parameters.mip.strategy.heuristiceffort.set(heuristic_effort)
-    model.parameters.mip.submip.nodelimit.set(submip_node_limit)
+    apply_search_parameters(
+        model,
+        seed=seed,
+        n_threads=n_threads,
+        mip_emphasis=mip_emphasis,
+        node_selection=node_selection,
+        variable_selection=variable_selection,
+        heuristic_frequency=heuristic_frequency,
+        rins_frequency=rins_frequency,
+        cut_passes=cut_passes,
+        qtolin=qtolin,
+        presolve=presolve,
+        node_subalgorithm=node_subalgorithm,
+        search_strategy=search_strategy,
+        best_bound_interval=best_bound_interval,
+        symmetry=symmetry,
+        qpmakepsd=qpmakepsd,
+        polish_after_s=polish_after_s,
+        local_branching=local_branching,
+        heuristic_effort=heuristic_effort,
+        submip_node_limit=submip_node_limit,
+    )
     model.parameters.timelimit.set(time_limit_s)
     model.parameters.mip.display.set(4)
     model.parameters.mip.interval.set(100)

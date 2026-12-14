@@ -36,6 +36,7 @@ members = [
     "ado-ray-tune",
     "ado-sfttrainer",
     "ado-vllm-performance",
+    "batching-test-experiments",
     "density-test",
     "ml-multi-cloud-custom-experiments",
     "optimization-test-functions",
@@ -150,6 +151,7 @@ test = [
     { name = "ado-sfttrainer" },
     { name = "ado-trim", marker = "python_full_version < '3.14'" },
     { name = "ado-vllm-performance" },
+    { name = "batching-test-experiments" },
     { name = "cloudpickle" },
     { name = "density-test" },
     { name = "ml-multi-cloud-custom-experiments" },
@@ -220,6 +222,7 @@ test = [
     { name = "ado-sfttrainer", editable = "plugins/actuators/sfttrainer" },
     { name = "ado-trim", marker = "python_full_version < '3.14'", editable = "plugins/operators/trim" },
     { name = "ado-vllm-performance", editable = "plugins/actuators/vllm_performance" },
+    { name = "batching-test-experiments", editable = "tests/batching_test_experiments" },
     { name = "cloudpickle", specifier = ">=3.1.2" },
     { name = "density-test", editable = "examples/density_example" },
     { name = "ml-multi-cloud-custom-experiments", editable = "examples/ml-multi-cloud/custom_experiment" },
@@ -765,6 +768,17 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/07/c391f6a919c43907549bd1f61612eabde72fa0582d52fb8c2a940458797e/backrefs-8.3.2-py313-none-any.whl", hash = "sha256:4d8ab09ac3ab5929a4158f58c428bc4819e8666cc326d5ba1941c3852f01503e", size = 408086, upload-time = "2026-12-13T21:06:43.506Z" },
     { url = "https://files.pythonhosted.org/packages/da/d5/07137fbaa7661037a50be2a1facff777bcba31b519aff35a6e01adafb046/backrefs-8.3.2-py314-none-any.whl", hash = "sha256:1d9d792a7f1868fb2935408916f4515afc4e02456000d229b57983363712da38", size = 420251, upload-time = "2026-12-13T21:06:44.96Z" },
 ]
+
+[[package]]
+name = "batching-test-experiments"
+version = "0.0.0"
+source = { editable = "tests/batching_test_experiments" }
+dependencies = [
+    { name = "ado-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "ado-core", editable = "." }]
 
 [[package]]
 name = "bayesian-optimization"

@@ -1090,6 +1090,27 @@ def test_dependent_experiments_multiple(
     )
 
 
+def test_measurementspace_rich_print_includes_constraints(
+    constrained_parameterizable_experiment: Experiment,
+) -> None:
+    """A measurement space renders experiment constraints in the constraints table.
+
+    Args:
+        constrained_parameterizable_experiment: Constrained parameterizable experiment fixture.
+    """
+    from ado.utilities.rich import render_to_string
+
+    measurement_space = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[constrained_parameterizable_experiment]
+        )
+    )
+    rendered = render_to_string(measurement_space, width=120)
+    assert "Constraints:" in rendered
+    assert "x_needs_non_negative_opt2" in rendered
+    assert "require" in rendered
+
+
 def test_measurementspace_rich_print(
     measurement_space_from_single_parameterized_experiment: MeasurementSpace,
 ) -> None:

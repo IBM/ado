@@ -538,6 +538,7 @@ def test_parameterized_reference_keeps_experiment_constraints(
     rendered = output.getvalue()
     assert "Constraints:" in rendered
     assert "x_needs_non_negative_opt2" in rendered
+    assert "require" in rendered
 
 
 def test_experiment_rejects_constraint_on_property_it_does_not_take(
@@ -575,6 +576,7 @@ def test_experiment_rich_print_includes_constraints(
     rendered = output.getvalue()
     assert "Constraints:" in rendered
     assert "x_needs_non_negative_opt2" in rendered
+    assert "require" in rendered
 
 
 def test_measurement_types(experiment: Experiment) -> None:

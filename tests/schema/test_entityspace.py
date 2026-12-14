@@ -499,3 +499,4 @@ def test_entity_space_rich_print_includes_constraints(
     output = capture.get()
     assert "Constraints:" in output
     assert "t4_max_batch_size" in output
+    assert "require" in output

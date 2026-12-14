@@ -142,6 +142,28 @@ def test_custom_experiment_constraints_are_set_on_catalog_experiment() -> None:
     assert catalog_experiment.constraints == (constraint,)
 
 
+def test_custom_experiment_accepts_constraint_dictionaries() -> None:
+    """A constraint dictionary is stored as a constraint on the experiment."""
+    constraint = {
+        "name": "batch_at_least_gpus_from_dict",
+        "require": {
+            "left": {"propertyIdentifier": "batch_size"},
+            "operator": "ge",
+            "right": {"propertyIdentifier": "gpus"},
+        },
+    }
+
+    @custom_experiments.custom_experiment(
+        output_property_identifiers=["throughput"], constraints=[constraint]
+    )
+    def constrained_from_dict(batch_size: int, gpus: int = 1) -> dict:
+        return {"throughput": batch_size / gpus}
+
+    assert constrained_from_dict._experiment.constraints == (
+        PropertyConstraint.model_validate(constraint),
+    )
+
+
 def test_custom_experiment_rejects_constraint_on_unknown_property() -> None:
     """A constraint on a property the function does not take raises ValueError."""
     constraint = PropertyConstraint.model_validate(
@@ -165,6 +187,22 @@ def test_custom_experiment_rejects_constraint_on_unknown_property() -> None:
             output_property_identifiers=["out"], constraints=[constraint]
         )
         def invalid_constrained_fn(batch_size: int) -> dict:
+            return {"out": batch_size}
+
+
+def test_custom_experiment_invalid_version_names_the_function() -> None:
+    """An invalid version is reported as a ValueError naming the function."""
+
+    with pytest.raises(
+        ValueError,
+        match=r"(?s)Unable to generate custom experiment for invalid_version_fn"
+        r".*Version 'bad' is not a valid strict SemVer string",
+    ):
+
+        @custom_experiments.custom_experiment(
+            output_property_identifiers=["out"], version="bad"
+        )
+        def invalid_version_fn(batch_size: int) -> dict:
             return {"out": batch_size}
 
 

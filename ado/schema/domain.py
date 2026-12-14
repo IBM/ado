@@ -1104,29 +1104,35 @@ def intersect_continuous_with_discrete(
             probabilityFunction=probability_function,
         )
 
-    lower_limit = _to_scaled_int(min(continuous.domainRange))
-    upper_limit = _to_scaled_int(max(continuous.domainRange))
-    if discrete.domainRange is None:
-        grid_anchor = 0
-        grid_interval = _to_scaled_int(discrete.interval)
-    else:
+    continuous_lower = _to_scaled_int(min(continuous.domainRange))
+    continuous_upper = _to_scaled_int(max(continuous.domainRange))
+    if discrete.domainRange is not None:
         discrete_range = discrete.scaled_discrete_domain_range()
-        grid_anchor = discrete_range.lower
-        grid_interval = discrete_range.interval
-        lower_limit = max(lower_limit, discrete_range.lower)
-        upper_limit = min(upper_limit, discrete_range.upper)
+    else:
+        interval = _to_scaled_int(discrete.interval)
+        # The multiples of the interval, starting at or below the continuous range
+        discrete_range = ScaledDiscreteDomainRange(
+            lower=continuous_lower // interval * interval,
+            upper=continuous_upper,
+            interval=interval,
+        )
 
-    # Exact integer ceiling division of the distance from the anchor
-    steps_to_lower_limit = -(-(lower_limit - grid_anchor) // grid_interval)
-    aligned_lower = grid_anchor + steps_to_lower_limit * grid_interval
-    if aligned_lower >= upper_limit:
+    # Exact integer ceiling division: the steps from the grid's lower bound to
+    # the first grid point at or above the continuous lower bound
+    steps_to_continuous_lower = -(
+        -max(continuous_lower - discrete_range.lower, 0) // discrete_range.interval
+    )
+    clipped_range = ScaledDiscreteDomainRange(
+        lower=discrete_range.lower
+        + steps_to_continuous_lower * discrete_range.interval,
+        upper=min(continuous_upper, discrete_range.upper),
+        interval=discrete_range.interval,
+    )
+    if clipped_range.size == 0:
         return None
 
     return PropertyDomain.from_scaled_discrete_domain_range(
-        ScaledDiscreteDomainRange(
-            lower=aligned_lower, upper=upper_limit, interval=grid_interval
-        ),
-        probability_function,
+        clipped_range, probability_function
     )
 
 

@@ -495,16 +495,16 @@ def custom_experiment(
                 requiredProperties=tuple(_required_properties),
                 optionalProperties=tuple(_optional_properties),
                 targetProperties=[
-                    AbstractPropertyDescriptor(identifier=p)
-                    for p in output_property_identifiers
+                    AbstractPropertyDescriptor(identifier=identifier)
+                    for identifier in output_property_identifiers
                 ],
                 defaultParameterization=tuple(
                     [
                         ConstitutivePropertyValue(
                             property=ConstitutivePropertyDescriptor(identifier=k),
-                            value=v,
+                            value=value,
                         )
-                        for k, v in _parameterization.items()
+                        for k, value in _parameterization.items()
                     ]
                 ),
                 deprecated=False,

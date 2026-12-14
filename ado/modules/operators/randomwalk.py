@@ -1159,9 +1159,11 @@ class RandomWalk(Explore):
         """Queue dependents or a retry for a finished measurement request.
 
         Records the experiment as finished in submission_tracker, with the
-        dependents it queued, when it succeeded or exhausted its retries. On
-        failure, creates or updates ``self._retriedExperimentRequests`` for
-        the request index with the retry count and final status.
+        dependents it queued, when it succeeded or exhausted its retries.
+        Updates ``self._retriedExperimentRequests`` for the request index. A
+        failure creates or updates the retry count and, when retries are
+        exhausted, sets the final status to FAILED. A success of a retried
+        request sets the final status to SUCCESS.
 
         Args:
             measurement_request: Measurement request that finished.

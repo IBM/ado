@@ -19,7 +19,10 @@ from ado.modules.actuators.executor_supervisor import (
 )
 from ado.modules.actuators.measurement_queue import MeasurementQueue, NullQueue
 from ado.modules.actuators.standard import StandardActuator
-from ado.modules.module import ModuleConf, ModuleTypeEnum
+from ado.modules.module import (
+    ModuleConf,
+    ModuleTypeEnum,
+)
 from ado.schema.constraint import PropertyConstraint
 from ado.schema.entity import Entity
 from ado.schema.experiment import Experiment
@@ -437,6 +440,25 @@ def custom_experiment(
     def decorator(
         func: Callable[..., Any],  # noqa: ANN401
     ) -> Callable[[tuple[Any, ...], dict[str, Any]], Any]:  # noqa: ANN401
+        """Register func as a custom experiment and return a validating wrapper.
+
+        Infers any required properties, optional properties, and parameterization
+        that were not supplied, and checks that each property maps to a distinct
+        parameter of func. Builds the experiment, including its version and
+        constraints, records the module that defines func, and adds the
+        experiment to the custom-experiments catalog.
+
+        Args:
+            func: The function to register as a custom experiment.
+
+        Returns:
+            A wrapper that checks call arguments against the experiment and then
+            calls func.
+
+        Raises:
+            ValueError: If the experiment cannot be built for func.
+        """
+
         # If we were not given information on required/optional properties
         # or parameterization try to infer it
         # This function will log a critical error message and raise exception
@@ -473,16 +495,16 @@ def custom_experiment(
                 requiredProperties=tuple(_required_properties),
                 optionalProperties=tuple(_optional_properties),
                 targetProperties=[
-                    AbstractPropertyDescriptor(identifier=p)
-                    for p in output_property_identifiers
+                    AbstractPropertyDescriptor(identifier=identifier)
+                    for identifier in output_property_identifiers
                 ],
                 defaultParameterization=tuple(
                     [
                         ConstitutivePropertyValue(
                             property=ConstitutivePropertyDescriptor(identifier=k),
-                            value=v,
+                            value=value,
                         )
-                        for k, v in _parameterization.items()
+                        for k, value in _parameterization.items()
                     ]
                 ),
                 deprecated=False,

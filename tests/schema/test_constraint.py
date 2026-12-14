@@ -703,17 +703,214 @@ def test_string_is_not_coerced_to_number() -> None:
     assert type(operand.value) is str
 
 
-def test_constraint_rich_print_is_yaml_without_unset_fields() -> None:
-    """Test a constraint renders as YAML and omits an unset when."""
+def test_comparison_str_uses_ascii_operators() -> None:
+    """Comparisons render as compact left operator right expressions."""
 
-    from rich.console import Console
+    comparison = Comparison.model_validate(_AT_LEAST_ONE_SAMPLE_PER_GPU["require"])
+    assert str(comparison) == "effective_batch_size >= num_gpus"
 
-    console = Console(width=200)
-    with console.capture() as capture:
-        console.print(PropertyConstraint.model_validate(_AT_LEAST_ONE_SAMPLE_PER_GPU))
+    membership = Comparison.model_validate(_FLASH_ATTENTION_UNSUPPORTED["require"])
+    assert str(membership) == "gpu_type not in {'v100', 't4'}"
 
-    rendered = yaml.load(capture.get(), Loader=SafeLoader)
-    assert rendered == _AT_LEAST_ONE_SAMPLE_PER_GPU
+
+def test_combinator_str_parenthesizes_nested_predicates() -> None:
+    """Nested allOf and not predicates keep parentheses so precedence stays clear."""
+
+    require = Not.model_validate(
+        {
+            "not": {
+                "allOf": [
+                    {
+                        "left": {"propertyIdentifier": "peptide_concentration"},
+                        "operator": "ge",
+                        "right": {"value": 0.8},
+                    },
+                    {
+                        "left": {"propertyIdentifier": "lanthanide_concentration"},
+                        "operator": "ge",
+                        "right": {"value": 0.8},
+                    },
+                ]
+            }
+        }
+    )
+    assert str(require) == (
+        "not (peptide_concentration >= 0.8 and lanthanide_concentration >= 0.8)"
+    )
+
+    nested = AllOf.model_validate(
+        {
+            "allOf": [
+                {
+                    "left": {"propertyIdentifier": "a"},
+                    "operator": "eq",
+                    "right": {"value": 1},
+                },
+                {
+                    "anyOf": [
+                        {
+                            "left": {"propertyIdentifier": "b"},
+                            "operator": "eq",
+                            "right": {"value": 2},
+                        },
+                        {
+                            "left": {"propertyIdentifier": "c"},
+                            "operator": "eq",
+                            "right": {"value": 3},
+                        },
+                    ]
+                },
+            ]
+        }
+    )
+    assert str(nested) == "a == 1 and (b == 2 or c == 3)"
+
+
+def test_constraint_str_parenthesizes_combinator_sides() -> None:
+    """A when or require combinator is parenthesized so the arrow keeps its grouping."""
+
+    when_or = PropertyConstraint.model_validate(
+        {
+            "name": "gated",
+            "when": {
+                "anyOf": [
+                    {
+                        "left": {"propertyIdentifier": "a"},
+                        "operator": "eq",
+                        "right": {"value": 1},
+                    },
+                    {
+                        "left": {"propertyIdentifier": "b"},
+                        "operator": "eq",
+                        "right": {"value": 2},
+                    },
+                ]
+            },
+            "require": {
+                "left": {"propertyIdentifier": "c"},
+                "operator": "ge",
+                "right": {"value": 3},
+            },
+        }
+    )
+    assert str(when_or) == "gated: when (a == 1 or b == 2) => c >= 3"
+
+    require_or = PropertyConstraint.model_validate(
+        {
+            "name": "either",
+            "when": {
+                "left": {"propertyIdentifier": "a"},
+                "operator": "eq",
+                "right": {"value": 1},
+            },
+            "require": {
+                "anyOf": [
+                    {
+                        "left": {"propertyIdentifier": "b"},
+                        "operator": "eq",
+                        "right": {"value": 2},
+                    },
+                    {
+                        "left": {"propertyIdentifier": "c"},
+                        "operator": "eq",
+                        "right": {"value": 3},
+                    },
+                ]
+            },
+        }
+    )
+    assert str(require_or) == "either: when a == 1 => (b == 2 or c == 3)"
+
+
+def test_constraint_rich_print_is_compact_expression() -> None:
+    """A constraint prints as name, optional when, and require expressions."""
+
+    from ado.utilities.rich import render_to_string
+
+    unconditional = PropertyConstraint.model_validate(_AT_LEAST_ONE_SAMPLE_PER_GPU)
+    assert (
+        render_to_string(unconditional).rstrip()
+        == "at_least_one_sample_per_gpu: effective_batch_size >= num_gpus"
+    )
+
+    conditional = PropertyConstraint.model_validate(_LARGE_MODEL_NEEDS_MULTIPLE_GPUS)
+    assert render_to_string(conditional).rstrip() == (
+        "large_model_needs_multiple_gpus: when model == 'llama-70b' => num_gpus >= 4"
+    )
+
+
+def test_constraints_as_rich_table_has_name_when_require_columns() -> None:
+    """The shared constraints table lists name, when, and require for each row."""
+
+    from ado.schema.constraint import constraints_as_rich_table
+    from ado.utilities.rich import render_to_string
+
+    rendered = render_to_string(
+        constraints_as_rich_table(
+            [
+                PropertyConstraint.model_validate(_AT_LEAST_ONE_SAMPLE_PER_GPU),
+                PropertyConstraint.model_validate(_LARGE_MODEL_NEEDS_MULTIPLE_GPUS),
+            ]
+        ),
+        width=200,
+    )
+    assert "name" in rendered
+    assert "when" in rendered
+    assert "require" in rendered
+    assert "always" in rendered
+    assert "at_least_one_sample_per_gpu" in rendered
+    assert "effective_batch_size >= num_gpus" in rendered
+    assert "model == 'llama-70b'" in rendered
+    assert "num_gpus >= 4" in rendered
+
+
+def test_constraints_as_rich_table_shows_markup_literally() -> None:
+    """Values that look like rich markup are shown with their brackets."""
+
+    from ado.schema.constraint import constraints_as_rich_table
+    from ado.utilities.rich import render_to_string
+
+    constraint = PropertyConstraint.model_validate(
+        {
+            "name": "markup_values",
+            "require": {
+                "left": {"propertyIdentifier": "model"},
+                "operator": "in",
+                "right": {"values": ["[bold]x[/bold]", "[red]y"]},
+            },
+        }
+    )
+    rendered = render_to_string(constraints_as_rich_table([constraint]), width=200)
+    assert "[bold]x[/bold]" in rendered
+    assert "[red]y" in rendered
+
+
+def test_constraints_as_rich_table_wraps_all_columns_at_narrow_width() -> None:
+    """A narrow console wraps the name, condition, and requirement instead of dropping them."""
+
+    from ado.schema.constraint import constraints_as_rich_table
+    from ado.utilities.rich import render_to_string
+
+    constraint = PropertyConstraint.model_validate(
+        {
+            "name": "long_constraint_name_for_testing",
+            "when": {
+                "left": {"propertyIdentifier": "accelerator"},
+                "operator": "eq",
+                "right": {"value": "T4"},
+            },
+            "require": {
+                "left": {"propertyIdentifier": "batch_size"},
+                "operator": "le",
+                "right": {"value": 64},
+            },
+        }
+    )
+    rendered = render_to_string(constraints_as_rich_table([constraint]), width=40)
+    assert "T4" in rendered
+    assert "64" in rendered
+    assert "long_constr" in rendered
+    assert all(len(line) <= 40 for line in rendered.splitlines())
 
 
 def test_check_constraints_rejects_unknown_property() -> None:

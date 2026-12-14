@@ -43,8 +43,7 @@ logger = logging.getLogger(__name__)
 # AutoGluon's default holdout leaves only one training row with three labels.
 _MIN_AUTOGLUON_LABELS = 4
 
-# Request Ray where ado-core supports the option (added in 2.4.1 via PR #1673).
-# Falls back to an empty dict on 2.4.0, where Ray is always started.
+# Newer ado-core versions add a requires_ray option: set it if available.
 _RAY_OPTION = (
     {"requires_ray": True}
     if "requires_ray" in inspect.signature(characterize_operation).parameters

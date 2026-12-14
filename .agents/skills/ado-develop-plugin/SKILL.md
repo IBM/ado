@@ -39,12 +39,12 @@ contains a `pyproject.toml` with `name = "ado-core"` and a `plugins/` directory.
 The case sets how the package is versioned, installed, tested and linted. The
 sections below give the details for each row:
 
-| Package                        | Version source                  | Environment                | Run commands         | Lint                                        |
-| ------------------------------ | ------------------------------- | -------------------------- | -------------------- | ------------------------------------------- |
-| B, under `plugins/`            | `VERSION` + namespaced git tag  | ado venv                   | `uv run` from root   | pre-commit                                  |
-| B, under `examples/`           | unprefixed ado release tag      | ado venv                   | `uv run` from root   | pre-commit                                  |
-| A, working dir is the ado repo | static `version`                | ado venv                   | `uv run` from root   | `uv run ruff` / `uv run tombi` from root    |
-| A elsewhere, or C              | static `version`                | active env with `ado-core` | no `uv run` prefix   | `uvx ruff` / `uvx tombi` in `<package_dir>` |
+| Package                        | Version source                 | Environment           | Run commands                | Lint                                        |
+| ------------------------------ | ------------------------------ | --------------------- | --------------------------- | ------------------------------------------- |
+| B, under `plugins/`            | `VERSION` + namespaced git tag | ado venv              | `uv run` from root          | pre-commit                                  |
+| B, under `examples/`           | unprefixed ado release tag     | ado venv              | `uv run` from root          | pre-commit                                  |
+| A, working dir is the ado repo | static `version`               | ado venv              | `uv run` from root          | `uv run ruff` / `uv run tombi` from root    |
+| A elsewhere, or C              | static `version`               | `<package_dir>/.venv` | `uv run` in `<package_dir>` | `uvx ruff` / `uvx tombi` in `<package_dir>` |
 
 "Root" is the ado repo root. `<package_dir>` is the directory of the package.
 
@@ -71,7 +71,7 @@ Each plugin package should contain:
 - `pyproject.toml` - Package configuration
 - `VERSION` - Under `plugins/` only (see [Plugin Versioning](#plugin-versioning))
 - `tests/` - Unit and integration tests (keep within the plugin package)
-- `yamls/` - Example discoveryspace and operation files for the plugin
+- `examples/` - Example discoveryspace and operation files for the plugin
 - Plugin implementation code
 
 ---
@@ -154,22 +154,24 @@ reinstall updated plugins.
 
 ### Installation
 
-Install the package editable into the environment from the
-[Output Location](#output-location) table:
+For the ado venv, install the package editable from the ado repo root, using
+an absolute path if the package is outside the repo:
 
 ```bash
 uv pip install -e <package_dir>
 ```
 
-For the ado venv, run it from the ado repo root, using an absolute path if the
-package is outside the repo. Otherwise run it in the active environment that
-has `ado-core`.
+For `<package_dir>/.venv`, run `uv sync` in the package directory. It creates
+`.venv` and `uv.lock`, and installs `ado-core` and the package editable:
+
+```bash
+cd <package_dir>
+uv sync
+```
 
 ### Workspace Membership
 
-This section applies to in-tree packages only. Standalone packages list
-`ado-core` as a normal dependency and have no `[tool.uv.sources]` workspace
-entry.
+This section applies to in-tree packages.
 
 By default, plugins added in-tree are not workspace members and should not be
 added to `[tool.uv.workspace]` members in the root `pyproject.toml`.
@@ -200,12 +202,13 @@ cd <package_dir>
 uv add --frozen package-name
 ```
 
-`--frozen` stops uv from creating a lock file or a separate `.venv` in the
-package directory. After adding the dependency, reinstall the package as
-described in [Installation](#installation) so the dependency is installed into
-the environment the package uses. For in-tree workspace members (see
-[Workspace Membership](#workspace-membership)), use plain `uv add`, which
-updates the root `uv.lock`.
+For packages in the ado venv, `--frozen` stops uv from creating a lock file or
+a separate `.venv` in the package directory. After adding the dependency,
+reinstall the package as described in [Installation](#installation) so the
+dependency is installed into the ado venv. Use plain `uv add` for in-tree
+workspace members (see [Workspace Membership](#workspace-membership)), which
+updates the root `uv.lock`, and for packages using `<package_dir>/.venv`, which
+updates the package's `uv.lock` and `.venv`.
 
 ---
 
@@ -301,9 +304,7 @@ location), not in the top-level `tests/` directory of the ado repo.
 
 Before considering a plugin complete, verify the following. Run the commands as
 shown in the "Run commands" column of the
-[Output Location](#output-location) table. Outside the ado venv, drop the
-`uv run` prefix: `uv run` inside the package directory would create a separate
-`.venv` for the package.
+[Output Location](#output-location) table.
 
 - **Plugin Installation**: Install the plugin as described in
   [Installation](#installation).
@@ -344,7 +345,7 @@ shown in the "Run commands" column of the
   uv run pytest <package_dir>/tests/
   ```
 
-Keep the validated `space.yaml` and `operation.yaml` in the package's `yamls/`
+Keep the validated `space.yaml` and `operation.yaml` in the package's `examples/`
 directory as its example YAML files.
 
 ---

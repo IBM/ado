@@ -239,9 +239,9 @@ produces a unique version string even when the underlying commit has not changed
 If you are still seeing stale wheels, confirm the plugin's `pyproject.toml`
 has the `format-jinja` block from the trim plugin's `pyproject.toml` (see
 [pyproject.toml configuration](../ado-develop-plugin/SKILL.md#pyprojecttoml-configuration-under-plugins)
-in ado-develop-plugin). A plugin with a
-static `version` in `pyproject.toml` produces the same wheel version on every
-build: bump `version` before each remote run.
+in ado-develop-plugin). A plugin with a static `version` in `pyproject.toml`
+produces the same wheel version on every build: bump `version` before each
+remote run.
 
 ### Handling Version Control Source (VCS) Dependencies
 

@@ -570,230 +570,227 @@ class RequestRetry(pydantic.BaseModel):
 
 
 class EntitySubmissionTracker:
-    """Records queued, submitted, and finished experiments for each sampled entity.
+    """Tracks which entities form the current batch.
 
-    An entity occupies a batch slot while it has an experiment that has not been
-    submitted and may still be submitted. Independent experiments occupy the slot
-    until they are submitted. A dependent experiment occupies the slot while it
-    is queued, or while an in-space provider of a required input is unfinished
-    and may still be submitted. After every such provider has finished or can no
-    longer be submitted, and the dependent is not queued, that dependent no
-    longer occupies the slot.
+    The tracker is created with the measurement space whose experiments are
+    applied to each sampled entity, and the maximum number of entities in the
+    batch. Callers identify each sampled entity by an index.
+
+    Each experiment to be applied to an entity is unqueued, queued, submitted,
+    or finished. An experiment is unqueued until it is reported with
+    ``mark_queued``, ``mark_submitted``, or ``mark_finished``. A finished
+    experiment will not be submitted again. ``mark_finished`` also records the
+    dependent experiments that were queued because the experiment finished, and
+    ``mark_queued`` returns a submitted experiment to queued.
+
+    An unqueued experiment is abandoned when it depends on other experiments
+    and each of them has either finished without listing it in
+    ``queued_dependent_experiments``, or is itself abandoned. For example, if
+    C needs B and B needs A, and A finishes without listing B, then B and C
+    are both abandoned.
+
+    An entity is in the batch while it has an experiment that is queued, or
+    unqueued and not abandoned.
+
+    ``entities_awaiting_submission_count`` returns the number of entities in
+    the batch and ``has_free_batch_slot`` returns whether it is smaller than
+    the batch size.
+
+    Args:
+        measurement_space: Experiments applied to each sampled entity.
+        batch_size: Maximum number of entities in the batch.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, measurement_space: MeasurementSpace, batch_size: int) -> None:
+        self._measurement_space = measurement_space
+        self._batch_size = batch_size
         self._submitted: dict[int, set[ExperimentReference]] = {}
         self._finished: dict[int, set[ExperimentReference]] = {}
         self._queued: dict[int, set[ExperimentReference]] = {}
-        self._open: dict[int, bool] = {}
+        self._awaiting_submission: dict[int, bool] = {}
         self._dirty: set[int] = set()
-        self._open_space: MeasurementSpace | None = None
 
-    def note_queued(
-        self, request_index: int, experiment_reference: ExperimentReference
+    def mark_queued(
+        self, entity_index: int, experiment_reference: ExperimentReference
     ) -> None:
-        """Record that an experiment is waiting in the submit queue.
+        """Record that an experiment for entity_index has been queued.
 
-        A previously submitted experiment is recorded as waiting to be submitted
-        again.
+        If the experiment was previously recorded as being submitted
+        it is moved back to queued state.
 
         Args:
-            request_index: Index of the sampled entity.
+            entity_index: Index of the sampled entity.
             experiment_reference: Experiment placed on the queue.
         """
 
-        self._ensure_entity(request_index)
-        self._queued[request_index].add(experiment_reference)
-        self._submitted[request_index].discard(experiment_reference)
-        self._dirty.add(request_index)
+        self._start_tracking_entity(entity_index)
+        self._queued[entity_index].add(experiment_reference)
+        self._submitted[entity_index].discard(experiment_reference)
+        self._dirty.add(entity_index)
 
-    def note_submitted(
-        self, request_index: int, experiment_reference: ExperimentReference
+    def _note_submitted(
+        self, entity_index: int, experiment_reference: ExperimentReference
     ) -> None:
-        """Record that an experiment was submitted for an entity.
+        """Record that an experiment for entity_entity was submitted for execution.
 
         Args:
-            request_index: Index of the sampled entity.
+            entity_index: Index of the sampled entity.
             experiment_reference: Experiment that was submitted.
         """
 
-        self._ensure_entity(request_index)
-        self._submitted[request_index].add(experiment_reference)
-        self._queued[request_index].discard(experiment_reference)
-        self._dirty.add(request_index)
+        self._start_tracking_entity(entity_index)
+        self._submitted[entity_index].add(experiment_reference)
+        self._queued[entity_index].discard(experiment_reference)
+        self._dirty.add(entity_index)
 
-    def note_finished(
-        self, request_index: int, experiment_reference: ExperimentReference
+    def mark_finished(
+        self,
+        entity_index: int,
+        experiment_reference: ExperimentReference,
+        queued_dependent_experiments: list[ExperimentReference],
     ) -> None:
-        """Record that an experiment finished and will not be retried.
+        """Record that an experiment for entity_index has finished.
+
+        Each experiment in queued_dependent_experiments is recorded as queued
+        for entity_index, as with ``mark_queued``.
 
         Args:
-            request_index: Index of the sampled entity.
+            entity_index: Index of the sampled entity.
             experiment_reference: Experiment that succeeded, exhausted retries, or
                 created no measurement request.
+            queued_dependent_experiments: Dependent experiments queued because
+                experiment_reference finished.
         """
 
-        self._ensure_entity(request_index)
-        self._finished[request_index].add(experiment_reference)
-        self._dirty.add(request_index)
+        self._start_tracking_entity(entity_index)
+        self._finished[entity_index].add(experiment_reference)
+        for dependent_reference in queued_dependent_experiments:
+            self.mark_queued(entity_index, dependent_reference)
+        self._dirty.add(entity_index)
 
-    def record_submission(
+    def mark_submitted(
         self,
-        request_index: int,
+        entity_index: int,
         experiment_reference: ExperimentReference,
         request_ids: list[str],
     ) -> None:
-        """Record a submission, and a finish when no measurement request was created.
+        """Record an experiment for entity_index has been submitted for execution.
+
+        If the submission has no request_id it is assumed the experiment failed at
+        submission time and it is also marked as finished with no queued
+        dependent experiments.
 
         Args:
-            request_index: Index of the sampled entity.
+            entity_index: Index of the sampled entity.
             experiment_reference: Experiment passed to the actuator.
             request_ids: Identifiers of the measurement requests that were created.
         """
 
-        self.note_submitted(request_index, experiment_reference)
+        self._note_submitted(entity_index, experiment_reference)
         if len(request_ids) == 0:
-            self.note_finished(request_index, experiment_reference)
+            self.mark_finished(
+                entity_index, experiment_reference, queued_dependent_experiments=[]
+            )
 
-    def open_entity_count(self, measurement_space: MeasurementSpace) -> int:
-        """Return how many tracked entities still occupy a batch slot.
+    def entities_awaiting_submission_count(self) -> int:
+        """Return how many tracked entities are in the batch.
 
-        Recomputes openness only for entities whose queued, submitted, or finished
-        experiments changed since the last count. A different measurement space
-        recomputes every tracked entity.
-
-        Args:
-            measurement_space: Experiments that can be applied to a sampled entity.
+        Recomputes that status only for entities whose queued, submitted, or
+        finished experiments changed since the last count.
 
         Returns:
-            The number of entities with a reachable experiment that is not submitted.
+            The number of entities with an experiment that is queued, or
+            unqueued and not abandoned.
         """
 
-        if measurement_space is not self._open_space:
-            self._dirty.update(self._submitted)
-            self._open_space = measurement_space
-        for request_index in self._dirty:
-            submitted = self._submitted[request_index]
-            queued = self._queued[request_index]
-            occupies_slot = False
-            for experiment in measurement_space.experiments:
+        for entity_index in self._dirty:
+            submitted = self._submitted[entity_index]
+            queued = self._queued[entity_index]
+            awaiting_submission = False
+            for experiment in self._measurement_space.experiments:
                 if experiment.reference in submitted:
                     continue
-                if experiment.reference in queued or self._can_still_submit(
-                    request_index, experiment, measurement_space
+                if experiment.reference in queued or not self._is_abandoned(
+                    entity_index, experiment
                 ):
-                    occupies_slot = True
+                    awaiting_submission = True
                     break
-            self._open[request_index] = occupies_slot
+            self._awaiting_submission[entity_index] = awaiting_submission
         self._dirty.clear()
-        return sum(self._open.values())
+        return sum(self._awaiting_submission.values())
 
-    def has_room(self, batch_size: int, measurement_space: MeasurementSpace) -> bool:
-        """Return whether another entity can be sampled into the batch.
-
-        Args:
-            batch_size: Maximum number of entities that may occupy a slot.
-            measurement_space: Experiments considered for each entity.
+    def has_free_batch_slot(self) -> bool:
+        """Return whether the batch can take another entity.
 
         Returns:
-            True when fewer than ``batch_size`` entities are open.
+            True when fewer entities than the batch size are in the batch.
         """
 
-        return self.open_entity_count(measurement_space) < batch_size
+        return self.entities_awaiting_submission_count() < self._batch_size
 
-    def should_sample(
-        self,
-        batch_size: int,
-        measurement_space: MeasurementSpace,
-        queue_is_empty: bool,
-        entities_sampled: int,
-        number_entities: int,
-    ) -> bool:
-        """Return whether another entity should be sampled into the batch.
+    def _start_tracking_entity(self, entity_index: int) -> None:
+        """Start tracking an entity.
+
+        The first call creates the queued, submitted, and finished sets for
+        entity_index. Later calls keep those sets.
 
         Args:
-            batch_size: Maximum number of entities that may occupy a slot.
-            measurement_space: Experiments considered for each entity.
-            queue_is_empty: True when no experiment is ready to submit.
-            entities_sampled: How many entities have already been sampled.
-            number_entities: How many entities the walk intends to sample.
-
-        Returns:
-            True when the queue is empty, entities remain, and a batch slot is free.
+            entity_index: Index of the sampled entity.
         """
 
-        return (
-            queue_is_empty
-            and entities_sampled < number_entities
-            and self.has_room(batch_size, measurement_space)
-        )
+        self._submitted.setdefault(entity_index, set())
+        self._finished.setdefault(entity_index, set())
+        self._queued.setdefault(entity_index, set())
 
-    def _ensure_entity(self, request_index: int) -> None:
-        """Create the tracking sets for request_index if they are absent.
-
-        Args:
-            request_index: Index of the sampled entity.
-        """
-
-        self._submitted.setdefault(request_index, set())
-        self._finished.setdefault(request_index, set())
-        self._queued.setdefault(request_index, set())
-
-    def _can_still_submit(
+    def _is_abandoned(
         self,
-        request_index: int,
+        entity_index: int,
         experiment: Experiment,
-        measurement_space: MeasurementSpace,
         seen: frozenset[ExperimentReference] | None = None,
     ) -> bool:
-        """Return whether experiment may be submitted later for request_index.
+        """Return whether an unqueued experiment is abandoned for entity_index.
 
         Args:
-            request_index: Index of the sampled entity.
-            experiment: Experiment that has not been submitted.
-            measurement_space: Experiments that can provide required inputs.
-            seen: Experiments already being resolved. A repeat means a cycle.
+            entity_index: Index of the sampled entity.
+            experiment: Experiment that is not queued or submitted.
+            seen: Experiments already being resolved.
 
         Returns:
-            True for an independent experiment, or for a dependent experiment
-            whose in-space provider is unfinished and may still be submitted.
+            True when experiment depends on other experiments and each of them
+            has either finished without listing it in
+            ``queued_dependent_experiments``, or is itself abandoned.
         """
 
         if seen is None:
             seen = frozenset()
         if experiment.reference in seen:
-            return False
+            return True
 
         required_references = experiment.references_of_required_input_experiments
         if len(required_references) == 0:
-            return True
+            return False
 
         visiting = seen | {experiment.reference}
-        finished = self._finished[request_index]
-        submitted = self._submitted[request_index]
-        queued = self._queued[request_index]
+        finished = self._finished[entity_index]
+        submitted = self._submitted[entity_index]
+        queued = self._queued[entity_index]
         for required_reference in required_references:
             providers = [
                 candidate
-                for candidate in measurement_space.experiments
+                for candidate in self._measurement_space.experiments
                 if candidate.actuatorIdentifier == required_reference.actuatorIdentifier
                 and candidate.identifier == required_reference.experimentIdentifier
             ]
-            if len(providers) == 0:
-                continue
-            if any(
-                provider.reference not in finished
-                and (
+            for provider in providers:
+                if provider.reference in finished:
+                    continue
+                if (
                     provider.reference in submitted
                     or provider.reference in queued
-                    or self._can_still_submit(
-                        request_index, provider, measurement_space, visiting
-                    )
-                )
-                for provider in providers
-            ):
-                return True
-        return False
+                    or not self._is_abandoned(entity_index, provider, visiting)
+                ):
+                    return False
+        return True
 
 
 @explore_operation
@@ -962,7 +959,9 @@ class RandomWalk(Explore):
             f" therefore there can be up to {self.params.batchSize * number_experiments} experiments running concurrently"
         )
         # Create batch
-        submission_tracker = EntitySubmissionTracker()
+        submission_tracker = EntitySubmissionTracker(
+            measurement_space=measurement_space, batch_size=self.params.batchSize
+        )
         self._entitiesSampled = 0
         while self._entitiesSampled < self.params.batchSize:
             try:
@@ -997,8 +996,8 @@ class RandomWalk(Explore):
                         measurement_queue=measurement_queue,
                         memoize=self.params.singleMeasurement,
                     )
-                    submission_tracker.record_submission(
-                        request_index=self._entitiesSampled,
+                    submission_tracker.mark_submitted(
+                        entity_index=self._entitiesSampled,
                         experiment_reference=experiment.reference,
                         request_ids=experiment_identifiers,
                     )
@@ -1088,25 +1087,17 @@ class RandomWalk(Explore):
                     continuous_batching_queue,
                     submission_tracker,
                 )
-                if completed:
-                    submission_tracker.note_finished(
-                        measurement_request.requestIndex,
-                        measurement_request.experimentReference,
-                    )
-
                 completed_experiments += completed
 
-                # Sample the next entity when nothing is ready to submit and a
-                # batch slot is free. A slot stays occupied while an entity still
-                # has an experiment that can be submitted, including a dependent
-                # blocked on an in-flight prerequisite.
-                if submission_tracker.should_sample(
-                    batch_size=self.params.batchSize,
-                    measurement_space=measurement_space,
-                    queue_is_empty=continuous_batching_queue.empty(),
-                    entities_sampled=self._entitiesSampled,
-                    number_entities=number_entities,
-                ):
+                # Sample the next entity when nothing is ready to submit and the
+                # batch can take another entity. An entity stays in the batch
+                # while it still has an experiment that can be submitted,
+                # including a dependent blocked on an in-flight prerequisite.
+                ready_for_next_entity = (
+                    continuous_batching_queue.empty()
+                    and self._entitiesSampled < number_entities
+                )
+                if ready_for_next_entity and submission_tracker.has_free_batch_slot():
                     # If there are no more entities to sample this does nothing
                     # This can happen if it's not possible to sample the requested number of entities
                     # due to, for example, filters removing many Entities from consideration
@@ -1116,19 +1107,16 @@ class RandomWalk(Explore):
                         measurement_space,
                         submission_tracker,
                     )
-                elif (
-                    continuous_batching_queue.empty()
-                    and self._entitiesSampled < number_entities
-                ):
-                    open_entities = submission_tracker.open_entity_count(
-                        measurement_space
+                elif ready_for_next_entity:
+                    entities_awaiting_submission = (
+                        submission_tracker.entities_awaiting_submission_count()
                     )
-                    if open_entities == 1:
+                    if entities_awaiting_submission == 1:
                         holding = "1 entity still has experiments to submit."
                     else:
                         holding = (
-                            f"{open_entities} entities still have experiments "
-                            "to submit."
+                            f"{entities_awaiting_submission} entities still have "
+                            "experiments to submit."
                         )
                     print(f"Continuous batching: {SUMMARY}HOLD BATCH{RESET}. {holding}")
 
@@ -1170,7 +1158,9 @@ class RandomWalk(Explore):
     ) -> bool:
         """Queue dependents or a retry for a finished measurement request.
 
-        On failure, creates or updates ``self._retriedExperimentRequests`` for
+        Records the experiment as finished in submission_tracker, with the
+        dependents it queued, when it succeeded or exhausted its retries. On
+        failure, creates or updates ``self._retriedExperimentRequests`` for
         the request index with the retry count and final status.
 
         Args:
@@ -1179,7 +1169,7 @@ class RandomWalk(Explore):
             continuous_batching_queue: Queue that receives ready experiments.
                 Each item is a dict with keys ``entities``, ``experimentReference``,
                 and ``requestIndex``.
-            submission_tracker: Records experiments placed on the queue.
+            submission_tracker: Records queued and finished experiments.
 
         Returns:
             True when the experiment succeeded or retries are exhausted.
@@ -1204,21 +1194,26 @@ class RandomWalk(Explore):
                     ]
                 )
 
-            has_dependent_experiments = len(measurement_space.dependentExperiments) > 0
-
             # If this experiment has dependent experiments add them to the queue
-            if has_dependent_experiments:
-                prepared_inputs = prepare_dependent_experiment_input(
+            prepared_inputs = (
+                prepare_dependent_experiment_input(
                     measurement_request=measurement_request,
                     measurement_space=measurement_space,
                 )
+                if len(measurement_space.dependentExperiments) > 0
+                else []
+            )
+            for prepared_input in prepared_inputs:
+                continuous_batching_queue.put(prepared_input._asdict())
 
-                for prepared_input in prepared_inputs:
-                    continuous_batching_queue.put(prepared_input._asdict())
-                    submission_tracker.note_queued(
-                        prepared_input.requestIndex,
-                        prepared_input.experimentReference,
-                    )
+            submission_tracker.mark_finished(
+                measurement_request.requestIndex,
+                measurement_request.experimentReference,
+                queued_dependent_experiments=[
+                    prepared_input.experimentReference
+                    for prepared_input in prepared_inputs
+                ],
+            )
         else:
             print(
                 f"Continuous Batching: {FAILED}EXPERIMENT FAILURE{RESET}. Experiment request {REQUEST}{measurement_request.requestid}{RESET} "
@@ -1244,6 +1239,11 @@ class RandomWalk(Explore):
                 retry_tracker.finalStatus = MeasurementRequestStateEnum.FAILED
                 # It's completed as we are not trying again
                 completed = True
+                submission_tracker.mark_finished(
+                    measurement_request.requestIndex,
+                    measurement_request.experimentReference,
+                    queued_dependent_experiments=[],
+                )
             else:
                 retry_tracker.retries += 1
                 print(
@@ -1260,7 +1260,7 @@ class RandomWalk(Explore):
                         "requestIndex": measurement_request.requestIndex,
                     }
                 )
-                submission_tracker.note_queued(
+                submission_tracker.mark_queued(
                     measurement_request.requestIndex,
                     measurement_request.experimentReference,
                 )
@@ -1310,8 +1310,8 @@ class RandomWalk(Explore):
                 measurement_queue=updateQueue,
                 memoize=self.params.singleMeasurement,
             )
-            submission_tracker.record_submission(
-                request_index=request_index,
+            submission_tracker.mark_submitted(
+                entity_index=request_index,
                 experiment_reference=experiment_reference,
                 request_ids=experiment_identifiers,
             )
@@ -1379,7 +1379,7 @@ class RandomWalk(Explore):
                         "requestIndex": self._entitiesSampled,
                     }
                 )
-                submission_tracker.note_queued(
+                submission_tracker.mark_queued(
                     self._entitiesSampled, experiment.reference
                 )
 

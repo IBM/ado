@@ -589,6 +589,21 @@ AnyOf.model_rebuild()
 Not.model_rebuild()
 
 
+def _format_constraint_predicate(predicate: Predicate) -> str:
+    """Return a predicate for use as a constraint side.
+
+    Args:
+        predicate: The when or require predicate.
+
+    Returns:
+        The predicate text, in parentheses when it is a combinator or negation.
+    """
+
+    if isinstance(predicate, Comparison):
+        return str(predicate)
+    return f"({predicate})"
+
+
 class PropertyConstraint(pydantic.BaseModel):
     """A named requirement on property values, optionally under a condition.
 
@@ -630,13 +645,17 @@ class PropertyConstraint(pydantic.BaseModel):
     def __str__(self) -> str:
         """Return this constraint as a compact expression.
 
+        Combinators and negations used as when or require are parenthesized.
+
         Returns:
             ``name: require``, or ``name: when when => require`` when ``when`` is set.
         """
 
+        require = _format_constraint_predicate(self.require)
         if self.when is None:
-            return f"{self.name}: {self.require}"
-        return f"{self.name}: when {self.when} => {self.require}"
+            return f"{self.name}: {require}"
+        when = _format_constraint_predicate(self.when)
+        return f"{self.name}: when {when} => {require}"
 
     def __rich__(self) -> "RenderableType":
         """Render this constraint as a compact expression.
@@ -656,7 +675,8 @@ def constraints_as_rich_table(
     """Render constraints as a table with name, when, and require columns.
 
     Cell text is escaped so characters that look like rich markup are shown
-    literally. The name column is not truncated.
+    literally. Every column wraps within the console width. An omitted when is
+    shown as always.
 
     Args:
         constraints: The constraints to render.
@@ -680,7 +700,7 @@ def constraints_as_rich_table(
     ]
     return dataframe_to_rich_table(
         pd.DataFrame(rows, columns=["name", "when", "require"]),
-        do_not_truncate_columns=["name"],
+        overflow="fold",
     )
 
 

@@ -738,6 +738,89 @@ def test_combinator_str_parenthesizes_nested_predicates() -> None:
         "not (peptide_concentration >= 0.8 and lanthanide_concentration >= 0.8)"
     )
 
+    nested = AllOf.model_validate(
+        {
+            "allOf": [
+                {
+                    "left": {"propertyIdentifier": "a"},
+                    "operator": "eq",
+                    "right": {"value": 1},
+                },
+                {
+                    "anyOf": [
+                        {
+                            "left": {"propertyIdentifier": "b"},
+                            "operator": "eq",
+                            "right": {"value": 2},
+                        },
+                        {
+                            "left": {"propertyIdentifier": "c"},
+                            "operator": "eq",
+                            "right": {"value": 3},
+                        },
+                    ]
+                },
+            ]
+        }
+    )
+    assert str(nested) == "a == 1 and (b == 2 or c == 3)"
+
+
+def test_constraint_str_parenthesizes_combinator_sides() -> None:
+    """A when or require combinator is parenthesized so the arrow keeps its grouping."""
+
+    when_or = PropertyConstraint.model_validate(
+        {
+            "name": "gated",
+            "when": {
+                "anyOf": [
+                    {
+                        "left": {"propertyIdentifier": "a"},
+                        "operator": "eq",
+                        "right": {"value": 1},
+                    },
+                    {
+                        "left": {"propertyIdentifier": "b"},
+                        "operator": "eq",
+                        "right": {"value": 2},
+                    },
+                ]
+            },
+            "require": {
+                "left": {"propertyIdentifier": "c"},
+                "operator": "ge",
+                "right": {"value": 3},
+            },
+        }
+    )
+    assert str(when_or) == "gated: when (a == 1 or b == 2) => c >= 3"
+
+    require_or = PropertyConstraint.model_validate(
+        {
+            "name": "either",
+            "when": {
+                "left": {"propertyIdentifier": "a"},
+                "operator": "eq",
+                "right": {"value": 1},
+            },
+            "require": {
+                "anyOf": [
+                    {
+                        "left": {"propertyIdentifier": "b"},
+                        "operator": "eq",
+                        "right": {"value": 2},
+                    },
+                    {
+                        "left": {"propertyIdentifier": "c"},
+                        "operator": "eq",
+                        "right": {"value": 3},
+                    },
+                ]
+            },
+        }
+    )
+    assert str(require_or) == "either: when a == 1 => (b == 2 or c == 3)"
+
 
 def test_constraint_rich_print_is_compact_expression() -> None:
     """A constraint prints as name, optional when, and require expressions."""
@@ -802,25 +885,32 @@ def test_constraints_as_rich_table_shows_markup_literally() -> None:
     assert "[red]y" in rendered
 
 
-def test_constraints_as_rich_table_does_not_truncate_names() -> None:
-    """A long constraint name is shown in full at a narrow console width."""
+def test_constraints_as_rich_table_wraps_all_columns_at_narrow_width() -> None:
+    """A narrow console wraps the name, condition, and requirement instead of dropping them."""
 
     from ado.schema.constraint import constraints_as_rich_table
     from ado.utilities.rich import render_to_string
 
-    name = "long_constraint_name_for_testing"
     constraint = PropertyConstraint.model_validate(
         {
-            "name": name,
+            "name": "long_constraint_name_for_testing",
+            "when": {
+                "left": {"propertyIdentifier": "accelerator"},
+                "operator": "eq",
+                "right": {"value": "T4"},
+            },
             "require": {
-                "left": {"propertyIdentifier": "x"},
-                "operator": "ge",
-                "right": {"value": 0},
+                "left": {"propertyIdentifier": "batch_size"},
+                "operator": "le",
+                "right": {"value": 64},
             },
         }
     )
     rendered = render_to_string(constraints_as_rich_table([constraint]), width=40)
-    assert name in rendered
+    assert "T4" in rendered
+    assert "64" in rendered
+    assert "long_constr" in rendered
+    assert all(len(line) <= 40 for line in rendered.splitlines())
 
 
 def test_check_constraints_rejects_unknown_property() -> None:

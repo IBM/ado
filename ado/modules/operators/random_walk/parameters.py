@@ -75,14 +75,14 @@ class RandomWalkParameters(GenericOperatorParameters):
     batchSize: Annotated[
         int,
         pydantic.Field(
-            description="Maximum number of sampled entities that may still have an "
-            "experiment waiting to be submitted. A new entity is sampled only when "
-            "one of those entities has every remaining experiment submitted or "
-            "unable to run because a prerequisite finished in failure. Independent "
-            "experiments then keep about batchSize times the number of experiments "
-            "in the measurement space in flight. A dependent experiment blocked on "
-            "an in-flight prerequisite keeps its entity's slot, so fewer experiments "
-            "may be in flight until that prerequisite finishes.",
+            description="Maximum number of sampled entities in the batch. An entity "
+            "stays in the batch while it has an experiment waiting to be submitted, "
+            "or a submitted experiment that can still queue a dependent. The walk "
+            "samples another entity when fewer than this many entities are in the "
+            "batch. Independent experiments then keep about batchSize times the "
+            "number of experiments in the measurement space in flight. An entity "
+            "leaves the batch when a prerequisite finishes in failure and its "
+            "dependents cannot run.",
         ),
     ] = 1
     singleMeasurement: Annotated[

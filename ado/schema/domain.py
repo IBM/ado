@@ -1146,14 +1146,17 @@ def intersect_categorical_with_numeric_domain(
 
     Returns:
         A DISCRETE_VARIABLE_TYPE PropertyDomain with the values of categorical
-        that are non-boolean numbers in numeric, or None if there are no such
-        values.
+        that are numbers in numeric, or None if there are no such values.
+        Boolean values are treated as the integers 0 and 1.
     """
+    numeric_values = [
+        int(value) if isinstance(value, (bool, np.bool_)) else value
+        for value in categorical.values
+    ]
     values = [
         value
-        for value in categorical.values
+        for value in numeric_values
         if isinstance(value, (numbers.Number, np.number))
-        and not isinstance(value, bool)
         and numeric.valueInDomain(value)
     ]
     if not values:

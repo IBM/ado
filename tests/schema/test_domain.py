@@ -2200,14 +2200,20 @@ def test_intersection_of_identifier_with_non_identifier_domain_raises() -> None:
         pytest.param(
             PropertyDomain(domainRange=[0, 10]),
             PropertyDomain(values=["a", 3, 5, 12, True]),
-            PropertyDomain(values=[3, 5]),
-            id="continuous-categorical-keeps-numbers-only",
+            PropertyDomain(values=[3, 5, 1]),
+            id="continuous-categorical-keeps-numbers-and-booleans-as-integers",
         ),
         pytest.param(
             PropertyDomain(variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE),
             PropertyDomain(values=["a", 4, True]),
-            PropertyDomain(values=[4]),
+            PropertyDomain(values=[4, 1]),
             id="unbounded-continuous-categorical",
+        ),
+        pytest.param(
+            PropertyDomain(values=[0, 1, 2]),
+            PropertyDomain(values=[True, False, "a"]),
+            PropertyDomain(values=[1, 0]),
+            id="explicit-categorical-booleans",
         ),
         pytest.param(
             PropertyDomain(domainRange=[0, 10], interval=2),

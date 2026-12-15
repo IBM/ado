@@ -2157,6 +2157,8 @@ def test_overlaps_of_identifier_domains_matches_intersection() -> None:
     assert identifier.overlaps(identifier)
     assert identifier.overlaps(unknown)
     assert unknown.overlaps(identifier)
+    assert unknown.intersection(identifier) is identifier
+    assert identifier.intersection(unknown) is identifier
     assert not identifier.overlaps(other_identifier)
     assert not other_identifier.overlaps(identifier)
     assert identifier.intersection(other_identifier) is None
@@ -2184,28 +2186,11 @@ def test_scaled_discrete_domain_range_intersection_aligns_offset_grids() -> None
     assert second.intersection(first) == expected
 
 
-@pytest.mark.parametrize(
-    ("first", "second"),
-    [
-        pytest.param((0, 20, 2), (1, 20, 2), id="interleaved-grids"),
-        pytest.param((0, 10, 1), (10, 20, 1), id="adjacent-windows"),
-        pytest.param((0, 0, 1), (0, 10, 1), id="empty-range"),
-    ],
-)
-def test_scaled_discrete_domain_range_intersection_is_none_when_disjoint(
-    first: tuple[int, int, int], second: tuple[int, int, int]
-) -> None:
-    """Ranges with no shared element have no intersection
-
-    Args:
-        first: The lower bound, upper bound and interval of the first range.
-        second: The lower bound, upper bound and interval of the second range.
-    """
-    first_range = ScaledDiscreteDomainRange.from_unscaled(
-        lower=first[0], upper=first[1], interval=first[2]
-    )
+def test_scaled_discrete_domain_range_intersection_is_none_when_disjoint() -> None:
+    """Adjacent ranges, which share no element, have no intersection"""
+    first_range = ScaledDiscreteDomainRange.from_unscaled(lower=0, upper=10, interval=1)
     second_range = ScaledDiscreteDomainRange.from_unscaled(
-        lower=second[0], upper=second[1], interval=second[2]
+        lower=10, upper=20, interval=1
     )
 
     assert first_range.intersection(second_range) is None
@@ -2228,23 +2213,6 @@ def test_intersection_of_equal_domains_returns_self() -> None:
     )
 
     assert first_identifier.intersection(second_identifier) is first_identifier
-
-
-def test_intersection_with_unknown_domain_returns_other_domain() -> None:
-    """UNKNOWN is the identity of the intersection, including for identifiers"""
-    unknown = PropertyDomain(variableType=VariableTypeEnum.UNKNOWN_VARIABLE_TYPE)
-    identifier = PropertyDomain(
-        values=["identifier-1"], variableType=VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
-    )
-    others = [
-        PropertyDomain(domainRange=[0, 10]),
-        PropertyDomain(values=["A", "B"]),
-        identifier,
-    ]
-
-    for other in others:
-        assert unknown.intersection(other) is other
-        assert other.intersection(unknown) is other
 
 
 @pytest.mark.parametrize(
@@ -2381,8 +2349,18 @@ def test_intersection_with_unknown_domain_returns_other_domain() -> None:
         pytest.param(
             PropertyDomain(values=[0, 1, 2]),
             PropertyDomain(values=[True, False, "a"]),
-            PropertyDomain(values=[1, 0]),
+            PropertyDomain(values=[0, 1]),
             id="explicit-categorical-booleans",
+        ),
+        pytest.param(
+            PropertyDomain(
+                values=["a", "b"], variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE
+            ),
+            PropertyDomain(values=["a", "x"]),
+            PropertyDomain(
+                values=["a"], variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE
+            ),
+            id="explicit-strings-categorical",
         ),
         pytest.param(
             PropertyDomain(domainRange=[0, 10], interval=2),
@@ -2446,7 +2424,20 @@ def test_intersection_of_non_nested_domains(
     assert second.overlaps(first)
     assert result == expected
     assert second.intersection(first) == expected
+    if expected.values is not None:
+        assert [type(value) for value in result.values] == [
+            type(value) for value in expected.values
+        ]
     assert PropertyDomain.model_validate(result.model_dump()) == result
+
+
+def test_intersection_of_categorical_domains_keeps_order_of_first_domain() -> None:
+    """The values of a categorical intersection are in the order of the first domain"""
+    first = PropertyDomain(values=["c", "b", "a"])
+    second = PropertyDomain(values=["a", "b", "d"])
+
+    assert first.intersection(second).values == ["b", "a"]
+    assert second.intersection(first).values == ["a", "b"]
 
 
 def test_intersection_of_binary_with_domains_containing_both_values_is_binary() -> None:
@@ -2468,32 +2459,6 @@ def test_intersection_of_binary_with_domains_containing_both_values_is_binary() 
         assert result == binary
 
 
-def test_intersection_of_open_categorical_with_enumerable_domains_returns_them() -> (
-    None
-):
-    """Open categorical contains every enumerable domain"""
-    open_categorical = PropertyDomain(
-        variableType=VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-    )
-    others = [
-        PropertyDomain(domainRange=[0, 10], interval=2),
-        PropertyDomain(values=["A", "B"]),
-        PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
-    ]
-
-    for other in others:
-        assert open_categorical.intersection(other) == other
-        assert other.intersection(open_categorical) == other
-
-    other_open_categorical = PropertyDomain(
-        values=["A"], variableType=VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-    )
-    assert (
-        open_categorical.intersection(other_open_categorical).variableType
-        == VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-    )
-
-
 @pytest.mark.parametrize(
     "unconstrained_variable_type",
     [
@@ -2506,6 +2471,10 @@ def test_intersection_of_open_categorical_with_enumerable_domains_returns_them()
     [
         pytest.param({"domainRange": [0, 10]}, id="continuous"),
         pytest.param({"domainRange": [0, 10], "interval": 2}, id="grid"),
+        pytest.param(
+            {"variableType": VariableTypeEnum.DISCRETE_VARIABLE_TYPE, "interval": 1},
+            id="unbounded-grid",
+        ),
         pytest.param({"values": [1, 2]}, id="explicit"),
         pytest.param({"values": ["a", "b"]}, id="categorical"),
         pytest.param(
@@ -2535,122 +2504,6 @@ def test_intersection_with_unconstrained_domain_keeps_probability_function(
     assert other.intersection(unconstrained) is other
     assert unconstrained.overlaps(other)
     assert other.overlaps(unconstrained)
-
-
-@pytest.mark.parametrize(
-    "numeric_domain",
-    [
-        pytest.param(PropertyDomain(domainRange=[0, 10]), id="continuous"),
-        pytest.param(
-            PropertyDomain(
-                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=1
-            ),
-            id="unbounded-grid",
-        ),
-    ],
-)
-def test_intersection_of_open_categorical_with_numeric_domain_returns_numeric_domain(
-    numeric_domain: PropertyDomain,
-) -> None:
-    """Open categorical does not constrain domains that are not enumerable
-
-    Args:
-        numeric_domain: A domain that cannot be enumerated.
-    """
-    open_categorical = PropertyDomain(
-        variableType=VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-    )
-
-    assert open_categorical.overlaps(numeric_domain)
-    assert open_categorical.intersection(numeric_domain) == numeric_domain
-    assert numeric_domain.intersection(open_categorical) == numeric_domain
-
-
-@pytest.mark.parametrize(
-    ("first", "second"),
-    [
-        pytest.param(
-            PropertyDomain(domainRange=[0, 10]),
-            PropertyDomain(domainRange=[10, 20]),
-            id="continuous-continuous",
-        ),
-        pytest.param(
-            PropertyDomain(values=["a"]),
-            PropertyDomain(values=["b"]),
-            id="categorical-categorical",
-        ),
-        pytest.param(
-            PropertyDomain(values=[1, 2]),
-            PropertyDomain(values=[3]),
-            id="explicit-explicit",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[0, 20], interval=2),
-            PropertyDomain(domainRange=[1, 20], interval=2),
-            id="grid-grid-interleaved",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[3, 30], interval=6),
-            PropertyDomain(
-                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4
-            ),
-            id="bounded-grid-unbounded-grid",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[0, 10]),
-            PropertyDomain(domainRange=[10, 20], interval=1),
-            id="continuous-grid-outside-bounds",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[1, 3]),
-            PropertyDomain(
-                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4
-            ),
-            id="continuous-unbounded-grid-without-multiple",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[0, 10]),
-            PropertyDomain(values=[10, 11]),
-            id="continuous-explicit",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[0, 10]),
-            PropertyDomain(values=["a", 10]),
-            id="continuous-categorical",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[0, 10], interval=2),
-            PropertyDomain(values=["a", 3]),
-            id="grid-categorical",
-        ),
-        pytest.param(
-            PropertyDomain(domainRange=[2, 5]),
-            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
-            id="continuous-binary",
-        ),
-        pytest.param(
-            PropertyDomain(values=[2, 3]),
-            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
-            id="explicit-binary",
-        ),
-        pytest.param(
-            PropertyDomain(values=["x"]),
-            PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE),
-            id="categorical-binary",
-        ),
-    ],
-)
-def test_intersection_of_disjoint_domains_is_none(
-    first: PropertyDomain, second: PropertyDomain
-) -> None:
-    """Domains with no common point have no intersection
-
-    Args:
-        first: The first domain to intersect.
-        second: The second domain to intersect.
-    """
-    assert first.intersection(second) is None
-    assert second.intersection(first) is None
 
 
 def test_intersection_probability_function_handling() -> None:

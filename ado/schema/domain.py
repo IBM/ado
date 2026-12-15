@@ -768,25 +768,20 @@ def intersect_continuous_domains(
     """Returns the intersection of two continuous domains.
 
     The intersection of [l1, u1) and [l2, u2) is [max(l1, l2), min(u1, u2)).
-    A domain without a domainRange does not restrict the intersection.
 
     Args:
-        first: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE.
-        second: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE.
+        first: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE
+            and a domainRange.
+        second: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE
+            and a domainRange.
         probability_function: The probability function of the result.
 
     Returns:
         The intersection as a CONTINUOUS_VARIABLE_TYPE PropertyDomain, or None
         if the domains have no point in common.
     """
-    bounded_ranges = [
-        domain.domainRange
-        for domain in (first, second)
-        if domain.domainRange is not None
-    ]
-
-    lower = max(min(bounds) for bounds in bounded_ranges)
-    upper = min(max(bounds) for bounds in bounded_ranges)
+    lower = max(min(first.domainRange), min(second.domainRange))
+    upper = min(max(first.domainRange), max(second.domainRange))
     if lower >= upper:
         return None
 
@@ -966,7 +961,12 @@ def intersect_categorical_with_numeric_domain(
     numeric: "PropertyDomain",
     probability_function: "ProbabilityFunction",
 ) -> "PropertyDomain | None":
-    """Returns the numeric values of a categorical domain lying in a numeric domain.
+    """Returns the values common to a categorical domain and a numeric domain.
+
+    When numeric has explicit values, the result is the values of numeric
+    that are in categorical, in the order of numeric. Otherwise, it is the
+    values of categorical that are numbers in numeric, in the order of
+    categorical, with boolean values treated as the integers 0 and 1.
 
     Args:
         categorical: A PropertyDomain with variableType CATEGORICAL_VARIABLE_TYPE.
@@ -975,15 +975,17 @@ def intersect_categorical_with_numeric_domain(
         probability_function: The probability function of the result.
 
     Returns:
-        A DISCRETE_VARIABLE_TYPE PropertyDomain with the values of categorical
-        that are numbers in numeric, or None if there are no such values.
-        Boolean values are treated as the integers 0 and 1.
+        A DISCRETE_VARIABLE_TYPE PropertyDomain with the common values, or None
+        if there are no such values.
     """
-    values = [
-        value
-        for value in numeric_values_of_categorical_domain(categorical)
-        if numeric.valueInDomain(value)
-    ]
+    if numeric.values is not None:
+        values = [value for value in numeric.values if value in categorical.values]
+    else:
+        values = [
+            value
+            for value in numeric_values_of_categorical_domain(categorical)
+            if numeric.valueInDomain(value)
+        ]
     if not values:
         return None
 
@@ -1652,9 +1654,9 @@ class PropertyDomain(pydantic.BaseModel):
             else ProbabilityFunction()
         )
 
-        # A subdomain check also handles two continuous domains without ranges,
-        # which intersect_continuous_domains requires at least one range to
-        # intersect.
+        # A subdomain check also handles every pair of continuous domains in
+        # which a domain has no range, as intersect_continuous_domains requires
+        # both ranges.
         if self.isSubDomain(other):
             return (
                 self

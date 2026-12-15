@@ -11,7 +11,7 @@ from ado.core.operation.resource import (
     OperationExitStateEnum,
     OperationResourceEventEnum,
 )
-from ado.modules.operators.randomwalk import (
+from ado.modules.operators.random_walk import (
     AllCountSource,
     BaseSamplerConfiguration,
     EntityFilter,

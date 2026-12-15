@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 import pytest
 
-import ado.modules.operators.randomwalk  # noqa: F401 — loads operator plugins
+import ado.modules.operators.random_walk  # noqa: F401 — loads operator plugins
 from ado.core.operation.config import FunctionOperationInfo, GenericOperatorParameters
 from ado.core.operation.resource import OperationProvenanceInfo
 from ado.modules.operators._explore_orchestration import orchestrate_explore_operation

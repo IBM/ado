@@ -138,7 +138,7 @@ def trim(
 
     # Lazy import to avoid circular import issues during plugin loading
     from ado.modules.operators.collections import explore
-    from ado.modules.operators.randomwalk import (
+    from ado.modules.operators.random_walk import (
         CustomSamplerConfiguration,
         RandomWalkParameters,
         SamplerModuleConf,

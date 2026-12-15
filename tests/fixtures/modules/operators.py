@@ -23,7 +23,7 @@ from ado.core.operation.config import (
 )
 from ado.core.operation.operation import OperationOutput
 from ado.modules.operators.collections import summarize, summarize_operation
-from ado.modules.operators.randomwalk import RandomWalk
+from ado.modules.operators.random_walk import RandomWalk
 
 
 @pytest.fixture

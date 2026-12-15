@@ -1,7 +1,7 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
-from ado.modules.operators.randomwalk import EntitySubmissionTracker
+from ado.modules.operators.random_walk import EntitySubmissionTracker
 from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.experiment import Experiment, ParameterizedExperiment
 from ado.schema.property import (

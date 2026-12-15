@@ -76,7 +76,7 @@ ado = "ado.cli.core.cli:app"
 run_experiment = "ado.utilities.run_experiment:main"
 
 [project.entry-points."ado.operators"]
-randomwalk = "ado.modules.operators.randomwalk"
+randomwalk = "ado.modules.operators.random_walk"
 
 [dependency-groups]
 dev = [

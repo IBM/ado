@@ -159,7 +159,7 @@ PKH saves the completed table in a `DataContainer` linked to the operation.
 List the operation's related resources, using your PKH operation identifier:
 
 ```bash
-ado show related operation operation-pkh@0.1.0-336e48f0 --max-hops 1
+ado show related operation --use-latest --max-hops 1
 ```
 
 The output lists the data container, the space, and the child `random_walk`

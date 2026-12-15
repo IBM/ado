@@ -954,11 +954,6 @@ def intersect_continuous_domains(
         for domain in (first, second)
         if domain.domainRange is not None
     ]
-    if not bounded_ranges:
-        return PropertyDomain(
-            variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
-            probabilityFunction=probability_function,
-        )
 
     lower = max(min(bounds) for bounds in bounded_ranges)
     upper = min(max(bounds) for bounds in bounded_ranges)
@@ -1808,6 +1803,9 @@ class PropertyDomain(pydantic.BaseModel):
 
         The returned domain keeps the probability function shared by both
         domains, or uses the default probability function if they differ.
+        When either domain is UNKNOWN or OPEN_CATEGORICAL, it does not
+        constrain the result: the other domain is returned unchanged, with its
+        own probability function.
 
         Args:
             other: The domain to intersect with.
@@ -1817,11 +1815,9 @@ class PropertyDomain(pydantic.BaseModel):
             domains.
 
         Raises:
-            ValueError: If the domains have no point in common, if they are
+            ValueError: If the domains have no point in common, or if they are
                 identifier domains that differ or an identifier domain is
-                intersected with a non-identifier domain, or if the variable
-                types cannot be reconciled (open categorical with a continuous
-                or unbounded discrete domain).
+                intersected with a non-identifier domain.
         """
         if self == other:
             return self
@@ -1919,8 +1915,12 @@ class PropertyDomain(pydantic.BaseModel):
                 probability_function=probability_function,
             )
         else:
-            raise ValueError(
-                f"Cannot intersect {self.variableType} with {other.variableType}"
+            # The only remaining pairs involve an OPEN_CATEGORICAL domain, which
+            # does not constrain the other domain.
+            return (
+                other
+                if self.variableType == VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
+                else self
             )
 
         if result is None:

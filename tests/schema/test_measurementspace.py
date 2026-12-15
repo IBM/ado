@@ -665,7 +665,10 @@ def test_compatible_entity_space_intersects_required_domains_in_first_seen_order
 
     entity_space = measurement_space.compatibleEntitySpace()
 
-    assert [cp.identifier for cp in entity_space.constitutiveProperties] == [
+    assert [
+        constitutive_property.identifier
+        for constitutive_property in entity_space.constitutiveProperties
+    ] == [
         third_required_property.identifier,
         second_required_property.identifier,
         first_required_property.identifier,

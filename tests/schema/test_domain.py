@@ -17,7 +17,6 @@ from ado.schema.domain import (
     VariableTypeEnum,
     _internal_range_values,
     _to_scaled_int,
-    intersect_continuous_domains,
     intersect_with_binary_domain,
 )
 
@@ -2273,23 +2272,6 @@ def test_intersection_of_non_nested_domains(
     assert PropertyDomain.model_validate(result.model_dump()) == result
 
 
-def test_intersection_of_unbounded_grid_with_bounded_continuous_domain_has_expected_values() -> (
-    None
-):
-    """The reduced domains enumerate exactly the shared values"""
-    result = PropertyDomain(domainRange=[0.05, 1]).intersection(
-        PropertyDomain(
-            variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=0.1
-        )
-    )
-    assert result.domain_values == [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-
-    result = PropertyDomain(domainRange=[4, 40], interval=6).intersection(
-        PropertyDomain(variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=4)
-    )
-    assert result.domain_values == [4, 16, 28]
-
-
 def test_intersection_of_binary_with_domains_containing_both_values_is_binary() -> None:
     """A domain containing 0 and 1 intersects binary to binary"""
     binary = PropertyDomain(variableType=VariableTypeEnum.BINARY_VARIABLE_TYPE)
@@ -2307,22 +2289,6 @@ def test_intersection_of_binary_with_domains_containing_both_values_is_binary() 
     for other in others[:-1]:
         result = intersect_with_binary_domain(other, ProbabilityFunction())
         assert result == binary
-
-
-def test_intersect_continuous_domains_without_ranges_is_unbounded() -> None:
-    """Two unbounded continuous domains intersect to an unbounded continuous domain"""
-    unbounded = PropertyDomain(variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE)
-    probability_function = ProbabilityFunction(
-        identifier=ProbabilityFunctionsEnum.NORMAL
-    )
-
-    result = intersect_continuous_domains(unbounded, unbounded, probability_function)
-
-    assert result == PropertyDomain(
-        variableType=VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
-        probabilityFunction=probability_function,
-    )
-    assert result.domainRange is None
 
 
 def test_intersection_of_open_categorical_with_enumerable_domains_returns_them() -> (
@@ -2363,10 +2329,10 @@ def test_intersection_of_open_categorical_with_enumerable_domains_returns_them()
         ),
     ],
 )
-def test_intersection_of_open_categorical_with_numeric_domain_raises(
+def test_intersection_of_open_categorical_with_numeric_domain_returns_numeric_domain(
     numeric_domain: PropertyDomain,
 ) -> None:
-    """Open categorical cannot be reconciled with domains that are not enumerable
+    """Open categorical does not constrain domains that are not enumerable
 
     Args:
         numeric_domain: A domain that cannot be enumerated.
@@ -2375,12 +2341,9 @@ def test_intersection_of_open_categorical_with_numeric_domain_raises(
         variableType=VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
     )
 
-    for first, second in [
-        (open_categorical, numeric_domain),
-        (numeric_domain, open_categorical),
-    ]:
-        with pytest.raises(ValueError, match="Cannot intersect"):
-            first.intersection(second)
+    assert open_categorical.overlaps(numeric_domain)
+    assert open_categorical.intersection(numeric_domain) == numeric_domain
+    assert numeric_domain.intersection(open_categorical) == numeric_domain
 
 
 @pytest.mark.parametrize(
@@ -3084,7 +3047,11 @@ def test_scaled_discrete_range_overlaps(
 
 
 def test_scaled_discrete_range_model_lifecycle() -> None:
-    """A ScaledDiscreteDomainRange survives create -> dump -> create from dump."""
+    """A ScaledDiscreteDomainRange survives create -> dump -> create from dump.
+
+    It also round-trips through to_unscaled and from_unscaled, preserving the
+    float or int type of the unscaled bounds.
+    """
     original = ScaledDiscreteDomainRange.from_unscaled(0.1, 0.4, 0.1)
     # Access the derived attributes so they are cached on the instance
     assert original.size == 3

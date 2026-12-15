@@ -628,21 +628,6 @@ class EntitySubmissionTracker:
         self._submitted[entity_index].discard(experiment_reference)
         self._dirty.add(entity_index)
 
-    def _note_submitted(
-        self, entity_index: int, experiment_reference: ExperimentReference
-    ) -> None:
-        """Record that an experiment for entity_entity was submitted for execution.
-
-        Args:
-            entity_index: Index of the sampled entity.
-            experiment_reference: Experiment that was submitted.
-        """
-
-        self._start_tracking_entity(entity_index)
-        self._submitted[entity_index].add(experiment_reference)
-        self._queued[entity_index].discard(experiment_reference)
-        self._dirty.add(entity_index)
-
     def mark_finished(
         self,
         entity_index: int,
@@ -686,7 +671,11 @@ class EntitySubmissionTracker:
             request_ids: Identifiers of the measurement requests that were created.
         """
 
-        self._note_submitted(entity_index, experiment_reference)
+        self._start_tracking_entity(entity_index)
+        self._submitted[entity_index].add(experiment_reference)
+        self._queued[entity_index].discard(experiment_reference)
+        self._dirty.add(entity_index)
+
         if len(request_ids) == 0:
             self.mark_finished(
                 entity_index, experiment_reference, queued_dependent_experiments=[]

@@ -84,11 +84,11 @@ def test_independent_experiments_free_the_slot_once_submitted() -> None:
     space = measurement_space_from_experiments(*experiments)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, experiments[0].reference)
-    tracker._note_submitted(0, experiments[1].reference)
+    tracker.mark_submitted(0, experiments[0].reference, request_ids=["request"])
+    tracker.mark_submitted(0, experiments[1].reference, request_ids=["request"])
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, experiments[2].reference)
+    tracker.mark_submitted(0, experiments[2].reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -99,13 +99,13 @@ def test_requeued_experiment_keeps_the_slot_until_it_is_submitted_again() -> Non
     space = measurement_space_from_experiments(experiment)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, experiment.reference)
+    tracker.mark_submitted(0, experiment.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
     tracker.mark_queued(0, experiment.reference)
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, experiment.reference)
+    tracker.mark_submitted(0, experiment.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -117,7 +117,7 @@ def test_single_dependent_holds_the_slot_until_it_is_submitted() -> None:
     space = measurement_space_from_experiments(prerequisite, dependent)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, prerequisite.reference)
+    tracker.mark_submitted(0, prerequisite.reference, request_ids=["request"])
     assert not tracker.has_free_batch_slot()
 
     tracker.mark_finished(
@@ -125,7 +125,7 @@ def test_single_dependent_holds_the_slot_until_it_is_submitted() -> None:
     )
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, dependent.reference)
+    tracker.mark_submitted(0, dependent.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -138,8 +138,8 @@ def test_dependent_blocked_on_inflight_prerequisite_holds_the_slot() -> None:
     space = measurement_space_from_experiments(finished, prerequisite, dependent)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, finished.reference)
-    tracker._note_submitted(0, prerequisite.reference)
+    tracker.mark_submitted(0, finished.reference, request_ids=["request"])
+    tracker.mark_submitted(0, prerequisite.reference, request_ids=["request"])
     tracker.mark_finished(0, finished.reference, queued_dependent_experiments=[])
     assert not tracker.has_free_batch_slot()
 
@@ -148,7 +148,7 @@ def test_dependent_blocked_on_inflight_prerequisite_holds_the_slot() -> None:
     )
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, dependent.reference)
+    tracker.mark_submitted(0, dependent.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -161,8 +161,8 @@ def test_dependent_on_two_providers_holds_the_slot_until_both_finish() -> None:
     space = measurement_space_from_experiments(first, second, dependent)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, first.reference)
-    tracker._note_submitted(0, second.reference)
+    tracker.mark_submitted(0, first.reference, request_ids=["request"])
+    tracker.mark_submitted(0, second.reference, request_ids=["request"])
     tracker.mark_finished(0, first.reference, queued_dependent_experiments=[])
     assert not tracker.has_free_batch_slot()
 
@@ -171,7 +171,7 @@ def test_dependent_on_two_providers_holds_the_slot_until_both_finish() -> None:
     )
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, dependent.reference)
+    tracker.mark_submitted(0, dependent.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -184,7 +184,7 @@ def test_chain_holds_the_slot_until_the_last_experiment_is_submitted() -> None:
     space = measurement_space_from_experiments(first, second, third)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, first.reference)
+    tracker.mark_submitted(0, first.reference, request_ids=["request"])
     assert not tracker.has_free_batch_slot()
 
     tracker.mark_finished(
@@ -192,7 +192,7 @@ def test_chain_holds_the_slot_until_the_last_experiment_is_submitted() -> None:
     )
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, second.reference)
+    tracker.mark_submitted(0, second.reference, request_ids=["request"])
     assert not tracker.has_free_batch_slot()
 
     tracker.mark_finished(
@@ -200,7 +200,7 @@ def test_chain_holds_the_slot_until_the_last_experiment_is_submitted() -> None:
     )
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, third.reference)
+    tracker.mark_submitted(0, third.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -215,15 +215,15 @@ def test_diamond_holds_the_slot_while_the_join_is_blocked() -> None:
     space = measurement_space_from_experiments(source, extra, left, right, join)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, source.reference)
-    tracker._note_submitted(0, extra.reference)
+    tracker.mark_submitted(0, source.reference, request_ids=["request"])
+    tracker.mark_submitted(0, extra.reference, request_ids=["request"])
     tracker.mark_finished(
         0,
         source.reference,
         queued_dependent_experiments=[left.reference, right.reference],
     )
-    tracker._note_submitted(0, left.reference)
-    tracker._note_submitted(0, right.reference)
+    tracker.mark_submitted(0, left.reference, request_ids=["request"])
+    tracker.mark_submitted(0, right.reference, request_ids=["request"])
     tracker.mark_finished(0, extra.reference, queued_dependent_experiments=[])
     assert not tracker.has_free_batch_slot()
 
@@ -233,7 +233,7 @@ def test_diamond_holds_the_slot_while_the_join_is_blocked() -> None:
     )
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, join.reference)
+    tracker.mark_submitted(0, join.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -245,7 +245,7 @@ def test_terminal_failure_frees_the_slot_when_the_dependent_cannot_run() -> None
     space = measurement_space_from_experiments(prerequisite, dependent)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, prerequisite.reference)
+    tracker.mark_submitted(0, prerequisite.reference, request_ids=["request"])
     tracker.mark_finished(0, prerequisite.reference, queued_dependent_experiments=[])
     assert tracker.has_free_batch_slot()
 
@@ -259,7 +259,7 @@ def test_terminal_failure_of_a_chain_root_frees_the_slot() -> None:
     space = measurement_space_from_experiments(root, middle, dependent)
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=1)
 
-    tracker._note_submitted(0, root.reference)
+    tracker.mark_submitted(0, root.reference, request_ids=["request"])
     tracker.mark_finished(0, root.reference, queued_dependent_experiments=[])
     assert tracker.has_free_batch_slot()
 
@@ -274,11 +274,15 @@ def test_batch_size_two_frees_one_slot_when_one_entity_is_fully_submitted() -> N
     tracker = EntitySubmissionTracker(measurement_space=space, batch_size=2)
 
     for request_index in (0, 1):
-        tracker._note_submitted(request_index, finished.reference)
-        tracker._note_submitted(request_index, prerequisite.reference)
+        tracker.mark_submitted(
+            request_index, finished.reference, request_ids=["request"]
+        )
+        tracker.mark_submitted(
+            request_index, prerequisite.reference, request_ids=["request"]
+        )
     assert not tracker.has_free_batch_slot()
 
-    tracker._note_submitted(0, dependent.reference)
+    tracker.mark_submitted(0, dependent.reference, request_ids=["request"])
     assert tracker.has_free_batch_slot()
 
 
@@ -304,18 +308,18 @@ def test_second_parameterization_keeps_the_dependent_reachable_until_both_finish
     space = measurement_space_from_experiments(mid, high, dependent)
 
     waiting_on_both = EntitySubmissionTracker(measurement_space=space, batch_size=1)
-    waiting_on_both._note_submitted(0, mid.reference)
-    waiting_on_both._note_submitted(0, high.reference)
+    waiting_on_both.mark_submitted(0, mid.reference, request_ids=["request"])
+    waiting_on_both.mark_submitted(0, high.reference, request_ids=["request"])
     waiting_on_both.mark_finished(0, mid.reference, queued_dependent_experiments=[])
     assert not waiting_on_both.has_free_batch_slot()
     waiting_on_both.mark_finished(0, high.reference, queued_dependent_experiments=[])
     assert waiting_on_both.has_free_batch_slot()
 
     submitted_early = EntitySubmissionTracker(measurement_space=space, batch_size=1)
-    submitted_early._note_submitted(0, mid.reference)
-    submitted_early._note_submitted(0, high.reference)
+    submitted_early.mark_submitted(0, mid.reference, request_ids=["request"])
+    submitted_early.mark_submitted(0, high.reference, request_ids=["request"])
     submitted_early.mark_finished(0, mid.reference, queued_dependent_experiments=[])
-    submitted_early._note_submitted(0, dependent.reference)
+    submitted_early.mark_submitted(0, dependent.reference, request_ids=["request"])
     assert submitted_early.has_free_batch_slot()
 
 

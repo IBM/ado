@@ -46,20 +46,43 @@ operation starts.
 
 ## Run PKH
 
-These steps model `pressure` in an existing discovery space, such as the one
-that the
-[tutorial creates](../examples/pkh.md#step-1-create-the-discovery-space).
+These steps create the discovery space from the
+[tutorial](../examples/pkh.md#step-1-create-the-discovery-space) and model its
+`pressure`. Run the commands from the root of an `ado` checkout.
 
-1. Install `ado` and the plugin from the root of an `ado` checkout:
+1. Install `ado`, the PKH plugin, and the example experiment:
 
     ```bash
-    pip install -e . -e plugins/operators/active_learning
+    pip install -e . \
+      -e plugins/operators/active_learning \
+      -e examples/trim/custom_experiments/
     ```
 
-    This installs AutoGluon, with CatBoost, LightGBM, XGBoost, and a PyTorch
-    neural network (a multilayer perceptron), for the final predictor.
+    `-e` installs each package from the checkout in editable mode:
 
-2. Use this operation, which sets only the required `targetOutput` and
+    - `.` is `ado` itself.
+    - `plugins/operators/active_learning` is the PKH plugin. This installs
+      AutoGluon with its required dependencies for the final predictor.
+    - `examples/trim/custom_experiments/` holds the
+      `calculate_pressure_ideal_gas` experiment, which calculates the pressure
+      of each entity.
+
+2. Create the discovery space:
+
+    ```bash
+    ado create space \
+      -f examples/trim/example_yamls/space_pressure.yaml \
+      --new-sample-store
+    ```
+
+    - `-f` gives the space definition: a grid of temperature, volume, and amount
+      of gas, measured by the `calculate_pressure_ideal_gas` experiment.
+    - `--new-sample-store` creates an empty sample store to hold the
+      measurements.
+
+    The command prints the identifier of the new space.
+
+3. Use this operation, which sets only the required `targetOutput` and
    `numberEntities`:
 
     <!-- prettier-ignore-start -->
@@ -72,15 +95,20 @@ that the
 
     <!-- prettier-ignore-end -->
 
-3. Run the operation on the latest space in your active context:
+4. Run the operation on the space:
 
     ```bash
-    ado create operation --use-latest space \
+    ado create operation \
+      --use-latest space \
       -f plugins/operators/active_learning/examples/ideal_gas/operation_pkh_minimal.yaml
     ```
 
-    `--use-latest space` replaces the space identifier in the file. When the
-    operation finishes, use the printed identifier to
+    - `--use-latest space` runs the operation on the most recent space in your
+      active context: the space from step 2. It replaces the placeholder space
+      identifier in the operation file.
+    - `-f` gives the operation file from step 3.
+
+    When the operation finishes, use the printed identifier to
     [read the results](#read-the-results).
 
 !!! note "Remote Ray clusters"

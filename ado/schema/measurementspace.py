@@ -605,15 +605,19 @@ class MeasurementSpace:
             ):
                 if constitutive_property.identifier not in domains:
                     continue
-                try:
-                    domains[constitutive_property.identifier] = domains[
-                        constitutive_property.identifier
-                    ].intersection(constitutive_property.propertyDomain)
-                except ValueError as error:
+                current_domain = domains[constitutive_property.identifier]
+                shared_domain = current_domain.intersection(
+                    constitutive_property.propertyDomain
+                )
+                if shared_domain is None:
                     raise ValueError(
                         f"Cannot create an entity space for property {constitutive_property.identifier} as its domains "
-                        f"in the measurement space's experiments are incompatible: {error}"
-                    ) from error
+                        f"in the measurement space's experiments are incompatible: the "
+                        f"{current_domain.variableType} domain {current_domain.compact_representation()} and the "
+                        f"{constitutive_property.propertyDomain.variableType} domain "
+                        f"{constitutive_property.propertyDomain.compact_representation()} have no values in common"
+                    )
+                domains[constitutive_property.identifier] = shared_domain
 
         return EntitySpaceRepresentation(
             constitutiveProperties=[

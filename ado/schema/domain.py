@@ -737,197 +737,27 @@ def is_subdomain_of_open_categorical_domain(
     return testDomain.size != math.inf
 
 
-def overlaps_with_continuous_domain(
-    continuousDomain: "PropertyDomain", testDomain: "PropertyDomain"
-) -> bool:
-    """Returns True if testDomain shares at least one point with continuousDomain.
+def numeric_values_of_categorical_domain(
+    categorical: "PropertyDomain",
+) -> list[numbers.Number | np.number]:
+    """Returns the values of a categorical domain that are numbers.
 
-    Parameters:
-        continuousDomain: A PropertyDomain with variableType CONTINUOUS_VARIABLE_TYPE
-        testDomain: A PropertyDomain with any variableType
+    Boolean values are converted to the integers 0 and 1.
+
+    Args:
+        categorical: A PropertyDomain with variableType CATEGORICAL_VARIABLE_TYPE.
+
     Returns:
-        True if the domains overlap
+        The numeric values of the domain, in order.
     """
-    match testDomain.variableType:
-        case (
-            VariableTypeEnum.UNKNOWN_VARIABLE_TYPE
-            | VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-        ):
-            return True
-        case VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE:
-            return False
-        case VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE:
-            if continuousDomain.domainRange is None or testDomain.domainRange is None:
-                return True
-            # [a, b) ∩ [c, d) != empty  iff  a < d and c < b
-            return min(continuousDomain.domainRange) < max(
-                testDomain.domainRange
-            ) and min(testDomain.domainRange) < max(continuousDomain.domainRange)
-        case VariableTypeEnum.DISCRETE_VARIABLE_TYPE:
-            if continuousDomain.domainRange is None:
-                return True
-            if testDomain.size == math.inf:
-                # Unbounded discrete overlaps any continuous
-                return True
-            # Check if at least one discrete value falls in [a, b)
-            return any(
-                min(continuousDomain.domainRange)
-                <= v
-                < max(continuousDomain.domainRange)
-                for v in testDomain.domain_values
-            )
-        case _:
-            # BINARY: check if 0 or 1 is within the continuous range
-            if continuousDomain.domainRange is None:
-                return True
-            return any(
-                min(continuousDomain.domainRange)
-                <= v
-                < max(continuousDomain.domainRange)
-                for v in [0, 1]
-            )
-
-
-def overlaps_with_discrete_domain(
-    discreteDomain: "PropertyDomain", testDomain: "PropertyDomain"
-) -> bool:
-    """Returns True if testDomain shares at least one point with discreteDomain.
-
-    Parameters:
-        discreteDomain: A PropertyDomain with variableType DISCRETE_VARIABLE_TYPE
-        testDomain: A PropertyDomain with any variableType
-    Returns:
-        True if the domains overlap
-    """
-    match testDomain.variableType:
-        case (
-            VariableTypeEnum.UNKNOWN_VARIABLE_TYPE
-            | VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-        ):
-            return True
-        case VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE:
-            return overlaps_with_continuous_domain(
-                continuousDomain=testDomain, testDomain=discreteDomain
-            )
-        case VariableTypeEnum.DISCRETE_VARIABLE_TYPE:
-            if discreteDomain.size == math.inf or testDomain.size == math.inf:
-                # Unbounded discrete domains overlap
-                return True
-            discrete_domain_is_defined_by_range = discreteDomain.interval is not None
-            test_domain_is_defined_by_range = testDomain.interval is not None
-            if discrete_domain_is_defined_by_range and test_domain_is_defined_by_range:
-                return discreteDomain.scaled_discrete_domain_range().overlaps(
-                    testDomain.scaled_discrete_domain_range()
-                )
-            if discrete_domain_is_defined_by_range:
-                return any(discreteDomain.valueInDomain(v) for v in testDomain.values)
-            if test_domain_is_defined_by_range:
-                return any(testDomain.valueInDomain(v) for v in discreteDomain.values)
-            return not set(discreteDomain.values).isdisjoint(testDomain.values)
-        case VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE:
-            if discreteDomain.size == math.inf:
-                return True
-            if discreteDomain.interval is not None:
-                return any(discreteDomain.valueInDomain(v) for v in testDomain.values)
-            return not set(discreteDomain.values).isdisjoint(testDomain.values)
-        case _:
-            # BINARY: check if 0 or 1 is in the discrete domain
-            if discreteDomain.size == math.inf:
-                return True
-            return any(discreteDomain.valueInDomain(v) for v in (0, 1))
-
-
-def overlaps_with_categorical_domain(
-    categoricalDomain: "PropertyDomain", testDomain: "PropertyDomain"
-) -> bool:
-    """Returns True if testDomain shares at least one point with categoricalDomain.
-
-    Parameters:
-        categoricalDomain: A PropertyDomain with variableType CATEGORICAL_VARIABLE_TYPE
-        testDomain: A PropertyDomain with any variableType
-    Returns:
-        True if the domains overlap
-    """
-    match testDomain.variableType:
-        case (
-            VariableTypeEnum.UNKNOWN_VARIABLE_TYPE
-            | VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-        ):
-            return True
-        case VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE:
-            return False
-        case VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE:
-            return not set(categoricalDomain.values).isdisjoint(testDomain.values)
-        case VariableTypeEnum.DISCRETE_VARIABLE_TYPE:
-            if testDomain.size == math.inf:
-                return True
-            if testDomain.interval is not None:
-                return any(
-                    testDomain.valueInDomain(v) for v in categoricalDomain.values
-                )
-            return not set(categoricalDomain.values).isdisjoint(testDomain.values)
-        case _:
-            # BINARY: check if 0 or 1 appears in the categorical values
-            return any(v in categoricalDomain.values for v in (0, 1))
-
-
-def overlaps_with_binary_domain(
-    binaryDomain: "PropertyDomain", testDomain: "PropertyDomain"
-) -> bool:
-    """Returns True if testDomain shares at least one point with binaryDomain.
-
-    Parameters:
-        binaryDomain: A PropertyDomain with variableType BINARY_VARIABLE_TYPE
-        testDomain: A PropertyDomain with any variableType
-    Returns:
-        True if the domains overlap
-    """
-    match testDomain.variableType:
-        case (
-            VariableTypeEnum.UNKNOWN_VARIABLE_TYPE
-            | VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-            | VariableTypeEnum.BINARY_VARIABLE_TYPE
-        ):
-            return True
-        case VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE:
-            return overlaps_with_continuous_domain(
-                continuousDomain=testDomain, testDomain=binaryDomain
-            )
-        case VariableTypeEnum.DISCRETE_VARIABLE_TYPE:
-            if testDomain.size == math.inf:
-                return True
-            return any(testDomain.valueInDomain(v) for v in (0, 1))
-        case _:
-            # CATEGORICAL
-            return any(v in testDomain.values for v in (0, 1))
-
-
-def overlaps_with_unknown_domain(
-    unknownDomain: "PropertyDomain", testDomain: "PropertyDomain"
-) -> bool:
-    """Returns True always — UNKNOWN domains overlap with any domain.
-
-    Parameters:
-        unknownDomain: A PropertyDomain with variableType UNKNOWN_VARIABLE_TYPE
-        testDomain: A PropertyDomain with any variableType
-    Returns:
-        True
-    """
-    return True
-
-
-def overlaps_with_open_categorical_domain(
-    openCategoricalDomain: "PropertyDomain", testDomain: "PropertyDomain"
-) -> bool:
-    """Returns True always — OPEN_CATEGORICAL domains overlap with any domain.
-
-    Parameters:
-        openCategoricalDomain: A PropertyDomain with variableType OPEN_CATEGORICAL_VARIABLE_TYPE
-        testDomain: A PropertyDomain with any variableType
-    Returns:
-        True
-    """
-    return True
+    return [
+        value
+        for value in (
+            int(value) if isinstance(value, (bool, np.bool_)) else value
+            for value in categorical.values
+        )
+        if isinstance(value, (numbers.Number, np.number))
+    ]
 
 
 def intersect_continuous_domains(
@@ -1149,15 +979,10 @@ def intersect_categorical_with_numeric_domain(
         that are numbers in numeric, or None if there are no such values.
         Boolean values are treated as the integers 0 and 1.
     """
-    numeric_values = [
-        int(value) if isinstance(value, (bool, np.bool_)) else value
-        for value in categorical.values
-    ]
     values = [
         value
-        for value in numeric_values
-        if isinstance(value, (numbers.Number, np.number))
-        and numeric.valueInDomain(value)
+        for value in numeric_values_of_categorical_domain(categorical)
+        if numeric.valueInDomain(value)
     ]
     if not values:
         return None
@@ -1772,55 +1597,33 @@ class PropertyDomain(pydantic.BaseModel):
     def overlaps(self, other: "PropertyDomain") -> bool:
         """Returns True if self and other share at least one point.
 
-        Parameters:
-            other: A PropertyDomain to compare against
+        This is True exactly when intersection(other) returns a domain.
+        Identifier domains overlap only if they are equal.
+
+        Args:
+            other: A PropertyDomain to compare against.
 
         Returns:
-            True if the domains overlap (i.e. share at least one value)
-
-        Raises:
-            ValueError: If *other* has an unknown variable type.
+            True if the domains overlap (i.e. share at least one value).
         """
-        if other.variableType == VariableTypeEnum.UNKNOWN_VARIABLE_TYPE:
-            return overlaps_with_unknown_domain(unknownDomain=other, testDomain=self)
-        if other.variableType == VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE:
-            return overlaps_with_continuous_domain(
-                continuousDomain=other, testDomain=self
-            )
-        if other.variableType == VariableTypeEnum.DISCRETE_VARIABLE_TYPE:
-            return overlaps_with_discrete_domain(discreteDomain=other, testDomain=self)
-        if other.variableType == VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE:
-            return overlaps_with_categorical_domain(
-                categoricalDomain=other, testDomain=self
-            )
-        if other.variableType == VariableTypeEnum.BINARY_VARIABLE_TYPE:
-            return overlaps_with_binary_domain(binaryDomain=other, testDomain=self)
-        if other.variableType == VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE:
-            return overlaps_with_open_categorical_domain(
-                openCategoricalDomain=other, testDomain=self
-            )
-        raise ValueError(f"Internal error: Unknown variable type {other.variableType}")
+        return self.intersection(other) is not None
 
-    def intersection(self, other: "PropertyDomain") -> "PropertyDomain":
-        """Returns the domain of the points common to self and other.
+    def intersection(self, other: "PropertyDomain") -> "PropertyDomain | None":
+        """Returns the domain of the points common to self and other, if any.
 
         The returned domain keeps the probability function shared by both
         domains, or uses the default probability function if they differ.
         When either domain is UNKNOWN or OPEN_CATEGORICAL, it does not
         constrain the result: the other domain is returned unchanged, with its
-        own probability function.
+        own probability function. Identifier domains intersect only with
+        UNKNOWN domains and with equal identifier domains.
 
         Args:
             other: The domain to intersect with.
 
         Returns:
             A PropertyDomain containing exactly the points present in both
-            domains.
-
-        Raises:
-            ValueError: If the domains have no point in common, or if they are
-                identifier domains that differ or an identifier domain is
-                intersected with a non-identifier domain.
+            domains, or None if they have no point in common.
         """
         if self == other:
             return self
@@ -1835,20 +1638,13 @@ class PropertyDomain(pydantic.BaseModel):
             self.variableType,
             other.variableType,
         ):
-            if self.variableType == other.variableType:
-                raise ValueError(
-                    "Cannot reconcile differing identifier property domains"
-                )
+            return None
 
-            non_identifier_domain = (
-                other
-                if self.variableType == VariableTypeEnum.IDENTIFIER_VARIABLE_TYPE
-                else self
-            )
-            raise ValueError(
-                "Cannot intersect identifier variable type with "
-                f"{non_identifier_domain.variableType}"
-            )
+        if self.variableType == VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE:
+            return other
+
+        if other.variableType == VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE:
+            return self
 
         probability_function = (
             self.probabilityFunction
@@ -1856,6 +1652,9 @@ class PropertyDomain(pydantic.BaseModel):
             else ProbabilityFunction()
         )
 
+        # A subdomain check also handles two continuous domains without ranges,
+        # which intersect_continuous_domains requires at least one range to
+        # intersect.
         if self.isSubDomain(other):
             return (
                 self
@@ -1901,14 +1700,9 @@ class PropertyDomain(pydantic.BaseModel):
                 discrete=domains_by_type[VariableTypeEnum.DISCRETE_VARIABLE_TYPE],
                 probability_function=probability_function,
             )
-        elif VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE in variable_types and (
-            variable_types
-            <= {
-                VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE,
-                VariableTypeEnum.CONTINUOUS_VARIABLE_TYPE,
-                VariableTypeEnum.DISCRETE_VARIABLE_TYPE,
-            }
-        ):
+        else:
+            # The only remaining pairs are a categorical domain with a continuous
+            # or discrete domain.
             categorical_domain = domains_by_type[
                 VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE
             ]
@@ -1916,21 +1710,6 @@ class PropertyDomain(pydantic.BaseModel):
                 categorical=categorical_domain,
                 numeric=other if categorical_domain is self else self,
                 probability_function=probability_function,
-            )
-        else:
-            # The only remaining pairs involve an OPEN_CATEGORICAL domain, which
-            # does not constrain the other domain.
-            return (
-                other
-                if self.variableType == VariableTypeEnum.OPEN_CATEGORICAL_VARIABLE_TYPE
-                else self
-            )
-
-        if result is None:
-            raise ValueError(
-                f"The {self.variableType} domain {self.compact_representation()} and "
-                f"the {other.variableType} domain {other.compact_representation()} "
-                "have no values in common"
             )
 
         return result

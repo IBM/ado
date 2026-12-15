@@ -868,8 +868,12 @@ def test_compatible_entity_space_raises_for_disjoint_required_domains(
         )
     )
 
-    with pytest.raises(ValueError, match=second_required_property.identifier):
+    with pytest.raises(
+        ValueError, match=second_required_property.identifier
+    ) as error_info:
         measurement_space.compatibleEntitySpace()
+
+    assert "have no values in common" in str(error_info.value)
 
 
 def test_compatible_entity_space_raises_for_disjoint_optional_domain(

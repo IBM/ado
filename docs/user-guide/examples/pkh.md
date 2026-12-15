@@ -155,29 +155,17 @@ INFO:   Using space space-e57c29-dd07b1.
 
 ### Export the predictions
 
-PKH saves the completed table in a `DataContainer` linked to the operation.
-List the operation's related resources, using your PKH operation identifier:
+PKH saves the completed table in a `DataContainer` linked to the PKH operation.
+Export the latest data container to JSON:
 
 ```bash
-ado show related operation --use-latest --max-hops 1
+ado get datacontainer --use-latest -o json --output-file pkh-results.json
 ```
 
-The output lists the data container, the space, and the child `random_walk`
-operation that ran the experiments:
+The command names the data container that it exports:
 
 ```text
-datacontainer
-  - datacontainer-fb20fced
-discoveryspace
-  - space-e57c29-dd07b1
-operation
-  - random_walk@2.1.0-ad4593
-```
-
-Export the data container to JSON:
-
-```bash
-ado get datacontainer datacontainer-fb20fced -o json --output-file pkh-results.json
+INFO:   Using data container datacontainer-fb20fced.
 ```
 
 ### Compare the predictions with the ideal gas law

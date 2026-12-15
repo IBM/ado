@@ -58,14 +58,9 @@ These steps create the discovery space from the
       -e examples/trim/custom_experiments/
     ```
 
-    `-e` installs each package from the checkout in editable mode:
-
-    - `.` is `ado` itself.
-    - `plugins/operators/active_learning` is the PKH plugin. This installs
-      AutoGluon with its required dependencies for the final predictor.
-    - `examples/trim/custom_experiments/` holds the
-      `calculate_pressure_ideal_gas` experiment, which calculates the pressure
-      of each entity.
+    This installs AutoGluon with its required dependencies for the final
+    predictor. The last package, `examples/trim/custom_experiments/`, provides
+    the `calculate_pressure_ideal_gas` experiment that the space uses.
 
 2. Create the discovery space:
 
@@ -75,12 +70,8 @@ These steps create the discovery space from the
       --new-sample-store
     ```
 
-    - `-f` gives the space definition: a grid of temperature, volume, and amount
-      of gas, measured by the `calculate_pressure_ideal_gas` experiment.
-    - `--new-sample-store` creates an empty sample store to hold the
-      measurements.
-
-    The command prints the identifier of the new space.
+    `--new-sample-store` creates an empty sample store for the measurements. The
+    command prints the identifier of the new space.
 
 3. Use this operation, which sets only the required `targetOutput` and
    `numberEntities`:
@@ -103,13 +94,9 @@ These steps create the discovery space from the
       -f plugins/operators/active_learning/examples/ideal_gas/operation_pkh_minimal.yaml
     ```
 
-    - `--use-latest space` runs the operation on the most recent space in your
-      active context: the space from step 2. It replaces the placeholder space
-      identifier in the operation file.
-    - `-f` gives the operation file from step 3.
-
-    When the operation finishes, use the printed identifier to
-    [read the results](#read-the-results).
+    `--use-latest space` replaces the placeholder identifier in the file with
+    your latest space, the one from step 2. When the operation finishes, use the
+    printed identifier to [read the results](#read-the-results).
 
 !!! note "Remote Ray clusters"
 
@@ -372,6 +359,10 @@ completed table. List them with:
 ```bash
 ado show related operation <PKH operation identifier> --max-hops 1
 ```
+
+`ado` creates the child `random_walk` after the PKH operation, so
+`--use-latest operation` selects the walk. Pass the PKH operation identifier
+instead, or use `--use-latest datacontainer` to reach the data container.
 
 ### The predictions table
 

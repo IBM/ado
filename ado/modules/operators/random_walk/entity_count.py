@@ -11,7 +11,6 @@ from ado.modules.operators.random_walk.parameters import FilterModeEnum
 from ado.modules.operators.random_walk.sampler import (
     BaseSamplerConfiguration,
     CustomSamplerConfiguration,
-    is_selector_sampler,
 )
 from ado.schema.entityspace import EntitySpaceRepresentation
 
@@ -72,7 +71,7 @@ def resolve_number_entities_to_sample(
             entities.
     """
 
-    if is_selector_sampler(sampler_config) and matching_entity_count is None:
+    if sampler_config.selects_existing_entities and matching_entity_count is None:
         raise ValueError("matching_entity_count is required for a selector sampler.")
 
     # matching_entity_count is guaranteed non-None for selectors at this point;
@@ -82,7 +81,7 @@ def resolve_number_entities_to_sample(
     )
 
     if number_entities == "all":
-        if is_selector_sampler(sampler_config):
+        if sampler_config.selects_existing_entities:
             resolved, source = effective_matching, AllCountSource.MATCHING_ENTITIES
         elif entity_space is None:
             resolved, source = sample_store_entity_count, AllCountSource.SAMPLE_STORE
@@ -122,7 +121,7 @@ def resolve_number_entities_to_sample(
         )
 
     if (
-        is_selector_sampler(sampler_config)
+        sampler_config.selects_existing_entities
         and filter_mode == FilterModeEnum.noFilter
         and effective_matching < resolved
     ):

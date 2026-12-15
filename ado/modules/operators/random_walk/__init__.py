@@ -24,7 +24,6 @@ from ado.modules.operators.random_walk.sampler import (
     CustomSamplerConfiguration,
     SamplerConfig,
     SamplerModuleConf,
-    is_selector_sampler,
     sampler_type_discriminator,
 )
 from ado.modules.operators.random_walk.submission_tracker import (
@@ -45,7 +44,6 @@ __all__ = [
     "RequestRetry",
     "SamplerConfig",
     "SamplerModuleConf",
-    "is_selector_sampler",
     "resolve_number_entities_to_sample",
     "sampler_type_discriminator",
 ]

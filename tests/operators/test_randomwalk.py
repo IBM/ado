@@ -4,6 +4,10 @@
 import pytest
 
 import ado.modules.operators.collections
+from ado.core.discoveryspace.samplers import (
+    ExplicitEntitySpaceGridSampleGenerator,
+    WalkModeEnum,
+)
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.operation import OperationException
 from ado.core.operation.resource import (
@@ -14,8 +18,10 @@ from ado.core.operation.resource import (
 from ado.modules.operators.random_walk import (
     AllCountSource,
     BaseSamplerConfiguration,
+    CustomSamplerConfiguration,
     EntityFilter,
     FilterModeEnum,
+    SamplerModuleConf,
     resolve_number_entities_to_sample,
 )
 from ado.schema.domain import PropertyDomain
@@ -58,6 +64,24 @@ def _generator() -> BaseSamplerConfiguration:
     """
 
     return BaseSamplerConfiguration(samplerType="generator", mode="sequential")
+
+
+def _custom_generator() -> CustomSamplerConfiguration:
+    """Build a custom sampler configuration that generates entities.
+
+    Returns:
+        A custom sampler configuration using ExplicitEntitySpaceGridSampleGenerator.
+    """
+
+    return CustomSamplerConfiguration(
+        module=SamplerModuleConf(
+            moduleClass="ExplicitEntitySpaceGridSampleGenerator",
+            moduleName="ado.core.discoveryspace.samplers",
+        ),
+        parameters=ExplicitEntitySpaceGridSampleGenerator.parameters_model()(
+            mode=WalkModeEnum.SEQUENTIAL
+        ),
+    )
 
 
 def test_selector_all_uses_matching_entities_when_space_is_larger(
@@ -109,13 +133,26 @@ def test_selector_all_with_no_matching_entities_samples_zero(
     assert resolved.count == 0
 
 
+@pytest.mark.parametrize(
+    "sampler_config",
+    [_generator(), _custom_generator()],
+    ids=["base-generator", "custom-sampler"],
+)
 def test_generator_all_uses_entity_space_size(
+    sampler_config: BaseSamplerConfiguration | CustomSamplerConfiguration,
     property_domain_implicit_discrete_with_values: PropertyDomain,
 ) -> None:
+    """Samplers that do not select existing entities resolve ``all`` to the space size.
+
+    Args:
+        sampler_config: A generator or custom sampler configuration.
+        property_domain_implicit_discrete_with_values: Domain of the entity space property.
+    """
+
     entity_space = _entity_space(property_domain_implicit_discrete_with_values)
     resolved = resolve_number_entities_to_sample(
         number_entities="all",
-        sampler_config=_generator(),
+        sampler_config=sampler_config,
         entity_space=entity_space,
         matching_entity_count=None,
         sample_store_entity_count=1,

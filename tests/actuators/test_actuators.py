@@ -88,6 +88,9 @@ def test_custom_experiments(
         "calculate_pressure_gas",
         "controlled_error",
         "titrate_strong_acid",
+        "batching_provider",
+        "batching_fast",
+        "batching_dependent",
     }
     if sys.version_info >= (3, 14):
         # TODO: add autoconf experiments back once it supports Python 3.14+.

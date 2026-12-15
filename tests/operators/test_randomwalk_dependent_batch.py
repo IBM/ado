@@ -9,7 +9,7 @@ from queue import Queue
 import batching_test_experiments.experiments  # noqa: F401
 import sqlalchemy
 
-import ado.modules.operators.randomwalk  # noqa: F401
+import ado.modules.operators.random_walk  # noqa: F401
 from ado.core.discoveryspace.samplers import sample_random_entity_from_space
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.resource import OperationExitStateEnum
@@ -17,7 +17,7 @@ from ado.core.samplestore.sql import SQLSampleStore
 from ado.modules.actuators.measurement_queue import MeasurementQueue
 from ado.modules.operators.collections import explore
 from ado.modules.operators.discovery_space_manager import DiscoverySpaceManager
-from ado.modules.operators.randomwalk import (
+from ado.modules.operators.random_walk import (
     BaseSamplerConfiguration,
     EntitySubmissionTracker,
     RandomWalk,

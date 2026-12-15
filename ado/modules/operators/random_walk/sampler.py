@@ -126,6 +126,16 @@ class BaseSamplerConfiguration(pydantic.BaseModel):
 
         return CombinedWalkModeEnum(self.mode)
 
+    @property
+    def selects_existing_entities(self) -> bool:
+        """Whether the sampler draws from entities already in the sample store.
+
+        Returns:
+            True if samplerType is "selector", False if it is "generator".
+        """
+
+        return self.samplerType == "selector"
+
     def sampler(self) -> BaseSampler | GroupSampler:
 
         match self.sampler_type_to_enum():
@@ -227,6 +237,16 @@ class CustomSamplerConfiguration(pydantic.BaseModel):
 
         return self
 
+    @property
+    def selects_existing_entities(self) -> bool:
+        """Whether the sampler draws from entities already in the sample store.
+
+        Returns:
+            False for every custom sampler configuration.
+        """
+
+        return False
+
     def sampler(self) -> BaseSampler | GroupSampler:
 
         cls = load_module_class_or_function(self.module)
@@ -236,24 +256,6 @@ class CustomSamplerConfiguration(pydantic.BaseModel):
             sampler: BaseSampler | GroupSampler = cls()
 
         return sampler
-
-
-def is_selector_sampler(
-    sampler_config: BaseSamplerConfiguration | CustomSamplerConfiguration,
-) -> bool:
-    """Return whether the sampler draws existing matching entities.
-
-    Args:
-        sampler_config: The sampler configuration to check.
-
-    Returns:
-        True if the sampler is a selector sampler, False otherwise.
-    """
-
-    return (
-        isinstance(sampler_config, BaseSamplerConfiguration)
-        and sampler_config.samplerType == "selector"
-    )
 
 
 def sampler_type_discriminator(sampler_config: typing.Any) -> str:  # noqa: ANN401

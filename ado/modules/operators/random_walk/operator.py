@@ -28,7 +28,6 @@ from ado.modules.operators.random_walk.entity_count import (
 from ado.modules.operators.random_walk.parameters import RandomWalkParameters
 from ado.modules.operators.random_walk.sampler import (
     BaseSamplerConfiguration,
-    is_selector_sampler,
 )
 from ado.modules.operators.random_walk.submission_tracker import EntitySubmissionTracker
 from ado.schema.entity import Entity
@@ -194,7 +193,7 @@ class RandomWalk(Explore):
         #
         # Check and/or Determine numberOfEntities to sample
         #
-        selects_existing_entities = is_selector_sampler(self.params.samplerConfig)
+        selects_existing_entities = self.params.samplerConfig.selects_existing_entities
         try:
             matching_entity_count = None
             if selects_existing_entities:

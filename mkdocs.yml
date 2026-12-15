@@ -170,10 +170,10 @@ nav:
           - Working with operators: user-guide/operators/working-with-operators.md
           - Explore operators: user-guide/operators/explore-operators.md
           - Operator guides:
-              - The PKH Operator: user-guide/operators/pkh.md
               - The Random Walk Operator: user-guide/operators/random-walk.md
               - The Ray Tune Operator: user-guide/operators/ray-tune.md
               - The TRIM Operator: user-guide/operators/trim.md
+              - The PKH Operator: user-guide/operators/pkh.md
       - Advanced:
           - Running experiments on single entities: user-guide/advanced/run-experiment.md
           - Running ado on remote Ray clusters: user-guide/advanced/remote-execution.md

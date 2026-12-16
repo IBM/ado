@@ -25,6 +25,22 @@ if TYPE_CHECKING:
     from ado.core.operation.config import DiscoveryOperationResourceConfiguration
 
 
+class OperationWithResults(NamedTuple):
+    """An operation stored in a sample store with a given number of results of each type.
+
+    Each result belongs to its own request and its own entity.
+
+    Attributes:
+        sample_store: The sample store holding the operation's requests and results.
+        operation_id: The identifier of the stored operation.
+        results_by_status: The stored results, grouped by their status.
+    """
+
+    sample_store: SQLSampleStore
+    operation_id: str
+    results_by_status: dict[MeasurementResultStateEnum, list[MeasurementResult]]
+
+
 class OperationWithEachResultType(NamedTuple):
     """An operation stored in a sample store with one result of each type.
 
@@ -46,7 +62,7 @@ class OperationWithEachResultType(NamedTuple):
 
 
 @pytest.fixture
-def operation_with_each_result_type(
+def store_operation_with_results(
     ml_multi_cloud_sample_store: SQLSampleStore,
     valid_ado_project_context: ProjectContext,
     ml_multi_cloud_operation_configuration: "DiscoveryOperationResourceConfiguration",
@@ -55,8 +71,8 @@ def operation_with_each_result_type(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
     random_identifier: Callable[[], str],
-) -> OperationWithEachResultType:
-    """Store an operation with one valid, one invalid and one intermediate result.
+) -> Callable[[dict[MeasurementResultStateEnum, int]], OperationWithResults]:
+    """Return a function that stores an operation with a given number of results of each type.
 
     Each result is held by its own request and measures its own entity.
 
@@ -71,131 +87,111 @@ def operation_with_each_result_type(
         random_identifier: Fixture creating random identifiers.
 
     Returns:
-        The sample store, the operation identifier and the three stored results.
+        A function that takes the number of results to store for each status and
+        returns the sample store, the operation identifier and the stored results.
     """
     from ado.core import OperationResource
     from ado.core.operation.config import DiscoveryOperationEnum
     from ado.metastore.sqlstore import SQLResourceStore
-
-    operation_id = random_identifier()
-    SQLResourceStore(
-        project_context=valid_ado_project_context
-    ).addResourceWithRelationships(
-        OperationResource(
-            identifier=operation_id,
-            config=ml_multi_cloud_operation_configuration,
-            operationType=DiscoveryOperationEnum.EXPLORE,
-            operatorIdentifier="test-operator",
-        ),
-        relatedIdentifiers=ml_multi_cloud_operation_configuration.spaces,
-    )
 
     request_status_for_result_status = {
         MeasurementResultStateEnum.VALID: MeasurementRequestStateEnum.SUCCESS,
         MeasurementResultStateEnum.INVALID: MeasurementRequestStateEnum.FAILED,
         MeasurementResultStateEnum.INTERMEDIATE: MeasurementRequestStateEnum.UNKNOWN,
     }
-    entities = random_ml_multi_cloud_benchmark_performance_entities(
-        len(request_status_for_result_status)
-    )
 
-    results_by_status = {}
-    for request_index, (entity, (result_status, request_status)) in enumerate(
-        zip(entities, request_status_for_result_status.items(), strict=True)
-    ):
-        result = random_ml_multi_cloud_benchmark_performance_measurement_results(
-            entity, 1, result_status
+    def _store_operation_with_results(
+        result_count_by_status: dict[MeasurementResultStateEnum, int],
+    ) -> OperationWithResults:
+        operation_id = random_identifier()
+        SQLResourceStore(
+            project_context=valid_ado_project_context
+        ).addResourceWithRelationships(
+            OperationResource(
+                identifier=operation_id,
+                config=ml_multi_cloud_operation_configuration,
+                operationType=DiscoveryOperationEnum.EXPLORE,
+                operatorIdentifier="test-operator",
+            ),
+            relatedIdentifiers=ml_multi_cloud_operation_configuration.spaces,
         )
-        request = ReplayedMeasurement(
+
+        result_statuses = [
+            result_status
+            for result_status, result_count in result_count_by_status.items()
+            for _ in range(result_count)
+        ]
+        entities = random_ml_multi_cloud_benchmark_performance_entities(
+            len(result_statuses)
+        )
+
+        results_by_status: dict[MeasurementResultStateEnum, list[MeasurementResult]] = {
+            result_status: [] for result_status in result_count_by_status
+        }
+        for request_index, (entity, result_status) in enumerate(
+            zip(entities, result_statuses, strict=True)
+        ):
+            result = random_ml_multi_cloud_benchmark_performance_measurement_results(
+                entity, 1, result_status
+            )
+            request = ReplayedMeasurement(
+                operation_id=operation_id,
+                requestIndex=request_index,
+                experimentReference=result.experimentReference,
+                entities=[entity],
+                requestid=random_identifier(),
+                status=request_status_for_result_status[result_status],
+                measurements=(result,),
+            )
+            request_db_id = ml_multi_cloud_sample_store.add_measurement_request(
+                request=request
+            )
+            ml_multi_cloud_sample_store.add_measurement_results(
+                results=[result],
+                skip_relationship_to_request=False,
+                request_db_id=request_db_id,
+            )
+            results_by_status[result_status].append(result)
+
+        return OperationWithResults(
+            sample_store=ml_multi_cloud_sample_store,
             operation_id=operation_id,
-            requestIndex=request_index,
-            experimentReference=result.experimentReference,
-            entities=[entity],
-            requestid=random_identifier(),
-            status=request_status,
-            measurements=(result,),
+            results_by_status=results_by_status,
         )
-        request_db_id = ml_multi_cloud_sample_store.add_measurement_request(
-            request=request
-        )
-        ml_multi_cloud_sample_store.add_measurement_results(
-            results=[result],
-            skip_relationship_to_request=False,
-            request_db_id=request_db_id,
-        )
-        results_by_status[result_status] = result
 
-    return OperationWithEachResultType(
-        sample_store=ml_multi_cloud_sample_store,
-        operation_id=operation_id,
-        valid_result=results_by_status[MeasurementResultStateEnum.VALID],
-        invalid_result=results_by_status[MeasurementResultStateEnum.INVALID],
-        intermediate_result=results_by_status[MeasurementResultStateEnum.INTERMEDIATE],
-    )
-
-
-class SampleStoreWithEachResultType(NamedTuple):
-    """A sample store holding only one result of each type, each for its own entity.
-
-    Attributes:
-        sample_store: The sample store holding the results.
-        valid_result: The stored valid result.
-        invalid_result: The stored invalid result.
-        intermediate_result: The stored intermediate result.
-    """
-
-    sample_store: SQLSampleStore
-    valid_result: ValidMeasurementResult
-    invalid_result: InvalidMeasurementResult
-    intermediate_result: IntermediateMeasurementResult
+    return _store_operation_with_results
 
 
 @pytest.fixture
-def sample_store_with_each_result_type(
-    random_sql_sample_store: Callable[[], SQLSampleStore],
-    random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
-    random_ml_multi_cloud_benchmark_performance_measurement_results: Callable[
-        [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
+def operation_with_each_result_type(
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]], OperationWithResults
     ],
-) -> SampleStoreWithEachResultType:
-    """Store one valid, one invalid and one intermediate result in an empty sample store.
+) -> OperationWithEachResultType:
+    """Store an operation with one valid, one invalid and one intermediate result.
+
+    Each result is held by its own request and measures its own entity.
 
     Args:
-        random_sql_sample_store: Fixture creating empty SQL sample stores.
-        random_ml_multi_cloud_benchmark_performance_entities: Fixture creating
-            entities.
-        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture
-            creating results with a given status.
+        store_operation_with_results: Fixture storing an operation with a given
+            number of results of each type.
 
     Returns:
-        The sample store and the three stored results.
+        The sample store, the operation identifier and the three stored results.
     """
-
-    sample_store = random_sql_sample_store()
-    entities = random_ml_multi_cloud_benchmark_performance_entities(3)
-    sample_store.addEntities(entities)
-
-    valid_result, invalid_result, intermediate_result = (
-        random_ml_multi_cloud_benchmark_performance_measurement_results(
-            entity, 1, status
-        )
-        for entity, status in zip(
-            entities,
-            [
-                MeasurementResultStateEnum.VALID,
-                MeasurementResultStateEnum.INVALID,
-                MeasurementResultStateEnum.INTERMEDIATE,
-            ],
-            strict=True,
+    stored = store_operation_with_results(dict.fromkeys(MeasurementResultStateEnum, 1))
+    ((valid_result,), (invalid_result,), (intermediate_result,)) = (
+        stored.results_by_status[result_status]
+        for result_status in (
+            MeasurementResultStateEnum.VALID,
+            MeasurementResultStateEnum.INVALID,
+            MeasurementResultStateEnum.INTERMEDIATE,
         )
     )
-    sample_store.add_measurement_results(
-        [valid_result, invalid_result, intermediate_result],
-        skip_relationship_to_request=True,
-    )
 
-    return SampleStoreWithEachResultType(
-        sample_store=sample_store,
+    return OperationWithEachResultType(
+        sample_store=stored.sample_store,
+        operation_id=stored.operation_id,
         valid_result=valid_result,
         invalid_result=invalid_result,
         intermediate_result=intermediate_result,

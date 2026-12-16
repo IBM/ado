@@ -3,6 +3,8 @@
 
 """Tests for how SQLSampleStore stores, reads and counts IntermediateMeasurementResults."""
 
+from collections.abc import Callable
+
 from ado.core.samplestore.base import ExperimentReferencesByMeasurementValidity
 from ado.schema.result import (
     IntermediateMeasurementResult,
@@ -13,33 +15,45 @@ from ado.schema.result import (
 from tests.conftest import requires_sqlite_3_38
 from tests.fixtures.samplestore.result_types import (
     OperationWithEachResultType,
-    SampleStoreWithEachResultType,
+    OperationWithResults,
 )
+from tests.samplestore.conftest import SampleStoreWithEachResultType
+
+# A different number of results for each status, so that a status filter or
+# statistic reading the results of another status reports a different count
+UNEQUAL_RESULT_COUNT_BY_STATUS = {
+    MeasurementResultStateEnum.VALID: 1,
+    MeasurementResultStateEnum.INVALID: 2,
+    MeasurementResultStateEnum.INTERMEDIATE: 3,
+}
 
 
 @requires_sqlite_3_38
 def test_measurement_results_count_for_operation_by_status(
-    operation_with_each_result_type: OperationWithEachResultType,
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]], OperationWithResults
+    ],
 ) -> None:
     """Each status filter counts only the results of that type.
 
     Args:
-        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+        store_operation_with_results: Fixture storing an operation with a given number of results of each type.
     """
 
-    sample_store = operation_with_each_result_type.sample_store
-    operation_id = operation_with_each_result_type.operation_id
+    stored = store_operation_with_results(UNEQUAL_RESULT_COUNT_BY_STATUS)
 
     assert (
-        sample_store.measurement_results_count_for_operation(operation_id=operation_id)
-        == 3
+        stored.sample_store.measurement_results_count_for_operation(
+            operation_id=stored.operation_id
+        )
+        == 6
     )
-    for status in MeasurementResultStateEnum:
+    for status, result_count in UNEQUAL_RESULT_COUNT_BY_STATUS.items():
         assert (
-            sample_store.measurement_results_count_for_operation(
-                operation_id=operation_id, status_filter=status
+            stored.sample_store.measurement_results_count_for_operation(
+                operation_id=stored.operation_id, status_filter=status
             )
-            == 1
+            == result_count
         ), status
 
 
@@ -67,25 +81,27 @@ def test_operation_entity_statistics_excludes_intermediate_results(
 
 @requires_sqlite_3_38
 def test_operation_measurement_statistics_counts_intermediate_results_separately(
-    operation_with_each_result_type: OperationWithEachResultType,
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]], OperationWithResults
+    ],
 ) -> None:
     """Intermediate results are counted apart from successful and failed results.
 
     Args:
-        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+        store_operation_with_results: Fixture storing an operation with a given number of results of each type.
     """
 
-    (statistics,) = (
-        operation_with_each_result_type.sample_store.operation_measurement_statistics(
-            operation_ids={operation_with_each_result_type.operation_id}
-        )
+    stored = store_operation_with_results(UNEQUAL_RESULT_COUNT_BY_STATUS)
+
+    (statistics,) = stored.sample_store.operation_measurement_statistics(
+        operation_ids={stored.operation_id}
     )
 
-    assert statistics.total_results == 3
+    assert statistics.total_results == 6
     assert statistics.successful_results == 1
-    assert statistics.failed_results == 1
-    assert statistics.intermediate_results == 1
-    assert statistics.measured_entities == 3
+    assert statistics.failed_results == 2
+    assert statistics.intermediate_results == 3
+    assert statistics.measured_entities == 6
 
 
 def test_measurement_results_for_operation_returns_each_result_type(

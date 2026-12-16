@@ -1,0 +1,13 @@
+# Copyright IBM Corporation 2025, 2026
+# SPDX-License-Identifier: MIT
+inputs:
+  discoverySpace:
+    identifier: space-abc123-456def
+    kind: discoveryspace
+operation:
+  module:
+    operationType: characterize
+    operatorName: pkh
+  parameters:
+    targetOutput: pressure # property to model
+    numberEntities: 20 # new entities to measure, pilot included

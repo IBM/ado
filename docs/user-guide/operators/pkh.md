@@ -12,7 +12,8 @@
 !!! tip
 
     To see PKH at work from start to finish, follow the tutorial
-    [Build a surrogate model with PKH](../examples/pkh.md).
+    [Map a whole space from a few representative
+    measurements](../examples/pkh.md).
 
 ## When to use PKH
 
@@ -262,7 +263,8 @@ remain, PKH measures them all and stops.
 
 PKH measures through a child `random_walk` operation that runs the space's
 experiment on one entity at a time. Each selected entity must produce a finite
-`targetOutput` value before PKH selects the next one.
+`targetOutput` value before PKH selects the next one. See the warning under
+[Requirements](#requirements).
 
 ### Sampling
 
@@ -444,6 +446,10 @@ ado show measurements operation <random_walk identifier> -o csv
 ado show stats operation <random_walk identifier>
 ```
 
+The completed table, with the measured and predicted values, belongs to the
+PKH operation's data container. See the warning in
+[Read the results](#read-the-results).
+
 ## Troubleshooting
 
 | Message or symptom | Cause | Fix |
@@ -455,9 +461,10 @@ ado show stats operation <random_walk identifier>
 | `PKH requires exactly 1 experiment` | The measurement space has zero or several experiments. | Use a space with one experiment. It can return several outputs. |
 | `random_forest accepts only RF hyperparameters.` | `autoGluon.hyperparameters` names another family. | Use only `RF`, or set `finalPredictor: autogluon` to compare families. |
 | `Unsupported AutoGluon model families for PKH regression` | A family outside PKH's list. | Use one of the families that the message lists. |
-| `Missing finite target measurement` | A selected entity returned no finite value for the target. | Inspect the measurements of the related `random_walk` operation. |
+| `Missing finite target measurement` | A selected entity returned no finite value for the target. | Inspect the measurements of the related `random_walk` operation. See the warning under [Requirements](#requirements). |
 | `Non-finite predictions` | The final predictor returned infinite or undefined values, for example for targets beyond the `float32` range. | Rescale the target, or choose another model family. |
 | Validation error on an unknown parameter | The configuration uses a name outside the PKH parameters. | Compare the name with the [parameter table](#configure-pkh). |
+| `ado show related operation --use-latest` lists no data container | `--use-latest` selects the child `random_walk`, which `ado` creates after the PKH operation. | See the warning in [Read the results](#read-the-results). |
 
 ## What's next
 
@@ -473,7 +480,7 @@ ado show stats operation <random_walk identifier>
 
     Measure 20 of 1,215 gas conditions, predict the rest, and check the predictions against the ideal gas law.
 
-    [Build a surrogate model with PKH :octicons-arrow-right-24:](../examples/pkh.md)
+    [Map a whole space from a few representative measurements :octicons-arrow-right-24:](../examples/pkh.md)
 
 - :octicons-workflow-24:{ .lg .middle } **Also try TRIM**
 

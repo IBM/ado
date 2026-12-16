@@ -1,6 +1,6 @@
 <!-- markdownlint-disable code-block-style -->
 
-# Build a surrogate model with PKH
+# Map a whole space from a few representative measurements
 
 In this tutorial, you model the pressure of a gas from its temperature, volume,
 and amount. These conditions form the same grid of 1,215 combinations as in the

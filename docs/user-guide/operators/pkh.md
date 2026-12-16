@@ -44,6 +44,14 @@ operation starts.
 - **At least four measured targets for predictions.** PKH checks this before it
   starts measuring.
 
+!!! warning "PKH assumes a feasible space"
+
+    PKH currently assumes that every entity in the space returns a finite
+    `targetOutput` value. If a selected entity returns none, for example because
+    its configuration is infeasible, PKH stops with an error and creates no data
+    container. The measurements already taken stay in the sample store, but a
+    rerun can select the same entity again.
+
 ## Run PKH
 
 These steps create the discovery space from the
@@ -115,8 +123,7 @@ uniformly at random, without replacement and using `seed`, until `pilotSize`
 entities have one. These random choices form the **pilot**. When the store
 already holds `pilotSize` labels, herding starts at once.
 
-The sampling forest needs at least two labels. When the pilot leaves a single
-label, PKH draws one more entity at random.
+The sampling forest needs at least two labels.
 
 ### 2. Learn which entities behave alike
 
@@ -360,9 +367,14 @@ completed table. List them with:
 ado show related operation <PKH operation identifier> --max-hops 1
 ```
 
-`ado` creates the child `random_walk` after the PKH operation, so
-`--use-latest operation` selects the walk. Pass the PKH operation identifier
-instead, or use `--use-latest datacontainer` to reach the data container.
+!!! warning "Be careful if using `--use-latest operation`"
+
+    Because PKH creates a child `random_walk`, `--use-latest operation` selects
+    the child walk rather than the PKH operation. To view related resources,
+    pass the explicit PKH identifier (starting with `operation-pkh@`, printed by
+    `ado create operation` or listed with `ado get operations`) to
+    `ado show related operation <id>`. To fetch the predictions dataset
+    directly, use `ado get datacontainer --use-latest`.
 
 ### The predictions table
 

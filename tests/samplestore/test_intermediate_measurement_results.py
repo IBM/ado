@@ -21,7 +21,11 @@ from tests.fixtures.samplestore.result_types import (
 def test_measurement_results_count_for_operation_by_status(
     operation_with_each_result_type: OperationWithEachResultType,
 ) -> None:
-    """Each status filter counts only the results of that type."""
+    """Each status filter counts only the results of that type.
+
+    Args:
+        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+    """
 
     sample_store = operation_with_each_result_type.sample_store
     operation_id = operation_with_each_result_type.operation_id
@@ -42,7 +46,11 @@ def test_measurement_results_count_for_operation_by_status(
 def test_operation_entity_statistics_excludes_intermediate_results(
     operation_with_each_result_type: OperationWithEachResultType,
 ) -> None:
-    """An entity whose only result is intermediate has no successful measurement."""
+    """An entity whose only result is intermediate has no successful measurement.
+
+    Args:
+        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+    """
 
     statistics = (
         operation_with_each_result_type.sample_store.operation_entity_statistics(
@@ -61,7 +69,11 @@ def test_operation_entity_statistics_excludes_intermediate_results(
 def test_operation_measurement_statistics_counts_intermediate_results_separately(
     operation_with_each_result_type: OperationWithEachResultType,
 ) -> None:
-    """Intermediate results are counted apart from successful and failed results."""
+    """Intermediate results are counted apart from successful and failed results.
+
+    Args:
+        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+    """
 
     (statistics,) = (
         operation_with_each_result_type.sample_store.operation_measurement_statistics(
@@ -79,7 +91,11 @@ def test_operation_measurement_statistics_counts_intermediate_results_separately
 def test_measurement_results_for_operation_returns_each_result_type(
     operation_with_each_result_type: OperationWithEachResultType,
 ) -> None:
-    """Stored results are read back as their own types."""
+    """Stored results are read back as their own types.
+
+    Args:
+        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+    """
 
     results = (
         operation_with_each_result_type.sample_store.measurement_results_for_operation(
@@ -97,7 +113,11 @@ def test_measurement_results_for_operation_returns_each_result_type(
 def test_measurement_requests_for_operation_returns_each_result_type(
     operation_with_each_result_type: OperationWithEachResultType,
 ) -> None:
-    """Results attached to stored requests are read back as their own types."""
+    """Results attached to stored requests are read back as their own types.
+
+    Args:
+        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+    """
 
     requests = (
         operation_with_each_result_type.sample_store.measurement_requests_for_operation(
@@ -119,7 +139,11 @@ def test_measurement_requests_for_operation_returns_each_result_type(
 def test_entities_with_valid_measurements_excludes_intermediate_results(
     sample_store_with_each_result_type: SampleStoreWithEachResultType,
 ) -> None:
-    """Only the entity with a valid result is returned."""
+    """Only the entity with a valid result is returned.
+
+    Args:
+        sample_store_with_each_result_type: Fixture storing one valid, one invalid and one intermediate result in an empty sample store.
+    """
 
     stored = sample_store_with_each_result_type
 
@@ -135,7 +159,11 @@ def test_entities_with_valid_measurements_excludes_intermediate_results(
 def test_experiment_references_by_entity_separates_intermediate_results(
     sample_store_with_each_result_type: SampleStoreWithEachResultType,
 ) -> None:
-    """The experiment of an intermediate result is listed only under intermediate measurements."""
+    """The experiment of an intermediate result is listed only under intermediate measurements.
+
+    Args:
+        sample_store_with_each_result_type: Fixture storing one valid, one invalid and one intermediate result in an empty sample store.
+    """
 
     stored = sample_store_with_each_result_type
 
@@ -165,7 +193,11 @@ def test_experiment_references_by_entity_separates_intermediate_results(
 def test_get_entities_omits_intermediate_results(
     sample_store_with_each_result_type: SampleStoreWithEachResultType,
 ) -> None:
-    """Entities loaded from the store hold their valid results but not intermediate ones."""
+    """Entities loaded from the store hold their valid results but not intermediate ones.
+
+    Args:
+        sample_store_with_each_result_type: Fixture storing one valid, one invalid and one intermediate result in an empty sample store.
+    """
 
     stored = sample_store_with_each_result_type
 

@@ -55,6 +55,10 @@ def test_intermediate_and_invalid_results_are_unmeasured_target_outputs(
 
     The intermediate result holds a measurement of the targetOutput, so only
     its type marks it as unmeasured.
+
+    Args:
+        ml_multi_cloud_space: Fixture returning a discovery space over the ml-multi-cloud example.
+        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
     """
     sampler = build_sampler(
         operation_with_each_result_type.operation_id,
@@ -72,7 +76,12 @@ def test_default_injected_for_entities_of_intermediate_and_invalid_results(
     ml_multi_cloud_space: DiscoverySpace,
     operation_with_each_result_type: OperationWithEachResultType,
 ) -> None:
-    """InjectDefaultValue adds one default row for the entity of each unmeasured result."""
+    """InjectDefaultValue adds one default row for the entity of each unmeasured result.
+
+    Args:
+        ml_multi_cloud_space: Fixture returning a discovery space over the ml-multi-cloud example.
+        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+    """
     sampler = build_sampler(
         operation_with_each_result_type.operation_id,
         MissingTargetMeasurementMode.InjectDefaultValue,

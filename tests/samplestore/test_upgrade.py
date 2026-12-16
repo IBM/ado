@@ -254,7 +254,14 @@ def test_upgrade_measurement_results_preserves_invalid_results_with_empty_reason
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """upgrade_measurement_results() accepts an InvalidMeasurementResult with an empty reason."""
+    """upgrade_measurement_results() accepts an InvalidMeasurementResult with an empty reason.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(1)
     add_entities_to_sample_store(store, entities)
@@ -287,7 +294,14 @@ def test_upgrade_measurement_results_preserves_intermediate_results(
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
-    """upgrade_measurement_results() keeps IntermediateMeasurementResult rows intermediate."""
+    """upgrade_measurement_results() keeps IntermediateMeasurementResult rows intermediate.
+
+    Args:
+        random_sql_sample_store: Fixture returning a callable that creates a new SQL sample store.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+        add_entities_to_sample_store: Fixture returning a callable that adds entities to a SQL sample store.
+    """
     store = random_sql_sample_store()
     entities = random_ml_multi_cloud_benchmark_performance_entities(1)
     add_entities_to_sample_store(store, entities)

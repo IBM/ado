@@ -29,6 +29,13 @@ class OperationWithEachResultType(NamedTuple):
     """An operation stored in a sample store with one result of each type.
 
     Each result belongs to its own request and its own entity.
+
+    Attributes:
+        sample_store: The sample store holding the operation's requests and results.
+        operation_id: The identifier of the stored operation.
+        valid_result: The stored valid result.
+        invalid_result: The stored invalid result.
+        intermediate_result: The stored intermediate result.
     """
 
     sample_store: SQLSampleStore
@@ -128,7 +135,14 @@ def operation_with_each_result_type(
 
 
 class SampleStoreWithEachResultType(NamedTuple):
-    """A sample store holding only one result of each type, each for its own entity."""
+    """A sample store holding only one result of each type, each for its own entity.
+
+    Attributes:
+        sample_store: The sample store holding the results.
+        valid_result: The stored valid result.
+        invalid_result: The stored invalid result.
+        intermediate_result: The stored intermediate result.
+    """
 
     sample_store: SQLSampleStore
     valid_result: ValidMeasurementResult

@@ -685,7 +685,11 @@ def test_measurement_result_type_discriminator(
 def test_measurement_result_type_discriminator_accepts_empty_reason(
     entity: Entity,
 ) -> None:
-    """An invalid result whose reason is the empty string is still invalid."""
+    """An invalid result whose reason is the empty string is still invalid.
+
+    Args:
+        entity: Fixture returning an entity.
+    """
 
     invalid_result = InvalidMeasurementResult(
         entityIdentifier=entity.identifier,

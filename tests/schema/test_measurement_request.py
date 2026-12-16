@@ -584,7 +584,12 @@ def test_populate_measurement_results_in_entities_skips_intermediate_results(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """Intermediate results of a request are not added to its entities."""
+    """Intermediate results of a request are not added to its entities.
+
+    Args:
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+    """
 
     random_entity = random_ml_multi_cloud_benchmark_performance_entities(quantity=1)[0]
     intermediate_result = (
@@ -614,7 +619,12 @@ def test_measurement_request_with_intermediate_result_lifecycle(
         [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
     ],
 ) -> None:
-    """A request holding an intermediate result survives create, dump and create from dump."""
+    """A request holding an intermediate result survives create, dump and create from dump.
+
+    Args:
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture returning a callable that samples a given number of benchmark performance entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture returning a callable that creates a result of a given status for an entity.
+    """
 
     random_entity = random_ml_multi_cloud_benchmark_performance_entities(quantity=1)[0]
     intermediate_result = (

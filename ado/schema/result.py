@@ -431,3 +431,7 @@ MeasurementResultType = Annotated[
     | Annotated[IntermediateMeasurementResult, pydantic.Tag("Intermediate")],
     pydantic.Discriminator(measurement_result_type_discriminator),
 ]
+
+measurement_result_adapter: pydantic.TypeAdapter[MeasurementResult] = (
+    pydantic.TypeAdapter(MeasurementResultType)
+)

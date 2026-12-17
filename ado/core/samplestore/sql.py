@@ -40,8 +40,8 @@ from ado.schema.result import (
     DuplicateMeasurementResultError,
     MeasurementResult,
     MeasurementResultStateEnum,
-    MeasurementResultType,
     ValidMeasurementResult,
+    measurement_result_adapter,
 )
 from ado.schema.virtual_property import (
     PropertyAggregationMethod,
@@ -79,10 +79,6 @@ _reflected_metadata_cache: dict[tuple[str, str], sqlalchemy.MetaData] = {}
 # Using a distinct object lets us cache ``None`` (empty store) without
 # confusing it with "not yet computed".
 _UNSET = object()
-
-_measurement_result_adapter: pydantic.TypeAdapter[MeasurementResult] = (
-    pydantic.TypeAdapter(MeasurementResultType)
-)
 
 
 def _stored_result_is_invalid(
@@ -1392,7 +1388,7 @@ class SQLSampleStore(ActiveSampleStore):
             values = []
             for uid, result_data in rows:
                 try:
-                    measurement_result = _measurement_result_adapter.validate_python(
+                    measurement_result = measurement_result_adapter.validate_python(
                         result_data
                     )
                 except Exception as error:
@@ -2200,7 +2196,7 @@ class SQLSampleStore(ActiveSampleStore):
             # Handle data - may already be parsed by SQLAlchemy
             row_data = row[0]
             row_dict = json.loads(row_data) if isinstance(row_data, str) else row_data
-            parsed_results.append(_measurement_result_adapter.validate_python(row_dict))
+            parsed_results.append(measurement_result_adapter.validate_python(row_dict))
 
         return parsed_results
 
@@ -2267,7 +2263,7 @@ class SQLSampleStore(ActiveSampleStore):
             # May already be parsed by SQLAlchemy
             if isinstance(result_data, str):
                 result_data = json.loads(result_data)
-            result = _measurement_result_adapter.validate_python(result_data)
+            result = measurement_result_adapter.validate_python(result_data)
 
             # For MeasurementRequests and related subclasses, we do not support
             # reassigning measurements. We must use a support structure to then

@@ -14,6 +14,10 @@ dynamic = ["version"]
 [project.entry-points."ado.custom_experiments"]
 my-ado-plugin = "my_plugin.experiments"
 
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+build-backend = "hatchling.build"
+
 # By default, in-tree examples are not workspace members, so resolve ado-core
 # from the ado repo root (two levels up from examples/<package_name>) instead of
 # using `{ workspace = true }`. Adjust the path if the package is nested

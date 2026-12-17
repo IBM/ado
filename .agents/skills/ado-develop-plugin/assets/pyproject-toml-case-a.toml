@@ -14,6 +14,10 @@ dynamic = ["version"]
 [project.entry-points."ado.custom_experiments"]
 my-ado-plugin = "my_plugin.experiments"
 
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+build-backend = "hatchling.build"
+
 # By default, in-tree plugins are not workspace members, so resolve ado-core
 # from the ado repo root (three levels up from plugins/<type>/<package_name>)
 # instead of using `{ workspace = true }`. Adjust the path if the package is

@@ -4,15 +4,13 @@ description: >-
   Guidelines for developing ado plugins (actuators, operators, and custom
   experiments). Covers where to create the package, package structure,
   versioning, entry points, custom experiment decorators, testing, and linting.
-  Use when creating, modifying, or reviewing a plugin in the ado repo or in any
-  other location; adding an actuator, operator, or custom experiment; or when
-  the user asks how to extend ado.
+  Use when creating, modifying, or reviewing an ado plugin; adding an actuator,
+  operator, or custom experiment; or when the user asks how to extend ado.
 ---
 
 # Plugin Development
 
-Follow these instructions when creating or modifying ado plugins, whether in
-the ado repo (`plugins/` or `examples/`) or in any other location. When working
+Follow these instructions when creating or modifying ado plugins. When working
 in the ado repo, also follow its root `AGENTS.md`.
 
 ---

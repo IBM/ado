@@ -12,28 +12,6 @@ from ado.schema.property import ConstitutiveProperty
 
 
 @pytest.fixture
-def isolated_custom_experiment_registry(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Remove custom experiments registered during the test when it ends.
-
-    Loads the shared custom experiment catalog, including experiments from
-    entry points, then replaces the catalog's experiment dictionary and the
-    registered-function dictionary with copies. Monkeypatch restores the
-    originals at teardown.
-
-    Args:
-        monkeypatch: Pytest monkeypatch fixture for the requesting test.
-    """
-    custom_experiments.CustomExperiments.catalog()
-    catalog = custom_experiments._custom_experiments_catalog
-    monkeypatch.setattr(catalog, "_experiments", dict(catalog._experiments))
-    monkeypatch.setattr(
-        custom_experiments,
-        "_custom_experiment_functions",
-        dict(custom_experiments._custom_experiment_functions),
-    )
-
-
-@pytest.fixture
 def observed_input_experiments(
     isolated_custom_experiment_registry: None,
 ) -> tuple[Callable[..., Any], Callable[..., Any]]:

@@ -4,11 +4,14 @@
 import pathlib
 import typing
 
+import typer
 from rich.status import Status
 
 from ado.cli.models.parameters import AdoTemplateCommandParameters
 from ado.cli.utils.output.prints import (
     ADO_SPINNER_GETTING_OUTPUT_READY,
+    ERROR,
+    console_print,
 )
 from ado.cli.utils.resources.experiments import (
     _ado_lookup_cli_experiment,
@@ -21,6 +24,24 @@ if typing.TYPE_CHECKING:
 
 
 def template_discovery_space(parameters: AdoTemplateCommandParameters) -> None:
+    """Writes a discoveryspace template and, optionally, its JSON schema.
+
+    Without experiments, the template is a default DiscoverySpaceConfiguration.
+    With experiments, the template references them and its entity space is the
+    one compatible with all of them: each dimension's domain is the
+    intersection of the property's domains across the experiments. If those
+    domains have no value in common, an error is printed and typer.Exit(1) is
+    raised.
+
+    Args:
+        parameters: The template command parameters: the experiments to build
+            the template from, the output file, and whether to include the
+            schema.
+
+    Raises:
+        typer.Exit: With exit code 1 if the experiments' domains are
+            incompatible.
+    """
     from ado.cli.utils.pydantic.serializers import (
         serialise_pydantic_model,
         serialise_pydantic_model_json_schema,
@@ -34,15 +55,23 @@ def template_discovery_space(parameters: AdoTemplateCommandParameters) -> None:
             for experiment_id in parameters.from_experiments
         ]
 
-        with Status(ADO_SPINNER_GETTING_OUTPUT_READY):
+        with Status(ADO_SPINNER_GETTING_OUTPUT_READY) as status:
             measurement_space = (
                 MeasurementSpace.measurementSpaceFromExperimentReferences(
                     experimentReferences=experiment_references
                 )
             )
-            entity_space: EntitySpaceRepresentation = (
-                measurement_space.compatibleEntitySpace()
-            )
+            try:
+                entity_space: EntitySpaceRepresentation = (
+                    measurement_space.compatibleEntitySpace()
+                )
+            except ValueError as error:
+                status.stop()
+                console_print(
+                    f"{ERROR}Cannot create template from experiments with incompatible domains:\n{error}",
+                    stderr=True,
+                )
+                raise typer.Exit(1) from error
 
             model_instance = DiscoverySpaceConfiguration(
                 sampleStoreIdentifier="default",

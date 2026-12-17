@@ -53,6 +53,13 @@ property the experiment requires (required input parameters),
 each with the full domain the experiment supports,
 and a `measurementspace` referencing the experiment.
 
+You can repeat `--from-experiment` to create a space for several experiments.
+The entity space then holds every constitutive property required by any of
+them, and the domain of each property is the intersection of its domains
+across all the experiments that declare it, as a required or an optional
+input. If the domains of a property have no value in common, the command
+fails with an error naming the property.
+
 >[!NOTE] Optional Properties
 >
 > `ado template` does not add optional input parameters

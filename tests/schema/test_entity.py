@@ -289,8 +289,8 @@ def test_check_required_observed_property_values_present_base_match(
 
     provider = parameterizable_experiments[0]
     dependent = parameterizable_experiments[2]
-    other_actuator_provider = Experiment(
-        **{**provider.model_dump(), "actuatorIdentifier": "other_actuator"}
+    other_actuator_provider = provider.model_copy(
+        update={"actuatorIdentifier": "other_actuator"}
     )
     entity = Entity(
         constitutive_property_values=(

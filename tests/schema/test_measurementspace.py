@@ -442,8 +442,8 @@ def test_is_consistent_multiple(
     )
     assert not two_providers.isConsistent
 
-    other_actuator_provider = Experiment(
-        **{**provider.model_dump(), "actuatorIdentifier": "other_actuator"}
+    other_actuator_provider = provider.model_copy(
+        update={"actuatorIdentifier": "other_actuator"}
     )
     provider_on_other_actuator = MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(

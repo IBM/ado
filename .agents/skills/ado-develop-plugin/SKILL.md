@@ -141,8 +141,7 @@ Adjust them for deeper nesting: for example, a package at
 `examples/<group>/<package_name>` needs `path = "../../.."`. Do not use
 `{ workspace = true }` unless the package has been added to the workspace.
 
-Case C packages have no `[tool.uv.sources]` entry: `ado-core` is installed from
-PyPI.
+Case C installs `ado-core` from PyPI.
 
 ### Adding Dependencies with uv
 

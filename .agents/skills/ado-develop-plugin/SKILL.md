@@ -94,10 +94,11 @@ git tag (e.g. `trim/2.0.0`) as the version source. Tag prefixes use hyphens
 matching the plugin's directory name (e.g. `ray-tune/` for
 `plugins/operators/ray_tune`).
 
-**Under `examples/` (case B):** there is no `VERSION` file. Follow the
-`pyproject.toml` of an existing example, e.g.
-`examples/density_example/pyproject.toml`: `uv-dynamic-versioning` with
-unprefixed ado release tags.
+**Under `examples/` (case B):** there is no `VERSION` file. Start from
+[references/pyproject-toml-case-b.toml](references/pyproject-toml-case-b.toml),
+which uses `uv-dynamic-versioning` with unprefixed ado release tags and
+declares `ado-core`. Replace the example project name, package path and entry
+point with those of your plugin.
 
 **Case C:** use `hatchling` + `uv-dynamic-versioning` with the configuration
 in [references/pyproject-toml-case-c.toml](references/pyproject-toml-case-c.toml),

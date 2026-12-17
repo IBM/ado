@@ -1,9 +1,27 @@
+# Copy this template to the plugin directory and replace the example project
+# name and package paths with those of your plugin.
+[project]
+name = "my-ado-plugin"
+description = "An ado plugin"
+# ado-core is installed from PyPI, so no [tool.uv.sources] entry is needed.
+dependencies = ["ado-core"]
+dynamic = ["version"]
+
+# Replace the example entry point below with the group and target for your
+# plugin:
+# - ado.actuators:          my-ado-plugin = "my_plugin.actuator:MyActuator"
+# - ado.operators:          my-ado-plugin = "my_plugin.operator"
+# - ado.custom_experiments: my-ado-plugin = "my_plugin.experiments"
+[project.entry-points."ado.custom_experiments"]
+my-ado-plugin = "my_plugin.experiments"
+
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
 build-backend = "hatchling.build"
 
-[project]
-dynamic = ["version"]
+[tool.hatch.build.targets.wheel]
+# Set this to the plugin's source directory.
+packages = ["src/my_plugin"]
 
 [tool.hatch.version]
 source = "uv-dynamic-versioning"

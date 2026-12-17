@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+build-backend = "hatchling.build"
+
+[project]
+dynamic = ["version"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+style = "pep440"
+pattern = "default-unprefixed"
+fallback-version = "0.1.0"
+format-jinja-imports = [{ module = "datetime", item = "datetime" }]
+format-jinja = """
+{%- set metadata = [
+    distance != 0 and "g" ~ commit,
+    "d" ~ datetime.utcnow().strftime("%Y%m%d%H%M%S"),
+    dirty and "dirty"
+] -%}
+{{ serialize_pep440(
+    distance == 0 and base or bump_version(base),
+    dev=distance or None,
+    metadata=metadata | select | list
+) }}
+"""

@@ -22,29 +22,33 @@ in the ado repo, also follow its root `AGENTS.md`.
 Decide where the package goes before creating any files. Use the first case
 that applies:
 
-- **A. The user indicates where the work or its outputs should go, outside the
-  ado repo's `plugins/` and `examples/`.** Create the package only there, as
-  `<location>/<package_name>`. For example, "store your outputs in
-  `/home/agent/work/output`" creates `/home/agent/work/output/my_plugin`.
-- **B. The user asks for an in-tree plugin, names a location under `plugins/`
-  or `examples/`, or gives no location and the working directory is the ado
-  repo.** Create the package under `plugins/<type>/<package_name>`
-  (`actuators`, `operators` or `custom_experiments`), or under `examples/` when
-  the user asks for an example.
-- **C. Otherwise.** Create the package in `./<package_name>`.
+### Cases
+
+- **A. Under `plugins/`.** The user names a location under `plugins/`, or gives
+  no location while the working directory is the ado repo and the user does not
+  ask for an example. Create the package as `plugins/<type>/<package_name>`,
+  where `<type>` is one of `actuators`, `operators` or `custom_experiments`.
+- **B. Under `examples/`.** The user names a location under `examples/`, or
+  gives no location and asks for an example while the working directory is the
+  ado repo. Create the package as `examples/<package_name>`.
+- **C. Anywhere else.** The user names a location outside the ado repo's
+  `plugins/` and `examples/`, or gives no location and the working directory is
+  not the ado repo. Create the package only there, as
+  `<location>/<package_name>` or `./<package_name>`. For example, "create a
+  plugin named `my_plugin` in `/home/agent/work/output`" creates
+  `/home/agent/work/output/my_plugin`.
 
 The working directory is the ado repo when it, or an ancestor directory,
 contains a `pyproject.toml` with `name = "ado-core"` and a `plugins/` directory.
 
-The case sets how the package is versioned, installed, tested and linted. The
-sections below give the details for each row:
+The [case](#cases) sets how the package is versioned, installed, tested and
+linted. The sections below give the details for each row:
 
-| Package                        | Version source                 | Environment           | Run commands                | Lint                                        |
-| ------------------------------ | ------------------------------ | --------------------- | --------------------------- | ------------------------------------------- |
-| B, under `plugins/`            | `VERSION` + namespaced git tag | ado venv              | `uv run` from root          | pre-commit                                  |
-| B, under `examples/`           | unprefixed ado release tag     | ado venv              | `uv run` from root          | pre-commit                                  |
-| A, working dir is the ado repo | static `version`               | ado venv              | `uv run` from root          | `uv run ruff` / `uv run tombi` from root    |
-| A elsewhere, or C              | static `version`               | `<package_dir>/.venv` | `uv run` in `<package_dir>` | `uvx ruff` / `uvx tombi` in `<package_dir>` |
+| Case | Version source                 | Environment           | Run commands                | Lint                                        |
+| ---- | ------------------------------ | --------------------- | --------------------------- | ------------------------------------------- |
+| A    | `VERSION` + namespaced git tag | ado venv              | `uv run` from root          | pre-commit                                  |
+| B    | unprefixed ado release tag     | ado venv              | `uv run` from root          | pre-commit                                  |
+| C    | git tag or `fallback-version`  | `<package_dir>/.venv` | `uv run` in `<package_dir>` | `uvx ruff` / `uvx tombi` in `<package_dir>` |
 
 "Root" is the ado repo root. `<package_dir>` is the directory of the package.
 
@@ -69,10 +73,12 @@ experiments can share one package. In-tree paths:
 Each plugin package should contain:
 
 - `pyproject.toml` - Package configuration
-- `VERSION` - Under `plugins/` only (see [Plugin Versioning](#plugin-versioning))
 - `tests/` - Unit and integration tests (keep within the plugin package)
 - `examples/` - Example discoveryspace and operation files for the plugin
 - Plugin implementation code
+
+Packages under `plugins/` (case A) also contain a `VERSION` file (see
+[Plugin Versioning](#plugin-versioning)).
 
 ---
 
@@ -82,7 +88,7 @@ Each plugin package should contain:
 
 The versioning scheme depends on where the package is created.
 
-**Under `plugins/` (case B):** each plugin has a `VERSION` file at its root
+**Under `plugins/` (case A):** each plugin has a `VERSION` file at its root
 (e.g. `2.0.0`) and uses `hatchling` + `uv-dynamic-versioning` with a namespaced
 git tag (e.g. `trim/2.0.0`) as the version source. Tag prefixes use hyphens
 matching the plugin's directory name (e.g. `ray-tune/` for
@@ -93,47 +99,25 @@ matching the plugin's directory name (e.g. `ray-tune/` for
 `examples/density_example/pyproject.toml`: `uv-dynamic-versioning` with
 unprefixed ado release tags.
 
-**Standalone, any other location (cases A and C):** set a static version and
-use plain `hatchling` as the build backend. Do not create a `VERSION` file or a
-tag prefix. Add the entry points from
+**Case C:** use `hatchling` + `uv-dynamic-versioning` with the configuration
+in [references/pyproject-toml-case-c.toml](references/pyproject-toml-case-c.toml),
+so every build gets a unique version with or without a git repository. Do not
+create a `VERSION` file or a tag prefix. Add the entry points from
 [Plugin Registration](#plugin-registration) and, if the package uses a `src/`
-layout, `[tool.hatch.build.targets.wheel] packages`:
-
-```toml
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[project]
-name = "my-plugin"
-version = "0.1.0"
-description = "Description of your plugin"
-dependencies = [
-  "ado-core",
-]
-```
-
-Exception: if the package is in a git repository and will be shipped to a
-remote Ray cluster via `fromSource` (see
-[ado-run-operation-remote](../ado-run-operation-remote/SKILL.md)), use
-`dynamic = ["version"]` with the `[build-system]`, `[tool.hatch.version]` and
-`[tool.uv-dynamic-versioning]` blocks from the trim `pyproject.toml` (see
-[pyproject.toml configuration](#pyprojecttoml-configuration-under-plugins)),
-omitting `pattern-prefix`, so each build gets a unique version. If the package
-is not in a git repository, keep the static version and bump it before each
-remote run; otherwise Ray reuses the cached wheel with the same version.
+layout, `[tool.hatch.build.targets.wheel] packages`.
 
 **When making changes to a plugin, bump the version if needed** (edit `VERSION`
-under `plugins/`, or `version` in `pyproject.toml` for standalone packages;
-packages under `examples/` take their version from the ado release tag):
+for case A, or create a new git tag or update `fallback-version` for case C;
+case B takes its version from the ado release tag):
 
 - **Patch** (`x.y.Z`): bug fixes, no behaviour change
 - **Minor** (`x.Y.0`): new features, backwards compatible
 - **Major** (`X.0.0`): breaking changes to the operator interface or output
 
 If the plugin has a `version=` argument in a `@characterize_operation`
-decorator (or equivalent), keep it in sync with `VERSION` (or the static
-`version`).
+decorator (or equivalent), keep it in sync with the package's version source:
+`VERSION` for case A, the ado release tag for case B, or the git tag or
+`fallback-version` for case C.
 
 #### pyproject.toml configuration (under `plugins/`)
 
@@ -154,15 +138,15 @@ reinstall updated plugins.
 
 ### Installation
 
-For the ado venv, install the package editable from the ado repo root, using
-an absolute path if the package is outside the repo:
+For cases A and B, install the package editable into the ado venv from the ado
+repo root:
 
 ```bash
 uv pip install -e <package_dir>
 ```
 
-For `<package_dir>/.venv`, run `uv sync` in the package directory. It creates
-`.venv` and `uv.lock`, and installs `ado-core` and the package editable:
+For case C, run `uv sync` in the package directory. It creates `.venv` and
+`uv.lock`, and installs `ado-core` and the package editable:
 
 ```bash
 cd <package_dir>
@@ -171,7 +155,7 @@ uv sync
 
 ### Workspace Membership
 
-This section applies to in-tree packages.
+This section applies to in-tree packages (cases A and B).
 
 By default, plugins added in-tree are not workspace members and should not be
 added to `[tool.uv.workspace]` members in the root `pyproject.toml`.
@@ -202,13 +186,12 @@ cd <package_dir>
 uv add --frozen package-name
 ```
 
-For packages in the ado venv, `--frozen` stops uv from creating a lock file or
-a separate `.venv` in the package directory. After adding the dependency,
-reinstall the package as described in [Installation](#installation) so the
-dependency is installed into the ado venv. Use plain `uv add` for in-tree
-workspace members (see [Workspace Membership](#workspace-membership)), which
-updates the root `uv.lock`, and for packages using `<package_dir>/.venv`, which
-updates the package's `uv.lock` and `.venv`.
+For cases A and B, `--frozen` stops uv from creating a lock file or a separate
+`.venv` in the package directory. After adding the dependency, reinstall the
+package as described in [Installation](#installation) so the dependency is
+installed into the ado venv. Use plain `uv add` for in-tree workspace members
+(see [Workspace Membership](#workspace-membership)), which updates the root
+`uv.lock`, and for case C, which updates the package's `uv.lock` and `.venv`.
 
 ---
 
@@ -304,7 +287,7 @@ location), not in the top-level `tests/` directory of the ado repo.
 
 Before considering a plugin complete, verify the following. Run the commands as
 shown in the "Run commands" column of the
-[Output Location](#output-location) table.
+[Output Location](#output-location) table for the package's case.
 
 - **Plugin Installation**: Install the plugin as described in
   [Installation](#installation).
@@ -355,7 +338,7 @@ directory as its example YAML files.
 After making changes to plugin code, lint the package with the command from
 the "Lint" column of the [Output Location](#output-location) table.
 
-**pre-commit (case B):** run pre-commit from the ado repo root as
+**pre-commit (cases A and B):** run pre-commit from the ado repo root as
 described in the root `AGENTS.md`. Pre-commit only checks files tracked by git,
 so stage new files first:
 
@@ -364,17 +347,7 @@ git add <package_dir>
 uv run pre-commit run -a
 ```
 
-**`uv run` from the root (case A in the ado repo):** run the tools from the ado
-repo root so they come from the top-level venv and uv does not create a
-separate venv for the plugin:
-
-```bash
-uv run ruff format <package_dir>
-uv run ruff check --fix <package_dir>
-uv run tombi fmt <package_dir>
-```
-
-**`uvx` (case A elsewhere, or C):**
+**`uvx` (case C):**
 
 ```bash
 cd <package_dir>

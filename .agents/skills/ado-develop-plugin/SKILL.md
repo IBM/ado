@@ -323,10 +323,17 @@ shown in the "Run commands" column of the
   uv run ado create operation -f operation.yaml --dry-run
   ```
 
-- **Unit tests pass**: Run pytest on the plugin package
+- **Unit tests pass**: Run pytest on the plugin package's `tests/` directory.
+  For cases A and B, run from the root:
 
   ```bash
   uv run pytest <package_dir>/tests/
+  ```
+
+  For case C, run from `<package_dir>`:
+
+  ```bash
+  uv run pytest tests/
   ```
 
 Keep the validated `space.yaml` and `operation.yaml` in the package's `examples/`

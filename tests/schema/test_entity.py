@@ -25,6 +25,7 @@ from ado.schema.property import (
     MeasuredPropertyTypeEnum,
     NonMeasuredPropertyTypeEnum,
 )
+from ado.schema.property_value import ConstitutivePropertyValue
 from ado.schema.reference import ExperimentReference
 from ado.schema.result import ValidMeasurementResult
 from ado.schema.virtual_property import (
@@ -180,6 +181,85 @@ def test_multiple_values_per_observed_property(
     assert len(entity.valuesForTargetProperty(testProperty.targetProperty)) == 2
 
     assert len(entity.valuesForProperty(testProperty)) > 1
+
+
+def test_values_for_observed_property(
+    parameterizable_experiments: list[Experiment],
+    parameterized_experiments: list[ParameterizedExperiment],
+) -> None:
+    """Exact matching returns values of the same experiment; base matching any parameterization or version.
+
+    Base matching does not return values of the same target property measured by an
+    experiment with a different base identifier or actuator.
+
+    Args:
+        parameterizable_experiments: Base experiments; the first is the provider.
+        parameterized_experiments: Parameterizations of parameterizable_experiments;
+            the first parameterizes the provider.
+    """
+
+    provider = parameterizable_experiments[0]
+    parameterized_provider = parameterized_experiments[0]
+    versioned_provider = Experiment(**{**provider.model_dump(), "version": "2.0.0"})
+    measurable_one = AbstractPropertyDescriptor(identifier="measurable_one")
+    other_experiment = Experiment(
+        actuatorIdentifier=provider.actuatorIdentifier,
+        identifier="test_other_experiment",
+        targetProperties=[measurable_one],
+    )
+    other_actuator = Experiment(
+        actuatorIdentifier="other_actuator",
+        identifier=provider.identifier,
+        targetProperties=[measurable_one],
+    )
+    entity = Entity(
+        constitutive_property_values=(
+            ConstitutivePropertyValue(
+                value=1, property=ConstitutivePropertyDescriptor(identifier="x")
+            ),
+        )
+    )
+    for experiment, value in (
+        (provider, 1),
+        (parameterized_provider, 2),
+        (versioned_provider, 3),
+        (other_experiment, 4),
+        (other_actuator, 5),
+    ):
+        entity.add_measurement_result(
+            ValidMeasurementResult(
+                entityIdentifier=entity.identifier,
+                measurements=[
+                    ObservedPropertyValue(
+                        value=value, property=experiment.observedProperties[0]
+                    )
+                ],
+            )
+        )
+
+    def values_of(observed_property: ObservedProperty, exact_match: bool) -> list:
+        """Return the matching values of observed_property on entity, sorted.
+
+        Args:
+            observed_property: The observed property to match.
+            exact_match: Passed to values_for_observed_property.
+
+        Returns:
+            The sorted values.
+        """
+        return sorted(
+            value.value
+            for value in entity.values_for_observed_property(
+                observed_property, exact_match=exact_match
+            )
+        )
+
+    provider_property = provider.observedProperties[0]
+    assert values_of(provider_property, exact_match=True) == [1]
+    assert values_of(
+        parameterized_provider.observedProperties[0], exact_match=True
+    ) == [2]
+    assert values_of(provider_property, exact_match=False) == [1, 2, 3]
 
 
 def test_entity_series_representation(entity: Entity) -> None:

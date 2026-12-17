@@ -156,9 +156,9 @@ class DiscoverySpace:
         PropertyFormatType: The formats in which properties can be referred to
 
     Raises:
-        SpaceInconsistencyError: If the MeasurementSpace does not contain an experiment
-            measuring an observed property required by another experiment in the space,
-            or if the EntitySpace is inconsistent with the measurement space
+        SpaceInconsistencyError: If the MeasurementSpace is not consistent, as described
+            by MeasurementSpace.isConsistent, or if the EntitySpace is inconsistent with
+            the measurement space
         ValueError: If project_context is None
     """
 
@@ -407,8 +407,8 @@ class DiscoverySpace:
 
         if not measurementSpace.isConsistent:
             raise SpaceInconsistencyError(
-                "MeasurementSpace does not contain an experiment measuring an observed property"
-                " required by another experiment in the space "
+                "MeasurementSpace is not consistent: the logged warnings describe"
+                " the experiments whose required inputs it cannot provide"
             )
 
         if entitySpace and measurementSpace:

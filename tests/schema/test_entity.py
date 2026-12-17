@@ -190,7 +190,8 @@ def test_values_for_observed_property(
     """Exact matching returns values of the same experiment; base matching any parameterization or version.
 
     Base matching does not return values of the same target property measured by an
-    experiment with a different base identifier or actuator.
+    experiment with a different base identifier or actuator, or values of another
+    target property of the same experiment.
 
     Args:
         parameterizable_experiments: Base experiments; the first is the provider.
@@ -200,8 +201,17 @@ def test_values_for_observed_property(
 
     provider = parameterizable_experiments[0]
     parameterized_provider = parameterized_experiments[0]
-    versioned_provider = Experiment(**{**provider.model_dump(), "version": "2.0.0"})
     measurable_one = AbstractPropertyDescriptor(identifier="measurable_one")
+    versioned_provider = Experiment(
+        **{
+            **provider.model_dump(),
+            "version": "2.0.0",
+            "targetProperties": [
+                measurable_one,
+                AbstractPropertyDescriptor(identifier="measurable_other"),
+            ],
+        }
+    )
     other_experiment = Experiment(
         actuatorIdentifier=provider.actuatorIdentifier,
         identifier="test_other_experiment",
@@ -219,20 +229,19 @@ def test_values_for_observed_property(
             ),
         )
     )
-    for experiment, value in (
-        (provider, 1),
-        (parameterized_provider, 2),
-        (versioned_provider, 3),
-        (other_experiment, 4),
-        (other_actuator, 5),
+    for observed_property, value in (
+        (provider.observedProperties[0], 1),
+        (parameterized_provider.observedProperties[0], 2),
+        (versioned_provider.observedProperties[0], 3),
+        (other_experiment.observedProperties[0], 4),
+        (other_actuator.observedProperties[0], 5),
+        (versioned_provider.observedProperties[1], 6),
     ):
         entity.add_measurement_result(
             ValidMeasurementResult(
                 entityIdentifier=entity.identifier,
                 measurements=[
-                    ObservedPropertyValue(
-                        value=value, property=experiment.observedProperties[0]
-                    )
+                    ObservedPropertyValue(value=value, property=observed_property)
                 ],
             )
         )

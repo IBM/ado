@@ -3,7 +3,7 @@
 
 from ado.core.discoveryspace.samplers import sample_random_entity_from_space
 from ado.schema.experiment import Experiment, ParameterizedExperiment
-from ado.schema.measurementspace import MeasurementSpace, MeasurementSpaceConfiguration
+from ado.schema.measurementspace import MeasurementSpace
 from ado.schema.observed_property import ObservedPropertyValue
 from ado.schema.property_value import ConstitutivePropertyValue
 from ado.schema.request import MeasurementRequest
@@ -12,6 +12,7 @@ from ado.utilities.support import prepare_dependent_experiment_input
 
 
 def test_prepare_dependent_experiment_input_keeps_only_results_of_the_space(
+    measurement_space_from_multiple_parameterized_experiments: MeasurementSpace,
     parameterizable_experiments: list[Experiment],
     parameterized_experiments: list[ParameterizedExperiment],
     customParameterization: list[ConstitutivePropertyValue],
@@ -22,17 +23,15 @@ def test_prepare_dependent_experiment_input_keeps_only_results_of_the_space(
     the space, are left out.
 
     Args:
+        measurement_space_from_multiple_parameterized_experiments: Measurement space
+            of parameterized_experiments.
         parameterizable_experiments: Base experiments: a provider, an independent
             experiment, and a dependent of the provider.
         parameterized_experiments: Parameterizations of parameterizable_experiments.
         customParameterization: Values used to parameterize the experiments.
     """
 
-    space = MeasurementSpace(
-        configuration=MeasurementSpaceConfiguration(
-            experiments=parameterized_experiments
-        )
-    )
+    space = measurement_space_from_multiple_parameterized_experiments
     provider = parameterized_experiments[0]
     dependent = parameterized_experiments[2]
     provider_outside_space = ParameterizedExperiment(

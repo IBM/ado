@@ -485,9 +485,10 @@ class Entity(pydantic.BaseModel):
         else:
             check = list(
                 filter(
-                    # x.property must be the left operand: it is a descriptor or ObservedProperty,
-                    # whose __eq__ ignores property domains, whereas Property.__eq__ compares them.
-                    lambda x: x.property == property,
+                    # property_value.property must be the left operand: it is a descriptor or
+                    # ObservedProperty, whose __eq__ ignores property domains, whereas
+                    # Property.__eq__ compares them.
+                    lambda property_value: property_value.property == property,
                     self.propertyValues,
                 )
             )
@@ -546,13 +547,14 @@ class Entity(pydantic.BaseModel):
         """Returns observed property values matching observed_property.
 
         Observed properties are associated with versioned, potentially parameterized,
-        experiments. This method enables retrieving exact matches (same parameterization, same version)
+        experiments. This method enables retrieving exact matches (same actuator, parameterization and major version)
         and matches to the base experiment (matching actuator, base experiment id and target property).
 
         Args:
             observed_property: The observed property to return the values for.
             exact_match: If True, return observed property values whose
-             property matches observed_property exactly.
+             property matches observed_property exactly: same actuator, base experiment,
+             major version, parameterization and target property.
              If False, return observed values produced by any parameterization of the experiment
              referenced by observed_property.
 

@@ -419,7 +419,9 @@ def test_is_consistent_multiple(
 
     A parameterization of the experiment a dependent requires is a provider for
     it. A space is inconsistent when two experiments in it can provide the same
-    input, or when a dependent requires inputs from two different experiments.
+    input, when its only candidate provider has the required experiment's
+    identifier but another actuator, or when a dependent requires inputs from two
+    different experiments.
 
     Args:
         measurement_space_from_multiple_parameterized_experiments: Measurement space
@@ -439,6 +441,16 @@ def test_is_consistent_multiple(
         )
     )
     assert not two_providers.isConsistent
+
+    other_actuator_provider = Experiment(
+        **{**provider.model_dump(), "actuatorIdentifier": "other_actuator"}
+    )
+    provider_on_other_actuator = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[other_actuator_provider, dependent]
+        )
+    )
+    assert not provider_on_other_actuator.isConsistent
 
     two_input_experiments = Experiment(
         actuatorIdentifier="test",

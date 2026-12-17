@@ -605,7 +605,8 @@ def _call_decorated_custom_experiment(
     """Call a decorated custom experiment function on one entity.
 
     Each input value is passed as a keyword argument. The value of a required
-    observed property is passed under its target property identifier.
+    observed property is passed under its target property identifier, and may be
+    measured by any parameterization, or version, of the experiment it references.
 
     Args:
         function: The decorated custom experiment function.
@@ -622,11 +623,14 @@ def _call_decorated_custom_experiment(
     """
 
     for observed_property in target_experiment.requiredObservedProperties:
-        number_of_values = len(entity.valuesForProperty(observed_property))
+        number_of_values = len(
+            entity.values_for_observed_property(observed_property, exact_match=False)
+        )
         if number_of_values > 1:
             raise ValueError(
                 f"Entity {entity.identifier} has {number_of_values} values for required "
-                f"observed property {observed_property.identifier}. "
+                f"observed property {observed_property.identifier} (from any parameterization "
+                f"or version of {observed_property.experimentReference.experimentIdentifier}). "
                 f"Experiment '{target_experiment.identifier}' requires exactly one."
             )
 

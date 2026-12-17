@@ -15,7 +15,12 @@ from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.entity import Entity
 from ado.schema.observed_property import ObservedProperty, ObservedPropertyValue
 from ado.schema.point import SpacePoint
-from ado.schema.property import AbstractPropertyDescriptor, ConstitutiveProperty
+from ado.schema.property import (
+    AbstractPropertyDescriptor,
+    ConstitutiveProperty,
+    ConstitutivePropertyDescriptor,
+)
+from ado.schema.property_value import ConstitutivePropertyValue
 from ado.schema.reference import ExperimentReference
 from ado.schema.request import MeasurementRequest, MeasurementRequestStateEnum
 from ado.schema.result import InvalidMeasurementResult, ValidMeasurementResult
@@ -867,6 +872,72 @@ def test_custom_experiment_infers_optional_properties_excluding_observed_inputs(
 
     experiment = observed_input_with_default_exp._experiment
     assert [prop.identifier for prop in experiment.optionalProperties] == ["scale"]
+
+
+def test_decorated_custom_experiment_requires_one_observed_input_value(
+    observed_input_experiments: tuple[Callable[..., Any], Callable[..., Any]],
+) -> None:
+    """An observed input value measured by a parameterization of the upstream experiment is used.
+
+    A second value, measured by the unparameterized upstream experiment, raises
+    ValueError. The parameterization sets a property, ``scale``, that the upstream
+    experiment does not define; the reference is only used to label the value.
+
+    Args:
+        observed_input_experiments: Upstream experiment function and downstream
+            experiment function that takes the upstream measurement as an observed
+            input.
+    """
+    upstream, downstream = observed_input_experiments
+    upstream_value = upstream._experiment.observedPropertyForTargetIdentifier(
+        "upstream_value"
+    )
+    parameterized_upstream_value = ObservedProperty(
+        targetProperty=upstream_value.targetProperty,
+        experimentReference=ExperimentReference(
+            experimentIdentifier=upstream_value.experimentReference.experimentIdentifier,
+            actuatorIdentifier=upstream_value.experimentReference.actuatorIdentifier,
+            experimentVersion=upstream_value.experimentReference.experimentVersion,
+            parameterization=[
+                ConstitutivePropertyValue(
+                    value=2.0,
+                    property=ConstitutivePropertyDescriptor(identifier="scale"),
+                )
+            ],
+        ),
+    )
+    entity = SpacePoint.model_validate({"entity": {"input_value": 1.0}}).to_entity()
+
+    def upstream_result(
+        observed_property: ObservedProperty, value: float
+    ) -> ValidMeasurementResult:
+        """Create a result of an upstream observed property for entity.
+
+        Args:
+            observed_property: The upstream observed property that was measured.
+            value: The measured upstream value.
+
+        Returns:
+            The measurement result.
+        """
+        return ValidMeasurementResult(
+            entityIdentifier=entity.identifier,
+            measurements=[
+                ObservedPropertyValue(value=value, property=observed_property)
+            ],
+        )
+
+    entity.add_measurement_result(upstream_result(parameterized_upstream_value, 5.0))
+    observed_values = custom_experiments._call_decorated_custom_experiment(
+        downstream, downstream._experiment, entity
+    )
+    assert [measured.value for measured in observed_values] == [6.0]
+
+    entity.add_measurement_result(upstream_result(upstream_value, 6.0))
+    with pytest.raises(ValueError, match="requires exactly one"):
+        custom_experiments._call_decorated_custom_experiment(
+            downstream, downstream._experiment, entity
+        )
 
 
 def test_custom_experiment_rejects_inputs_with_same_parameter_name(

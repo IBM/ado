@@ -32,10 +32,13 @@ style = "pep440"
 pattern = "default-unprefixed"
 fallback-version = "0.1.0"
 format-jinja-imports = [{ module = "datetime", item = "datetime" }]
+# The timestamp keeps repeated builds distinguishable when there is no git
+# repository, where the fallback version never changes. It is omitted for clean
+# tagged releases so the version can be uploaded to PyPI.
 format-jinja = """
 {%- set metadata = [
     distance != 0 and "g" ~ commit,
-    "d" ~ datetime.utcnow().strftime("%Y%m%d%H%M%S"),
+    (distance != 0 or commit is none) and "d" ~ datetime.utcnow().strftime("%Y%m%d%H%M%S"),
     dirty and "dirty"
 ] -%}
 {{ serialize_pep440(

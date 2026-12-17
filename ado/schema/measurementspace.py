@@ -377,34 +377,76 @@ class MeasurementSpace:
 
     @property
     def isConsistent(self) -> bool:
-        """Returns True if the measurement space contains all properties required for all measurements
+        """Returns True if each dependent experiment in the space has exactly one experiment in the space providing its inputs
 
-        That is, for every experiment in the space depending on others, those experiments (or parameterized versions of them) are in the space.
+        An experiment provides the inputs of a dependent experiment when it has the same actuator and
+        base experiment identifier as the experiment the dependent requires.
+        For example, if "experiment_req" is required by another experiment, the default parameterization
+        of experiment_req, or a custom one like experiment_req-optionalParam.customValue, provides its inputs.
 
-        Important: The presence of an experiment required by another experiment, is determined by matching base experiment identifiers.
-        For example, if "experiment_req" is required by another experiment, presence of any parameterization of experiment-req is consistent
-        e.g. experiment_req-optionalParam.customValue would match
+        The space is not consistent, and a warning is logged, when a dependent experiment
+        - requires inputs from more than one experiment
+        - has no experiment in the space providing its inputs
+        - has more than one experiment in the space providing its inputs, for example two parameterizations of experiment_req
+        - is in, or depends through its provider on, a cycle of dependent experiments, as no experiment in the cycle can run first
         """
 
-        missingDependencies = []
-        known_base_experiments = [
-            r.experimentIdentifier for r in self._experimentReferences
-        ]
-        for e in self.dependentExperiments:
-            missing = [
-                d.experimentReference.experimentIdentifier
-                for d in e.requiredObservedProperties
-                if d.experimentReference.experimentIdentifier
-                not in known_base_experiments
-            ]
-            if len(missing) > 0:
-                self.log.warning(
-                    f"Experiment {e} depends on {missing} but no parameterizations of these experiments "
-                    f"(default or custom) are present in this space"
+        problems = []
+        provider_of: dict[ExperimentReference, Experiment] = {}
+        for experiment in self.dependentExperiments:
+            required_experiments = {
+                (reference.actuatorIdentifier, reference.experimentIdentifier)
+                for reference in experiment.references_of_required_input_experiments
+            }
+            if len(required_experiments) > 1:
+                problems.append(
+                    f"Experiment {experiment.identifier} requires inputs from more than one experiment: "
+                    f"{sorted(identifier for _, identifier in required_experiments)}"
                 )
-                missingDependencies.extend(missing)
+                continue
 
-        return len(missingDependencies) == 0
+            actuator_identifier, experiment_identifier = next(
+                iter(required_experiments)
+            )
+            providers = [
+                provider
+                for provider in self._experiments
+                if provider.actuatorIdentifier == actuator_identifier
+                and provider.identifier == experiment_identifier
+            ]
+            if len(providers) == 1:
+                provider_of[experiment.reference] = providers[0]
+            elif not providers:
+                problems.append(
+                    f"Experiment {experiment.identifier} depends on {experiment_identifier} but no "
+                    f"parameterization of it (default or custom) is present in this space"
+                )
+            elif len(providers) > 1:
+                problems.append(
+                    f"Experiment {experiment.identifier} depends on {experiment_identifier} but more than "
+                    f"one parameterization of it is present in this space: "
+                    f"{[str(provider.reference) for provider in providers]}"
+                )
+
+        # Follow each dependent experiment's providers until an independent experiment is reached.
+        # Reaching an experiment already on the path means the path contains a cycle.
+        for experiment in self.dependentExperiments:
+            path = [experiment.reference]
+            provider = provider_of.get(experiment.reference)
+            while provider is not None:
+                if provider.reference in path:
+                    problems.append(
+                        f"Experiment {experiment.identifier} can never run as it depends on a cycle "
+                        f"of dependent experiments: {[str(reference) for reference in path]}"
+                    )
+                    break
+                path.append(provider.reference)
+                provider = provider_of.get(provider.reference)
+
+        for problem in problems:
+            self.log.warning(problem)
+
+        return not problems
 
     def propertyWithIdentifierInSpace(
         self,

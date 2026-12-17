@@ -13,7 +13,7 @@ description: >-
 > **Repository instructions:** When working in the ado repo, also follow its
 > root `AGENTS.md`.
 
-## Package Location
+## Output Location
 
 Decide where the package goes before creating any files. Use the first case
 that applies:
@@ -37,6 +37,8 @@ that applies:
 
 The working directory is the ado repo when it, or an ancestor directory,
 contains a `pyproject.toml` with `name = "ado-core"` and a `plugins/` directory.
+Resolve the `plugins/...` and `examples/...` paths in cases A and B from that
+directory (the ado repo root), not from the current working directory.
 
 The [case](#cases) sets how the package is versioned, installed, tested and
 linted. The sections below give the details for each row:
@@ -57,7 +59,7 @@ linted. The sections below give the details for each row:
 
 Each actuator or operator is its own package, and custom experiments can share
 one package. The package directory is determined by
-[Package Location](#package-location).
+[Output Location](#output-location).
 
 ### Directory Layout
 
@@ -270,7 +272,7 @@ location), not in the top-level `tests/` directory of the ado repo.
 
 Before considering a plugin complete, verify the following. Run the commands as
 shown in the "Run commands" column of the
-[Package Location](#package-location) table for the package's case.
+[Output Location](#output-location) table for the package's case.
 
 - **Plugin Installation**: Install the plugin as described in
   [Installation](#installation).
@@ -326,7 +328,7 @@ directory as its example YAML files.
 ## Linting
 
 After making changes to plugin code, lint the package with the command from
-the "Lint" column of the [Package Location](#package-location) table.
+the "Lint" column of the [Output Location](#output-location) table.
 
 **pre-commit (cases A and B):** run pre-commit from the ado repo root as
 described in the root `AGENTS.md`. Pre-commit only checks files tracked by git,

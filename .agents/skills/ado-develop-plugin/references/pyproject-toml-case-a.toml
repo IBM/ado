@@ -1,21 +1,28 @@
+# Copy this template to the plugin directory and replace the example project
+# name and package paths with those of your plugin.
 [project]
 name = "my-ado-plugin"
 description = "An ado plugin"
 dependencies = ["ado-core"]
 dynamic = ["version"]
 
-# Replace this example with the entry-point group and target for your plugin:
-# Actuator:          my-ado-plugin = "my_plugin.actuator:MyActuator"
-# Operator:          my-ado-plugin = "my_plugin.operator"
-# Custom experiment: my-ado-plugin = "my_plugin.experiments"
+# Replace the example entry point below with the group and target for your
+# plugin:
+# - ado.actuators:          my-ado-plugin = "my_plugin.actuator:MyActuator"
+# - ado.operators:          my-ado-plugin = "my_plugin.operator"
+# - ado.custom_experiments: my-ado-plugin = "my_plugin.experiments"
 [project.entry-points."ado.custom_experiments"]
 my-ado-plugin = "my_plugin.experiments"
 
-[build-system]
-requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
-build-backend = "hatchling.build"
+# By default, in-tree plugins are not workspace members, so resolve ado-core
+# from the ado repo root (three levels up from plugins/<type>/<package_name>)
+# instead of using `{ workspace = true }`. Adjust the path if the package is
+# nested differently.
+[tool.uv.sources]
+ado-core = { path = "../../..", editable = true }
 
 [tool.hatch.build.targets.wheel]
+# Set this to the plugin's source directory.
 packages = ["src/my_plugin"]
 
 [tool.hatch.version]

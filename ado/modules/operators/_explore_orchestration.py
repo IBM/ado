@@ -233,9 +233,11 @@ def orchestrate_explore_operation(
     operator_metadata.configuration_model.model_validate(parameters)
 
     # Check the space
-    if not discovery_space.measurementSpace.isConsistent:
-        moduleLog.critical("Measurement space is inconsistent - aborting")
-        raise ValueError("Measurement space is inconsistent")
+    try:
+        discovery_space.measurementSpace.validate_consistency()
+    except ValueError as error:
+        moduleLog.critical(f"{error} - aborting")
+        raise
 
     log_space_details(discovery_space)
 

@@ -157,8 +157,8 @@ class DiscoverySpace:
 
     Raises:
         SpaceInconsistencyError: If the MeasurementSpace is not consistent, as described
-            by MeasurementSpace.isConsistent, or if the EntitySpace is inconsistent with
-            the measurement space
+            by MeasurementSpace.validate_consistency, with a message listing each problem,
+            or if the EntitySpace is inconsistent with the measurement space
         ValueError: If project_context is None
     """
 
@@ -405,11 +405,10 @@ class DiscoverySpace:
 
         self.log = logging.getLogger("discovery-space")
 
-        if not measurementSpace.isConsistent:
-            raise SpaceInconsistencyError(
-                "MeasurementSpace is not consistent: the logged warnings describe"
-                " the experiments whose required inputs it cannot provide"
-            )
+        try:
+            measurementSpace.validate_consistency()
+        except ValueError as error:
+            raise SpaceInconsistencyError(str(error)) from error
 
         if entitySpace and measurementSpace:
             try:

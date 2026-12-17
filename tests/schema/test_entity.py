@@ -10,6 +10,7 @@ from ado.core.samplestore.csv import CSVSampleStore
 from ado.modules.actuators.registry import ActuatorRegistry
 from ado.schema.entity import (
     CheckRequiredConstitutivePropertyValuesPresent,
+    CheckRequiredObservedPropertyValuesPresent,
     Entity,
     entity_identifier_from_properties_and_values,
 )
@@ -189,9 +190,8 @@ def test_values_for_observed_property(
 ) -> None:
     """Exact matching returns values of the same experiment; base matching any parameterization or version.
 
-    Base matching does not return values of the same target property measured by an
-    experiment with a different base identifier or actuator, or values of another
-    target property of the same experiment.
+    Base matching returns the values with the same actuator, base experiment
+    identifier and target property as the observed property.
 
     Args:
         parameterizable_experiments: Base experiments; the first is the provider.
@@ -269,6 +269,64 @@ def test_values_for_observed_property(
         parameterized_provider.observedProperties[0], exact_match=True
     ) == [2]
     assert values_of(provider_property, exact_match=False) == [1, 2, 3]
+
+
+def test_check_required_observed_property_values_present_base_match(
+    parameterizable_experiments: list[Experiment],
+    parameterized_experiments: list[ParameterizedExperiment],
+) -> None:
+    """Base matching finds a required input measured by any parameterization of the provider on its actuator.
+
+    The required input values are those with the provider's actuator, base
+    experiment identifier and target property.
+
+    Args:
+        parameterizable_experiments: Base experiments: a provider, an independent
+            experiment, and a dependent of the provider.
+        parameterized_experiments: Parameterizations of parameterizable_experiments;
+            the first parameterizes the provider.
+    """
+
+    provider = parameterizable_experiments[0]
+    dependent = parameterizable_experiments[2]
+    other_actuator_provider = Experiment(
+        **{**provider.model_dump(), "actuatorIdentifier": "other_actuator"}
+    )
+    entity = Entity(
+        constitutive_property_values=(
+            ConstitutivePropertyValue(
+                value=1, property=ConstitutivePropertyDescriptor(identifier="x")
+            ),
+        )
+    )
+
+    def add_value(experiment: Experiment, value: float) -> None:
+        """Add a result of experiment's first observed property to entity.
+
+        Args:
+            experiment: The experiment that measured the value.
+            value: The measured value.
+        """
+        entity.add_measurement_result(
+            ValidMeasurementResult(
+                entityIdentifier=entity.identifier,
+                measurements=[
+                    ObservedPropertyValue(
+                        value=value, property=experiment.observedProperties[0]
+                    )
+                ],
+            )
+        )
+
+    add_value(other_actuator_provider, 5)
+    assert not CheckRequiredObservedPropertyValuesPresent(
+        entity, dependent, exactMatch=False
+    )
+
+    add_value(parameterized_experiments[0], 2)
+    assert CheckRequiredObservedPropertyValuesPresent(
+        entity, dependent, exactMatch=False
+    )
 
 
 def test_entity_series_representation(entity: Entity) -> None:

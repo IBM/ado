@@ -198,9 +198,8 @@ def prepare_dependent_experiment_input(
             # We need to add the other results of experiments in the space as these may be needed
             # by memoization downstream. For example, if the dependent experiment has already been
             # run, if we don't do this that result will be removed, and it will be run again.
-            # Results of experiments outside the space, for example other parameterizations of the
-            # provider measured by other spaces, are not added, so the dependent experiment cannot
-            # see them as inputs.
+            # Only results of experiments in the space are added, so the dependent experiment
+            # sees no results of other parameterizations of the provider measured elsewhere.
             for measurement_result in entity.measurement_results:
                 if (
                     measurement_result.experimentReference in space_references

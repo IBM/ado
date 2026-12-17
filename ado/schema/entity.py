@@ -555,8 +555,8 @@ class Entity(pydantic.BaseModel):
             exact_match: If True, return observed property values whose
              property matches observed_property exactly: same actuator, base experiment,
              major version, parameterization and target property.
-             If False, return observed values produced by any parameterization of the experiment
-             referenced by observed_property.
+             If False, return observed values produced by any parameterization or version
+             of the experiment referenced by observed_property.
 
         Returns:
             A list of the matching observed property values.
@@ -921,51 +921,19 @@ def CheckRequiredObservedPropertyValuesPresent(
     Args:
         entity: The Entity instance to check
         experiment: The Experiment that has required properties
-        exactMatch: If True an exact match, including parameterization, must be made.
-            If the entity has a result of a different parameterization to the one required
-            by Experiment this function will return False
-            If False, if the entity has a result from any parameterization of the base experiment
-            required by Experiment this function will returh True
+        exactMatch: If True, each value must be from the experiment required by Experiment:
+            same actuator, base experiment, major version and parameterization.
+            If False, a value from any parameterization or version of the required
+            experiment on the same actuator is used.
 
     Returns:
         True if the entity has values for the required observed properties, False otherwise.
     """
 
-    retval = True
-    for p in experiment.requiredObservedProperties:
-        if entity.valueForProperty(p) is None:
-            retval = False
-            break
-
-    if not exactMatch:
-        retval = True
-        for requiredProperty in experiment.requiredObservedProperties:
-            found = False
-            for ref in entity.experimentReferences:
-                # Check if base experiment match
-                if (
-                    ref.experimentIdentifier
-                    == requiredProperty.experimentReference.experimentIdentifier
-                ):
-                    # The entity has observed properties from a parameterization of the base experiment
-                    # Check if the values are present
-                    for pv in entity.propertyValuesFromExperimentReference(ref):
-                        # Check if the pv measures the targetProperty
-                        if (
-                            pv.property.targetProperty
-                            == requiredProperty.targetProperty
-                        ):
-                            # We've found one value, we can exit
-                            found = True
-                            break
-
-            # If we couldn't find a value for this required property across
-            # all the measurements then we can exit
-            if not found:
-                retval = False
-                break
-
-    return retval
+    return all(
+        entity.values_for_observed_property(required_property, exact_match=exactMatch)
+        for required_property in experiment.requiredObservedProperties
+    )
 
 
 def CheckRequiredConstitutivePropertyValuesPresent(

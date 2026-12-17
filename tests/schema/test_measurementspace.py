@@ -452,7 +452,7 @@ def test_is_consistent_multiple(
     )
     assert not provider_on_other_actuator.isConsistent
 
-    two_input_experiments = Experiment(
+    two_input_experiment = Experiment(
         actuatorIdentifier="test",
         identifier="test_two_input_experiment",
         requiredProperties=(
@@ -463,7 +463,7 @@ def test_is_consistent_multiple(
     )
     inputs_from_two_experiments = MeasurementSpace(
         configuration=MeasurementSpaceConfiguration(
-            experiments=[provider, independent, two_input_experiments]
+            experiments=[provider, independent, two_input_experiment]
         )
     )
     assert not inputs_from_two_experiments.isConsistent

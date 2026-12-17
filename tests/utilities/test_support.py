@@ -19,8 +19,7 @@ def test_prepare_dependent_experiment_input_keeps_only_results_of_the_space(
 ) -> None:
     """The prepared entity has the request's result and the other results of experiments in the space.
 
-    Earlier results of the requested experiment, and results of experiments not in
-    the space, are left out.
+    Of the requested experiment's results, it holds only the request's result.
 
     Args:
         measurement_space_from_multiple_parameterized_experiments: Measurement space

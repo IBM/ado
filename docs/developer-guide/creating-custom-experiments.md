@@ -333,7 +333,8 @@ The `experimentReference` identifies the experiment that measures the value.
 When `ado` runs the experiment on an entity:
 
 - a value of an observed input can come from any parameterization or version
-  of the experiment, and actuator, in its `experimentReference`. In the above
+  of the experiment named by its `experimentReference`: the same actuator and
+  experiment identifier. In the above
   example, a `density` value measured by any version of `calculate_density`
   is passed to `calculate_buoyancy`.
 - the entity must have **exactly one** such value for each observed input. If

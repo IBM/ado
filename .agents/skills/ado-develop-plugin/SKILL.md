@@ -127,9 +127,9 @@ its `[tool.uv.sources]`.
 
 **Always include `ado-core`** in `[project] dependencies`.
 
-In-tree packages (cases A and B) are not workspace members by default, so also
-resolve `ado-core` from the ado checkout with a `[tool.uv.sources]` path entry
-(see [Workspace Membership](#workspace-membership)):
+In-tree packages (cases A and B) that are not workspace members resolve
+`ado-core` from the ado checkout with a `[tool.uv.sources]` path entry (see
+[Workspace Membership](#workspace-membership)):
 
 - Case A (`plugins/<type>/<package_name>`):
   `ado-core = { path = "../../..", editable = true }`

@@ -3,7 +3,6 @@
 [project]
 name = "my-ado-plugin"
 description = "An ado plugin"
-# ado-core is installed from PyPI, so no [tool.uv.sources] entry is needed.
 dependencies = ["ado-core"]
 dynamic = ["version"]
 

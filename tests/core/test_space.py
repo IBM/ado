@@ -147,6 +147,23 @@ def test_discovery_space_with_parameterized_experiments(
             measurementSpace=ms,
         )
 
+    # A space whose dependent experiment has no provider is rejected, naming the problem
+    dependent_only = MeasurementSpace.measurementSpaceFromExperimentReferences(
+        experimentReferences=[parameterized_references[2]]
+    )
+    with pytest.raises(
+        SpaceInconsistencyError,
+        match=rf"Experiment {parameterized_references[2].experimentIdentifier} depends on "
+        rf"{parameterized_references[0].experimentIdentifier} but no parameterization",
+    ):
+        DiscoverySpace(
+            project_context=valid_ado_project_context,
+            identifier="test_space",
+            sample_store=sample_store,
+            entitySpace=dependent_only.compatibleEntitySpace(),
+            measurementSpace=dependent_only,
+        )
+
 
 # TODO: This test require explicit entity-space and matching source
 # Currently we have an explicit space and a non-matching source of molecule data

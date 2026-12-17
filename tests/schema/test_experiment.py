@@ -1,6 +1,7 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 import re
+from collections.abc import Callable
 from typing import Any
 
 import pydantic
@@ -28,6 +29,7 @@ from ado.schema.measurementspace import (
     MeasurementSpaceConfiguration,
 )
 from ado.schema.observed_property import (
+    ObservedProperty,
     ObservedPropertyValue,
 )
 from ado.schema.property import (
@@ -948,6 +950,7 @@ def test_experiment_property_values_from_entity(
 def test_property_values_from_entity_uses_values_from_any_parameterization(
     parameterizable_experiments: list[Experiment],
     parameterized_experiments: list[ParameterizedExperiment],
+    add_observed_property_value: Callable[[Entity, ObservedProperty, float], None],
 ) -> None:
     """A required observed property takes the values measured by any parameterization or version of its experiment.
 
@@ -955,6 +958,7 @@ def test_property_values_from_entity_uses_values_from_any_parameterization(
         parameterizable_experiments: Base experiments: a provider, an independent
             experiment, and a dependent of the provider.
         parameterized_experiments: Parameterizations of parameterizable_experiments.
+        add_observed_property_value: Adds a measured value to an entity.
     """
 
     provider = parameterizable_experiments[0]
@@ -967,30 +971,12 @@ def test_property_values_from_entity_uses_values_from_any_parameterization(
         ).compatibleEntitySpace()
     )
 
-    def add_provider_value(experiment: Experiment, value: int) -> None:
-        """Add a value of experiment's first observed property to entity.
-
-        Args:
-            experiment: The experiment that measured the value.
-            value: The measured value.
-        """
-        entity.add_measurement_result(
-            ValidMeasurementResult(
-                entityIdentifier=entity.identifier,
-                measurements=[
-                    ObservedPropertyValue(
-                        value=value, property=experiment.observedProperties[0]
-                    )
-                ],
-            )
-        )
-
-    add_provider_value(parameterized_provider, 3)
+    add_observed_property_value(entity, parameterized_provider.observedProperties[0], 3)
     assert (
         dependent.propertyValuesFromEntity(entity, target=True)["measurable_one"] == 3
     )
 
-    add_provider_value(versioned_provider, 4)
+    add_observed_property_value(entity, versioned_provider.observedProperties[0], 4)
     assert sorted(
         dependent.propertyValuesFromEntity(entity, target=True)["measurable_one"]
     ) == [3, 4]

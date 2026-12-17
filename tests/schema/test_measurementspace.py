@@ -475,11 +475,12 @@ def test_is_consistent_dependency_chains_and_cycles(
     """A chain of dependent experiments starting from an independent one is consistent.
 
     A space is inconsistent when dependent experiments require each other in a
-    cycle, and a warning names each experiment that depends on the cycle, as none
-    of them can run.
+    cycle. validate_consistency raises an error naming each experiment that is in
+    or depends on the cycle, as none of them can run, or, when asked not to raise,
+    returns False without logging.
 
     Args:
-        caplog: Captures the warnings logged by isConsistent.
+        caplog: Captures any records logged by validate_consistency.
     """
 
     def dependent_experiment(identifier: str, provider_identifier: str) -> Experiment:
@@ -554,10 +555,14 @@ def test_is_consistent_dependency_chains_and_cycles(
         )
     )
     with caplog.at_level(logging.WARNING, logger=depends_on_cycle.log.name):
-        assert not depends_on_cycle.isConsistent
-    assert any(
-        record.getMessage().startswith("Experiment d ") for record in caplog.records
-    )
+        assert not depends_on_cycle.validate_consistency(raise_on_inconsistent=False)
+    assert not caplog.records
+
+    with pytest.raises(ValueError, match="is not consistent") as error:
+        depends_on_cycle.validate_consistency()
+    problems = str(error.value).splitlines()[1:]
+    assert sorted(problem.split(" ")[2] for problem in problems) == ["b", "c", "d"]
+    assert all("cycle of dependent experiments" in problem for problem in problems)
 
 
 def _shared_property_with_identifier_tests(

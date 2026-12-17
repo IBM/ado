@@ -1,6 +1,7 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 import re
+from collections.abc import Callable
 
 import numpy as np
 import pytest
@@ -187,6 +188,7 @@ def test_multiple_values_per_observed_property(
 def test_values_for_observed_property(
     parameterizable_experiments: list[Experiment],
     parameterized_experiments: list[ParameterizedExperiment],
+    add_observed_property_value: Callable[[Entity, ObservedProperty, float], None],
 ) -> None:
     """Exact matching returns values of the same experiment; base matching any parameterization or version.
 
@@ -197,6 +199,7 @@ def test_values_for_observed_property(
         parameterizable_experiments: Base experiments; the first is the provider.
         parameterized_experiments: Parameterizations of parameterizable_experiments;
             the first parameterizes the provider.
+        add_observed_property_value: Adds a measured value to an entity.
     """
 
     provider = parameterizable_experiments[0]
@@ -236,14 +239,7 @@ def test_values_for_observed_property(
         (other_actuator.observedProperties[0], 5),
         (versioned_provider.observedProperties[1], 6),
     ):
-        entity.add_measurement_result(
-            ValidMeasurementResult(
-                entityIdentifier=entity.identifier,
-                measurements=[
-                    ObservedPropertyValue(value=value, property=observed_property)
-                ],
-            )
-        )
+        add_observed_property_value(entity, observed_property, value)
 
     def values_of(observed_property: ObservedProperty, exact_match: bool) -> list:
         """Return the matching values of observed_property on entity, sorted.
@@ -273,6 +269,7 @@ def test_values_for_observed_property(
 def test_check_required_observed_property_values_present_base_match(
     parameterizable_experiments: list[Experiment],
     parameterized_experiments: list[ParameterizedExperiment],
+    add_observed_property_value: Callable[[Entity, ObservedProperty, float], None],
 ) -> None:
     """Base matching finds a required input measured by any parameterization of the provider on its actuator.
 
@@ -284,6 +281,7 @@ def test_check_required_observed_property_values_present_base_match(
             experiment, and a dependent of the provider.
         parameterized_experiments: Parameterizations of parameterizable_experiments;
             the first parameterizes the provider.
+        add_observed_property_value: Adds a measured value to an entity.
     """
 
     provider = parameterizable_experiments[0]
@@ -299,30 +297,16 @@ def test_check_required_observed_property_values_present_base_match(
         )
     )
 
-    def add_value(experiment: Experiment, value: float) -> None:
-        """Add a result of experiment's first observed property to entity.
-
-        Args:
-            experiment: The experiment that measured the value.
-            value: The measured value.
-        """
-        entity.add_measurement_result(
-            ValidMeasurementResult(
-                entityIdentifier=entity.identifier,
-                measurements=[
-                    ObservedPropertyValue(
-                        value=value, property=experiment.observedProperties[0]
-                    )
-                ],
-            )
-        )
-
-    add_value(other_actuator_provider, 5)
+    add_observed_property_value(
+        entity, other_actuator_provider.observedProperties[0], 5
+    )
     assert not CheckRequiredObservedPropertyValuesPresent(
         entity, dependent, exactMatch=False
     )
 
-    add_value(parameterized_experiments[0], 2)
+    add_observed_property_value(
+        entity, parameterized_experiments[0].observedProperties[0], 2
+    )
     assert CheckRequiredObservedPropertyValuesPresent(
         entity, dependent, exactMatch=False
     )

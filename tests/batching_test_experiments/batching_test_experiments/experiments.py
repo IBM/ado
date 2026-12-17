@@ -1,11 +1,11 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
-"""Provider and dependent experiments for the random-walk batching run.
+"""Defines ``batching_fast``, ``batching_provider`` and ``batching_dependent``.
 
-The experiments run in the actuator process. The two independent experiments
-finish before ``submit`` returns, so a random walk can handle the fast
-completion while the provider is still recorded as submitted.
+``batching_fast`` and ``batching_provider`` return before ``submit`` returns, and
+``batching_dependent`` consumes the provider's output. The experiments run in the
+actuator process.
 """
 
 from ado.modules.actuators.custom_experiments import custom_experiment

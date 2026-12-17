@@ -505,10 +505,10 @@ class RandomWalkParameters(GenericOperatorParameters):
             "experiment waiting to be submitted. A new entity is sampled only when "
             "one of those entities has every remaining experiment submitted or "
             "unable to run because a prerequisite finished in failure. Independent "
-            "experiments then keep about this many times the number of experiments "
-            "in flight. A dependent experiment blocked on an in-flight prerequisite "
-            "keeps its entity's slot, so fewer experiments may be in flight until "
-            "that prerequisite finishes.",
+            "experiments then keep about batchSize times the number of experiments "
+            "in the measurement space in flight. A dependent experiment blocked on "
+            "an in-flight prerequisite keeps its entity's slot, so fewer experiments "
+            "may be in flight until that prerequisite finishes.",
         ),
     ] = 1
     singleMeasurement: Annotated[

@@ -1,88 +1,32 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
-"""Random walk run that must submit a dependent before sampling the next entity."""
+"""Random walk batch handling for a space with a fast experiment, a provider, and its dependent."""
 
-from collections.abc import Callable
+import uuid
+from queue import Queue
 
 import batching_test_experiments.experiments  # noqa: F401
-import pytest
 import sqlalchemy
-import yaml
-
-try:
-    from yaml import CSafeLoader as SafeLoader
-except ImportError:  # pragma: nocover
-    from yaml import SafeLoader  # type: ignore[assignment]
 
 import ado.modules.operators.randomwalk  # noqa: F401
-from ado.core.discoveryspace.config import DiscoverySpaceConfiguration
+from ado.core.discoveryspace.samplers import sample_random_entity_from_space
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.resource import OperationExitStateEnum
-from ado.core.samplestore.config import (
-    SampleStoreConfiguration,
-    SampleStoreModuleConf,
-    SampleStoreSpecification,
-)
 from ado.core.samplestore.sql import SQLSampleStore
-from ado.metastore.project import ProjectContext
+from ado.modules.actuators.measurement_queue import MeasurementQueue
 from ado.modules.operators.collections import explore
+from ado.modules.operators.discovery_space_manager import DiscoverySpaceManager
 from ado.modules.operators.randomwalk import (
     BaseSamplerConfiguration,
+    EntitySubmissionTracker,
+    RandomWalk,
     RandomWalkParameters,
 )
-from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
-
-_SPACE_YAML = """\
-metadata:
-  name: random_walk_dependent_batch
-entitySpace:
-  - identifier: level
-    propertyDomain:
-      values: [0, 1]
-experiments:
-  - actuatorIdentifier: custom_experiments
-    experimentIdentifier: batching_fast
-  - actuatorIdentifier: custom_experiments
-    experimentIdentifier: batching_provider
-  - actuatorIdentifier: custom_experiments
-    experimentIdentifier: batching_dependent
-"""
-
-
-@pytest.fixture
-def dependent_batch_space(
-    mysql_test_instance: MySqlConnectionDetails,
-    valid_ado_project_context: ProjectContext,
-    create_sample_store: Callable[[SampleStoreConfiguration], SQLSampleStore],
-    create_space: Callable[[DiscoverySpaceConfiguration, str], DiscoverySpace],
-) -> DiscoverySpace:
-    """Discovery space with a fast experiment, a provider, and its dependent.
-
-    Args:
-        mysql_test_instance: Connection details of the MySQL test instance.
-        valid_ado_project_context: Project context fixture for the test metastore.
-        create_sample_store: Factory fixture that creates a sample store from a configuration.
-        create_space: Factory fixture that creates a discovery space from a configuration and a sample store identifier.
-
-    Returns:
-        The created discovery space.
-    """
-
-    space_conf = DiscoverySpaceConfiguration.model_validate(
-        yaml.load(_SPACE_YAML, Loader=SafeLoader)
-    )
-    sample_store = create_sample_store(
-        SampleStoreConfiguration(
-            specification=SampleStoreSpecification(
-                module=SampleStoreModuleConf(
-                    moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
-                ),
-            )
-        )
-    )
-    return create_space(space_conf, sample_store.identifier)
+from ado.schema.experiment import Experiment
+from ado.schema.observed_property import ObservedPropertyValue
+from ado.schema.request import MeasurementRequest, MeasurementRequestStateEnum
+from ado.schema.result import InvalidMeasurementResult, ValidMeasurementResult
 
 
 def test_run_waits_for_the_dependent_before_sampling_the_next_entity(
@@ -141,3 +85,127 @@ def test_run_waits_for_the_dependent_before_sampling_the_next_entity(
         index for index, (entity_index, _) in enumerate(submitted) if entity_index == 1
     )
     assert dependent_at < next_entity_at
+
+
+def test_processed_completions_keep_the_batch_slot_until_nothing_can_be_submitted(
+    dependent_batch_space: DiscoverySpace,
+) -> None:
+    """A completed measurement holds its entity's slot while it leaves work to submit.
+
+    A provider success queues the dependent, a failure with retries left queues
+    the retry, and both hold the slot until submitted. A provider failure with
+    no retries left frees the slot, as its dependent can no longer run.
+
+    Args:
+        dependent_batch_space: Space whose measurement space is fast, provider, and dependent.
+    """
+
+    measurement_space = dependent_batch_space.measurementSpace
+    experiments = {
+        experiment.identifier: experiment
+        for experiment in measurement_space.experiments
+    }
+    fast = experiments["batching_fast"]
+    provider = experiments["batching_provider"]
+    dependent = experiments["batching_dependent"]
+
+    actor_name = f"random-walk-test-{uuid.uuid4().hex[:8]}"
+    discovery_space_manager = DiscoverySpaceManager.options(name=actor_name).remote(
+        queue=MeasurementQueue(), space=dependent_batch_space
+    )
+    random_walk = RandomWalk(
+        operationActorName=actor_name,
+        namespace=None,
+        discovery_space_manager=discovery_space_manager,
+        actuators={},
+        params={"maxRetries": 1},
+    )
+    tracker = EntitySubmissionTracker(measurement_space, batch_size=1)
+    ready_queue: Queue = Queue()
+    entities = [
+        sample_random_entity_from_space(dependent_batch_space.entitySpace)
+        for _ in range(2)
+    ]
+
+    def submit(entity_index: int, experiment: Experiment) -> None:
+        """Record experiment as queued and then submitted for entity_index.
+
+        Args:
+            entity_index: Index of the entity.
+            experiment: The experiment submitted.
+        """
+        tracker.mark_queued(entity_index, experiment.reference)
+        tracker.mark_submitted(entity_index, experiment.reference, ["request"])
+
+    def complete(
+        entity_index: int, experiment: Experiment, succeeded: bool
+    ) -> tuple[bool, list[str]]:
+        """Process a completed request of experiment for entity_index.
+
+        Args:
+            entity_index: Index of the entity.
+            experiment: The experiment of the request.
+            succeeded: Whether the request succeeded, measuring 1, or failed.
+
+        Returns:
+            Whether the request counts as completed, and the identifiers of
+            the experiments it placed on the ready queue.
+        """
+        entity = entities[entity_index]
+        request = MeasurementRequest(
+            operation_id="test",
+            requestIndex=entity_index,
+            experimentReference=experiment.reference,
+            entities=[entity],
+            status=(
+                MeasurementRequestStateEnum.SUCCESS
+                if succeeded
+                else MeasurementRequestStateEnum.FAILED
+            ),
+            measurements=(
+                (
+                    ValidMeasurementResult(
+                        entityIdentifier=entity.identifier,
+                        measurements=[
+                            ObservedPropertyValue(
+                                value=1, property=experiment.observedProperties[0]
+                            )
+                        ],
+                    )
+                    if succeeded
+                    else InvalidMeasurementResult(
+                        entityIdentifier=entity.identifier,
+                        experimentReference=experiment.reference,
+                        reason="failed",
+                    ),
+                )
+            ),
+        )
+        completed = random_walk._processCompletedMeasurement(
+            request, measurement_space, ready_queue, tracker
+        )
+        queued = []
+        while not ready_queue.empty():
+            queued.append(ready_queue.get()["experimentReference"].experimentIdentifier)
+        return completed, queued
+
+    submit(0, fast)
+    submit(0, provider)
+    assert complete(0, provider, succeeded=True) == (True, [dependent.identifier])
+    assert not tracker.has_free_batch_slot()
+    submit(0, dependent)
+    assert tracker.has_free_batch_slot()
+
+    assert complete(0, fast, succeeded=False) == (False, [fast.identifier])
+    assert not tracker.has_free_batch_slot()
+    submit(0, fast)
+    assert complete(0, fast, succeeded=False) == (True, [])
+    assert tracker.has_free_batch_slot()
+
+    submit(1, fast)
+    submit(1, provider)
+    assert complete(1, provider, succeeded=False) == (False, [provider.identifier])
+    submit(1, provider)
+    assert not tracker.has_free_batch_slot()
+    assert complete(1, provider, succeeded=False) == (True, [])
+    assert tracker.has_free_batch_slot()

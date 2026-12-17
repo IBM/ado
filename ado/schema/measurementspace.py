@@ -377,18 +377,38 @@ class MeasurementSpace:
 
     @property
     def isConsistent(self) -> bool:
-        """Returns True if each dependent experiment in the space has exactly one experiment in the space providing its inputs
+        """Returns True if the space is consistent, as described by validate_consistency
+
+        Returns:
+            True if the space is consistent, False otherwise.
+        """
+
+        return self.validate_consistency(raise_on_inconsistent=False)
+
+    def validate_consistency(self, *, raise_on_inconsistent: bool = True) -> bool:
+        """Checks that each dependent experiment in the space has exactly one experiment in the space providing its inputs
 
         An experiment provides the inputs of a dependent experiment when it has the same actuator and
         base experiment identifier as the experiment the dependent requires.
         For example, if "experiment_req" is required by another experiment, the default parameterization
         of experiment_req, or a custom one like experiment_req-optionalParam.customValue, provides its inputs.
 
-        The space is not consistent, and a warning is logged, when a dependent experiment
+        The space is not consistent when a dependent experiment
         - requires inputs from more than one experiment
         - has no experiment in the space providing its inputs
         - has more than one experiment in the space providing its inputs, for example two parameterizations of experiment_req
         - is in, or depends through its provider on, a cycle of dependent experiments, as no experiment in the cycle can run first
+
+        Args:
+            raise_on_inconsistent: If True, raise an error describing every problem when the
+                space is not consistent. If False, return False instead.
+
+        Returns:
+            True if the space is consistent, False if it is not and raise_on_inconsistent is False.
+
+        Raises:
+            ValueError: If the space is not consistent and raise_on_inconsistent is True. The
+                message has one line per problem.
         """
 
         problems = []
@@ -443,8 +463,11 @@ class MeasurementSpace:
                 path.append(provider.reference)
                 provider = provider_of.get(provider.reference)
 
-        for problem in problems:
-            self.log.warning(problem)
+        if problems and raise_on_inconsistent:
+            raise ValueError(
+                "MeasurementSpace is not consistent:\n"
+                + "\n".join(f"- {problem}" for problem in problems)
+            )
 
         return not problems
 

@@ -540,6 +540,43 @@ class Entity(pydantic.BaseModel):
             )
         )
 
+    def values_for_observed_property(
+        self, observed_property: ObservedProperty, exact_match: bool = True
+    ) -> list[ObservedPropertyValue]:
+        """Returns observed property values matching observed_property.
+
+        Observed properties are associated with versioned, potentially parameterized,
+        experiments. This method enables retrieving exact matches (same parameterization, same version)
+        and matches to the base experiment (matching actuator, base experiment id and target property).
+
+        Args:
+            observed_property: The observed property to return the values for.
+            exact_match: If True, return observed property values whose
+             property matches observed_property exactly.
+             If False, return observed values produced by any parameterization of the experiment
+             referenced by observed_property.
+
+        Returns:
+            A list of the matching observed property values.
+        """
+
+        if exact_match:
+            return typing.cast(
+                "list[ObservedPropertyValue]", self.valuesForProperty(observed_property)
+            )
+
+        required_reference = observed_property.experimentReference
+        return [
+            value
+            for value in self.observedPropertyValues
+            if value.property.experimentReference.actuatorIdentifier
+            == required_reference.actuatorIdentifier
+            and value.property.experimentReference.experimentIdentifier
+            == required_reference.experimentIdentifier
+            and value.property.targetProperty.identifier
+            == observed_property.targetProperty.identifier
+        ]
+
     def valueForConstitutivePropertyIdentifier(
         self, identifier: str
     ) -> ConstitutivePropertyValue:

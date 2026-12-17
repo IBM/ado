@@ -84,16 +84,16 @@ The versioning scheme depends on where the package is created.
 **Under `plugins/` (case A):** each plugin has a `VERSION` file at its root
 (e.g. `2.0.0`) and uses `hatchling` + `uv-dynamic-versioning` with a namespaced
 git tag (e.g. `my-plugin/2.0.0`) as the version source. Start from
-[references/pyproject-toml-case-a.toml](references/pyproject-toml-case-a.toml).
+[assets/pyproject-toml-case-a.toml](assets/pyproject-toml-case-a.toml).
 Tag prefixes use hyphens matching the plugin's directory name (e.g.
 `my-plugin/` for `plugins/operators/my_plugin`).
 
 **Under `examples/` (case B):** there is no `VERSION` file. Start from
-[references/pyproject-toml-case-b.toml](references/pyproject-toml-case-b.toml),
+[assets/pyproject-toml-case-b.toml](assets/pyproject-toml-case-b.toml),
 which uses `uv-dynamic-versioning` with unprefixed ado release tags.
 
 **Case C:** start from
-[references/pyproject-toml-case-c.toml](references/pyproject-toml-case-c.toml),
+[assets/pyproject-toml-case-c.toml](assets/pyproject-toml-case-c.toml),
 which uses `hatchling` + `uv-dynamic-versioning` with unprefixed tags. Do not
 create a `VERSION` file or a tag prefix.
 

@@ -241,11 +241,11 @@ has the `format-jinja` block for its
 [output location](../ado-develop-plugin/SKILL.md#output-location):
 
 - **Case A (under `plugins/`):** use the block from
-  [pyproject-toml-case-a.toml](../ado-develop-plugin/references/pyproject-toml-case-a.toml).
+  [pyproject-toml-case-a.toml](../ado-develop-plugin/assets/pyproject-toml-case-a.toml).
 - **Case B (under `examples/`):** add the block from
-  [pyproject-toml-case-b.toml](../ado-develop-plugin/references/pyproject-toml-case-b.toml).
+  [pyproject-toml-case-b.toml](../ado-develop-plugin/assets/pyproject-toml-case-b.toml).
 - **Case C (anywhere else):** use the block from
-  [pyproject-toml-case-c.toml](../ado-develop-plugin/references/pyproject-toml-case-c.toml).
+  [pyproject-toml-case-c.toml](../ado-develop-plugin/assets/pyproject-toml-case-c.toml).
 
 A plugin with a static `version` in `pyproject.toml` produces the same wheel
 version on every build: bump `version` before each remote run.

@@ -202,9 +202,8 @@ def test_values_for_observed_property(
     provider = parameterizable_experiments[0]
     parameterized_provider = parameterized_experiments[0]
     measurable_one = AbstractPropertyDescriptor(identifier="measurable_one")
-    versioned_provider = Experiment(
-        **{
-            **provider.model_dump(),
+    versioned_provider = provider.model_copy(
+        update={
             "version": "2.0.0",
             "targetProperties": [
                 measurable_one,

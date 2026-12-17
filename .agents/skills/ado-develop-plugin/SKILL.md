@@ -10,30 +10,29 @@ description: >-
 
 # Plugin Development
 
-Follow these instructions when creating or modifying ado plugins. When working
-in the ado repo, also follow its root `AGENTS.md`.
+> **Repository instructions:** When working in the ado repo, also follow its
+> root `AGENTS.md`.
 
----
-
-## Output Location
+## Package Location
 
 Decide where the package goes before creating any files. Use the first case
 that applies:
 
 ### Cases
 
-- **A. Under `plugins/`.** The user names a location under `plugins/`, or gives
-  no location while the working directory is the ado repo and the user does not
-  ask for an example. Create the package as `plugins/<type>/<package_name>`,
-  where `<type>` is one of `actuators`, `operators` or `custom_experiments`.
-- **B. Under `examples/`.** The user names a location under `examples/`, or
-  gives no location and asks for an example while the working directory is the
-  ado repo. Create the package as `examples/<package_name>`.
+- **A. Under `plugins/`.** The user names a location under the ado repo's
+  `plugins/`, or gives no location while the working directory is the ado repo
+  and the user does not ask for an example. Create the package as
+  `plugins/<type>/<package_name>`, where `<type>` is one of `actuators`,
+  `operators` or `custom_experiments`.
+- **B. Under `examples/`.** The user names a location under the ado repo's
+  `examples/`, or gives no location and asks for an example while the working
+  directory is the ado repo. Create the package as `examples/<package_name>`.
 - **C. Anywhere else.** The user names a location outside the ado repo's
-  `plugins/` and `examples/`, or gives no location and the working directory is
-  not the ado repo. Create the package only there, as
-  `<location>/<package_name>` or `./<package_name>`. For example, "create a
-  plugin named `my_plugin` in `/home/agent/work/output`" creates
+  `plugins/` and `examples/`, including elsewhere inside the ado repo, or gives
+  no location and the working directory is not the ado repo. Create the package
+  only there, as `<location>/<package_name>` or `./<package_name>`. For example,
+  "create a plugin named `my_plugin` in `/home/agent/work/output`" creates
   `/home/agent/work/output/my_plugin`.
 
 The working directory is the ado repo when it, or an ancestor directory,
@@ -56,15 +55,9 @@ linted. The sections below give the details for each row:
 
 ### Package Organization
 
-At any location, each actuator or operator is its own package, and custom
-experiments can share one package. In-tree paths:
-
-- **Actuators**: Each actuator is its own package under `plugins/actuators/`
-  - Note: In-tree actuator plugins currently use the `ado_actuators` namespace
-    package, but this is not required for new actuator plugins
-- **Operators**: Each operator is its own package under `plugins/operators/`
-- **Custom Experiments**: Can have multiple custom experiments in a single
-  package under `plugins/custom_experiments/`
+Each actuator or operator is its own package, and custom experiments can share
+one package. The package directory is determined by
+[Package Location](#package-location).
 
 ### Directory Layout
 
@@ -73,7 +66,7 @@ Each plugin package should contain:
 - `pyproject.toml` - Package configuration
 - `tests/` - Unit and integration tests (keep within the plugin package)
 - `examples/` - Example discoveryspace and operation files for the plugin
-- Plugin implementation code
+- Plugin implementation code in a `src/` directory (e.g. `src/my_plugin/`)
 
 Packages under `plugins/` (case A) also contain a `VERSION` file (see
 [Plugin Versioning](#plugin-versioning)).
@@ -89,24 +82,18 @@ The versioning scheme depends on where the package is created.
 **Under `plugins/` (case A):** each plugin has a `VERSION` file at its root
 (e.g. `2.0.0`) and uses `hatchling` + `uv-dynamic-versioning` with a namespaced
 git tag (e.g. `my-plugin/2.0.0`) as the version source. Start from
-[references/pyproject-toml-case-a.toml](references/pyproject-toml-case-a.toml),
-which declares `ado-core` and includes the `format-jinja` block. Tag prefixes
-use hyphens matching the plugin's directory name (e.g. `my-plugin/` for
-`plugins/operators/my_plugin`).
+[references/pyproject-toml-case-a.toml](references/pyproject-toml-case-a.toml).
+Tag prefixes use hyphens matching the plugin's directory name (e.g.
+`my-plugin/` for `plugins/operators/my_plugin`).
 
 **Under `examples/` (case B):** there is no `VERSION` file. Start from
 [references/pyproject-toml-case-b.toml](references/pyproject-toml-case-b.toml),
-which uses `uv-dynamic-versioning` with unprefixed ado release tags, declares
-`ado-core`, and gives dev and dirty builds unique versions for remote Ray runs.
-Replace the example project name, package path and entry point with those of
-your plugin.
+which uses `uv-dynamic-versioning` with unprefixed ado release tags.
 
-**Case C:** use `hatchling` + `uv-dynamic-versioning` with the configuration
-in [references/pyproject-toml-case-c.toml](references/pyproject-toml-case-c.toml),
-so every build gets a unique version with or without a git repository. Do not
-create a `VERSION` file or a tag prefix. Add the entry points from
-[Plugin Registration](#plugin-registration) and, if the package uses a `src/`
-layout, `[tool.hatch.build.targets.wheel] packages`.
+**Case C:** start from
+[references/pyproject-toml-case-c.toml](references/pyproject-toml-case-c.toml),
+which uses `hatchling` + `uv-dynamic-versioning` with unprefixed tags. Do not
+create a `VERSION` file or a tag prefix.
 
 **When making changes to a plugin, bump the version if needed** (edit `VERSION`
 for case A, or create a new git tag or update `fallback-version` for case C;
@@ -121,60 +108,39 @@ decorator (or equivalent), keep it in sync with the package's version source:
 `VERSION` for case A, the ado release tag for case B, or the git tag or
 `fallback-version` for case C.
 
-#### pyproject.toml configuration (under `plugins/`)
+### Workspace Membership
 
-In the case A reference, replace the example project name, package path and
-entry point with those of your plugin. Set `pattern-prefix` to the plugin's
-namespaced tag prefix, and `[tool.hatch.build.targets.wheel] packages` to the
-plugin's source directory.
+This section applies to in-tree packages (cases A and B).
 
-Keep the `format-jinja` and `format-jinja-imports` entries unchanged: they give
-every dev or dirty build a unique version, which remote Ray clusters need to
-reinstall updated plugins.
+By default, do not add in-tree plugins to `[tool.uv.workspace]` members in the
+root `pyproject.toml`: workspace membership makes uv resolve the plugin's
+dependencies together with ado's, which can change the root resolution. Only add
+one when explicitly asked, for example when the plugin must be included in
+`uv sync` for CI or cross-plugin dependency resolution.
+
+If a plugin is added to the workspace, use `ado-core = { workspace = true }` in
+its `[tool.uv.sources]`.
 
 ### Dependencies
 
 **Always include `ado-core`** in `[project] dependencies`.
 
-### Installation
+In-tree packages (cases A and B) are not workspace members by default, so also
+resolve `ado-core` from the ado checkout with a `[tool.uv.sources]` path entry
+(see [Workspace Membership](#workspace-membership)):
 
-For cases A and B, install the package editable into the ado venv from the ado
-repo root:
+- Case A (`plugins/<type>/<package_name>`):
+  `ado-core = { path = "../../..", editable = true }`
+- Case B (`examples/<package_name>`):
+  `ado-core = { path = "../..", editable = true }`
 
-```bash
-uv pip install -e <package_dir>
-```
+The paths are relative to the package directory and assume the layouts above.
+Adjust them for deeper nesting: for example, a package at
+`examples/<group>/<package_name>` needs `path = "../../.."`. Do not use
+`{ workspace = true }` unless the package has been added to the workspace.
 
-For case C, run `uv sync` in the package directory. It creates `.venv` and
-`uv.lock`, and installs `ado-core` and the package editable:
-
-```bash
-cd <package_dir>
-uv sync
-```
-
-### Workspace Membership
-
-This section applies to in-tree packages (cases A and B).
-
-By default, plugins added in-tree are not workspace members and should not be
-added to `[tool.uv.workspace]` members in the root `pyproject.toml`.
-
-This means the plugins pyproject.toml should not include a `[tool.uv.sources]`
-section resolving `ado-core` via `{ workspace = true }`.
-
-Only add a plugin to the workspace when explicitly asked, for example when the
-plugin must be included in `uv sync` for CI or cross-plugin dependency
-resolution.
-
-If you mistakenly add `ado-core = { workspace = true }` to a plugin's
-`[tool.uv.sources]` without adding it to the workspace, `uv pip install` will
-fail with:
-
-```text
-Failed to parse entry: `ado-core`
-`ado-core` references a workspace ... but is not a workspace member
-```
+Case C packages have no `[tool.uv.sources]` entry: `ado-core` is installed from
+PyPI.
 
 ### Adding Dependencies with uv
 
@@ -192,6 +158,23 @@ package as described in [Installation](#installation) so the dependency is
 installed into the ado venv. Use plain `uv add` for in-tree workspace members
 (see [Workspace Membership](#workspace-membership)), which updates the root
 `uv.lock`, and for case C, which updates the package's `uv.lock` and `.venv`.
+
+### Installation
+
+For cases A and B, install the package editable into the ado venv from the ado
+repo root:
+
+```bash
+uv pip install -e <package_dir>
+```
+
+For case C, run `uv sync` in the package directory. It creates `.venv` and
+`uv.lock`, and installs `ado-core` and the package editable:
+
+```bash
+cd <package_dir>
+uv sync
+```
 
 ---
 
@@ -287,7 +270,7 @@ location), not in the top-level `tests/` directory of the ado repo.
 
 Before considering a plugin complete, verify the following. Run the commands as
 shown in the "Run commands" column of the
-[Output Location](#output-location) table for the package's case.
+[Package Location](#package-location) table for the package's case.
 
 - **Plugin Installation**: Install the plugin as described in
   [Installation](#installation).
@@ -343,7 +326,7 @@ directory as its example YAML files.
 ## Linting
 
 After making changes to plugin code, lint the package with the command from
-the "Lint" column of the [Output Location](#output-location) table.
+the "Lint" column of the [Package Location](#package-location) table.
 
 **pre-commit (cases A and B):** run pre-commit from the ado repo root as
 described in the root `AGENTS.md`. Pre-commit only checks files tracked by git,

@@ -19,9 +19,8 @@ my-ado-plugin = "my_plugin.experiments"
 requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
 build-backend = "hatchling.build"
 
-# By default, in-tree examples are not workspace members, so resolve ado-core
-# from the ado repo root (two levels up from examples/<package_name>) instead of
-# using `{ workspace = true }`. Adjust the path if the package is nested
+# Resolve ado-core from the ado repo root (two levels up from
+# examples/<package_name>). Adjust the path if the package is nested
 # differently.
 [tool.uv.sources]
 ado-core = { path = "../..", editable = true }

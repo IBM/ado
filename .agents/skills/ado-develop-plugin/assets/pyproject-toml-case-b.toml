@@ -3,6 +3,7 @@
 [project]
 name = "my-ado-plugin"
 description = "An ado plugin"
+requires-python = ">=3.11,<3.15"
 dependencies = ["ado-core"]
 dynamic = ["version"]
 

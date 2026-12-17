@@ -90,15 +90,18 @@ The versioning scheme depends on where the package is created.
 
 **Under `plugins/` (case A):** each plugin has a `VERSION` file at its root
 (e.g. `2.0.0`) and uses `hatchling` + `uv-dynamic-versioning` with a namespaced
-git tag (e.g. `trim/2.0.0`) as the version source. Tag prefixes use hyphens
-matching the plugin's directory name (e.g. `ray-tune/` for
-`plugins/operators/ray_tune`).
+git tag (e.g. `my-plugin/2.0.0`) as the version source. Start from
+[references/pyproject-toml-case-a.toml](references/pyproject-toml-case-a.toml),
+which declares `ado-core` and includes the `format-jinja` block. Tag prefixes
+use hyphens matching the plugin's directory name (e.g. `my-plugin/` for
+`plugins/operators/my_plugin`).
 
 **Under `examples/` (case B):** there is no `VERSION` file. Start from
 [references/pyproject-toml-case-b.toml](references/pyproject-toml-case-b.toml),
-which uses `uv-dynamic-versioning` with unprefixed ado release tags and
-declares `ado-core`. Replace the example project name, package path and entry
-point with those of your plugin.
+which uses `uv-dynamic-versioning` with unprefixed ado release tags, declares
+`ado-core`, and gives dev and dirty builds unique versions for remote Ray runs.
+Replace the example project name, package path and entry point with those of
+your plugin.
 
 **Case C:** use `hatchling` + `uv-dynamic-versioning` with the configuration
 in [references/pyproject-toml-case-c.toml](references/pyproject-toml-case-c.toml),
@@ -122,12 +125,10 @@ decorator (or equivalent), keep it in sync with the package's version source:
 
 #### pyproject.toml configuration (under `plugins/`)
 
-Use the trim plugin as a reference: `plugins/operators/trim/pyproject.toml` if
-the source repo is available, otherwise see
-[trim `pyproject.toml`](https://github.com/IBM/ado/blob/main/plugins/operators/trim/pyproject.toml).
-
-Set `pattern-prefix` to the plugin's namespaced tag prefix, and
-`[tool.hatch.build.targets.wheel] packages` to the plugin's source directory.
+In the case A reference, replace the example project name, package path and
+entry point with those of your plugin. Set `pattern-prefix` to the plugin's
+namespaced tag prefix, and `[tool.hatch.build.targets.wheel] packages` to the
+plugin's source directory.
 
 Keep the `format-jinja` and `format-jinja-imports` entries unchanged: they give
 every dev or dirty build a unique version, which remote Ray clusters need to

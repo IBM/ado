@@ -1,0 +1,44 @@
+[project]
+name = "my-ado-plugin"
+description = "An ado plugin"
+dependencies = ["ado-core"]
+dynamic = ["version"]
+
+# Replace this example with the entry-point group and target for your plugin:
+# Actuator:          my-ado-plugin = "my_plugin.actuator:MyActuator"
+# Operator:          my-ado-plugin = "my_plugin.operator"
+# Custom experiment: my-ado-plugin = "my_plugin.experiments"
+[project.entry-points."ado.custom_experiments"]
+my-ado-plugin = "my_plugin.experiments"
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/my_plugin"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+style = "pep440"
+pattern = "default-unprefixed"
+# Use a hyphenated prefix matching the plugin directory, e.g. "my-plugin/"
+# for plugins/operators/my_plugin.
+pattern-prefix = "my-plugin/"
+fallback-version = "0.0.0"
+format-jinja-imports = [{ module = "datetime", item = "datetime" }]
+format-jinja = """
+{%- set metadata = [
+    distance != 0 and "g" ~ commit,
+    distance != 0 and "d" ~ datetime.utcnow().strftime("%Y%m%d%H%M%S"),
+    dirty and "dirty"
+] -%}
+{{ serialize_pep440(
+    distance == 0 and base or bump_version(base),
+    dev=distance or None,
+    metadata=metadata | select | list
+) }}
+"""

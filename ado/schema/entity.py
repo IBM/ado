@@ -462,7 +462,12 @@ class Entity(pydantic.BaseModel):
     ) -> list[
         ConstitutivePropertyValue | ObservedPropertyValue | VirtualObservedPropertyValue
     ]:
-        """Returns all values for given observed property. If none exit returns an empty list.
+        """Returns all values for given property. If none exist returns an empty list.
+
+        A value matches when the value of its property field is equal to property
+        * constitutive properties are equal when their identifiers are
+        * observed properties when their experiment references (actuator, major version
+         and parameterization) and target properties are.
 
         Args:
             property: The property to return the values for.
@@ -480,7 +485,9 @@ class Entity(pydantic.BaseModel):
         else:
             check = list(
                 filter(
-                    lambda x: x.property.identifier == property.identifier,
+                    # x.property must be the left operand: it is a descriptor or ObservedProperty,
+                    # whose __eq__ ignores property domains, whereas Property.__eq__ compares them.
+                    lambda x: x.property == property,
                     self.propertyValues,
                 )
             )

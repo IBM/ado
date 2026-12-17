@@ -3,10 +3,13 @@
 
 """Tests for how TRIM counts unmeasured targetOutputs in the no-priors operation."""
 
+from collections.abc import Callable
+
 import pytest
 
 from ado.core.discoveryspace.space import DiscoverySpace
-from tests.fixtures.samplestore.result_types import OperationWithEachResultType
+from ado.core.samplestore.sql import SQLSampleStore
+from ado.schema.result import MeasurementResult, MeasurementResultStateEnum
 
 pytest.importorskip("autogluon")
 
@@ -17,7 +20,7 @@ from trim.trim_pydantic import (  # noqa: E402
 )
 from trim.trim_sampler import TrimSampleSelector  # noqa: E402
 
-# The valid result of operation_with_each_result_type measures this property
+# The results of store_operation_with_results measure this property
 TARGET_OUTPUT = "wallClockRuntime"
 DEFAULT_VALUE = -1.0
 
@@ -49,7 +52,14 @@ def build_sampler(
 
 def test_intermediate_and_invalid_results_are_unmeasured_target_outputs(
     ml_multi_cloud_space: DiscoverySpace,
-    operation_with_each_result_type: OperationWithEachResultType,
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]],
+        tuple[
+            SQLSampleStore,
+            str,
+            dict[MeasurementResultStateEnum, list[MeasurementResult]],
+        ],
+    ],
 ) -> None:
     """Invalid and intermediate results count as unmeasured; the valid result does not.
 
@@ -58,12 +68,12 @@ def test_intermediate_and_invalid_results_are_unmeasured_target_outputs(
 
     Args:
         ml_multi_cloud_space: Fixture returning a discovery space over the ml-multi-cloud example.
-        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+        store_operation_with_results: Fixture storing an operation with a given number of results of each status.
     """
-    sampler = build_sampler(
-        operation_with_each_result_type.operation_id,
-        MissingTargetMeasurementMode.Skip,
+    _, operation_id, _ = store_operation_with_results(
+        dict.fromkeys(MeasurementResultStateEnum, 1)
     )
+    sampler = build_sampler(operation_id, MissingTargetMeasurementMode.Skip)
 
     total_unmeasured = sampler.handle_unmeasured_targetOutputs_from_no_priors(
         ml_multi_cloud_space, train_target_cols=[TARGET_OUTPUT]
@@ -74,17 +84,28 @@ def test_intermediate_and_invalid_results_are_unmeasured_target_outputs(
 
 def test_default_injected_for_entities_of_intermediate_and_invalid_results(
     ml_multi_cloud_space: DiscoverySpace,
-    operation_with_each_result_type: OperationWithEachResultType,
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]],
+        tuple[
+            SQLSampleStore,
+            str,
+            dict[MeasurementResultStateEnum, list[MeasurementResult]],
+        ],
+    ],
 ) -> None:
     """InjectDefaultValue adds one default row for the entity of each unmeasured result.
 
     Args:
         ml_multi_cloud_space: Fixture returning a discovery space over the ml-multi-cloud example.
-        operation_with_each_result_type: Fixture storing an operation with one valid, one invalid and one intermediate result.
+        store_operation_with_results: Fixture storing an operation with a given number of results of each status.
     """
+    _, operation_id, results_by_status = store_operation_with_results(
+        dict.fromkeys(MeasurementResultStateEnum, 1)
+    )
+    (invalid_result,) = results_by_status[MeasurementResultStateEnum.INVALID]
+    (intermediate_result,) = results_by_status[MeasurementResultStateEnum.INTERMEDIATE]
     sampler = build_sampler(
-        operation_with_each_result_type.operation_id,
-        MissingTargetMeasurementMode.InjectDefaultValue,
+        operation_id, MissingTargetMeasurementMode.InjectDefaultValue
     )
     constitutive_property_identifiers = [
         property_descriptor.identifier
@@ -104,8 +125,8 @@ def test_default_injected_for_entities_of_intermediate_and_invalid_results(
 
     unmeasured_entities = ml_multi_cloud_space.sample_store.get_entities(
         identifiers={
-            operation_with_each_result_type.invalid_result.entityIdentifier,
-            operation_with_each_result_type.intermediate_result.entityIdentifier,
+            invalid_result.entityIdentifier,
+            intermediate_result.entityIdentifier,
         },
         require_measurements=False,
     )

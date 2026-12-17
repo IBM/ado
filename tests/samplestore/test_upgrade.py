@@ -15,6 +15,7 @@ from ado.schema.entity import Entity
 from ado.schema.result import (
     IntermediateMeasurementResult,
     InvalidMeasurementResult,
+    MeasurementResult,
     MeasurementResultStateEnum,
     ValidMeasurementResult,
 )
@@ -250,7 +251,7 @@ def test_upgrade_measurement_results_preserves_invalid_results_with_empty_reason
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     random_ml_multi_cloud_benchmark_performance_measurement_results: Callable[
         [Entity, int, MeasurementResultStateEnum | None],
-        ValidMeasurementResult | InvalidMeasurementResult,
+        MeasurementResult,
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:
@@ -290,7 +291,7 @@ def test_upgrade_measurement_results_preserves_intermediate_results(
     random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
     random_ml_multi_cloud_benchmark_performance_measurement_results: Callable[
         [Entity, int, MeasurementResultStateEnum | None],
-        ValidMeasurementResult | InvalidMeasurementResult,
+        MeasurementResult,
     ],
     add_entities_to_sample_store: Callable[[SQLSampleStore, list[Entity]], None],
 ) -> None:

@@ -1,0 +1,55 @@
+# Copy this template to the plugin directory and replace the example project
+# name and package paths with those of your plugin.
+[project]
+name = "my-ado-plugin"
+description = "An ado plugin"
+requires-python = ">=3.11,<3.15"
+dependencies = ["ado-core"]
+dynamic = ["version"]
+
+# Replace the example entry point below with the group and target for your
+# plugin:
+# - ado.actuators:          my-ado-plugin = "my_plugin.actuator:MyActuator"
+# - ado.operators:          my-ado-plugin = "my_plugin.operator"
+# - ado.custom_experiments: my-ado-plugin = "my_plugin.experiments"
+[project.entry-points."ado.custom_experiments"]
+my-ado-plugin = "my_plugin.experiments"
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+build-backend = "hatchling.build"
+
+# Resolve ado-core from the ado repo root (three levels up from
+# plugins/<type>/<package_name>). Adjust the path if the package is nested
+# differently.
+[tool.uv.sources]
+ado-core = { path = "../../..", editable = true }
+
+[tool.hatch.build.targets.wheel]
+# Set this to the plugin's source directory.
+packages = ["src/my_plugin"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+style = "pep440"
+pattern = "default-unprefixed"
+# Use a hyphenated prefix matching the plugin directory, e.g. "my-plugin/"
+# for plugins/operators/my_plugin.
+pattern-prefix = "my-plugin/"
+fallback-version = "0.0.0"
+format-jinja-imports = [{ module = "datetime", item = "datetime" }]
+format-jinja = """
+{%- set metadata = [
+    distance != 0 and "g" ~ commit,
+    distance != 0 and "d" ~ datetime.utcnow().strftime("%Y%m%d%H%M%S"),
+    dirty and "dirty"
+] -%}
+{{ serialize_pep440(
+    distance == 0 and base or bump_version(base),
+    dev=distance or None,
+    metadata=metadata | select | list
+) }}
+"""

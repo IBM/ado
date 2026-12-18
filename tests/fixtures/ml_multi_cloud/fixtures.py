@@ -481,6 +481,15 @@ def store_operation_with_results(
     ) -> tuple[
         SQLSampleStore, str, dict[MeasurementResultStateEnum, list[MeasurementResult]]
     ]:
+        """Store an operation with the given number of results of each status.
+
+        Args:
+            result_count_by_status: The number of results to store for each status.
+
+        Returns:
+            The sample store, the operation identifier and the stored results
+            grouped by status.
+        """
         operation_id = random_identifier()
         SQLResourceStore(
             project_context=valid_ado_project_context

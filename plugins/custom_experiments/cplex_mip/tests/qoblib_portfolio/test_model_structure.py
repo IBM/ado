@@ -24,6 +24,7 @@ from cplex_mip_experiments.optimization_model import read_model  # noqa: E402
 from cplex_mip_experiments.qoblib_portfolio.model_structure import (  # noqa: E402
     period_blocks,
     period_of_variables,
+    period_rows,
     portfolio_structure,
 )
 
@@ -288,7 +289,8 @@ def test_every_variable_has_the_period_of_its_budget_and_cardinality_rows(
 ) -> None:
     """Lots, cash and slack variables all have a period; 71 variables per period.
 
-    The periods of the lots are their ``period`` labels.
+    The periods of the lots are their ``period`` labels, and the rows of each
+    period are its budget and cardinality rows.
 
     Args:
         a010_l1e3_structure: Portfolio structure of the a010 lambda 1e-3 model.
@@ -299,6 +301,11 @@ def test_every_variable_has_the_period_of_its_budget_and_cardinality_rows(
     assert collections.Counter(period.tolist()) == dict.fromkeys(range(10), 71)
     for name, label in a010_l1e3_structure.labels["period"].items():
         assert period[names.index(name)] == label
+    row_names = a010_l1e3_model.linear_constraints.get_names()
+    first = min(_rows(a010_l1e3_model, "c2"))
+    assert [[row_names[k] for k in rows] for rows in period_rows(a010_l1e3_model)] == [
+        [f"c2_{first + t}", f"c3_{first + t}"] for t in range(10)
+    ]
 
 
 def test_period_blocks_leave_out_variables_of_no_period(

@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -20,6 +21,7 @@ from cplex_mip_experiments.optimization_model import (  # noqa: E402
     objective_value,
     read_model,
     read_mst_values,
+    write_mst_values,
 )
 
 #: A convex binary QP with an objective offset, so CPLEX can solve it with the
@@ -74,6 +76,39 @@ def test_objective_value_of_qoblib_start(
     values = read_mst_values(a010_l1e3_start_path)
     assert objective_value(a010_l1e3_model, values) == pytest.approx(-8397.0)
     assert max_row_violation(a010_l1e3_model, values) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_written_start_reads_back_with_every_value(
+    a010_l1e3_model: cplex.Cplex, a010_l1e3_start_path: Path, tmp_path: Path
+) -> None:
+    """A start written for every variable of a model reads back unchanged.
+
+    Args:
+        a010_l1e3_model: The original a010 lambda 1e-3 model.
+        a010_l1e3_start_path: Path of its -8397 MIP start.
+        tmp_path: Temporary directory provided by pytest.
+    """
+    values = read_mst_values(a010_l1e3_start_path)
+    path = tmp_path / "start.mst"
+    write_mst_values(a010_l1e3_model, values, path)
+    assert read_mst_values(path) == values
+
+
+def test_written_start_needs_a_value_for_every_variable(
+    a010_l1e3_model: cplex.Cplex, a010_l1e3_start_path: Path, tmp_path: Path
+) -> None:
+    """A start without a value for some variable is rejected with its name.
+
+    Args:
+        a010_l1e3_model: The original a010 lambda 1e-3 model.
+        a010_l1e3_start_path: Path of its -8397 MIP start.
+        tmp_path: Temporary directory provided by pytest.
+    """
+    values = read_mst_values(a010_l1e3_start_path)
+    missing = a010_l1e3_model.variables.get_names()[0]
+    del values[missing]
+    with pytest.raises(ValueError, match=f"no value for {re.escape(missing)}"):
+        write_mst_values(a010_l1e3_model, values, tmp_path / "start.mst")
 
 
 @pytest.mark.parametrize(

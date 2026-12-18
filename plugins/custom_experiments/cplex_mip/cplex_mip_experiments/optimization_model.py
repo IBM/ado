@@ -1,6 +1,6 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
-"""Read optimization models and MIP starts, and evaluate a model at a point.
+"""Read optimization models, read and write MIP starts, and evaluate a model at a point.
 
 Models are read from any file format CPLEX reads (such as LP or MPS, optionally
 compressed) into a CPLEX model. A point is a value for every variable of a
@@ -62,6 +62,41 @@ def read_mst_values(path: pathlib.Path) -> dict[str, float]:
         match.group(1): float(match.group(2))
         for match in MST_VALUE.finditer(path.read_text())
     }
+
+
+def write_mst_values(
+    model: cplex.Cplex, values: Mapping[str, float], path: pathlib.Path
+) -> None:
+    """Write a CPLEX MST file that sets every variable of model.
+
+    The start is added to model, written with every value including zeros, and
+    removed again; other MIP starts and the write level of model are unchanged.
+
+    Args:
+        model: CPLEX model the start belongs to.
+        values: Values by variable name; extra names are ignored.
+        path: Output MST file.
+
+    Raises:
+        ValueError: If values has no value for a variable of model.
+    """
+    names = model.variables.get_names()
+    missing = next((name for name in names if name not in values), None)
+    if missing is not None:
+        raise ValueError(f"the start has no value for {missing}")
+    index = model.MIP_starts.get_num()
+    model.MIP_starts.add(
+        cplex.SparsePair(ind=names, val=[float(values[name]) for name in names]),
+        model.MIP_starts.effort_level.check_feasibility,
+        "start",
+    )
+    write_level = model.parameters.output.writelevel.get()
+    model.parameters.output.writelevel.set(1)
+    try:
+        model.MIP_starts.write(str(path), index, index)
+    finally:
+        model.parameters.output.writelevel.set(write_level)
+        model.MIP_starts.delete(index)
 
 
 def column_values(

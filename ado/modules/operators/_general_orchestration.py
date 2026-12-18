@@ -129,9 +129,11 @@ def orchestrate_general_operation(
             metastore=metastore,
         )
         for space in spaces:
-            if not space.measurementSpace.isConsistent:
-                moduleLog.critical("Measurement space is inconsistent - aborting")
-                raise ValueError("Measurement space is inconsistent")
+            try:
+                space.measurementSpace.validate_consistency()
+            except ValueError as error:
+                moduleLog.critical(f"{error} - aborting")
+                raise
 
             log_space_details(space)
 

@@ -161,9 +161,11 @@ def orchestrate(
         )
 
         for space in discovery_spaces_from_inputs(inputs):
-            if not space.measurementSpace.isConsistent:
-                moduleLog.critical("The measurement space is inconsistent - aborting")
-                raise ValueError("The measurement space is inconsistent")
+            try:
+                space.measurementSpace.validate_consistency()
+            except ValueError as error:
+                moduleLog.critical(f"{error} - aborting")
+                raise
 
         #
         # RUN OPERATION

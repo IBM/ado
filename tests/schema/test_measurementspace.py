@@ -1,5 +1,6 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
+import logging
 import re
 
 import pytest
@@ -18,8 +19,8 @@ from ado.schema.measurementspace import (
     MeasurementSpace,
     MeasurementSpaceConfiguration,
 )
-from ado.schema.observed_property import ObservedPropertyValue
-from ado.schema.property import ConstitutiveProperty
+from ado.schema.observed_property import ObservedProperty, ObservedPropertyValue
+from ado.schema.property import AbstractPropertyDescriptor, ConstitutiveProperty
 from ado.schema.reference import ExperimentReference
 from ado.schema.request import MeasurementRequest
 from ado.schema.result import ValidMeasurementResult
@@ -411,10 +412,157 @@ def test_is_consistent_single(
 
 def test_is_consistent_multiple(
     measurement_space_from_multiple_parameterized_experiments: MeasurementSpace,
+    parameterizable_experiments: list[Experiment],
+    parameterized_experiments: list[ParameterizedExperiment],
 ) -> None:
+    """A dependent's inputs must come from exactly one experiment in the space.
 
-    ### Need an experiment with dependencies
+    A parameterization of the experiment a dependent requires is a provider for
+    it. A space is inconsistent when two experiments in it can provide the same
+    input, when its only candidate provider has the required experiment's
+    identifier but another actuator, or when a dependent requires inputs from two
+    different experiments.
+
+    Args:
+        measurement_space_from_multiple_parameterized_experiments: Measurement space
+            whose only provider for the dependent is a parameterization.
+        parameterizable_experiments: Base experiments: a provider, an independent
+            experiment, and a dependent of the provider.
+        parameterized_experiments: Parameterizations of parameterizable_experiments.
+    """
+
     assert measurement_space_from_multiple_parameterized_experiments.isConsistent
+
+    provider, independent, dependent = parameterizable_experiments
+    parameterized_provider = parameterized_experiments[0]
+    two_providers = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[provider, parameterized_provider, dependent]
+        )
+    )
+    assert not two_providers.isConsistent
+
+    other_actuator_provider = provider.model_copy(
+        update={"actuatorIdentifier": "other_actuator"}
+    )
+    provider_on_other_actuator = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[other_actuator_provider, dependent]
+        )
+    )
+    assert not provider_on_other_actuator.isConsistent
+
+    two_input_experiment = Experiment(
+        actuatorIdentifier="test",
+        identifier="test_two_input_experiment",
+        requiredProperties=(
+            provider.observedProperties[0],
+            independent.observedProperties[0],
+        ),
+        targetProperties=[AbstractPropertyDescriptor(identifier="measurable_four")],
+    )
+    inputs_from_two_experiments = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[provider, independent, two_input_experiment]
+        )
+    )
+    assert not inputs_from_two_experiments.isConsistent
+
+
+def test_is_consistent_dependency_chains_and_cycles(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A chain of dependent experiments starting from an independent one is consistent.
+
+    A space is inconsistent when dependent experiments require each other in a
+    cycle. validate_consistency raises an error naming each experiment that is in
+    or depends on the cycle, as none of them can run, or, when asked not to raise,
+    returns False without logging.
+
+    Args:
+        caplog: Captures any records logged by validate_consistency.
+    """
+
+    def dependent_experiment(identifier: str, provider_identifier: str) -> Experiment:
+        """Create an experiment requiring the output of provider_identifier.
+
+        Args:
+            identifier: Identifier of the experiment; its target property is
+                ``{identifier}_out``.
+            provider_identifier: Identifier of the experiment it requires; that
+                experiment's target property is ``{provider_identifier}_out``.
+
+        Returns:
+            The dependent experiment.
+        """
+        return Experiment(
+            actuatorIdentifier="test",
+            identifier=identifier,
+            requiredProperties=(
+                ObservedProperty(
+                    targetProperty=AbstractPropertyDescriptor(
+                        identifier=f"{provider_identifier}_out"
+                    ),
+                    experimentReference=ExperimentReference(
+                        experimentIdentifier=provider_identifier,
+                        actuatorIdentifier="test",
+                    ),
+                ),
+            ),
+            targetProperties=[
+                AbstractPropertyDescriptor(identifier=f"{identifier}_out")
+            ],
+        )
+
+    independent = Experiment(
+        actuatorIdentifier="test",
+        identifier="a",
+        targetProperties=[AbstractPropertyDescriptor(identifier="a_out")],
+    )
+    chain = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[
+                independent,
+                dependent_experiment("b", "a"),
+                dependent_experiment("c", "b"),
+            ]
+        )
+    )
+    assert chain.isConsistent
+
+    cycle = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[dependent_experiment("b", "c"), dependent_experiment("c", "b")]
+        )
+    )
+    assert not cycle.isConsistent
+
+    self_cycle = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[dependent_experiment("b", "b")]
+        )
+    )
+    assert not self_cycle.isConsistent
+
+    depends_on_cycle = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[
+                independent,
+                dependent_experiment("b", "c"),
+                dependent_experiment("c", "b"),
+                dependent_experiment("d", "b"),
+            ]
+        )
+    )
+    with caplog.at_level(logging.WARNING, logger=depends_on_cycle.log.name):
+        assert not depends_on_cycle.validate_consistency(raise_on_inconsistent=False)
+    assert not caplog.records
+
+    with pytest.raises(ValueError, match="is not consistent") as error:
+        depends_on_cycle.validate_consistency()
+    problems = str(error.value).splitlines()[1:]
+    assert sorted(problem.split(" ")[2] for problem in problems) == ["b", "c", "d"]
+    assert all("cycle of dependent experiments" in problem for problem in problems)
 
 
 def _shared_property_with_identifier_tests(

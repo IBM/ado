@@ -462,7 +462,12 @@ class Entity(pydantic.BaseModel):
     ) -> list[
         ConstitutivePropertyValue | ObservedPropertyValue | VirtualObservedPropertyValue
     ]:
-        """Returns all values for given observed property. If none exit returns an empty list.
+        """Returns all values for given property. If none exist returns an empty list.
+
+        A value matches when the value of its property field is equal to property
+        * constitutive properties are equal when their identifiers are
+        * observed properties when their experiment references (actuator, major version
+         and parameterization) and target properties are.
 
         Args:
             property: The property to return the values for.
@@ -480,7 +485,10 @@ class Entity(pydantic.BaseModel):
         else:
             check = list(
                 filter(
-                    lambda x: x.property.identifier == property.identifier,
+                    # property_value.property must be the left operand: it is a descriptor or
+                    # ObservedProperty, whose __eq__ ignores property domains, whereas
+                    # Property.__eq__ compares them.
+                    lambda property_value: property_value.property == property,
                     self.propertyValues,
                 )
             )
@@ -532,6 +540,44 @@ class Entity(pydantic.BaseModel):
                 self.observedPropertyValues,
             )
         )
+
+    def values_for_observed_property(
+        self, observed_property: ObservedProperty, exact_match: bool = True
+    ) -> list[ObservedPropertyValue]:
+        """Returns observed property values matching observed_property.
+
+        Observed properties are associated with versioned, potentially parameterized,
+        experiments. This method enables retrieving exact matches (same actuator, parameterization and major version)
+        and matches to the base experiment (matching actuator, base experiment id and target property).
+
+        Args:
+            observed_property: The observed property to return the values for.
+            exact_match: If True, return observed property values whose
+             property matches observed_property exactly: same actuator, base experiment,
+             major version, parameterization and target property.
+             If False, return observed values produced by any parameterization or version
+             of the experiment referenced by observed_property.
+
+        Returns:
+            A list of the matching observed property values.
+        """
+
+        if exact_match:
+            return typing.cast(
+                "list[ObservedPropertyValue]", self.valuesForProperty(observed_property)
+            )
+
+        required_reference = observed_property.experimentReference
+        return [
+            value
+            for value in self.observedPropertyValues
+            if value.property.experimentReference.actuatorIdentifier
+            == required_reference.actuatorIdentifier
+            and value.property.experimentReference.experimentIdentifier
+            == required_reference.experimentIdentifier
+            and value.property.targetProperty.identifier
+            == observed_property.targetProperty.identifier
+        ]
 
     def valueForConstitutivePropertyIdentifier(
         self, identifier: str
@@ -875,51 +921,19 @@ def CheckRequiredObservedPropertyValuesPresent(
     Args:
         entity: The Entity instance to check
         experiment: The Experiment that has required properties
-        exactMatch: If True an exact match, including parameterization, must be made.
-            If the entity has a result of a different parameterization to the one required
-            by Experiment this function will return False
-            If False, if the entity has a result from any parameterization of the base experiment
-            required by Experiment this function will returh True
+        exactMatch: If True, each value must be from the experiment required by Experiment:
+            same actuator, base experiment, major version and parameterization.
+            If False, a value from any parameterization or version of the required
+            experiment on the same actuator is used.
 
     Returns:
         True if the entity has values for the required observed properties, False otherwise.
     """
 
-    retval = True
-    for p in experiment.requiredObservedProperties:
-        if entity.valueForProperty(p) is None:
-            retval = False
-            break
-
-    if not exactMatch:
-        retval = True
-        for requiredProperty in experiment.requiredObservedProperties:
-            found = False
-            for ref in entity.experimentReferences:
-                # Check if base experiment match
-                if (
-                    ref.experimentIdentifier
-                    == requiredProperty.experimentReference.experimentIdentifier
-                ):
-                    # The entity has observed properties from a parameterization of the base experiment
-                    # Check if the values are present
-                    for pv in entity.propertyValuesFromExperimentReference(ref):
-                        # Check if the pv measures the targetProperty
-                        if (
-                            pv.property.targetProperty
-                            == requiredProperty.targetProperty
-                        ):
-                            # We've found one value, we can exit
-                            found = True
-                            break
-
-            # If we couldn't find a value for this required property across
-            # all the measurements then we can exit
-            if not found:
-                retval = False
-                break
-
-    return retval
+    return all(
+        entity.values_for_observed_property(required_property, exact_match=exactMatch)
+        for required_property in experiment.requiredObservedProperties
+    )
 
 
 def CheckRequiredConstitutivePropertyValuesPresent(

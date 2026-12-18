@@ -1,6 +1,7 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 import re
+from collections.abc import Callable
 from typing import Any
 
 import pydantic
@@ -12,6 +13,7 @@ try:
 except ImportError:  # pragma: nocover
     from yaml import SafeLoader  # type: ignore[assignment]
 
+from ado.core.discoveryspace.samplers import sample_random_entity_from_space
 from ado.modules.actuators.catalog import ExperimentCatalog
 from ado.modules.actuators.registry import (
     ActuatorRegistry,
@@ -22,7 +24,12 @@ from ado.schema.experiment import (
     Experiment,
     ParameterizedExperiment,
 )
+from ado.schema.measurementspace import (
+    MeasurementSpace,
+    MeasurementSpaceConfiguration,
+)
 from ado.schema.observed_property import (
+    ObservedProperty,
     ObservedPropertyValue,
 )
 from ado.schema.property import (
@@ -938,6 +945,41 @@ def test_experiment_property_values_from_entity(
             "required constitutive property",
         ):
             exp.propertyValuesFromEntity(entity_copy)
+
+
+def test_property_values_from_entity_uses_values_from_any_parameterization(
+    parameterizable_experiments: list[Experiment],
+    parameterized_experiments: list[ParameterizedExperiment],
+    add_observed_property_value: Callable[[Entity, ObservedProperty, float], None],
+) -> None:
+    """A required observed property takes the values measured by any parameterization or version of its experiment.
+
+    Args:
+        parameterizable_experiments: Base experiments: a provider, an independent
+            experiment, and a dependent of the provider.
+        parameterized_experiments: Parameterizations of parameterizable_experiments.
+        add_observed_property_value: Adds a measured value to an entity.
+    """
+
+    provider = parameterizable_experiments[0]
+    dependent = parameterizable_experiments[2]
+    parameterized_provider = parameterized_experiments[0]
+    versioned_provider = Experiment(**{**provider.model_dump(), "version": "2.0.0"})
+    entity = sample_random_entity_from_space(
+        MeasurementSpace(
+            configuration=MeasurementSpaceConfiguration(experiments=[dependent])
+        ).compatibleEntitySpace()
+    )
+
+    add_observed_property_value(entity, parameterized_provider.observedProperties[0], 3)
+    assert (
+        dependent.propertyValuesFromEntity(entity, target=True)["measurable_one"] == 3
+    )
+
+    add_observed_property_value(entity, versioned_provider.observedProperties[0], 4)
+    assert sorted(
+        dependent.propertyValuesFromEntity(entity, target=True)["measurable_one"]
+    ) == [3, 4]
 
 
 def test_parameterized_experiment_reference_validation_detects_invalid_cases(

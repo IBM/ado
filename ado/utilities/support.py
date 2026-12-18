@@ -154,6 +154,8 @@ def prepare_dependent_experiment_input(
     The expectation is that the dependent experiment triggered by the measurementRequest should use value A
     just measured and not any of the other N values.
 
+    Only results from experiments in the current measurement space are used.
+
     Args:
         measurement_request: The measurement request to check for dependent experiment triggers.
         measurement_space: The measurement space containing experiment dependencies.
@@ -171,6 +173,7 @@ def prepare_dependent_experiment_input(
             measurement_request
         )
     )
+    space_references = set(measurement_space.experimentReferences)
     prepared_inputs = []
     for experiment in experiment_entity_map:
         # Important: All measurements for same entity must have same request index
@@ -192,12 +195,15 @@ def prepare_dependent_experiment_input(
             prepared_entity.add_measurement_result(
                 measurement_request.measurement_for_entity(entity.identifier)
             )
-            # We need to add all the other results as these may be needed by memoization downstream
-            # For example, if the dependent experiment has already been run, if we don't do this
-            # that result will be removed, and it will be run again.
+            # We need to add the other results of experiments in the space as these may be needed
+            # by memoization downstream. For example, if the dependent experiment has already been
+            # run, if we don't do this that result will be removed, and it will be run again.
+            # Only results of experiments in the space are added, so the dependent experiment
+            # sees no results of other parameterizations of the provider measured elsewhere.
             for measurement_result in entity.measurement_results:
                 if (
-                    measurement_result.experimentReference
+                    measurement_result.experimentReference in space_references
+                    and measurement_result.experimentReference
                     != measurement_request.experimentReference
                 ):
                     prepared_entity.add_measurement_result(measurement_result)

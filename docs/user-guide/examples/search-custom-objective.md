@@ -219,8 +219,16 @@ Success! Created space with identifier: $DISCOVERY_SPACE_IDENTIFIER
     `benchmark_performance` in the example above would cause `ado create space`
     to fail with:
 
-    **SpaceInconsistencyError**: MeasurementSpace does not contain an experiment
-    measuring an observed property required by another experiment in the space
+    ```text
+    ERROR:  MeasurementSpace is not consistent:
+    - Experiment ml_multicloud_cost depends on benchmark_performance but no
+      parameterization of it (default or custom) is present in this space
+    ```
+
+    The error lists each problem on its own line. A space is also rejected when
+    an experiment takes inputs from more than one experiment, when the space
+    holds more than one parameterization of the experiment it takes inputs
+    from, or when experiments take each other's outputs as inputs in a cycle.
 
 Inspect the space to confirm it contains both experiments:
 

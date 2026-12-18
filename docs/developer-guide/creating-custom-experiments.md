@@ -323,14 +323,6 @@ def calculate_buoyancy(volume, density):
 ```
 
 The `experimentReference` identifies the experiment that measures the value.
-Across `ado`, experiments with the same major version are expected to produce
-equivalent measurements of a property (see, for example,
-[memoization](../resources/discovery-spaces.md#experiment-versions-and-memoization)
-or
-[experiment matching](../resources/metastore.md#how-experiments-are-paired-and-evaluated)).
-So, in the above example, by setting the version
-to `1.0.0`, a measurement from any `1.x` version of `calculate_density` can be
-passed to `calculate_buoyancy`.
 
 > [!IMPORTANT]
 >
@@ -340,17 +332,31 @@ passed to `calculate_buoyancy`.
 
 When `ado` runs the experiment on an entity:
 
-- the entity must have **exactly one** value for each observed input. If it has
-  more than one, or none, the measurement of that entity is recorded as
-  invalid. A value only from a different major version or parameterization of
-  the experiment that measures the input counts as none.
+- a value of an observed input can come from any parameterization or version
+  of the experiment named by its `experimentReference`: the same actuator and
+  experiment identifier. In the above
+  example, a `density` value measured by any version of `calculate_density`
+  is passed to `calculate_buoyancy`.
+- the entity must have **exactly one** such value for each observed input. If
+  it has more than one, or none, the measurement of that entity is recorded as
+  invalid.
+- in an operation, only values measured by experiments in the
+  `discoveryspace` are passed.
 
 Both experiments must be in the same `discoveryspace`, so that the input is
-measured before the experiment that uses it. Two inputs can't map to the same
-parameter: for example, two observed inputs with the same target property from
-different experiments, or a constitutive property with the same name as an
-observed input's target property. Listing the same property twice in
-`required_properties` also raises `ValueError`.
+measured before the experiment that uses it. A `discoveryspace` is consistent,
+and can be created, only when, for each experiment with observed inputs:
+
+- all its observed inputs come from one experiment.
+- the space holds exactly one parameterization of that experiment, either the
+  default or a custom one.
+- it is not part of, and does not depend on, a cycle of experiments that
+  require each other's outputs. Chains, where an experiment uses the output of
+  another experiment with observed inputs, are allowed.
+
+Two inputs can't map to the same parameter: for example, a constitutive
+property with the same name as an observed input's target property. Listing the
+same property twice in `required_properties` also raises `ValueError`.
 
 ### Declaring an experiment version
 

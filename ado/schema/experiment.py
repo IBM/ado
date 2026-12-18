@@ -902,21 +902,21 @@ class Experiment(pydantic.BaseModel):
     def propertyValuesFromEntity(self, entity: "Entity", target: bool = False) -> dict:
         """Given an entity returns the values for the required and optional properties of the Experiment instance
 
-        If a required property is an ObservedProperty it may have multiple values.
-        This method will return all values if more than one
-        i.e. the value of the property identifier in the returned dictionary will be a list.
-
-        If there is only one value for the property the value of the property identifier in the returned dictionary will be that value
+        The value returned for each property is:
+        - required constitutive property: the entity's value
+        - required observed property: the value measured by any parameterization, or version, of the
+          experiment it references (see Entity.values_for_observed_property).
+          If the entity has more than one such value, a list of them
+        - optional property: the entity's value if it has one, otherwise the experiment's parameterized value
 
         Parameters:
             entity: An Entity
             target: If True observed properties will be added to a key with the target property name rather than the observed property name.
                 e.g. if experiment A measurements property x, then with target=False, the key in the returned dictionary will be A.x
                      if target=True it will be 'x'.
-                In the later case if the experiment depends on A.x and B.x both values will be added to 'x'
 
         Returns:
-            A dictionary of property identifier: property value pairs
+            A dictionary of property identifier: value pairs, with the values described above.
 
         Raises:
             ValueError: If entity does not have a value for a required property of the Experiment instance
@@ -926,7 +926,7 @@ class Experiment(pydantic.BaseModel):
         identifierValueMap = {}
         for prop in self.requiredProperties:
             if isinstance(prop, ObservedProperty):
-                values = entity.valuesForProperty(prop)
+                values = entity.values_for_observed_property(prop, exact_match=False)
                 ident = prop.targetProperty.identifier if target else prop.identifier
                 if not values:
                     raise ValueError(

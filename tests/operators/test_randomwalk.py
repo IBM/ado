@@ -1,9 +1,13 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
+import importlib
+import sys
+
 import pytest
 
 import ado.modules.operators.collections
+import ado.modules.operators.random_walk
 from ado.core.discoveryspace.samplers import (
     ExplicitEntitySpaceGridSampleGenerator,
     WalkModeEnum,
@@ -392,3 +396,23 @@ def test_random_walk_selector_filter_succeeds_when_fewer_entities_pass(
     assert operation_output.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
     assert operation_output.operation.metadata["entities_submitted"] == 0
     assert operation_output.operation.metadata["experiments_requested"] == 0
+
+
+def test_deprecated_randomwalk_module_reexports_the_random_walk_package(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Importing ado.modules.operators.randomwalk warns and gives the random_walk package's objects.
+
+    Args:
+        monkeypatch: Removes any cached import of the deprecated module, so it is
+            imported again, and restores the cache afterwards.
+    """
+
+    monkeypatch.delitem(sys.modules, "ado.modules.operators.randomwalk", raising=False)
+    with pytest.warns(DeprecationWarning, match="ado.modules.operators.random_walk"):
+        deprecated_module = importlib.import_module("ado.modules.operators.randomwalk")
+
+    package = ado.modules.operators.random_walk
+    assert deprecated_module.__all__ == package.__all__
+    for name in package.__all__:
+        assert getattr(deprecated_module, name) is getattr(package, name)

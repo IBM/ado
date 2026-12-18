@@ -714,6 +714,82 @@ def test_ado_context_set_context(
     assert activate_context_result.output == activate_context_expected_output
 
 
+def test_ado_context_keeps_name_that_differs_from_project(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado to keep a context's registered name as the default context
+    when it differs from the project field inside the context file.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    context_name = "alias"
+    assert context_name != valid_ado_sqlite_project_context.project
+    ado_configuration.project_context_path_for_context(context_name).write_text(
+        valid_ado_sqlite_context_yaml
+    )
+
+    runner = CliRunner()
+    activate_result = runner.invoke(ado, ["context", context_name])
+    assert activate_result.exit_code == 0, activate_result.output
+
+    # Loading the default context must not replace its name with the
+    # project field, so later commands still find it
+    for command in (["context"], ["get", "spaces"], ["context"]):
+        result = runner.invoke(ado, command)
+        assert result.exit_code == 0, result.output
+
+    context_result = runner.invoke(ado, ["context"])
+    assert context_result.output.strip() == context_name
+    stored_configuration = json.loads(ado_configuration.config_file.read_text())
+    assert stored_configuration["default_context"] == context_name
+
+
+def test_ado_context_keeps_copied_context_as_default(
+    tmp_path: Path,
+    valid_ado_sqlite_context_yaml: str,
+    valid_ado_sqlite_project_context: ProjectContext,
+) -> None:
+    """
+    We expect ado to keep a copied context as the default context instead of
+    switching back to the context named after its project field.
+
+    Args:
+        tmp_path: Temporary directory unique to the test.
+        valid_ado_sqlite_context_yaml: YAML content of a valid SQLite context.
+        valid_ado_sqlite_project_context: The ProjectContext described by that YAML.
+    """
+    ado_configuration = AdoConfiguration.load(
+        do_not_fail_on_available_contexts=True, _override_config_dir=tmp_path
+    )
+    original_name = valid_ado_sqlite_project_context.project
+    copy_name = "local-copy"
+    for context_name in (original_name, copy_name):
+        ado_configuration.project_context_path_for_context(context_name).write_text(
+            valid_ado_sqlite_context_yaml
+        )
+
+    runner = CliRunner()
+    activate_result = runner.invoke(ado, ["context", copy_name])
+    assert activate_result.exit_code == 0, activate_result.output
+
+    for _ in range(2):
+        context_result = runner.invoke(ado, ["context"])
+        assert context_result.exit_code == 0, context_result.output
+        assert context_result.output.strip() == copy_name
+
+    stored_configuration = json.loads(ado_configuration.config_file.read_text())
+    assert stored_configuration["default_context"] == copy_name
+
+
 def test_ado_context_cannot_set_invalid_context(tmp_path: Path) -> None:
     """
     We expect ado to disallow setting a context that is invalid (exists but has invalid content).

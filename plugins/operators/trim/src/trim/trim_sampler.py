@@ -107,7 +107,8 @@ class TrimSampleSelector(BaseSampler):
                 used to initialise the injected_defaults DataFrame.
 
         Returns:
-            The number of entities that did not measure their targetOutput.
+            The number of results that failed, stopped before their experiment
+            completed, or did not measure their targetOutput.
         """
         from ado.schema.result import (
             IntermediateMeasurementResult,

@@ -117,111 +117,118 @@ These steps create the titration space from the
 
 ## How FLORA Works
 
-FLORA uses the disagreement between the trees of a Random Forest and the
-number of measurements in each leaf to score the remaining entities. It
-selects the entity with the highest score. A **label** is the measured target
-value for one entity.
+??? info "The math behind FLORA's selection"
 
-### 1. The Pilot Sample (Bootstrap Phase)
+    FLORA uses the disagreement between the trees of a Random Forest and the
+    number of measurements in each leaf to score the remaining entities. It
+    selects the entity with the highest score. A **label** is the measured target
+    value for one entity.
 
-FLORA first reads existing target measurements. Each entity with a target
-measurement counts once toward `pilotSize`. If an entity has several
-measurements of the target, FLORA uses the first finite one. If fewer than `pilotSize`
-labelled entities are available, FLORA selects additional unmeasured entities
-uniformly at random without replacement, using `seed`. These measurements
-provide the initial training data for the Random Forest.
+    **1. The Pilot Sample (Bootstrap Phase)**
 
-### 2. Disagreement Between Trees
+    FLORA first reads existing target measurements. Each entity with a target
+    measurement counts once toward `pilotSize`. If an entity has several
+    measurements of the target, FLORA uses the first finite one. If fewer than
+    `pilotSize` labelled entities are available, FLORA selects additional
+    unmeasured entities uniformly at random without replacement, using `seed`.
+    These measurements provide the initial training data for the Random Forest.
 
-FLORA fits a Random Forest of $T$ trees on the labelled entities. Let
-$\hat{y}_t(\mathbf{x})$ be the prediction of tree $t$ for entity $\mathbf{x}$
-and $\bar{y}(\mathbf{x})$ the mean prediction of the trees. The **disagreement**
-of entity $\mathbf{x}$ is the variance of the tree predictions:
+    **2. Disagreement Between Trees**
 
-$$
-d(\mathbf{x}) = \frac{1}{T} \sum_{t=1}^{T}
-\left( \hat{y}_t(\mathbf{x}) - \bar{y}(\mathbf{x}) \right)^2
-$$
+    FLORA fits a Random Forest of $T$ trees on the labelled entities. Let
+    $\hat{y}_t(\mathbf{x})$ be the prediction of tree $t$ for entity $\mathbf{x}$
+    and $\bar{y}(\mathbf{x})$ the mean prediction of the trees. The **disagreement**
+    of entity $\mathbf{x}$ is the variance of the tree predictions:
 
-FLORA computes $d(\mathbf{x})$ for every entity in the pool. A high value
-means the individual trees give different predictions for that entity.
+    $$
+    d(\mathbf{x}) = \frac{1}{T} \sum_{t=1}^{T}
+    \left( \hat{y}_t(\mathbf{x}) - \bar{y}(\mathbf{x}) \right)^2
+    $$
 
-### 3. Leaf Gain
+    FLORA computes $d(\mathbf{x})$ for every entity in the pool. A high value
+    means the individual trees give different predictions for that entity.
 
-For each tree $t$ and leaf $\ell$, let
+    **3. Leaf Gain**
 
-- $p_{t\ell}$ be the number of pool entities in the leaf.
-- $c_{t\ell}$ be the number of measured entities in the leaf.
-- $D_{t\ell} = \sum_{\mathbf{x} \in \ell} d(\mathbf{x})$ be the total
-  disagreement of the entities in the leaf.
-- $N$ be the number of entities in the pool.
+    For each tree $t$ and leaf $\ell$, let
 
-FLORA treats the leaf's mean disagreement as a proxy for its prediction error.
-The $p_{t\ell}$ pool entities share $c_{t\ell}$ labels, so the leaf's estimated
-risk is $\frac{D_{t\ell}}{N\,c_{t\ell}}$.
+    - $p_{t\ell}$ be the number of pool entities in the leaf.
+    - $c_{t\ell}$ be the number of measured entities in the leaf.
+    - $D_{t\ell} = \sum_{\mathbf{x} \in \ell} d(\mathbf{x})$ be the total
+      disagreement of the entities in the leaf.
+    - $N$ be the number of entities in the pool.
 
-One more label in the leaf lowers this risk by
-$\frac{D_{t\ell}}{N\,c_{t\ell}(c_{t\ell}+1)}$. The newly measured entity no
-longer needs a prediction, which removes a further
-$\frac{D_{t\ell}}{N\,p_{t\ell}}$. The **gain** of the leaf is the sum of both
-terms:
+    FLORA treats the leaf's mean disagreement as a proxy for its prediction error.
+    The $p_{t\ell}$ pool entities share $c_{t\ell}$ labels, so the leaf's estimated
+    risk is $\frac{D_{t\ell}}{N\,c_{t\ell}}$.
 
-$$
-g_{t\ell} = \frac{D_{t\ell}}{N}
-\left( \frac{1}{c_{t\ell}(c_{t\ell}+1)} + \frac{1}{p_{t\ell}} \right)
-$$
+    One more label in the leaf lowers this risk by
+    $\frac{D_{t\ell}}{N\,c_{t\ell}(c_{t\ell}+1)}$. The newly measured entity no
+    longer needs a prediction, which removes a further
+    $\frac{D_{t\ell}}{N\,p_{t\ell}}$. The **gain** of the leaf is the sum of both
+    terms:
 
-The gain is large for leaves with high disagreement and few labels. It falls as
-labels accumulate. Every leaf of a fitted tree contains at least one measured
-entity, because the forest builds each leaf from labelled entities, so
-$c_{t\ell} \ge 1$.
+    $$
+    g_{t\ell} = \frac{D_{t\ell}}{N}
+    \left( \frac{1}{c_{t\ell}(c_{t\ell}+1)} + \frac{1}{p_{t\ell}} \right)
+    $$
 
-At each step, FLORA scores every unmeasured entity by the mean gain of the
-leaves it reaches, where $\ell_t(\mathbf{x})$ is its leaf in tree $t$:
+    The gain is large for leaves with high disagreement and few labels. It
+    falls as labels accumulate. Every leaf of a fitted tree contains at least
+    one measured entity, because the forest builds each leaf from labelled
+    entities, so $c_{t\ell} \ge 1$.
 
-$$
-s(\mathbf{x}) = \frac{1}{T} \sum_{t=1}^{T} g_{t\,\ell_t(\mathbf{x})}
-$$
+    At each step, FLORA scores every unmeasured entity by the mean gain of the
+    leaves it reaches, where $\ell_t(\mathbf{x})$ is its leaf in tree $t$:
 
-FLORA selects $\arg\max_{\mathbf{x}} s(\mathbf{x})$ over the unmeasured
-entities. When several entities have exactly the same maximum score, it draws
-one of them uniformly with a seeded random generator.
+    $$
+    s(\mathbf{x}) = \frac{1}{T} \sum_{t=1}^{T} g_{t\,\ell_t(\mathbf{x})}
+    $$
 
-For example, consider two leaves in one tree of the forest. The pool contains
-ten entities, and four entities have target measurements:
+    FLORA selects $\arg\max_{\mathbf{x}} s(\mathbf{x})$ over the unmeasured
+    entities. When several entities have exactly the same maximum score, it draws
+    one of them uniformly with a seeded random generator.
 
-| Leaf | Pool count $p$ | Measured count $c$ | Total disagreement $D$ | Gain |
-| :--- | :--- | :--- | :--- | :--- |
-| Left | 6 | 1 | 3.0 | `0.3 × (1/2 + 1/6) = 0.200` |
-| Right | 4 | 3 | 0.8 | `0.08 × (1/12 + 1/4) = 0.027` |
+    For example, consider two leaves in one tree of the forest. The pool contains
+    ten entities, and four entities have target measurements:
 
-This tree contributes a larger gain for candidates in its left leaf, where
-one label supports six entities and disagreement is higher. FLORA averages
-that contribution with each candidate's gain from the other trees.
+    <!-- markdownlint-disable MD013 -->
 
-### 4. Refits and Stopping
+    | Leaf | Pool count $p$ | Measured count $c$ | Total disagreement $D$ | Gain |
+    | :--- | :--- | :--- | :--- | :--- |
+    | Left | 6 | 1 | 3.0 | `0.3 × (1/2 + 1/6) = 0.200` |
+    | Right | 4 | 3 | 0.8 | `0.08 × (1/12 + 1/4) = 0.027` |
 
-Between refits, FLORA keeps the fitted trees and updates the measured count of
-each leaf after every new measurement. After fitting on $n$ measured entities,
-FLORA refits the forest when the number of measured entities reaches
+    <!-- markdownlint-enable MD013 -->
 
-$$
-n + \left\lceil \frac{n}{\ln(n + 1)} \right\rceil
-$$
+    This tree contributes a larger gain for candidates in its left leaf, where
+    one label supports six entities and disagreement is higher. FLORA averages
+    that contribution with each candidate's gain from the other trees.
 
-Starting with five entities, the first four fits use 5, 8, 12, and 17
-measured entities. The interval between refits grows more slowly than the
-sample, so FLORA refits often while the forest is learning quickly and less
-often later. Each refit draws a new forest seed from `seed`. FLORA has no
-`epochLength` parameter.
+    **4. Refits and Stopping**
 
-Sampling ends when the operation selects `numberEntities` new entities or
-exhausts the unmeasured pool. Existing target measurements count toward the
-pilot and training set, but they do not consume this budget.
+    Between refits, FLORA keeps the fitted trees and updates the measured count
+    of each leaf after every new measurement. After fitting on $n$ measured
+    entities, FLORA refits the forest when the number of measured entities
+    reaches
 
-If some entities still have no label, FLORA fits the final predictor on all
-labels and predicts their targets. When every entity has a label, the table
-holds measurements only.
+    $$
+    n + \left\lceil \frac{n}{\ln(n + 1)} \right\rceil
+    $$
+
+    Starting with five entities, the first four fits use 5, 8, 12, and 17
+    measured entities. The interval between refits grows more slowly than the
+    sample, so FLORA refits often while the forest is learning quickly and less
+    often later. Each refit draws a new forest seed from `seed`. FLORA has no
+    `epochLength` parameter.
+
+    Sampling ends when the operation selects `numberEntities` new entities or
+    exhausts the unmeasured pool. Existing target measurements count toward the
+    pilot and training set, but they do not consume this budget.
+
+    If some entities still have no label, FLORA fits the final predictor on all
+    labels and predicts their targets. When every entity has a label, the table
+    holds measurements only.
 
 ---
 

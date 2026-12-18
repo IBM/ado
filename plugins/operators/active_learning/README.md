@@ -6,7 +6,7 @@ measuring when each experiment is expensive.
 - [`pkh`](#pkh-predictive-kernel-herding) measures a representative sample of
   the space and returns a completed table.
 - [`flora`](#flora) measures the entities where Random Forest trees disagree
-  most and saves a predictor of the target.
+  most and returns a completed table.
 
 ## PKH: Predictive Kernel Herding
 
@@ -30,9 +30,9 @@ The discovery space needs a finite grid and exactly one experiment, and
 
 ## FLORA
 
-The `flora` characterize operator measures a fixed budget of entities and saves
-a predictor of the target together with a table of measured and predicted
-values. It chooses entities in four steps:
+The `flora` characterize operator measures a fixed budget of entities and returns
+a table with the measured value where it ran the experiment and a model
+prediction everywhere else. It chooses entities in four steps:
 
 1. **Start from what is known.** Target values already in the sample store
    count toward a small random pilot.
@@ -43,10 +43,8 @@ values. It chooses entities in four steps:
    disagreement of its leaves and the number of measurements they hold, waits
    for the selected entity's value, and refits the forest at a growing
    interval.
-4. **Save a predictor.** A Random Forest, or optionally AutoGluon, trained on
-   all measurements predicts the remaining entities. FLORA writes
-   `combined_predictions.csv`, `metadata.json` and the model to
-   `{outputDirectory}_finalized/`.
+4. **Complete the table.** The final AutoGluon model that PKH also uses,
+   trained on all measurements, predicts the remaining entities.
 
 The discovery space needs a finite grid and exactly one experiment, and
 `targetOutput` selects the numeric output to model.

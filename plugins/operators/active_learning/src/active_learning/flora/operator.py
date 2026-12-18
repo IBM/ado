@@ -3,277 +3,203 @@
 
 """FLORA characterize operator for ADO."""
 
-import contextlib
-import datetime as dt
+import inspect
 import logging
-import pickle
-from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Literal
 
 import numpy as np
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field
-from sklearn.pipeline import Pipeline
 
-from active_learning.flora.data import encode_feature_matrix, measured_labels
-from active_learning.flora.parameters import FLORAParameters
-from active_learning.flora.sampler import build_forest
+from active_learning.flora.parameters import FLORAOperatorParameters
 from active_learning.pkh.data import (
+    candidate_coordinates,
     candidate_entities,
+    feature_frame,
+    measured_labels,
     validate_candidate_space,
     validate_target_output,
+    walk_measurement_labels,
+)
+from ado.core.datacontainer.resource import (
+    DataContainer,
+    DataContainerResource,
+    TabularData,
 )
 from ado.core.discoveryspace.space import DiscoverySpace
+from ado.core.metadata import ConfigurationMetadata
 from ado.core.operation.config import FunctionOperationInfo
 from ado.core.operation.operation import OperationException, OperationOutput
 from ado.core.operation.resource import (
     OperationExitStateEnum,
     OperationResourceEventEnum,
+    OperationResourceStatus,
 )
 from ado.modules.operators.collections import characterize_operation, explore
 from ado.schema.observed_property import ObservedProperty
 
-if TYPE_CHECKING:
-    from autogluon.tabular import TabularPredictor
-
 logger = logging.getLogger(__name__)
 
-FLORA_VERSION = "0.1.0"
 # AutoGluon's default holdout leaves only one training row with three labels.
 _MIN_AUTOGLUON_LABELS = 4
 
-
-class FLORAPredictorMetadata(BaseModel):
-    """Describe the saved FLORA predictor.
-
-    Attributes:
-        model_config: Pydantic configuration that rejects unknown fields.
-        backend: The final predictor backend.
-        targetOutput: The modelled target property.
-        featureNames: The feature columns, in model order.
-        categoricalColumns: The feature columns treated as categorical.
-        measuredCount: The number of measured entities used for training.
-        createdTimestamp: When the predictor was written, in ISO 8601 format.
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    backend: Annotated[Literal["random_forest", "autogluon"], Field()]
-    targetOutput: Annotated[str, Field()]
-    featureNames: Annotated[list[str], Field()]
-    categoricalColumns: Annotated[list[str], Field()]
-    measuredCount: Annotated[int, Field(ge=0)]
-    createdTimestamp: Annotated[str, Field()]
+# Newer ado-core versions add a requires_ray option: set it if available.
+_RAY_OPTION = (
+    {"requires_ray": True}
+    if "requires_ray" in inspect.signature(characterize_operation).parameters
+    else {}
+)
 
 
-class PredictorExport:
-    """Fit a predictor and write its artifacts for the measured candidate pool.
-
-    Refresh the target values and check that the measurement budget was met.
-
-    Args:
-        discovery_space: The space whose candidates are modelled.
-        target: The observed property to predict.
-        parameters: The FLORA parameters.
-        directory: Where to write the predictor artifacts.
-        sampled_identifiers: Identifiers of the entities this operation measured.
-
-    Raises:
-        ValueError: If a sampled entity lacks a finite target measurement, there
-            are too few labels for the predictor, or the measurement budget is
-            incomplete while unmeasured candidates remain.
-    """
-
-    def __init__(
-        self,
-        discovery_space: DiscoverySpace,
-        target: ObservedProperty,
-        parameters: FLORAParameters,
-        directory: Path,
-        sampled_identifiers: set[str],
-    ) -> None:
-        entities = candidate_entities(discovery_space)
-        labels = measured_labels(discovery_space, target, entities)
-        if missing := sampled_identifiers.difference(labels):
-            raise ValueError(
-                f"Missing finite target measurements for '{target.identifier}': "
-                f"{', '.join(sorted(missing))}"
-            )
-        self.frame, self.features, self.encoder = encode_feature_matrix(
-            discovery_space, entities
-        )
-        self.frame.index = [entity.identifier for entity in entities]
-        self.labels = pd.Series(labels, dtype=float).reindex(self.frame.index)
-        self.measured = self.labels.notna().to_numpy()
-        measured_count = int(self.measured.sum())
-        if (
-            parameters.finalPredictor == "autogluon"
-            and measured_count < _MIN_AUTOGLUON_LABELS
-        ):
-            raise ValueError(
-                f"AutoGluon requires at least {_MIN_AUTOGLUON_LABELS} target labels "
-                f"and collected {measured_count}."
-            )
-        if measured_count == 0:
-            raise ValueError(f"No completed measurements for '{target.identifier}'.")
-        if (
-            len(sampled_identifiers) < parameters.numberEntities
-            and not self.measured.all()
-        ):
-            raise ValueError(
-                "Measurement budget is incomplete: collected "
-                f"{len(sampled_identifiers)} of {parameters.numberEntities} new entities "
-                "while unmeasured candidates remain."
-            )
-        self.target_name = target.targetProperty.identifier
-        self.parameters = parameters
-        self.directory = directory
-
-    def fit_autogluon(self) -> "TabularPredictor":
-        """Fit and save the regression model on the measured rows of the feature frame.
-
-        Returns:
-            The fitted AutoGluon predictor.
-        """
-        from autogluon.tabular import TabularPredictor
-
-        training = self.frame.loc[self.measured].copy()
-        training[self.target_name] = self.labels[self.measured]
-        training = training.astype(
-            dict.fromkeys(training.select_dtypes("number"), float)
-        )
-        model = TabularPredictor(
-            label=self.target_name,
-            problem_type="regression",
-            path=str(self.directory / "autogluon"),
-            verbosity=1,
-            learner_kwargs={"random_state": self.parameters.seed},
-        )
-        options = self.parameters.autoGluon
-        model.fit(
-            train_data=training,
-            **options.model_dump(by_alias=True, exclude_none=True),
-        )
-        return model
-
-    def save_forest(self) -> Pipeline:
-        """Fit a forest on all measured labels and save it with its encoder.
-
-        Returns:
-            The pipeline of the encoder and the forest.
-        """
-        forest = build_forest(self.parameters, self.parameters.seed).fit(
-            self.features[self.measured], self.labels[self.measured]
-        )
-        model = Pipeline([("features", self.encoder), ("forest", forest)])
-        with (self.directory / "model.pkl").open("wb") as model_file:
-            pickle.dump(model, model_file, protocol=5)
-        return model
-
-    def save_predictions(self, model: "Pipeline | TabularPredictor") -> None:
-        """Write full-space predictions and the predictor metadata.
-
-        Args:
-            model: The fitted model that predicts the unmeasured entities.
-        """
-        table = self.frame.assign(entityIdentifier=self.frame.index)
-        table[self.target_name] = self.labels
-        table["is_predicted"] = ~self.measured
-        if (~self.measured).any():
-            table.loc[~self.measured, self.target_name] = np.asarray(
-                model.predict(self.frame.loc[~self.measured])
-            )
-        table.to_csv(self.directory / "combined_predictions.csv", index=False)
-        metadata = FLORAPredictorMetadata(
-            backend=self.parameters.finalPredictor,
-            targetOutput=self.target_name,
-            featureNames=self.frame.columns.tolist(),
-            categoricalColumns=self.frame.select_dtypes(
-                include="category"
-            ).columns.tolist(),
-            measuredCount=int(self.measured.sum()),
-            createdTimestamp=dt.datetime.now(dt.UTC).isoformat(),
-        )
-        (self.directory / "metadata.json").write_text(
-            metadata.model_dump_json(indent=2)
-        )
-
-
-def _finalize_model(export: PredictorExport, parameters: FLORAParameters) -> None:
-    """Train the chosen final predictor on all available FLORA labels and save it.
-
-    Args:
-        export: The measured pool and output location.
-        parameters: The FLORA parameters.
-    """
-    if parameters.finalPredictor == "autogluon":
-        model = export.fit_autogluon()
-    else:
-        model = export.save_forest()
-    export.save_predictions(model)
-
-
-def _check_autogluon_budget(
+def _complete_dataset(
     discovery_space: DiscoverySpace,
-    parameters: FLORAParameters,
+    parameters: FLORAOperatorParameters,
     target: ObservedProperty,
-    pool_size: int,
-) -> None:
-    """Require enough labels for AutoGluon's training and validation split.
+    sampled_labels: dict[str, int | float | None],
+) -> DataContainerResource:
+    """Complete the table of the candidate pool with predictions where labels are missing.
 
     Args:
-        discovery_space: The space to sample.
+        discovery_space: The finite space whose candidates the table covers.
         parameters: The FLORA parameters.
-        target: The observed property to predict.
-        pool_size: The number of candidates in the space.
+        target: The observed property being predicted.
+        sampled_labels: Labels read from the child walk, with None where the walk
+            produced no finite target.
+
+    Returns:
+        The completed dataset.
 
     Raises:
-        ValueError: If the budget and existing labels cannot reach the minimum.
+        ValueError: If a sampled label is missing, the measurement budget is
+            incomplete while candidates remain, or a prediction is not finite.
     """
-    attainable = parameters.numberEntities
-    if attainable < _MIN_AUTOGLUON_LABELS:
-        attainable += len(
-            measured_labels(
-                discovery_space, target, candidate_entities(discovery_space)
-            )
-        )
-    attainable = min(attainable, pool_size)
-    if attainable < _MIN_AUTOGLUON_LABELS:
+    entities = candidate_entities(discovery_space)
+    labels = measured_labels(discovery_space, target, entities)
+    if missing := [
+        identifier
+        for identifier, label in sampled_labels.items()
+        if label is None or identifier not in labels
+    ]:
         raise ValueError(
-            f"AutoGluon requires at least {_MIN_AUTOGLUON_LABELS} target labels "
-            f"and can reach at most {attainable} with this budget and space."
+            f"Missing finite target measurements for '{target.identifier}': "
+            f"{', '.join(sorted(missing))}"
         )
+    labels.update(
+        (identifier, label)
+        for identifier, label in sampled_labels.items()
+        if label is not None
+    )
+
+    identifiers = [entity.identifier for entity in entities]
+    measured = np.array([identifier in labels for identifier in identifiers])
+    target_name = target.targetProperty.identifier
+    coordinates = candidate_coordinates(entities)
+    metadata = ConfigurationMetadata(name="FLORA predictions")
+    if not measured.all():
+        if len(sampled_labels) < parameters.numberEntities:
+            raise ValueError(
+                "FLORA measurement budget is incomplete: collected "
+                f"{len(sampled_labels)} of {parameters.numberEntities} "
+                "new entities while unmeasured candidates remain."
+            )
+        from active_learning.pkh.autogluon import predict_unmeasured
+
+        frame = feature_frame(discovery_space, coordinates)
+        frame.index = identifiers
+        predictions, predictor_metadata = predict_unmeasured(
+            frame,
+            pd.Series(labels, dtype=float).reindex(identifiers),
+            target_name,
+            parameters.predictor_parameters(),
+        )
+        if not np.isfinite(predictions).all():
+            raise ValueError(f"Non-finite predictions for '{target.identifier}'.")
+        labels.update(zip(frame.index[~measured], predictions.tolist(), strict=True))
+        metadata.labels = predictor_metadata
+    columns = {
+        **coordinates,
+        "entityIdentifier": identifiers,
+        target_name: [labels[identifier] for identifier in identifiers],
+        "is_predicted": (~measured).tolist(),
+    }
+    return DataContainerResource(
+        config=DataContainer(
+            tabularData={"predictions": TabularData(data=columns)},
+            metadata=metadata,
+        )
+    )
+
+
+def _output_after_sampling(
+    walk: OperationOutput,
+    discovery_space: DiscoverySpace,
+    parameters: FLORAOperatorParameters,
+    target: ObservedProperty,
+) -> OperationOutput:
+    """Return the child operation, with the completed dataset on success.
+
+    Otherwise the output carries the failed status of the walk or of publication.
+
+    Args:
+        walk: The output of the child random walk.
+        discovery_space: The finite space that was sampled.
+        parameters: The FLORA parameters.
+        target: The observed property being predicted.
+
+    Returns:
+        The child operation, plus the dataset when the walk and the publication
+        both succeed.
+    """  # noqa: DOC501, DOC503 - the ValueErrors raised in the try block are caught
+    result = OperationOutput(resources=[walk.operation], exitStatus=walk.exitStatus)
+    if walk.exitStatus.exit_state != OperationExitStateEnum.SUCCESS:
+        return result
+
+    try:
+        sampled_labels = walk_measurement_labels(
+            discovery_space, target, walk.operation.identifier
+        )
+        if len(sampled_labels) < walk.operation.metadata.get("entities_submitted", 0):
+            raise ValueError("The child walk is missing measurement results.")
+        dataset = _complete_dataset(discovery_space, parameters, target, sampled_labels)
+    except Exception as error:
+        logger.exception("FLORA could not publish the completed dataset")
+        result.exitStatus = OperationResourceStatus(
+            event=OperationResourceEventEnum.FINISHED,
+            exit_state=OperationExitStateEnum.ERROR,
+            message=f"FLORA could not publish the completed dataset: {error}",
+        )
+        return result
+    result.resources.append(dataset)
+    return result
 
 
 @characterize_operation(
     name="flora",
-    configuration_model=FLORAParameters,
-    example_configuration=FLORAParameters.example_configuration(),
-    description="Selects entities using disagreement between Random Forest predictions.",
-    version=FLORA_VERSION,
-    requires_ray=True,
+    configuration_model=FLORAOperatorParameters,
+    example_configuration=FLORAOperatorParameters.example_configuration(),
+    description="Selects entities using disagreement between Random Forest trees.",
+    version="0.1.0",
+    **_RAY_OPTION,
 )
 def flora(
     discoverySpace: DiscoverySpace,
     operationInfo: FunctionOperationInfo | None = None,
     *,
-    parameters: FLORAParameters,
+    parameters: FLORAOperatorParameters,
 ) -> OperationOutput:
-    """Collect measurements with FLORA and save a final predictor of the target property.
+    """Measure entities with FLORA and return the completed table for the finite space.
 
     Args:
-        discoverySpace: The finite space to sample.
+        discoverySpace: The finite space to sample and complete.
         operationInfo: Information about the running operation, if any.
         parameters: The FLORA parameters.
 
     Returns:
-        The child random-walk operation.
+        The child random-walk operation and, on success, the completed dataset.
 
     Raises:
         ValueError: If the space or the budget cannot support the configured
             predictor.
         RuntimeError: If the ``random_walk`` operator is not available.
-    """  # noqa: DOC503 - the ValueErrors are raised by the validation helpers
+    """
     # Import lazily to avoid a circular import during plugin loading.
     from ado.modules.operators.randomwalk import (
         CustomSamplerConfiguration,
@@ -283,14 +209,23 @@ def flora(
 
     target = validate_target_output(parameters.targetOutput, discoverySpace)
     pool_size = validate_candidate_space(discoverySpace.entitySpace)
-    if parameters.finalPredictor == "autogluon":
-        _check_autogluon_budget(discoverySpace, parameters, target, pool_size)
+    attainable = parameters.numberEntities
+    if attainable < pool_size:
+        attainable += len(measured_labels(discoverySpace, target))
+    if attainable < pool_size:
+        if attainable < _MIN_AUTOGLUON_LABELS:
+            raise ValueError(
+                f"FLORA requires at least {_MIN_AUTOGLUON_LABELS} target labels "
+                f"for AutoGluon and can reach at most {attainable}."
+            )
+        from active_learning.pkh.autogluon import validate_knn_prediction
+
+        validate_knn_prediction(
+            parameters.predictor_parameters(), attainable, discoverySpace.entitySpace
+        )
     random_walk = explore.operators["random_walk"].function
     if random_walk is None:
         raise RuntimeError("The random_walk operator is not available.")
-    base_directory = Path(parameters.outputDirectory).expanduser().resolve()
-    final_directory = base_directory.with_name(f"{base_directory.name}_finalized")
-    final_directory.mkdir(parents=True, exist_ok=False)
     sampling = RandomWalkParameters(
         batchSize=1,
         singleMeasurement=False,
@@ -303,31 +238,24 @@ def flora(
             parameters=parameters,
         ),
     )
+    # Describe the nested walk with its own metadata and keep the other fields.
+    walk_info = (operationInfo or FunctionOperationInfo()).model_copy(
+        update={
+            "metadata": ConfigurationMetadata(
+                name="FLORA sampling",
+                description="Measures the entities that FLORA selects.",
+            )
+        }
+    )
     try:
-        try:
-            walk = random_walk(discoverySpace, operationInfo, parameters=sampling)
-        except OperationException as error:
-            return OperationOutput(
-                resources=[error.operation],
-                exitStatus=next(
-                    status
-                    for status in reversed(error.operation.status)
-                    if status.event == OperationResourceEventEnum.FINISHED
-                ),
-            )
-        result = OperationOutput(resources=[walk.operation], exitStatus=walk.exitStatus)
-        if walk.exitStatus.exit_state == OperationExitStateEnum.SUCCESS:
-            sampled = discoverySpace.sample_store.entity_identifiers_in_operations(
-                walk.operation.identifier
-            )
-            _finalize_model(
-                PredictorExport(
-                    discoverySpace, target, parameters, final_directory, sampled
-                ),
-                parameters,
-            )
-            logger.info("Saved model and predictions to %s", final_directory)
-        return result
-    finally:
-        with contextlib.suppress(OSError):
-            final_directory.rmdir()
+        walk = random_walk(discoverySpace, walk_info, parameters=sampling)
+    except OperationException as error:
+        return OperationOutput(
+            resources=[error.operation],
+            exitStatus=next(
+                status
+                for status in reversed(error.operation.status)
+                if status.event == OperationResourceEventEnum.FINISHED
+            ),
+        )
+    return _output_after_sampling(walk, discoverySpace, parameters, target)

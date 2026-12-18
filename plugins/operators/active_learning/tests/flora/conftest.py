@@ -1,16 +1,28 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
-"""Finite discovery spaces for FLORA selection and export tests."""
+"""Finite discovery spaces, measurements and child walks for the FLORA tests."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack
 from pathlib import Path
 
 import pytest
+import ray
 
 from ado.core.discoveryspace.space import DiscoverySpace
+from ado.core.operation.config import (
+    DiscoveryOperationConfiguration,
+    DiscoveryOperationEnum,
+    DiscoveryOperationResourceConfiguration,
+    OperatorReference,
+)
+from ado.core.operation.operation import OperationOutput
+from ado.core.operation.resource import OperationResource
 from ado.core.samplestore.sql import SQLSampleStore
 from ado.metastore.project import ProjectContext
+from ado.modules.actuators.measurement_queue import MeasurementQueue
+from ado.modules.operators.discovery_space_manager import DiscoverySpaceManager
 from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.entity import Entity
 from ado.schema.entityspace import EntitySpaceRepresentation
@@ -30,10 +42,10 @@ def make_flora_space(
     """Build finite spaces over one SQLite store per test.
 
     Args:
-        tmp_path: Directory that holds the SQLite store.
+        tmp_path: Directory holding the SQLite store.
 
     Returns:
-        A factory that takes constitutive properties and returns the space.
+        A factory taking constitutive properties and returning the space.
     """
     location = SQLiteStoreConfiguration(
         path=str(tmp_path / "flora.db"), database="flora"
@@ -44,10 +56,10 @@ def make_flora_space(
         """Use one experiment with a reserved name and overlapping target names.
 
         Args:
-            properties: The constitutive properties of the entity space.
+            properties: Constitutive properties of the entity space.
 
         Returns:
-            The discovery space.
+            The discovery space over the properties.
         """
         experiment = Experiment(
             identifier="selected",
@@ -118,20 +130,89 @@ def record_flora_measurement() -> Callable[
 
 
 @pytest.fixture
-def categorical_space(
+def make_flora_child_random_walk_operation_output() -> Callable[
+    [DiscoverySpace], OperationOutput
+]:
+    """Create outputs of the RandomWalk operation that FLORA runs as its child.
+
+    Returns:
+        A factory taking a discovery space and returning a RandomWalk output for it.
+    """
+
+    def create(space: DiscoverySpace) -> OperationOutput:
+        """Create a RandomWalk output whose operation takes the space as input.
+
+        Args:
+            space: The space the RandomWalk operation samples.
+
+        Returns:
+            The RandomWalk output.
+        """
+        return OperationOutput(
+            operation=OperationResource(
+                operationType=DiscoveryOperationEnum.EXPLORE,
+                operatorIdentifier="random_walk",
+                config=DiscoveryOperationResourceConfiguration(
+                    inputs={"discoverySpace": space.reference},
+                    operation=DiscoveryOperationConfiguration(
+                        module=OperatorReference(
+                            operatorName="random_walk",
+                            operationType=DiscoveryOperationEnum.EXPLORE,
+                        )
+                    ),
+                ),
+            )
+        )
+
+    return create
+
+
+@pytest.fixture
+def start_discovery_space_manager() -> Iterator[
+    Callable[[DiscoverySpace], DiscoverySpaceManager]
+]:
+    """Start Ray discovery space managers and stop them, and their queues, afterwards.
+
+    Yields:
+        A function taking a space and returning a running manager that serves it.
+    """
+    with ExitStack() as cleanup:
+
+        def start(space: DiscoverySpace) -> DiscoverySpaceManager:
+            """Start a manager and its measurement queue for the space.
+
+            Args:
+                space: The space to serve.
+
+            Returns:
+                The running discovery space manager.
+            """
+            queue = MeasurementQueue()
+            cleanup.callback(queue.shutdown, force=True)
+            manager = DiscoverySpaceManager.remote(space=space, queue=queue)
+            cleanup.callback(ray.kill, manager)
+            return manager
+
+        yield start
+
+
+@pytest.fixture
+def partially_measured_space(
     make_flora_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
     record_flora_measurement: Callable[
         [DiscoverySpace, Entity, str, ObservedProperty, float], None
     ],
 ) -> DiscoverySpace:
-    """Label four of six entities, with a sibling and a foreign-operation distractor.
+    """Label four of six entities, and give a fifth only a sibling property.
 
-    The space has three numeric categories and two kinds. Entities
-    ``(a, 0)``, ``(a, 1)``, ``(a, 2)`` and ``(b, 0)`` carry the target.
+    The space has two kinds and three categorical levels. Entities ``(a, 0)``,
+    ``(a, 1)``, ``(a, 2)`` and ``(b, 0)`` carry the target, and ``(b, 1)`` carries
+    only the sibling output ``selected-self``.
 
     Args:
-        make_flora_space: Factory for finite discovery spaces.
-        record_flora_measurement: Function writing one measurement to the catalog.
+        make_flora_space: Factory of finite spaces over one SQLite store.
+        record_flora_measurement: Function writing one measurement of a given
+            operation to the catalog.
 
     Returns:
         A space whose entities are partly measured.
@@ -151,16 +232,15 @@ def categorical_space(
         ]
     )
     target, _, sibling = space.measurementSpace.observedProperties
-    labelled = [(("a", 0), 0.0), (("a", 1), 1.0), (("a", 2), 2.0), (("b", 0), 4.0)]
-    entities = {
-        (kind, level): space.entitySpace.entity_for_point(
-            {"kind": kind, "level": level}
+    point = space.entitySpace.entity_for_point
+    for (kind, level), value in [(("a", 0), 0.0), (("a", 1), 1.0), (("a", 2), 2.0)]:
+        record_flora_measurement(
+            space, point({"kind": kind, "level": level}), "prior-walk", target, value
         )
-        for kind in ("a", "b")
-        for level in (0, 1, 2)
-    }
-    space.sample_store.addEntities(list(entities.values()))
-    for point, value in labelled:
-        record_flora_measurement(space, entities[point], "prior-walk", target, value)
-    record_flora_measurement(space, entities[("b", 1)], "prior-walk", sibling, 999.0)
+    record_flora_measurement(
+        space, point({"kind": "b", "level": 0}), "prior-walk", target, 4.0
+    )
+    record_flora_measurement(
+        space, point({"kind": "b", "level": 1}), "prior-walk", sibling, 999.0
+    )
     return space

@@ -23,10 +23,9 @@ example, pH can change sharply as the added base neutralises the acid.
 Disagreement can help locate such a transition. When trees disagree, FLORA
 gives more weight to regions with fewer measurements, all else being equal.
 
-FLORA reuses existing target measurements. It saves a final model and a table
-of measured and predicted values for the whole candidate pool. The pool is
-every point in the finite grid of discrete values that defines the entity
-space.
+FLORA reuses existing target measurements. It returns a table of measured and
+predicted values for the whole candidate pool, which is every point in the
+finite grid of discrete values that defines the entity space.
 
 Each tree assigns an entity to a final node called a **leaf**. The candidate
 entities, their encoded features, and their leaf assignments must fit in the
@@ -34,78 +33,85 @@ memory available to the operator.
 
 FLORA requires exactly one experiment in the measurement space. That
 experiment can return several outputs. `targetOutput` selects the numeric
-output that guides sampling and model training.
+output that guides sampling and model training. The final predictor uses
+AutoGluon, so FLORA runs on Python 3.11–3.13.
+
+!!! warning "FLORA assumes a feasible space"
+
+    FLORA assumes that every entity in the space returns a finite
+    `targetOutput` value. If a selected entity returns none, for example because
+    its configuration is infeasible, FLORA stops with an error and creates no
+    data container. The measurements already taken stay in the sample store.
 
 ### Comparison with Other Operators
 
 | Operator | Type | Budget | Sampling / Strategy | Primary Deliverable |
 | :--- | :--- | :--- | :--- | :--- |
-| **`flora`** | `characterize` | Fixed entity budget | Prioritize leaves with high tree disagreement and few measurements | Surrogate model and predictions |
-| **[`pkh`](pkh.md)** | `characterize` | Fixed entity budget | Match the pool in forest leaf space | Surrogate model and predictions |
+| **`flora`** | `characterize` | Fixed entity budget | Prioritize leaves with high tree disagreement and few measurements | Table of measured and predicted values |
+| **[`pkh`](pkh.md)** | `characterize` | Fixed entity budget | Match the pool in forest leaf space | Table of measured and predicted values |
 | **[`trim`](trim.md)** | `characterize` | Adaptive up to a point limit | Stop when holdout scores stabilize or TRIM reaches its budget | Surrogate model and predictions |
 | **[`random_walk`](random-walk.md)** | `explore` | Fixed count or all entities | Sequential or random order (Sobol or CLHS with a custom sampler) | Sampled entity observations (no surrogate model) |
 | **[`ray_tune`](ray-tune.md)** | `explore` | Sample or time budget, with optional early stopping | Optimize a target metric | Best observed configuration and stop reason |
 
 ## Quick Start
 
-This example uses a current checkout of `ado` and a discovery space with at
-least 60 entities and a numeric `ph` output. For titration, follow the
-[tutorial prerequisites](../examples/flora.md#prerequisites), then
-[create the discovery space](../examples/flora.md#step-1-create-the-discovery-space).
+These steps create the titration space from the
+[tutorial](../examples/flora.md#step-1-create-the-discovery-space) and model its
+`ph`. Run the commands from the root of an `ado` checkout.
 
-**1. Install the core and plugin** from the repository root:
+1. Install `ado`, the FLORA plugin, and the example experiment:
 
-```bash
-pip install -e . -e plugins/operators/active_learning
-```
+    ```bash
+    pip install -e . \
+      -e plugins/operators/active_learning \
+      -e examples/titration/custom_experiments/
+    ```
 
-!!! tip
+    This installs AutoGluon with its required dependencies for the final
+    predictor. The last package provides the `titrate_strong_acid` experiment
+    that the space uses.
 
-    To use `finalPredictor: autogluon` on Python 3.11–3.13, install the optional
-    extra with
-    `pip install -e "plugins/operators/active_learning[autogluon]"`.
-    The default, `random_forest`, needs no extra install.
+2. Create the discovery space:
 
-**2. Save this configuration** as `operation_flora.yaml`.
+    ```bash
+    ado create space \
+      -f examples/titration/example_yamls/space_titration.yaml \
+      --new-sample-store
+    ```
 
-You must set `targetOutput` and `numberEntities`. The other parameters have
-defaults.
+    `--new-sample-store` creates an empty sample store for the measurements. The
+    command prints the identifier of the new space.
 
-```yaml
-inputs:
-  discoverySpace:
-    identifier: <your-space-identifier>
-    kind: discoveryspace
-operation:
-  module:
-    operationType: characterize
-    operatorName: flora
-  parameters:
-    targetOutput: ph     # property to model
-    numberEntities: 60   # new entities, including the pilot
-```
+3. Use this operation, which sets only the required `targetOutput` and
+   `numberEntities`:
 
-**3. Run FLORA** on the most recently created space in your active context.
-`--use-latest space` fills in the space identifier in the configuration.
+    <!-- prettier-ignore-start -->
 
-```bash
-ado create operation -f operation_flora.yaml --use-latest space
-```
+    ```yaml
+    {%
+      include-markdown "../../../plugins/operators/active_learning/examples/titration/operation_flora_minimal.yaml"
+    %}
+    ```
 
-After a successful run, list the files in the output directory.
+    <!-- prettier-ignore-end -->
 
-```bash
-ls -1 flora_models_finalized/
-```
+4. Run the operation on the space:
 
-```text
-combined_predictions.csv
-metadata.json
-model.pkl
-```
+    ```bash
+    ado create operation \
+      --use-latest space \
+      -f plugins/operators/active_learning/examples/titration/operation_flora_minimal.yaml
+    ```
 
-See [Working with FLORA output](#working-with-flora-output) to read the
-predictions or reload the model.
+    `--use-latest space` replaces the placeholder identifier in the file with
+    your latest space, the one from step 2. When the operation finishes, use the
+    printed identifier to [read the results](#read-the-results).
+
+!!! note "Remote Ray clusters"
+
+    Install the plugin, and the backend of any model family that you
+    configure, in the Python environment of the Ray job. See
+    [Installing Python packages on a remote Ray cluster](../advanced/remote-execution.md#installing-python-packages-on-a-remote-ray-cluster).
 
 ---
 
@@ -120,7 +126,7 @@ value for one entity.
 
 FLORA first reads existing target measurements. Each entity with a target
 measurement counts once toward `pilotSize`. If an entity has several
-measurements of the target, FLORA uses their mean. If fewer than `pilotSize`
+measurements of the target, FLORA uses the first finite one. If fewer than `pilotSize`
 labelled entities are available, FLORA selects additional unmeasured entities
 uniformly at random without replacement, using `seed`. These measurements
 provide the initial training data for the Random Forest.
@@ -213,8 +219,9 @@ Sampling ends when the operation selects `numberEntities` new entities or
 exhausts the unmeasured pool. Existing target measurements count toward the
 pilot and training set, but they do not consume this budget.
 
-FLORA then fits the final predictor on all available target measurements. It
-saves the predictor, a table of measured and predicted values, and metadata.
+If some entities still have no label, FLORA fits the final predictor on all
+labels and predicts their targets. When every entity has a label, the table
+holds measurements only.
 
 ---
 
@@ -229,7 +236,7 @@ required.
 
 ```yaml
 {%
-  include-markdown "../../../examples/titration/example_yamls/operation_flora.yaml"
+  include-markdown "../../../plugins/operators/active_learning/examples/titration/operation_flora.yaml"
 %}
 ```
 
@@ -242,15 +249,14 @@ required.
 | [`targetOutput`](#targetoutput) | `str` | — | Yes |
 | [`numberEntities`](#numberentities) | `int` | — | Yes |
 | [`pilotSize`](#pilotsize) | `int` | `5` | No |
-| [`seed`](#seed) | `int` | `42` | No |
+| [`seed`](#seed) | `int \| None` | `42` | No |
 | [`nEstimators`](#nestimators) | `int` | `100` | No |
 | [`minSamplesLeaf`](#minsamplesleaf) | `int` | `2` | No |
 | [`maxFeatures`](#maxfeatures) | `float \| int \| "sqrt" \| "log2" \| None` | `"sqrt"` | No |
 | [`criterion`](#criterion) | `str` | `"squared_error"` | No |
-| [`nJobs`](#njobs) | `int` | `-1` | No |
+| [`nJobs`](#njobs) | `int` | `1` | No |
 | [`finalPredictor`](#finalpredictor) | `"random_forest"`, `"autogluon"` | `"random_forest"` | No |
-| [`outputDirectory`](#outputdirectory) | `str` | `"flora_models"` | No |
-| [`autoGluon`](#autogluon) | object | `None` | No |
+| [`autoGluon`](#autogluon) | object | AutoGluon defaults | No |
 
 ---
 
@@ -264,12 +270,10 @@ including `epochLength`.
 
 The numeric target property to model, such as `ph`. Use its bare name or
 fully qualified observed-property identifier. A single experiment can return
-several outputs, but FLORA models only the selected target. Exports use its
-bare name. Choose distinct names for the target and input properties. FLORA
-reserves `entityIdentifier` and `is_predicted` for the results table.
-
-Every measurement of the target must be a finite scalar. FLORA averages repeated
-measurements of the same entity and fails on a non-finite value.
+several outputs, but FLORA models only the selected target. The results table
+names the target column after the bare name, so choose distinct names for the
+target and input properties. FLORA reserves `entityIdentifier` and
+`is_predicted` for the results table.
 
 #### `numberEntities`
 
@@ -289,18 +293,18 @@ experiment. Each selected entity must produce a finite measurement of
 `pilotSize` sets the initial labelled-entity count. Existing labels count toward
 the threshold. FLORA samples any shortfall uniformly without replacement. Keep
 it below `numberEntities` when starting from an empty store to reserve budget
-for active selection. It must be an integer.
+for active selection.
 
 #### `seed`
 
-An integer from `0` to `2³² − 1`. It seeds the pilot draw, the forests, and the
-tie-breaking, each with an independent random stream. Reproducibility assumes
-the same candidate pool and prior measurements.
+An integer from `0` to `2³² − 1`, or `None`. It seeds the pilot draw, the
+forests, and the tie-breaking, each with an independent random stream, and the
+final predictor. Runs with the same seed, candidate pool, labels, and package
+versions select the same entities.
 
 ### Random Forest Parameters
 
-These parameters configure the sampling forest and the `random_forest` final
-predictor.
+These parameters configure the sampling forest.
 
 #### `nEstimators`
 
@@ -326,160 +330,111 @@ features. The example uses `1.0` explicitly.
 #### `criterion`
 
 `criterion` selects the regression split rule. It accepts `"squared_error"`,
-`"absolute_error"`, `"friedman_mse"`, or `"poisson"`. Poisson requires
-nonnegative labels with a positive sum.
+`"absolute_error"`, or `"poisson"`. Poisson requires nonnegative labels with a
+positive sum.
 
 #### `nJobs`
 
-`nJobs` sets a nonzero parallel job count. The default `-1` uses all
-processors. PKH defaults to `1`.
+`nJobs` sets the parallel jobs for the sampling forest and the final
+predictor. `-1` uses all processors.
 
 ### Final Predictor Parameters
 
 #### `finalPredictor`
 
-FLORA trains this regression model on all available labels. The `"autogluon"`
-backend combines candidate model types, requires the optional extra on
-Python 3.11–3.13, and needs at least four measured entities. The
-`"random_forest"` backend uses the standard dependencies.
+- `random_forest` (default) fits an AutoGluon Random Forest.
+- `autogluon` fits the models of the selected preset, or the families in
+  `autoGluon.hyperparameters`, and a weighted ensemble when one can be fitted.
+  It keeps the model with the lowest validation root mean squared error (RMSE).
 
-#### `outputDirectory`
-
-FLORA reserves `{outputDirectory}_finalized/` before collecting measurements.
-Relative paths start from the current directory. An existing path raises
-`FileExistsError`, even if it is empty. Earlier files remain untouched.
-
-Choose a distinct `outputDirectory` before rerunning FLORA. If a run fails,
-FLORA removes its empty reserved directory and retains any partial output
-files.
+Both modes refit the chosen model on all labels before they predict, and both
+need at least four labels when entities remain to predict. FLORA checks this
+before it starts measuring.
 
 #### `autoGluon`
 
-`autoGluon` applies only to `finalPredictor: autogluon`. FLORA uses these
-defaults when you omit it:
+Settings for the final predictor in both modes:
 
-- `presets`: `"medium_quality"` (default), `"good_quality"`, `"high_quality"`, or
-  `"best_quality"`.
-- `timeLimit`: Positive training time limit in seconds, fractions allowed
-  (default `60`).
-- `numCpus`: Positive number of CPUs for AutoGluon (default `1`).
-- `hyperparameters`: Model settings passed to `TabularPredictor.fit` (default
-  `None`).
+- `presets`: `"medium_quality"` (default), `"good_quality"`, `"high_quality"`,
+  or `"best_quality"`.
+- `timeLimit`: time limit in seconds for the initial fit (default `60`). The
+  refit on all labels runs after it.
+- `hyperparameters`: model settings by family, passed to `TabularPredictor.fit`
+  (default `None`). The families are `CAT`, `DUMMY`, `GBM`, `KNN`, `LR`,
+  `NN_TORCH`, `RF`, `XGB`, and `XT`. With `random_forest`, use only `RF`. With
+  `autogluon` and `None`, the preset chooses the models.
 
-## Working with FLORA Output
+FLORA and PKH share the final predictor. The
+[PKH guide](pkh.md#autogluon) describes the defaults that the predictor applies
+to `CAT` and `KNN` models.
 
-After sampling, FLORA saves all artifacts under `{outputDirectory}_finalized/`
-(by default, `flora_models_finalized/`):
+## Read the results
 
-| File | Contents |
-| :--- | :--- |
-| `model.pkl` | Fitted preprocessing pipeline and Random Forest (when `finalPredictor: random_forest`) |
-| `autogluon/` | Trained AutoGluon predictor (when `finalPredictor: autogluon`) |
-| `combined_predictions.csv` | Measured and predicted values for every entity in the space |
-| `metadata.json` | Model backend, target, feature names, categorical columns, measured count, and creation time |
-
-### Loading the Trained Model
-
-Both backends accept raw feature values in a DataFrame with the training
-property names. This example predicts the pH of a 0.1 mol/L acid after adding
-25 mL of a 0.1 mol/L base.
-
-```python
-import pandas as pd
-
-titration = pd.DataFrame(
-    {
-        "acid_concentration": [0.1],
-        "base_concentration": [0.1],
-        "titrant_volume": [25],
-    }
-)
-```
-
-=== "Random Forest (`model.pkl`)"
-
-    The saved pipeline includes its fitted categorical preprocessing.
-
-    ```python
-    import pickle
-
-    with open("flora_models_finalized/model.pkl", "rb") as model_file:
-        model = pickle.load(model_file)
-
-    predicted_ph = model.predict(titration)
-    ```
-
-=== "AutoGluon (`autogluon/`)"
-
-    Load the predictor in the environment used for training. For example, a
-    saved model that uses PyTorch also needs PyTorch to make predictions.
-
-    ```python
-    from autogluon.tabular import TabularPredictor
-
-    predictor = TabularPredictor.load("flora_models_finalized/autogluon")
-    predicted_ph = predictor.predict(titration)
-    ```
-
-!!! warning
-
-    `model.pkl` is a Python pickle file. Only load pickle files from sources you
-    trust.
-
-### Accessing Full Space Predictions
-
-`combined_predictions.csv` contains one row per candidate entity. The
-`is_predicted` column is `False` for measured values and `True` for model
-predictions. These predictions remain in the output files. FLORA does not add
-them to the sample store as measurements.
-
-```python
-import pandas as pd
-
-df = pd.read_csv("flora_models_finalized/combined_predictions.csv")
-
-# Filter evaluated points vs. surrogate predictions
-measured_points = df[~df["is_predicted"]]
-predicted_points = df[df["is_predicted"]]
-```
-
-### Inspecting Runs from the CLI
-
-FLORA collects measurements through a related `random_walk` operation. Set this
-variable to the `operation-flora@…` identifier printed by
-`ado create operation`, and select the FLORA identifier explicitly. The related
-measurement operation can be the most recently created operation.
+Besides its discovery space, a FLORA operation links to the child
+`random_walk` operation that ran the measurements and to a `DataContainer` that
+holds the completed table. List them with:
 
 ```bash
-OPERATION_IDENTIFIER="<your FLORA operation identifier>"
-ado show related operation "$OPERATION_IDENTIFIER" --max-hops 1
+ado show related operation <FLORA operation identifier> --max-hops 1
 ```
 
-Copy the `random_walk@…` identifier listed under `operation`. The first
-command prints the measurements as CSV, including the full target values.
-The second shows counts of successful and failed requests.
+!!! warning "Be careful if using `--use-latest operation`"
+
+    Because FLORA creates a child `random_walk`, `--use-latest operation`
+    selects the child walk rather than the FLORA operation. To view related
+    resources, pass the explicit FLORA identifier (starting with
+    `operation-flora@`, printed by `ado create operation` or listed with
+    `ado get operations`) to `ado show related operation <id>`. To fetch the
+    predictions dataset directly, use `ado get datacontainer --use-latest`.
+
+### The predictions table
+
+The `predictions` table of the `DataContainer` has one row per entity and
+these columns:
+
+- one column per input property, with the entity's coordinates
+- `entityIdentifier`, the entity's identifier in the sample store
+- the target, under its bare name, with the measured or predicted value
+- `is_predicted`, `False` for a measurement and `True` for a prediction
+
+FLORA does not add predictions to the sample store as measurements. The
+tutorial shows how to
+[export the table](../examples/flora.md#export-the-predictions) and read it
+with pandas.
+
+When FLORA predicts, two labels on the `DataContainer` describe the predictor:
+
+- `config.metadata.labels.predictor` names the AutoGluon model that made the
+  predictions, such as `RandomForest_FULL`.
+- `config.metadata.labels.predictorTrainingRows` records the smallest number
+  of training rows among the regressors in that model, when they report it.
+
+### The measurements
+
+The `random_walk` operation from `ado show related` holds the measurements.
+Export its measured targets as CSV, and count its successful and failed
+measurement requests:
 
 ```bash
-RANDOM_WALK_OPERATION_IDENTIFIER="<related random_walk identifier>"
-ado show measurements operation "$RANDOM_WALK_OPERATION_IDENTIFIER" -o csv
-ado show stats operation "$RANDOM_WALK_OPERATION_IDENTIFIER"
+ado show measurements operation <random_walk identifier> -o csv
+ado show stats operation <random_walk identifier>
 ```
 
 ---
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
+| Message or symptom | Cause | Fix |
 | :--- | :--- | :--- |
 | `targetOutput '...' must identify exactly one observed property` | The target is missing or ambiguous. | Use a unique target name or its qualified observed-property identifier. |
-| `PKH requires exactly 1 experiment; found N.` | The discovery space has zero or multiple experiments. | Create a space containing one experiment. That experiment can return several outputs. |
-| `Target '...' requires finite scalar measurements` | A measurement of the target is `NaN`, infinite, or not a single number. | Inspect the measurement results for the related `random_walk` operation. |
-| `Missing finite target measurement for '...'` | A selected entity finished without a usable target value. | Inspect the measurement results for the related `random_walk` operation. |
-| `AutoGluon requires at least 4 target labels` | The budget and existing labels give fewer than four measured entities. | Raise `numberEntities`, or use `finalPredictor: random_forest`. |
-| `autoGluon parameters must not be provided for random_forest` | The configuration includes AutoGluon settings for the Random Forest backend. | Remove `autoGluon`, or select `finalPredictor: autogluon`. |
-| `Install 'ado-active-learning[autogluon]' to use finalPredictor='autogluon'` | The optional backend is unavailable. | Install the extra on Python 3.11–3.13 (see [Quick start](#quick-start)). |
-| The finalized output path already exists | FLORA reserves the path before collecting measurements. | Choose a distinct `outputDirectory`. Earlier files remain untouched. |
-| `Unknown category in feature '...'` when calling `model.predict` | The input contains a category value absent from the discovery space. | Use values from the space's domain. |
+| `PKH requires exactly 1 experiment; found N.` | The discovery space has zero or multiple experiments. FLORA checks the space with the same validation as PKH. | Create a space containing one experiment. That experiment can return several outputs. |
+| `PKH requires a finite domain for constitutive property '...'` | An input property is continuous or unbounded. | Give the property explicit values, or a range with an interval. |
+| `FLORA requires at least 4 target labels for AutoGluon and can reach at most ...` | Existing labels plus `numberEntities` leave fewer than four labels for the final predictor. | Increase `numberEntities`, or measure every entity so that no prediction is needed. |
+| `Missing finite target measurement for '...'` | A selected entity finished without a usable target value. | Inspect the measurement results for the related `random_walk` operation. See [Why Use FLORA?](#why-use-flora). |
+| `random_forest accepts only RF hyperparameters.` | `autoGluon.hyperparameters` names another family. | Use only `RF`, or set `finalPredictor: autogluon` to compare families. |
+| `PKH prediction could not load ...` | AutoGluon, or the backend of a configured model family, cannot be imported. FLORA uses the final predictor of PKH. | On macOS, XGBoost and LightGBM also need OpenMP: `brew install libomp`. |
+| `Non-finite predictions` | The final predictor returned infinite or undefined values. | Rescale the target, or choose another model family. |
+| `ado show related operation --use-latest` lists no data container | `--use-latest` selects the child `random_walk`, which `ado` creates after the FLORA operation. | See the warning in [Read the results](#read-the-results). |
 | Validation error on an unknown parameter | FLORA rejects parameters it does not define, so typos are caught. | Check the name against [Parameters at a glance](#parameters-at-a-glance). |
 
 ---

@@ -9,13 +9,13 @@ selected measurements to estimate the rest.
 
 This tutorial applies FLORA to the [acid–base titration example](tutorials/titration.md).
 The space has 1,830 possible conditions and the budget is 60 measurements.
-You will create the discovery space, run FLORA, and compare a model prediction
-with the pH from the titration equations. Choose a Random Forest or AutoGluon
-for the final model.
+You will create the discovery space, run FLORA, and compare its predictions
+with the pH from the titration equations. Choose a Random Forest or a model
+that AutoGluon selects for the final predictor.
 
 ## Prerequisites
 
-Use Python 3.11–3.14 and a current `ado` source checkout.
+Use Python 3.11–3.13 and a current `ado` source checkout.
 Activate your Python environment, then run all commands from the repository
 root. See [Getting Started](../getting-started.md#installing) for setup.
 
@@ -28,11 +28,8 @@ pip install -e . \
   -e examples/titration/custom_experiments/
 ```
 
-For the AutoGluon path, use Python 3.11–3.13 and install the optional extra:
-
-```bash
-pip install -e "plugins/operators/active_learning[autogluon]"
-```
+The plugin installs AutoGluon with its required dependencies for the final
+predictor.
 
 FLORA requires a discovery space with exactly one experiment. That experiment
 can return several outputs. `targetOutput` selects the numeric output to model.
@@ -69,7 +66,7 @@ The command prints the new space identifier. Your identifier will differ from
 the one in this example:
 
 ```text
-Success! Created space with identifier: space-611e3b-f1690c
+Success! Created space with identifier: space-44e991-a69830
 ```
 
 The [titration grid](tutorials/titration.md#step-3-define-a-discovery-space)
@@ -82,13 +79,13 @@ FLORA's predictions against the pH before simulated meter noise.
 ## Step 2: Run FLORA
 
 Use the operation configuration at
-`examples/titration/example_yamls/operation_flora.yaml`:
+`plugins/operators/active_learning/examples/titration/operation_flora.yaml`:
 
 <!-- prettier-ignore-start -->
 
 ```yaml
 {%
-  include-markdown "../../../examples/titration/example_yamls/operation_flora.yaml"
+  include-markdown "../../../plugins/operators/active_learning/examples/titration/operation_flora.yaml"
 %}
 ```
 <!-- prettier-ignore-end -->
@@ -108,14 +105,15 @@ FLORA schedules its forest refits automatically.
 
 !!! warning "Rerunning this example"
 
-    Choose a new `outputDirectory` for each run, such as `flora_models_run2`.
-    Use the matching `_finalized` directory in the commands below. To
-    reproduce the results shown here, also repeat Step 1 with
-    `--new-sample-store`. If you keep the same space, FLORA reuses its earlier
-    measurements and spends its budget on additional entities.
+    To reproduce the results shown here, repeat Step 1 with
+    `--new-sample-store` before each run. If you keep the same space, FLORA
+    reuses its earlier measurements and spends its budget on additional
+    entities.
 
 Choose the final model for this run. FLORA uses the same forest to select
 measurements with either backend.
+
+<!-- markdownlint-disable MD013 -->
 
 === "Random Forest"
 
@@ -123,7 +121,7 @@ measurements with either backend.
 
     ```bash
     ado create operation \
-      -f examples/titration/example_yamls/operation_flora.yaml \
+      -f plugins/operators/active_learning/examples/titration/operation_flora.yaml \
       --use-latest space
     ```
 
@@ -133,9 +131,11 @@ measurements with either backend.
 
     ```bash
     ado create operation \
-      -f examples/titration/example_yamls/operation_flora.yaml \
+      -f plugins/operators/active_learning/examples/titration/operation_flora.yaml \
       --use-latest space --set operation.parameters.finalPredictor=autogluon
     ```
+
+<!-- markdownlint-enable MD013 -->
 
 `--use-latest space` uses the space you just created in the active context.
 It replaces the example's `inputs.discoverySpace` identifier.
@@ -145,7 +145,7 @@ identifier:
 <!-- markdownlint-disable MD013 -->
 
 ```text
-Success! Created operation with identifier operation-flora@0.1.0-06739736 and it finished successfully.
+Success! Created operation with identifier operation-flora@0.1.0-f077442c and it finished successfully.
 ```
 
 <!-- markdownlint-enable MD013 -->
@@ -165,8 +165,8 @@ Success! Created operation with identifier operation-flora@0.1.0-06739736 and it
 5. **Refit and repeat:** FLORA refits the forest after 5, 8, 12, 17, 23, 31, 40,
    and 51 measurements. Selection continues until it measures 60 entities or
    exhausts the pool.
-6. **Save:** FLORA fits the final model and predicts the pH of the other 1,770
-   entities.
+6. **Complete the table:** FLORA fits the final model on the 60 labels and
+   predicts the pH of the other 1,770 entities.
 
 Every selected entity must produce a finite target value. A missing or invalid
 label fails the operation.
@@ -191,25 +191,28 @@ row order can vary. This run starts with:
 
 ```text
 ,identifier,ph
-0,acid_concentration.0.08-base_concentration.0.4-titrant_volume.11,12.73728753825219
-1,acid_concentration.0.1-base_concentration.0.1-titrant_volume.31,12.083661810715315
+0,acid_concentration.0.08-base_concentration.0.4-titrant_volume.14,12.936115107972169
+1,acid_concentration.0.18-base_concentration.0.4-titrant_volume.20,12.91644635121182
 ```
 
 These are experiment results that `ado` stores in the sample store.
 
-### Find the output files
+### Export the predictions
 
-FLORA writes these files to `flora_models_finalized/`, relative to the
-directory where you ran the operation:
+FLORA saves the completed table in a `DataContainer` linked to the FLORA
+operation. Export the latest data container to JSON:
 
-| File | Contents |
-| :--- | :--- |
-| `model.pkl` | Fitted Random Forest and its preprocessing pipeline |
-| `autogluon/` | Fitted AutoGluon predictor |
-| `combined_predictions.csv` | Measured and predicted pH for all 1,830 entities |
-| `metadata.json` | Backend, feature names, measured count, and creation time |
+```bash
+ado get datacontainer --use-latest -o json --output-file flora-results.json
+```
 
-Predictions stay in these local files. FLORA does not record them as
+The command names the data container that it exports:
+
+```text
+INFO:   Using data container datacontainer-d2c695a7.
+```
+
+Predictions stay in this data container. FLORA does not record them as
 experimental measurements in the sample store.
 
 ### Read the predictions
@@ -218,9 +221,14 @@ The model learns from 60 of the 1,830 conditions. Where few measurements
 bracket the sharp rise in pH, the model can miss the location of the jump.
 
 ```python
-import pandas as pd
+from pathlib import Path
 
-table = pd.read_csv("flora_models_finalized/combined_predictions.csv")
+from ado.core.datacontainer.resource import DataContainerResource
+
+resource = DataContainerResource.model_validate_json(
+    Path("flora-results.json").read_text()
+)
+table = resource.config.tabularData["predictions"].dataframe()
 print(f"Total entities:     {len(table)}")
 print(f"Measured entities:  {(~table['is_predicted']).sum()}")
 print(f"Predicted entities: {table['is_predicted'].sum()}")
@@ -236,69 +244,45 @@ Total entities:     1830
 Measured entities:  60
 Predicted entities: 1770
    acid_concentration  base_concentration  titrant_volume        ph
-0                0.02                 0.1               0  5.105825
-1                0.02                 0.1               1  5.105825
-2                0.02                 0.1               2  5.105825
+0                0.02                 0.1               0  3.941137
+1                0.02                 0.1               1  3.941137
+2                0.02                 0.1               2  3.937912
 ```
 
 The `is_predicted` column is `False` for measured values and `True` for model
 estimates. The default `seed` selects the same entities on every run with the
 same package versions.
 
-The forest predicts 5.1 for each of the first three volumes. At 0 mL, the
-titration equations give a pH of 1.7, so the first estimate is 3.4 pH units
+The forest predicts 3.9 for each of the first three volumes. At 0 mL, the
+titration equations give a pH of 1.7, so the first estimate is 2.2 pH units
 too high. FLORA measured only two entities for this acid–base pair.
 
-### Predict a new configuration
+### Check a configuration near the equivalence point
 
-Use a DataFrame with the same property names as the training data. This
-configuration is one of the 1,770 entities that FLORA did not measure. It lies
-0.5 mL before the equivalence point. At this volume the titration equations
-give a pH of 2.6.
+This configuration is one of the 1,770 entities that FLORA did not measure. It
+lies 0.5 mL before the equivalence point, where the titration equations give a
+pH of 2.6. Read its estimate from the table:
 
 ```python
-import pandas as pd
-
-configuration = pd.DataFrame(
-    [{"acid_concentration": 0.1, "base_concentration": 0.2, "titrant_volume": 12.0}]
-)
+configuration = table[
+    (table["acid_concentration"] == 0.1)
+    & (table["base_concentration"] == 0.2)
+    & (table["titrant_volume"] == 12)
+]
+print(f"Model estimate: {configuration['ph'].iloc[0]:.1f}")
 ```
-
-Load the model from your run and predict the pH:
 
 === "Random Forest"
 
-    ```python
-    import pickle
-
-    with open("flora_models_finalized/model.pkl", "rb") as model_file:
-        model = pickle.load(model_file)
-
-    predicted_ph = model.predict(configuration)[0]
-    print(f"Model estimate: {predicted_ph:.1f}")
-    ```
-
-    In this run, the Random Forest predicted 5.3, which is 2.7 pH units above
+    In this run, the Random Forest predicted 5.3, which is 2.8 pH units above
     the value from the titration equations.
 
 === "AutoGluon"
 
-    Load the predictor in the Python environment you used to train it:
-
-    ```python
-    from autogluon.tabular import TabularPredictor
-
-    model = TabularPredictor.load("flora_models_finalized/autogluon")
-    predicted_ph = model.predict(configuration).iloc[0]
-    print(f"Model estimate: {predicted_ph:.1f}")
-    ```
-
-    In this run, AutoGluon predicted 2.7. Your estimate can vary with the
-    models AutoGluon fits within its time limit.
-
-!!! warning
-
-    Only load saved models from sources you trust.
+    In this run, AutoGluon selected `WeightedEnsemble_L2_FULL` and predicted
+    5.6. Your estimate can vary with the models AutoGluon fits within its time
+    limit. The `predictor` label of the data container names the selected
+    model.
 
 ### Inspect the operation
 
@@ -306,7 +290,7 @@ FLORA collects measurements through a related `random_walk` operation. Replace
 the example identifier below with the one printed by `ado create operation`:
 
 ```bash
-OPERATION_IDENTIFIER="operation-flora@0.1.0-06739736"
+OPERATION_IDENTIFIER="operation-flora@0.1.0-f077442c"
 ado show related operation "$OPERATION_IDENTIFIER" --max-hops 1
 ```
 

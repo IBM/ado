@@ -1,274 +1,245 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
-"""FLORA's label reading, feature encoding, predictor export and operator checks."""
+"""FLORA's checks before sampling and its publication of the completed table."""
 
-import pickle
 from collections.abc import Callable
-from pathlib import Path
+from typing import Literal
 
-import numpy as np
-import pandas as pd
 import pytest
-from active_learning.flora.data import (
-    encode_feature_matrix,
-    encode_forest_features,
-    measured_labels,
-    target_label,
-    walk_measurement_labels,
-)
-from active_learning.flora.operator import PredictorExport, _finalize_model, flora
-from active_learning.flora.parameters import FLORAParameters
-from active_learning.pkh.data import candidate_entities, validate_target_output
+from active_learning.flora import operator
+from active_learning.flora.parameters import FLORAOperatorParameters
+from active_learning.pkh.data import validate_target_output
 
 from ado.core.discoveryspace.space import DiscoverySpace
+from ado.core.operation.operation import OperationOutput
+from ado.core.operation.resource import (
+    OperationExitStateEnum,
+    OperationResourceStatus,
+)
 from ado.schema.domain import PropertyDomain, VariableTypeEnum
 from ado.schema.entity import Entity
-from ado.schema.observed_property import ObservedProperty, ObservedPropertyValue
+from ado.schema.observed_property import ObservedProperty
 from ado.schema.property import ConstitutiveProperty
 
 
-def _values(target: ObservedProperty, *values: float) -> list[ObservedPropertyValue]:
-    """Wrap values as measurements of one observed property.
-
-    Args:
-        target: The observed property that was measured.
-        *values: The measured values.
-
-    Returns:
-        One measurement per value.
-    """
-    return [ObservedPropertyValue(property=target, value=value) for value in values]
-
-
-def test_target_label_averages_only_the_exact_property_and_rejects_non_finite(
-    categorical_space: DiscoverySpace,
+@pytest.mark.parametrize(
+    ("domain", "settings", "match"),
+    [
+        pytest.param(
+            PropertyDomain(
+                variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=1
+            ),
+            {},
+            "finite domain",
+            id="unbounded-space",
+        ),
+        pytest.param(
+            PropertyDomain(values=list(range(6))),
+            {},
+            r"FLORA requires at least 4 target labels.*at most 2",
+            id="small-budget",
+        ),
+        pytest.param(
+            PropertyDomain(values=list(range(6))),
+            {
+                "numberEntities": 3,
+                "finalPredictor": "autogluon",
+                "autoGluon": {"hyperparameters": {"KNN": {"n_neighbors": 5}}},
+            },
+            "n_neighbors=5 exceeds",
+            id="knn-neighbors",
+        ),
+    ],
+)
+def test_flora_rejects_spaces_and_budgets_before_sampling(
+    make_flora_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
+    record_flora_measurement: Callable[
+        [DiscoverySpace, Entity, str, ObservedProperty, float], None
+    ],
+    domain: PropertyDomain,
+    settings: dict[str, object],
+    match: str,
 ) -> None:
-    """Repeated measurements are averaged, siblings are ignored and bad values raise.
+    """Fail before any measurement when FLORA cannot sample or predict the space.
+
+    One stored label counts toward the labels available to the final predictor.
 
     Args:
-        categorical_space: Space with an exact target and a sibling property.
+        make_flora_space: Factory of finite spaces over one SQLite store.
+        record_flora_measurement: Function writing one measurement of a given
+            operation to the catalog.
+        domain: Domain of the single input property.
+        settings: FLORA parameters that override the one-entity budget.
+        match: Fragment of the expected error message.
     """
-    target, _, sibling = categorical_space.measurementSpace.observedProperties
-    assert target_label([], target) is None
-    assert target_label(_values(sibling, 5.0), target) is None
-    assert (
-        target_label([*_values(target, 1.0, 4.0), *_values(sibling, 99)], target) == 2.5
+    space = make_flora_space(
+        [ConstitutiveProperty(identifier="x", propertyDomain=domain)]
     )
-    with pytest.raises(ValueError, match="finite scalar"):
-        target_label(_values(target, 1.0, np.nan), target)
+    if domain.values:
+        record_flora_measurement(
+            space,
+            space.entitySpace.entity_for_point({"x": 0}),
+            "prior-walk",
+            space.measurementSpace.observedProperties[0],
+            1.0,
+        )
+    parameters = FLORAOperatorParameters(
+        **{"targetOutput": "self", "numberEntities": 1, **settings}
+    )
+    with pytest.raises(ValueError, match=match):
+        operator.flora.__wrapped__(space, parameters=parameters)
 
 
-def test_measured_labels_use_only_the_exact_target(
-    categorical_space: DiscoverySpace,
+@pytest.mark.parametrize(
+    ("walk_result", "expected_state", "expected_message"),
+    [
+        ("fail", OperationExitStateEnum.FAIL, "Child walk finished"),
+        ("unmeasured", OperationExitStateEnum.ERROR, "missing measurement results"),
+        ("sibling", OperationExitStateEnum.ERROR, "Missing finite target measurement"),
+        ("short", OperationExitStateEnum.ERROR, "budget is incomplete"),
+    ],
+    ids=["sampling-failure", "missing-result", "missing-target", "short-budget"],
+)
+def test_failures_return_child_operation_and_cause(
+    partially_measured_space: DiscoverySpace,
+    make_flora_child_random_walk_operation_output: Callable[
+        [DiscoverySpace], OperationOutput
+    ],
+    record_flora_measurement: Callable[
+        [DiscoverySpace, Entity, str, ObservedProperty, float], None
+    ],
+    walk_result: Literal["fail", "unmeasured", "sibling", "short"],
+    expected_state: OperationExitStateEnum,
+    expected_message: str,
 ) -> None:
-    """A sibling property of the same experiment does not become a label.
+    """FLORA retains the child walk and reports the stage that failed.
 
     Args:
-        categorical_space: Space with four of six entities labelled.
+        partially_measured_space: Space with four of six entities labelled.
+        make_flora_child_random_walk_operation_output: Factory of outputs of the
+            RandomWalk operation that FLORA runs as its child.
+        record_flora_measurement: Function writing one measurement of a given
+            operation to the catalog.
+        walk_result: Whether the walk failed, lost a submitted result, measured
+            only a sibling of the target, or submitted fewer entities than the
+            budget while candidates remain.
+        expected_state: Exit state FLORA should report.
+        expected_message: Fragment of the expected status message.
     """
-    target = validate_target_output("self", categorical_space)
-    entities = candidate_entities(categorical_space)
-    labels = measured_labels(categorical_space, target, entities)
-    by_point = {
-        (
-            entity.constitutive_property_values[0].value,
-            entity.constitutive_property_values[1].value,
-        ): labels.get(entity.identifier)
-        for entity in entities
-    }
-    assert by_point == {
-        ("a", 0): 0.0,
-        ("a", 1): 1.0,
-        ("a", 2): 2.0,
-        ("b", 0): 4.0,
-        ("b", 1): None,
-        ("b", 2): None,
-    }
+    space = partially_measured_space
+    walk = make_flora_child_random_walk_operation_output(space)
+    walk.exitStatus = OperationResourceStatus(
+        event="finished",
+        exit_state="fail" if walk_result == "fail" else "success",
+        message="Child walk finished",
+    )
+    walk.operation.metadata["entities_submitted"] = 0 if walk_result == "short" else 1
+    target, _, sibling = space.measurementSpace.observedProperties
+    if walk_result == "sibling":
+        entity = space.entitySpace.entity_for_point({"kind": "b", "level": 2})
+        record_flora_measurement(space, entity, walk.operation.identifier, sibling, 5.0)
+
+    result = operator._output_after_sampling(
+        walk,
+        space,
+        FLORAOperatorParameters(targetOutput="self", numberEntities=1),
+        target,
+    )
+    assert result.resources == [walk.operation]
+    assert result.exitStatus.exit_state == expected_state
+    assert expected_message in result.exitStatus.message
 
 
-def test_walk_labels_are_scoped_to_the_operation(
-    categorical_space: DiscoverySpace,
+def test_publication_completes_the_table_with_the_walks_measurement(
+    partially_measured_space: DiscoverySpace,
+    make_flora_child_random_walk_operation_output: Callable[
+        [DiscoverySpace], OperationOutput
+    ],
     record_flora_measurement: Callable[
         [DiscoverySpace, Entity, str, ObservedProperty, float], None
     ],
 ) -> None:
-    """Only the walk's own results count, and a missing target is reported as None.
+    """Publish stored and walk labels as measured and predict the remaining entity.
 
     Args:
-        categorical_space: Space with four of six entities labelled.
-        record_flora_measurement: Function writing one measurement to the catalog.
+        partially_measured_space: Space with four of six entities labelled.
+        make_flora_child_random_walk_operation_output: Factory of outputs of the
+            RandomWalk operation that FLORA runs as its child.
+        record_flora_measurement: Function writing one measurement of a given
+            operation to the catalog.
     """
-    target, _, sibling = categorical_space.measurementSpace.observedProperties
-    entity = categorical_space.entitySpace.entity_for_point({"kind": "b", "level": 1})
-    other = categorical_space.entitySpace.entity_for_point({"kind": "b", "level": 2})
-    record_flora_measurement(categorical_space, entity, "walk", sibling, 17)
-    record_flora_measurement(categorical_space, entity, "another-walk", target, 999)
-    record_flora_measurement(categorical_space, other, "walk", target, 6.0)
-    assert walk_measurement_labels(categorical_space, target, "walk") == {
-        entity.identifier: None,
-        other.identifier: 6.0,
+    space = partially_measured_space
+    point = space.entitySpace.entity_for_point
+    walk = make_flora_child_random_walk_operation_output(space)
+    walk.operation.metadata["entities_submitted"] = 1
+    target = validate_target_output("self", space)
+    record_flora_measurement(
+        space, point({"kind": "b", "level": 1}), walk.operation.identifier, target, 3.0
+    )
+
+    result = operator._output_after_sampling(
+        walk,
+        space,
+        FLORAOperatorParameters(targetOutput="self", numberEntities=1),
+        target,
+    )
+    assert result.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
+    assert result.metadata == {}
+    walk_operation, dataset = result.resources
+    assert walk_operation == walk.operation
+    assert dataset.config.metadata.name == "FLORA predictions"
+    assert dataset.config.metadata.labels["predictor"] == "RandomForest_FULL"
+    table = (
+        dataset.config.tabularData["predictions"]
+        .dataframe()
+        .set_index("entityIdentifier")
+    )
+    measured = {
+        point({"kind": kind, "level": level}).identifier: value
+        for (kind, level), value in [
+            (("a", 0), 0.0),
+            (("a", 1), 1.0),
+            (("a", 2), 2.0),
+            (("b", 0), 4.0),
+            (("b", 1), 3.0),
+        ]
     }
-    assert walk_measurement_labels(
-        categorical_space, target, "walk", entity_identifier=other.identifier
-    ) == {other.identifier: 6.0}
+    assert table.loc[~table.is_predicted, "self"].to_dict() == measured
+    [predicted] = table.index[table.is_predicted]
+    assert predicted == point({"kind": "b", "level": 2}).identifier
+    assert (
+        min(measured.values()) <= table.loc[predicted, "self"] <= max(measured.values())
+    )
 
 
-def test_forest_features_one_hot_levels_and_reject_unknown_category() -> None:
-    """Categories keep their fit-time columns, with a column for missing values."""
-    categories = {"kind": pd.CategoricalDtype(["a", "b"])}
-    frame = pd.DataFrame({"kind": ["b", None], "size": [1.0, 2.0]})
-    encoded = encode_forest_features(frame, categories=categories)
-    # Columns: size, kind=a, kind=b, kind=missing.
-    assert encoded.tolist() == [[1.0, 0.0, 1.0, 0.0], [2.0, 0.0, 0.0, 1.0]]
-    with pytest.raises(ValueError, match="Unknown category in feature 'kind'"):
-        encode_forest_features(
-            pd.DataFrame({"kind": ["c"], "size": [1.0]}), categories=categories
-        )
-
-
-def test_numeric_categories_have_no_ordered_distance(
+@pytest.mark.filterwarnings("ignore:overflow encountered in cast:RuntimeWarning")
+def test_publication_rejects_nonfinite_predictions(
     make_flora_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
+    record_flora_measurement: Callable[
+        [DiscoverySpace, Entity, str, ObservedProperty, float], None
+    ],
 ) -> None:
-    """Declared numeric categories are equally distant in the encoded feature space.
+    """Reject predictions that overflow AutoGluon's float32 regression output.
 
     Args:
-        make_flora_space: Factory for finite discovery spaces.
+        make_flora_space: Factory of finite spaces over one SQLite store.
+        record_flora_measurement: Function writing one measurement of a given
+            operation to the catalog.
     """
     space = make_flora_space(
         [
             ConstitutiveProperty(
-                identifier="kind",
-                propertyDomain=PropertyDomain(
-                    values=[10, 20, 30, 40],
-                    variableType=VariableTypeEnum.CATEGORICAL_VARIABLE_TYPE,
-                ),
-            ),
-            ConstitutiveProperty(
-                identifier="count", propertyDomain=PropertyDomain(values=[0, 1])
-            ),
-        ]
-    )
-    frame, features, encoder = encode_feature_matrix(space, candidate_entities(space))
-    same_count = features[frame["count"] == 0]
-    assert np.square(same_count[1:] - same_count[0]).sum(axis=1).tolist() == [
-        2.0,
-        2.0,
-        2.0,
-    ]
-    reordered = frame.iloc[[6, 0]].loc[:, ["count", "kind"]]
-    np.testing.assert_array_equal(encoder.transform(reordered), features[[6, 0]])
-
-
-@pytest.mark.parametrize("backend", ["random_forest", "autogluon"])
-def test_saved_predictor_reproduces_the_predicted_rows(
-    categorical_space: DiscoverySpace, tmp_path: Path, backend: str
-) -> None:
-    """Reload the saved predictor and compare it with the written predictions.
-
-    Args:
-        categorical_space: Space with four of six entities labelled.
-        tmp_path: Directory for the predictor output.
-        backend: The final predictor backend.
-    """
-    settings = None
-    if backend == "autogluon":
-        pytest.importorskip("autogluon.tabular")
-        settings = {"timeLimit": 10, "hyperparameters": {"RF": {"n_estimators": 3}}}
-    parameters = FLORAParameters(
-        targetOutput="self",
-        numberEntities=1,
-        nEstimators=3,
-        finalPredictor=backend,
-        autoGluon=settings,
-    )
-    target = validate_target_output("self", categorical_space)
-    sampled = categorical_space.entitySpace.entity_for_point({"kind": "b", "level": 0})
-    export = PredictorExport(
-        categorical_space, target, parameters, tmp_path, {sampled.identifier}
-    )
-    _finalize_model(export, parameters)
-    table = pd.read_csv(tmp_path / "combined_predictions.csv")
-    assert table.loc[~table.is_predicted, "self"].tolist() == [0, 1, 2, 4]
-    unmeasured = table.loc[table.is_predicted]
-    assert unmeasured.kind.tolist() == ["b", "b"]
-    if backend == "autogluon":
-        from autogluon.tabular import TabularPredictor
-
-        model = TabularPredictor.load(str(tmp_path / "autogluon"))
-        assert model.problem_type == "regression"
-    else:
-        with (tmp_path / "model.pkl").open("rb") as model_file:
-            model = pickle.load(model_file)  # noqa: S301 - reload this test's model
-    assert model.predict(unmeasured[["kind", "level"]]).tolist() == pytest.approx(
-        unmeasured["self"].tolist()
-    )
-
-
-def test_export_requires_the_sampled_target_and_a_complete_budget(
-    categorical_space: DiscoverySpace, tmp_path: Path
-) -> None:
-    """Fail when a sampled entity has no label or the budget is not met.
-
-    Args:
-        categorical_space: Space with four of six entities labelled.
-        tmp_path: Directory for the predictor output.
-    """
-    target = validate_target_output("self", categorical_space)
-    unlabelled = categorical_space.entitySpace.entity_for_point(
-        {"kind": "b", "level": 1}
-    )
-    parameters = FLORAParameters(targetOutput="self", numberEntities=1)
-    with pytest.raises(ValueError, match="Missing finite target measurements"):
-        PredictorExport(
-            categorical_space, target, parameters, tmp_path, {unlabelled.identifier}
-        )
-    with pytest.raises(ValueError, match="budget is incomplete"):
-        PredictorExport(categorical_space, target, parameters, tmp_path, set())
-
-
-def test_autogluon_requires_four_labels(
-    make_flora_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
-) -> None:
-    """AutoGluon needs enough labels for its training and validation sets.
-
-    Args:
-        make_flora_space: Factory for finite discovery spaces.
-    """
-    pytest.importorskip("autogluon.tabular")
-    space = make_flora_space(
-        [
-            ConstitutiveProperty(
-                identifier="kind", propertyDomain=PropertyDomain(values=["b"])
+                identifier="x", propertyDomain=PropertyDomain(values=list(range(5)))
             )
         ]
     )
-    parameters = FLORAParameters(
-        targetOutput="self", numberEntities=1, finalPredictor="autogluon"
-    )
-    with pytest.raises(ValueError, match=r"at least 4.*at most 1"):
-        flora.__wrapped__(space, parameters=parameters)
-
-
-def test_flora_rejects_unsupported_spaces_before_sampling(
-    make_flora_space: Callable[[list[ConstitutiveProperty]], DiscoverySpace],
-) -> None:
-    """Spaces with an unbounded domain fail before any measurement.
-
-    Args:
-        make_flora_space: Factory for finite discovery spaces.
-    """
-    space = make_flora_space(
-        [
-            ConstitutiveProperty(
-                identifier="x",
-                propertyDomain=PropertyDomain(
-                    variableType=VariableTypeEnum.DISCRETE_VARIABLE_TYPE, interval=1
-                ),
-            )
-        ]
-    )
-    with pytest.raises(ValueError, match="finite"):
-        flora.__wrapped__(
-            space, parameters=FLORAParameters(targetOutput="self", numberEntities=1)
-        )
+    target = validate_target_output("self", space)
+    sampled = {}
+    for coordinate in range(4):
+        entity = space.entitySpace.entity_for_point({"x": coordinate})
+        record_flora_measurement(space, entity, "flora-walk", target, 10**39)
+        sampled[entity.identifier] = 10**39
+    parameters = FLORAOperatorParameters(targetOutput="self", numberEntities=4)
+    with pytest.raises(ValueError, match="Non-finite predictions"):
+        operator._complete_dataset(space, parameters, target, sampled)

@@ -13,7 +13,7 @@ from unittest import mock
 import pytest
 
 import ado.core.samplestore.sql  # noqa: F401 — registers SQLSampleStore
-import ado.modules.operators.randomwalk  # noqa: F401 — loads explore operators
+import ado.modules.operators.random_walk  # noqa: F401 — loads explore operators
 from ado.core.discoveryspace.config import DiscoverySpaceConfiguration
 from ado.core.discoveryspace.resource import DiscoverySpaceResource
 from ado.core.discoveryspace.space import DiscoverySpace

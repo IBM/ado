@@ -196,7 +196,7 @@ def _output_after_sampling(
     description=(
         "Predictive Kernel Herding (PKH) active learning characterization operator."
     ),
-    version="0.1.0",
+    version="0.1.1",
     **_RAY_OPTION,
 )
 def pkh(
@@ -221,7 +221,7 @@ def pkh(
         RuntimeError: If the ``random_walk`` operator is not available.
     """
     # Import lazily to avoid a circular import during plugin loading.
-    from ado.modules.operators.randomwalk import (
+    from ado.modules.operators.random_walk import (
         CustomSamplerConfiguration,
         RandomWalkParameters,
         SamplerModuleConf,

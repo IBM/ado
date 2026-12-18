@@ -119,18 +119,36 @@ def format_default_ado_get_single_resource(
     return pd.DataFrame(output, index=[0])[columns]
 
 
+def status_list_model_for_resource_kind(
+    resource_kind: CoreResourceKinds,
+) -> type[pydantic.RootModel]:
+    """Return the pydantic model used to (de)serialize a resource's status list.
+
+    Operations record ``OperationResourceStatus`` entries, which carry extra
+    fields such as ``exit_state``. Serializing them with the base
+    ``ADOResourceStatus`` model would silently drop those fields.
+
+    Args:
+        resource_kind: The kind of the resources whose statuses are handled.
+
+    Returns:
+        A ``pydantic.RootModel`` over a list of the status model for the kind.
+    """
+    # AP 13-12-2024:
+    # Currently only Operations support status updates.
+    # We try to keep it flexible.
+    if resource_kind == CoreResourceKinds.OPERATION:
+        return pydantic.RootModel[list[OperationResourceStatus]]
+    return pydantic.RootModel[list[ADOResourceStatus]]
+
+
 def format_default_ado_get_multiple_resources(
     resources: "pd.DataFrame", resource_kind: CoreResourceKinds
 ) -> "pd.DataFrame":
     if resources.empty:
         return resources
 
-    # AP 13-12-2024:
-    # Currently only Operations support status updates.
-    # We try to keep it flexible.
-    status_model = pydantic.RootModel[list[ADOResourceStatus]]
-    if resource_kind == CoreResourceKinds.OPERATION:
-        status_model = pydantic.RootModel[list[OperationResourceStatus]]
+    status_model = status_list_model_for_resource_kind(resource_kind)
 
     columns = list(resources.columns)
     if resource_kind == CoreResourceKinds.OPERATION:
@@ -302,7 +320,7 @@ def build_resource_listing_dataframe(
             row["LABELS"] = json.dumps(metadata.labels) if metadata.labels else None
 
         if resource_kind == CoreResourceKinds.OPERATION:
-            row["STATUS"] = pydantic.RootModel[list[ADOResourceStatus]](
+            row["STATUS"] = status_list_model_for_resource_kind(resource_kind)(
                 resource.status
             ).model_dump_json()
             row["SPACE"] = resource.config.spaces[0] if resource.config.spaces else None

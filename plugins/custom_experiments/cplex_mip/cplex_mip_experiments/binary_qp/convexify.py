@@ -18,6 +18,7 @@ from cplex_mip_experiments.binary_qp.model import (
     Rewrite,
     check_binary,
     half_quadratic,
+    integer_columns,
     shift_diagonal,
 )
 
@@ -57,27 +58,32 @@ def eigenvalue_shift(
     """Shift the diagonal of each block so its smallest eigenvalue is at least margin.
 
     A block whose smallest eigenvalue is already at least margin is unchanged.
-    Without blocks, every variable is in one block. A variable that is not
-    binary, or a quadratic term that is not inside one block, raises
-    ValueError.
+    Without blocks, the binary and integer variables form one block, so
+    continuous variables without quadratic terms are not shifted. A block
+    variable that is not binary, or a quadratic term that is not inside one
+    block, raises ValueError.
 
     Args:
         model: CPLEX model of a binary QP, changed in place.
         margin: Smallest eigenvalue of each block after the shift.
-        blocks: Column indices of each block, or None for the whole model.
+        blocks: Column indices of each block, or None for one block of the
+            binary and integer variables.
 
     Returns:
         The rewrite, whose summary holds the shift of each block as
         ``block_shifts``. Starts are unchanged.
     """
-    check_binary(model)
     if blocks is None:
-        blocks = [list(range(model.variables.get_num()))]
+        blocks = [integer_columns(model)]
     check_blocks(model, blocks)
+    check_binary(model, [i for columns in blocks for i in columns])
     half_quadratic_matrix = half_quadratic(model)
     shifts = np.zeros(model.variables.get_num())
     block_shifts = []
     for columns in blocks:
+        if not columns:
+            block_shifts.append(0.0)
+            continue
         smallest = float(
             np.linalg.eigvalsh(half_quadratic_matrix[np.ix_(columns, columns)])[0]
         )

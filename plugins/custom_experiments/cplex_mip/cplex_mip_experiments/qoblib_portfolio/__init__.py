@@ -4,6 +4,7 @@
 
 ``model_structure`` derives the asset, position and period labels of a CPLEX
 model of a QOBLIB portfolio instance, ``transaction_costs`` rewrites its
-transaction costs, and ``reformulate_bqp`` is the ``reformulate-bqp`` command
+transaction costs, ``copy_ordering`` orders its interchangeable lot copies, and
+``reformulate_bqp`` is the ``reformulate-bqp`` command
 that combines these rewrites with those of ``binary_qp``.
 """

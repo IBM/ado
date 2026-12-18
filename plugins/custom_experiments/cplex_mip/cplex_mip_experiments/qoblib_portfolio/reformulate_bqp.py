@@ -4,11 +4,15 @@
 
 The selected steps run in this order:
 
-1. ``--transaction-costs square`` writes each transaction cost c * (x + y - 2 x y)
-   as c * (x - y) ** 2.
-2. ``--convexify shift`` shifts the diagonal of H so its smallest eigenvalue is
-   at least ``--margin``.
-3. ``--linearize compact`` replaces the quadratic objective by its compact
+1. ``--order-copies`` adds rows x[copy 1, t] >= x[copy 2, t] >= ... for every
+   group of interchangeable lot copies.
+2. ``--transaction-costs square`` writes each transaction cost
+   c * (x + y - 2 x y) as c * (x - y) ** 2; ``linear`` replaces it by a
+   variable tc >= |x - y| with cost c.
+3. ``--convexify shift`` shifts the diagonal of H so its smallest eigenvalue is
+   at least ``--margin``; with ``--per-period``, each period's block is shifted
+   by its own amount.
+4. ``--linearize compact`` replaces the quadratic objective by its compact
    (Glover) linearization.
 
 With ``--start`` and ``--start-out``, a start of the input model is rounded to
@@ -32,7 +36,10 @@ from cplex_mip_experiments.optimization_model import (
     read_mst_values,
     write_mst_values,
 )
+from cplex_mip_experiments.qoblib_portfolio.copy_ordering import order_copies
+from cplex_mip_experiments.qoblib_portfolio.model_structure import period_blocks
 from cplex_mip_experiments.qoblib_portfolio.transaction_costs import (
+    linear_transaction_costs,
     square_transaction_costs,
 )
 
@@ -53,13 +60,21 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="reformulate-bqp",
         description=__doc__.split("\n\n")[0],
-        epilog="Steps run in the order transaction costs, convexify, linearize.",
+        epilog=(
+            "Steps run in the order copy ordering, transaction costs, "
+            "convexify, linearize."
+        ),
     )
     parser.add_argument("src", type=pathlib.Path, help="Input model file.")
     parser.add_argument("dst", type=pathlib.Path, help="Output model file.")
     parser.add_argument(
+        "--order-copies",
+        action="store_true",
+        help="Order the interchangeable copies of each lot.",
+    )
+    parser.add_argument(
         "--transaction-costs",
-        choices=["quadratic", "square"],
+        choices=["quadratic", "square", "linear"],
         default="quadratic",
         help="Form of the transaction costs (default: quadratic, unchanged).",
     )
@@ -68,6 +83,11 @@ def _parser() -> argparse.ArgumentParser:
         choices=["none", "shift"],
         default="none",
         help="Convexification of the objective (default: none).",
+    )
+    parser.add_argument(
+        "--per-period",
+        action="store_true",
+        help="Convexify each period's block of the objective separately.",
     )
     parser.add_argument(
         "--margin",
@@ -102,6 +122,8 @@ def main(argv: list[str] | None = None) -> None:
     arguments = parser.parse_args(argv)
     if (arguments.start is None) != (arguments.start_out is None):
         parser.error("--start and --start-out must be given together")
+    if arguments.per_period and arguments.convexify == "none":
+        parser.error("--per-period requires --convexify")
     if arguments.linearize != "none" and arguments.convexify != "none":
         parser.error(
             f"--linearize {arguments.linearize} cannot be combined with "
@@ -121,11 +143,22 @@ def main(argv: list[str] | None = None) -> None:
         if missing is not None:
             parser.error(f"the start has no value for {missing}")
     steps: list[tuple[str, Callable[[cplex.Cplex], Rewrite]]] = []
+    if arguments.order_copies:
+        steps.append(("order_copies", order_copies))
     if arguments.transaction_costs == "square":
         steps.append(("transaction_costs", square_transaction_costs))
+    elif arguments.transaction_costs == "linear":
+        steps.append(("transaction_costs", linear_transaction_costs))
     if arguments.convexify == "shift":
         steps.append(
-            ("convexify", lambda model: eigenvalue_shift(model, arguments.margin))
+            (
+                "convexify",
+                lambda model: eigenvalue_shift(
+                    model,
+                    arguments.margin,
+                    period_blocks(model) if arguments.per_period else None,
+                ),
+            )
         )
     if arguments.linearize == "compact":
         steps.append(("linearize", compact_linearization))

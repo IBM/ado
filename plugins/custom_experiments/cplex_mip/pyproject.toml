@@ -5,6 +5,7 @@ requires-python = ">=3.11,<3.15"
 dependencies = [
   "ado-core>=2.0.0",
   "cplex",
+  "numpy",
 ]
 dynamic = ["version"]
 

@@ -8,9 +8,12 @@ from __future__ import annotations
 import gzip
 import lzma
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 import pytest
+
+if TYPE_CHECKING:
+    import cplex
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "qoblib"
 A010_L1E3 = "a010_t10_orig_b004_l1e-3"
@@ -68,7 +71,7 @@ def a010_l1e3_start_path(qoblib_dir: Path) -> Path:
 
 
 @pytest.fixture(scope="session")
-def a010_l1e3_model(a010_l1e3_lp_path: Path) -> Any:  # noqa: ANN401
+def a010_l1e3_model(a010_l1e3_lp_path: Path) -> cplex.Cplex:
     """Read the original a010 lambda 1e-3 QOBLIB model.
 
     Args:

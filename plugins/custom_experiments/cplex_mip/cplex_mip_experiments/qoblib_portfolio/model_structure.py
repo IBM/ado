@@ -16,7 +16,10 @@ from __future__ import annotations
 
 import collections
 import dataclasses
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import cplex
 
 NOT_A_PORTFOLIO = "not a QOBLIB portfolio model"
 
@@ -38,7 +41,7 @@ class PortfolioStructure:
     summary: dict[str, int]
 
 
-def portfolio_structure(model: Any) -> PortfolioStructure:  # noqa: ANN401
+def portfolio_structure(model: cplex.Cplex) -> PortfolioStructure:
     """Derive asset, position and period labels of a QOBLIB portfolio model.
 
     Args:
@@ -128,7 +131,7 @@ def portfolio_structure(model: Any) -> PortfolioStructure:  # noqa: ANN401
 
 
 def _check_transaction_links(
-    model: Any,  # noqa: ANN401
+    model: cplex.Cplex,
     names: list[str],
     position_of: dict[str, str],
     period_of: dict[str, int],
@@ -151,13 +154,9 @@ def _check_transaction_links(
         first = names[i]
         if first not in period_of:
             continue
-        for j, value in zip(row.ind, row.val, strict=True):
+        for j in row.ind:
             second = names[j]
-            if (
-                value == 0
-                or second not in period_of
-                or period_of[first] == period_of[second]
-            ):
+            if second not in period_of or period_of[first] == period_of[second]:
                 continue
             if (
                 position_of[first] != position_of[second]

@@ -26,7 +26,9 @@ MST_VALUE = re.compile(r'name="([^"]*)"[^>]*value="([^"]*)"')
 def read_model(path: pathlib.Path) -> cplex.Cplex:
     """Read a model file into a CPLEX model with all output streams disabled.
 
-    CPLEX chooses the file format from the extension of path.
+    CPLEX chooses the file format from the extension of path. A file that
+    cannot be read raises ``cplex.exceptions.CplexSolverError``, whose message
+    is the CPLEX error.
 
     Args:
         path: Model file in a format CPLEX reads, such as LP or MPS,
@@ -40,6 +42,7 @@ def read_model(path: pathlib.Path) -> cplex.Cplex:
         model.set_results_stream,
         model.set_log_stream,
         model.set_warning_stream,
+        model.set_error_stream,
     ):
         stream(None)
     model.read(str(path))
@@ -105,20 +108,24 @@ def max_row_violation(
 ) -> float:
     """Return the largest violation of any linear row of model at values.
 
+    Only linear rows are evaluated. A ranged row with right-hand side r and
+    range value d holds when its activity lies between r and r + d.
+
     Args:
         model: CPLEX model.
         values: Values by variable name, or in column order.
 
     Returns:
         The largest amount by which a linear row is violated, 0 if every
-        linear row holds. Quadratic and indicator constraints are not checked.
+        linear row holds.
     """
     point = column_values(model, values)
     worst = 0.0
-    for row, sense, rhs in zip(
+    for row, sense, rhs, range_value in zip(
         model.linear_constraints.get_rows(),
         model.linear_constraints.get_senses(),
         model.linear_constraints.get_rhs(),
+        model.linear_constraints.get_range_values(),
         strict=True,
     ):
         activity = float(np.dot(row.val, point[row.ind]))
@@ -126,6 +133,9 @@ def max_row_violation(
             worst = max(worst, abs(activity - rhs))
         elif sense == "G":
             worst = max(worst, rhs - activity)
-        else:
+        elif sense == "L":
             worst = max(worst, activity - rhs)
+        else:
+            lower, upper = sorted((rhs, rhs + range_value))
+            worst = max(worst, lower - activity, activity - upper)
     return worst

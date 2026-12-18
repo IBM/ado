@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
@@ -62,7 +62,7 @@ def test_objective_value_matches_cplex(
 
 
 def test_objective_value_of_qoblib_start(
-    a010_l1e3_model: Any,  # noqa: ANN401
+    a010_l1e3_model: cplex.Cplex,
     a010_l1e3_start_path: Path,
 ) -> None:
     """The CPLEX -8397 start of the a010 lambda 1e-3 model is feasible at -8397.
@@ -106,3 +106,69 @@ def test_max_row_violation_by_sense(
         rhs=[3.0],
     )
     assert max_row_violation(model, np.array(point)) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    ("rhs", "range_value", "x", "expected"),
+    [
+        (3.0, 2.0, 0.0, 3.0),
+        (3.0, 2.0, 4.0, 0.0),
+        (3.0, 2.0, 10.0, 5.0),
+        (5.0, -2.0, 0.0, 3.0),
+        (5.0, -2.0, 4.0, 0.0),
+        (5.0, -2.0, 10.0, 5.0),
+    ],
+)
+def test_max_row_violation_of_ranged_row(
+    rhs: float, range_value: float, x: float, expected: float
+) -> None:
+    """The ranged row 3 <= x <= 5 is violated below 3 and above 5.
+
+    The row is written with a positive and with a negative range value.
+
+    Args:
+        rhs: Right-hand side of the ranged row.
+        range_value: Range value of the ranged row.
+        x: Value of x.
+        expected: The violation of the row at x.
+    """
+    model = cplex.Cplex()
+    model.variables.add(names=["x"], ub=[20.0])
+    model.linear_constraints.add(
+        lin_expr=[cplex.SparsePair(ind=["x"], val=[1.0])],
+        senses=["R"],
+        rhs=[rhs],
+        range_values=[range_value],
+    )
+    assert max_row_violation(model, np.array([x])) == pytest.approx(expected)
+
+
+def test_max_row_violation_is_the_largest_over_rows() -> None:
+    """With rows violated by 2, 3 and 0.5, the violation is 3."""
+    model = cplex.Cplex()
+    model.variables.add(names=["x", "y"], ub=[3.0, 3.0])
+    model.linear_constraints.add(
+        lin_expr=[
+            cplex.SparsePair(ind=["x", "y"], val=[1.0, 1.0]),
+            cplex.SparsePair(ind=["x", "y"], val=[1.0, -1.0]),
+            cplex.SparsePair(ind=["x"], val=[1.0]),
+        ],
+        senses=["G", "E", "L"],
+        rhs=[4.0, 3.0, 0.5],
+    )
+    assert max_row_violation(model, np.array([1.0, 1.0])) == pytest.approx(3.0)
+
+
+def test_read_model_of_missing_file_raises_without_printing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Reading a missing file raises the CPLEX error and prints nothing.
+
+    Args:
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Captured standard output and error.
+    """
+    with pytest.raises(cplex.exceptions.CplexSolverError, match="1423"):
+        read_model(tmp_path / "missing.lp")
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == ("", "")

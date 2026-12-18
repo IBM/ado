@@ -5,16 +5,19 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pytest
 
 if TYPE_CHECKING:
     import cplex
+    from cplex_mip_experiments.qoblib_portfolio.model_structure import (
+        PortfolioStructure,
+    )
 
 
 @pytest.fixture(scope="session")
-def a010_l1e3_structure(a010_l1e3_model: cplex.Cplex) -> Any:  # noqa: ANN401
+def a010_l1e3_structure(a010_l1e3_model: cplex.Cplex) -> PortfolioStructure:
     """Derive the portfolio structure of the a010 lambda 1e-3 QOBLIB model.
 
     Args:

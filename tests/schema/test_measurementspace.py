@@ -442,6 +442,22 @@ def test_is_consistent_multiple(
     )
     assert not two_providers.isConsistent
 
+    missing_input = ObservedProperty(
+        targetProperty=AbstractPropertyDescriptor(identifier="dropped_output"),
+        experimentReference=provider.reference,
+    )
+    requires_both = dependent.model_copy(
+        update={"requiredProperties": (*dependent.requiredProperties, missing_input)}
+    )
+    incomplete = MeasurementSpace(
+        configuration=MeasurementSpaceConfiguration(
+            experiments=[parameterized_provider, requires_both]
+        )
+    )
+    assert not incomplete.isConsistent
+    with pytest.raises(ValueError, match="dropped_output"):
+        incomplete.validate_consistency()
+
     other_actuator_provider = provider.model_copy(
         update={"actuatorIdentifier": "other_actuator"}
     )

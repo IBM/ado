@@ -389,7 +389,8 @@ class MeasurementSpace:
         """Checks that each dependent experiment in the space has exactly one experiment in the space providing its inputs
 
         An experiment provides the inputs of a dependent experiment when it has the same actuator and
-        base experiment identifier as the experiment the dependent requires.
+        base experiment identifier as the experiment the dependent requires and measures
+        every target property the dependent needs from it.
         For example, if "experiment_req" is required by another experiment, the default parameterization
         of experiment_req, or a custom one like experiment_req-optionalParam.customValue, provides its inputs.
 
@@ -435,7 +436,20 @@ class MeasurementSpace:
                 and provider.identifier == experiment_identifier
             ]
             if len(providers) == 1:
-                provider_of[experiment.reference] = providers[0]
+                provider = providers[0]
+                provider_of[experiment.reference] = provider
+                required_targets = {
+                    observed.targetProperty.identifier
+                    for observed in experiment.requiredObservedProperties
+                }
+                missing_targets = required_targets.difference(
+                    target.identifier for target in provider.targetProperties
+                )
+                if missing_targets:
+                    problems.append(
+                        f"Experiment {experiment.identifier} requires target properties "
+                        f"that {provider.reference} does not measure: {sorted(missing_targets)}"
+                    )
             elif not providers:
                 problems.append(
                     f"Experiment {experiment.identifier} depends on {experiment_identifier} but no "

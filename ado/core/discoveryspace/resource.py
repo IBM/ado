@@ -70,7 +70,7 @@ class DiscoverySpaceResource(ADOResource):
 
         Returns:
             A rich Group showing the resource identifier, entity space,
-            measurement space and sample store identifier.
+            measurement space and sample store identifier. Omitted sections are skipped.
         """
         from rich.console import Group
         from rich.panel import Panel
@@ -87,10 +87,10 @@ class DiscoverySpaceResource(ADOResource):
         ]
 
         # Entity Space section
-        entity_space = EntitySpaceRepresentation.representationFromConfiguration(
-            conf=self.config.entitySpace, constraints=self.config.constraints
-        )
-        if entity_space is not None:
+        if self.config.entitySpace is not None:
+            entity_space = EntitySpaceRepresentation.representationFromConfiguration(
+                conf=self.config.entitySpace, constraints=self.config.constraints
+            )
             content.extend(
                 [
                     Text("Entity Space:", style="bold"),
@@ -103,26 +103,29 @@ class DiscoverySpaceResource(ADOResource):
             )
 
         # Measurement Space section
-        if isinstance(
-            self.config.experiments,
-            MeasurementSpaceConfiguration,
-        ):
-            measurement_space = MeasurementSpace(configuration=self.config.experiments)
-        else:
-            measurement_space = MeasurementSpace.measurementSpaceFromSelection(
-                selectedExperiments=self.config.experiments
-            )
+        if self.config.experiments is not None:
+            if isinstance(
+                self.config.experiments,
+                MeasurementSpaceConfiguration,
+            ):
+                measurement_space = MeasurementSpace(
+                    configuration=self.config.experiments
+                )
+            else:
+                measurement_space = MeasurementSpace.measurementSpaceFromSelection(
+                    selectedExperiments=self.config.experiments
+                )
 
-        content.extend(
-            [
-                Text("Measurement Space:", style="bold"),
-                Panel(
-                    measurement_space,
-                    box=rich.box.SIMPLE_HEAD,
-                    padding=(0, 2),
-                ),  # Uses measurement_space.__rich__()
-            ]
-        )
+            content.extend(
+                [
+                    Text("Measurement Space:", style="bold"),
+                    Panel(
+                        measurement_space,
+                        box=rich.box.SIMPLE_HEAD,
+                        padding=(0, 2),
+                    ),  # Uses measurement_space.__rich__()
+                ]
+            )
 
         content.append(
             Text.assemble(

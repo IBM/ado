@@ -76,7 +76,7 @@ ado = "ado.cli.core.cli:app"
 run_experiment = "ado.utilities.run_experiment:main"
 
 [project.entry-points."ado.operators"]
-randomwalk = "ado.modules.operators.randomwalk"
+randomwalk = "ado.modules.operators.random_walk"
 
 [dependency-groups]
 dev = [
@@ -123,6 +123,7 @@ test = [
   "ado-sfttrainer",
   "ado-trim ; python_full_version < '3.14'",
   "ado-vllm-performance",
+  "batching-test-experiments",
   "cloudpickle>=3.1.2",
   "density-test",
   "ml-multi-cloud-custom-experiments",
@@ -182,6 +183,7 @@ members = [
   "examples/titration/custom_experiments",
   "examples/pfas-generative-models/custom_experiment",
   "examples/trim/custom_experiments",
+  "tests/batching_test_experiments",
   "plugins/actuators/example_actuator",
   "plugins/actuators/vllm_performance",
   # "plugins/custom_experiments/autoconf",  # Excluded: incompatible with Python 3.14+ (fastai requires spacy with wheels only on GitHub)
@@ -206,6 +208,7 @@ optimization-test-functions = { workspace = true }
 pfas-custom-functions = { workspace = true }
 ado-profile-space = { workspace = true }
 robotic-lab = { workspace = true }
+batching-test-experiments = { workspace = true }
 titration-custom-experiments = { workspace = true }
 trim-custom-experiments = { workspace = true }
 detect-secrets = { git = "https://github.com/ibm/detect-secrets.git", rev = "master" }

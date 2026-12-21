@@ -201,7 +201,7 @@ def flora(
         RuntimeError: If the ``random_walk`` operator is not available.
     """
     # Import lazily to avoid a circular import during plugin loading.
-    from ado.modules.operators.randomwalk import (
+    from ado.modules.operators.random_walk import (
         CustomSamplerConfiguration,
         RandomWalkParameters,
         SamplerModuleConf,

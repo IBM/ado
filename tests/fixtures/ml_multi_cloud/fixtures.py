@@ -434,6 +434,118 @@ def simulate_ml_multi_cloud_random_walk_operation(
 
 
 @pytest.fixture
+def store_operation_with_results(
+    ml_multi_cloud_sample_store: SQLSampleStore,
+    valid_ado_project_context: ProjectContext,
+    ml_multi_cloud_operation_configuration: DiscoveryOperationResourceConfiguration,
+    random_ml_multi_cloud_benchmark_performance_entities: Callable[[int], list[Entity]],
+    random_ml_multi_cloud_benchmark_performance_measurement_results: Callable[
+        [Entity, int, MeasurementResultStateEnum | None], MeasurementResult
+    ],
+    random_identifier: Callable[[], str],
+) -> Callable[
+    [dict[MeasurementResultStateEnum, int]],
+    tuple[
+        SQLSampleStore, str, dict[MeasurementResultStateEnum, list[MeasurementResult]]
+    ],
+]:
+    """Return a function that stores an operation with a given number of results of each status.
+
+    Each result is held by its own request and measures its own entity. The request
+    status follows the result status: SUCCESS for valid, FAILED for invalid and
+    UNKNOWN for intermediate results.
+
+    Args:
+        ml_multi_cloud_sample_store: The sample store the requests are added to.
+        valid_ado_project_context: The project context holding the operation.
+        ml_multi_cloud_operation_configuration: The configuration of the operation.
+        random_ml_multi_cloud_benchmark_performance_entities: Fixture creating
+            distinct entities.
+        random_ml_multi_cloud_benchmark_performance_measurement_results: Fixture
+            creating results with a given status.
+        random_identifier: Fixture creating random identifiers.
+
+    Returns:
+        A function that takes the number of results to store for each status and
+        returns the sample store, the operation identifier and the stored results
+        grouped by status.
+    """
+    request_status_for_result_status = {
+        MeasurementResultStateEnum.VALID: MeasurementRequestStateEnum.SUCCESS,
+        MeasurementResultStateEnum.INVALID: MeasurementRequestStateEnum.FAILED,
+        MeasurementResultStateEnum.INTERMEDIATE: MeasurementRequestStateEnum.UNKNOWN,
+    }
+
+    def _store_operation_with_results(
+        result_count_by_status: dict[MeasurementResultStateEnum, int],
+    ) -> tuple[
+        SQLSampleStore, str, dict[MeasurementResultStateEnum, list[MeasurementResult]]
+    ]:
+        """Store an operation with the given number of results of each status.
+
+        Args:
+            result_count_by_status: The number of results to store for each status.
+
+        Returns:
+            The sample store, the operation identifier and the stored results
+            grouped by status.
+        """
+        operation_id = random_identifier()
+        SQLResourceStore(
+            project_context=valid_ado_project_context
+        ).addResourceWithRelationships(
+            OperationResource(
+                identifier=operation_id,
+                config=ml_multi_cloud_operation_configuration,
+                operationType=DiscoveryOperationEnum.EXPLORE,
+                operatorIdentifier="test-operator",
+            ),
+            relatedIdentifiers=ml_multi_cloud_operation_configuration.spaces,
+        )
+
+        result_statuses = [
+            result_status
+            for result_status, result_count in result_count_by_status.items()
+            for _ in range(result_count)
+        ]
+        entities = random_ml_multi_cloud_benchmark_performance_entities(
+            len(result_statuses)
+        )
+
+        results_by_status: dict[MeasurementResultStateEnum, list[MeasurementResult]] = {
+            result_status: [] for result_status in result_count_by_status
+        }
+        for request_index, (entity, result_status) in enumerate(
+            zip(entities, result_statuses, strict=True)
+        ):
+            result = random_ml_multi_cloud_benchmark_performance_measurement_results(
+                entity, 1, result_status
+            )
+            request = ReplayedMeasurement(
+                operation_id=operation_id,
+                requestIndex=request_index,
+                experimentReference=result.experimentReference,
+                entities=[entity],
+                requestid=random_identifier(),
+                status=request_status_for_result_status[result_status],
+                measurements=(result,),
+            )
+            request_db_id = ml_multi_cloud_sample_store.add_measurement_request(
+                request=request
+            )
+            ml_multi_cloud_sample_store.add_measurement_results(
+                results=[result],
+                skip_relationship_to_request=False,
+                request_db_id=request_db_id,
+            )
+            results_by_status[result_status].append(result)
+
+        return ml_multi_cloud_sample_store, operation_id, results_by_status
+
+    return _store_operation_with_results
+
+
+@pytest.fixture
 def backdate_resource(
     valid_ado_project_context: ProjectContext,
 ) -> Callable[[str, CoreResourceKinds, dt.datetime], None]:

@@ -16,4 +16,4 @@ build-backend = "hatchling.build"
 packages = ["batching_test_experiments"]
 
 [tool.uv.sources]
-ado-core = { workspace = true }
+ado-core = { path = "../..", editable = true }

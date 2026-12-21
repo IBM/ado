@@ -3,5 +3,7 @@
 """Code for the QOBLIB multi-period portfolio problem (06-portfolio).
 
 ``model_structure`` derives the asset, position and period labels of a CPLEX
-model of a QOBLIB portfolio instance.
+model of a QOBLIB portfolio instance, ``transaction_costs`` rewrites its
+transaction costs, and ``reformulate_bqp`` is the ``reformulate-bqp`` command
+that combines these rewrites with those of ``binary_qp``.
 """

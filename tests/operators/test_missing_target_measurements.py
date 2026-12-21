@@ -19,7 +19,7 @@ try:
     from yaml import CSafeLoader as SafeLoader
 except ImportError:  # pragma: nocover
     from yaml import SafeLoader  # type: ignore[assignment]
-import ado.modules.operators.randomwalk  # noqa: F401
+import ado.modules.operators.random_walk  # noqa: F401
 from ado.core.discoveryspace.config import DiscoverySpaceConfiguration
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.resource import OperationExitStateEnum

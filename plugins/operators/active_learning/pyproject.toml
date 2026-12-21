@@ -5,7 +5,7 @@ readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [
   "ado-core>2.4.0",
-  "autogluon-tabular[catboost,lightgbm,xgboost]==1.6.3",
+  "autogluon-tabular[catboost,lightgbm,xgboost]==1.6.4",
   "joblib",
   "numpy",
   "pandas>=2.2.0",

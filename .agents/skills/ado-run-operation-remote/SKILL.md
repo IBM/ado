@@ -237,8 +237,18 @@ the git node and a build-time UTC timestamp to every dirty or dev build (e.g.
 `X.Y.Z.devN+g<commit>.d<build-timestamp>.dirty`), so each `uv build` invocation
 produces a unique version string even when the underlying commit has not changed.
 If you are still seeing stale wheels, confirm the plugin's `pyproject.toml`
-has the `format-jinja` block from the
-[ado-develop-plugin](../ado-develop-plugin/SKILL.md) skill.
+has the `format-jinja` block for its
+[output location](../ado-develop-plugin/SKILL.md#output-location):
+
+- **Case A (under `plugins/`):** use the block from
+  [pyproject-toml-case-a.toml](../ado-develop-plugin/assets/pyproject-toml-case-a.toml).
+- **Case B (under `examples/`):** add the block from
+  [pyproject-toml-case-b.toml](../ado-develop-plugin/assets/pyproject-toml-case-b.toml).
+- **Case C (anywhere else):** use the block from
+  [pyproject-toml-case-c.toml](../ado-develop-plugin/assets/pyproject-toml-case-c.toml).
+
+A plugin with a static `version` in `pyproject.toml` produces the same wheel
+version on every build: bump `version` before each remote run.
 
 ### Handling Version Control Source (VCS) Dependencies
 

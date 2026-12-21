@@ -120,3 +120,34 @@ def test_blocks_must_hold_the_whole_quadratic_part(blocks: list[list[int]]) -> N
     model.objective.set_quadratic_coefficients("x1", "x2", 1.0)
     with pytest.raises(ValueError, match="quadratic term between x1 and x2"):
         eigenvalue_shift(model, margin=0.5, blocks=blocks)
+
+
+def test_continuous_variable_outside_the_quadratic_part_is_not_shifted(
+    toy_qp: Callable[..., cplex.Cplex],
+) -> None:
+    """A continuous variable without quadratic terms keeps its coefficient.
+
+    Args:
+        toy_qp: Reads the toy binary QP.
+    """
+    model = toy_qp()
+    model.variables.add(names=["t"], obj=[2.0], lb=[0.0], ub=[1.0])
+    rewrite = eigenvalue_shift(model, margin=0.5)
+    assert rewrite.summary["block_shifts"][0] > 0
+    assert model.objective.get_linear("t") == 2.0
+    assert half_quadratic(model)[3, 3] == 0.0
+
+
+def test_continuous_variable_in_the_quadratic_part_is_rejected(
+    toy_qp: Callable[..., cplex.Cplex],
+) -> None:
+    """A quadratic term with a continuous variable cannot be shifted.
+
+    Args:
+        toy_qp: Reads the toy binary QP.
+    """
+    model = toy_qp()
+    model.variables.add(names=["t"], lb=[0.0], ub=[1.0])
+    model.objective.set_quadratic_coefficients("x1", "t", 1.0)
+    with pytest.raises(ValueError, match="quadratic term between x1 and t"):
+        eigenvalue_shift(model, margin=0.5)

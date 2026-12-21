@@ -33,6 +33,8 @@ These guidelines apply to all code development in the ado codebase.
 
 - Place new code in the most specific existing subpackage.
 - Do not create new top-level packages unless explicitly instructed.
+- Create plugins as described in
+  [ado-develop-plugin](.agents/skills/ado-develop-plugin/SKILL.md#output-location).
 
 ---
 

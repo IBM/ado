@@ -19,8 +19,8 @@ Applies to changed Python files, test modules included.
 - `structure` (`judged`, `design`) — new code is in the most specific existing
   subpackage and no new top-level package is created
   ([Structure Guidelines](../../../../AGENTS.md#structure-guidelines)); for
-  files under `plugins/` and `examples/`, the package structure, entry-point,
-  and decorator rules in
-  [ado-develop-plugin](../../ado-develop-plugin/SKILL.md). Plugin versioning is
-  a separate step. Verify: `git diff --name-status <target>...HEAD` shows new
+  plugin packages (actuators, operators, custom experiments), the package
+  structure, entry-point, and decorator rules in
+  [ado-develop-plugin](../../ado-develop-plugin/SKILL.md). Plugin versioning
+  is a separate step. Verify: `git diff --name-status <target>...HEAD` shows new
   paths. Fix: move the code.

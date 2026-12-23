@@ -91,15 +91,17 @@ class ModuleConf(pydantic.BaseModel):
         Returns:
             The input data without the legacy ``modulePath`` key.
         """
-        if isinstance(data, dict) and "modulePath" in data:
-            data = {key: value for key, value in data.items() if key != "modulePath"}
-            moduleLog.warning(
-                "The modulePath field is no longer supported and was ignored. "
-                "Remove it from your resource. If this is a stored resource, "
-                "run the appropriate ado upgrade command to update it. "
-                "See https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
-                "#removed-modulepath-in-module-configurations",
-            )
+        if not isinstance(data, dict) or "modulePath" not in data:
+            return data
+
+        data = {key: value for key, value in data.items() if key != "modulePath"}
+        moduleLog.warning(
+            "The modulePath field is no longer supported and was ignored. "
+            "Remove it from your resource. If this is a stored resource, "
+            "run the appropriate ado upgrade command to update it. "
+            "See https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
+            "#removed-modulepath-in-module-configurations",
+        )
         return data
 
     @pydantic.field_validator("moduleName", mode="before")

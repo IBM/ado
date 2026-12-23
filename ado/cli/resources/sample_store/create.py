@@ -40,7 +40,6 @@ def create_sample_store(parameters: AdoCreateCommandParameters) -> str | None:
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 ),
             )
         )

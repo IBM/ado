@@ -21,7 +21,6 @@ def template_sample_store(parameters: AdoTemplateCommandParameters) -> None:
         specification=SampleStoreSpecification(
             module=SampleStoreModuleConf(
                 moduleClass="SQLSampleStore",
-                moduleName="ado.core.samplestore.sql",
             )
         )
     )

@@ -7,7 +7,11 @@ from collections.abc import Callable
 from typer.testing import CliRunner
 
 from ado.cli.core.cli import app as ado
-from ado.core.samplestore.config import SampleStoreConfiguration
+from ado.core.samplestore.config import (
+    SampleStoreConfiguration,
+    SampleStoreModuleConf,
+    SampleStoreSpecification,
+)
 from ado.metastore.project import ProjectContext
 from ado.utilities.output import pydantic_model_as_yaml
 from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
@@ -34,6 +38,41 @@ def test_create_sample_store_dry_run_success(
         "The configuration passed is valid!\n"
     )
     assert result.output == expected_output
+
+
+def test_create_sample_store_dry_run_name_only_sql(
+    tmp_path: pathlib.Path,
+) -> None:
+    """A name-only SQLSampleStore YAML passes a create dry-run.
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+    """
+    sample_store_file = tmp_path / "name_only_sample_store.yaml"
+    sample_store_file.write_text(
+        pydantic_model_as_yaml(
+            SampleStoreConfiguration(
+                specification=SampleStoreSpecification(
+                    module=SampleStoreModuleConf(moduleClass="SQLSampleStore")
+                )
+            )
+        )
+    )
+
+    runner = CliRunner()
+    result = runner.invoke(
+        ado,
+        [
+            "create",
+            "samplestore",
+            "-f",
+            sample_store_file,
+            "--dry-run",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "The configuration passed is valid!" in result.output
 
 
 def test_create_sample_store_dry_run_failure(

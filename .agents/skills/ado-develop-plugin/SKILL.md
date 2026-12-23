@@ -216,15 +216,16 @@ min_gpu_experiment = "autoconf.min_gpu_recommender"
 
 ### Sample Stores: Entry Points
 
-Sample stores use the `ado.samplestores` entry point. An entry point may
-reference a single SampleStore class:
+Sample stores use the `ado.samplestores` entry point. Use a class entry point by
+default:
 
 ```toml
 [project.entry-points."ado.samplestores"]
 my_store = "my_plugin.stores:MySampleStore"
 ```
 
-or a module, which ado scans for concrete `SampleStore` subclasses:
+For a module that defines several sample stores, use a module entry point; ado
+scans it for concrete `SampleStore` subclasses:
 
 ```toml
 [project.entry-points."ado.samplestores"]

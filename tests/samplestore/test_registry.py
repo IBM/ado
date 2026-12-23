@@ -3,11 +3,13 @@
 
 """Tests for the SampleStore registry and its entry-point loading."""
 
+import abc
 import importlib.metadata
 import logging
 
 import pytest
 
+from ado.core.samplestore.base import SampleStore
 from ado.core.samplestore.csv import CSVSampleStore
 from ado.core.samplestore.registry import (
     AmbiguousSampleStoreError,
@@ -24,6 +26,21 @@ class ExampleSampleStore(CSVSampleStore):
 
 class AnotherExampleSampleStore(CSVSampleStore):
     """A second sample store used to test module entry-point scanning."""
+
+
+class AbstractExampleSampleStore(CSVSampleStore):
+    """Abstract sample store used to test module scanning."""
+
+    @abc.abstractmethod
+    def abstract_method(self) -> None:
+        """Prevent instantiation of the test class."""
+
+
+ImportedExampleSampleStore = type(
+    "ImportedExampleSampleStore",
+    (CSVSampleStore,),
+    {"__module__": "some.other.module"},
+)
 
 
 def test_builtin_sample_stores_resolve() -> None:
@@ -65,6 +82,57 @@ def test_module_entry_point_is_scanned_for_sample_stores() -> None:
         registry.sample_store_for_name("AnotherExampleSampleStore")
         is AnotherExampleSampleStore
     )
+
+
+def test_entry_point_failures_are_logged_and_skipped(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Broken entry points and non-class targets are logged and skipped.
+
+    Args:
+        caplog: Pytest fixture capturing log records.
+    """
+    registry = SampleStoreRegistry()
+    broken = importlib.metadata.EntryPoint(
+        name="broken",
+        value="ado_missing_sample_store_module_xyz",
+        group="ado.samplestores",
+    )
+    function_target = importlib.metadata.EntryPoint(
+        name="function-target",
+        value="tests.samplestore.test_registry:test_unknown_sample_store_name_raises",
+        group="ado.samplestores",
+    )
+
+    with caplog.at_level(logging.ERROR, logger="samplestore.registry"):
+        load_sample_store_entry_points(registry, entry_points=[broken, function_target])
+
+    assert registry.sample_store_for_name("SQLSampleStore") is SQLSampleStore
+    assert "Failed to load sample store entry point broken" in caplog.text
+    assert "does not reference a SampleStore class or module" in caplog.text
+
+
+def test_register_module_skips_imported_and_abstract_classes() -> None:
+    """Module scanning registers only concrete classes defined in the module."""
+    registry = SampleStoreRegistry()
+    module = importlib.import_module("tests.samplestore.test_registry")
+
+    registry.register_module(module)
+
+    assert "ExampleSampleStore" in registry.sample_store_names
+    assert "AnotherExampleSampleStore" in registry.sample_store_names
+    assert "ImportedExampleSampleStore" not in registry.sample_store_names
+    assert "AbstractExampleSampleStore" not in registry.sample_store_names
+
+
+def test_register_rejects_non_concrete_classes() -> None:
+    """Registering a non-SampleStore class or abstract class raises ValueError."""
+    registry = SampleStoreRegistry()
+
+    with pytest.raises(ValueError, match="not a concrete SampleStore subclass"):
+        registry.register(object)
+    with pytest.raises(ValueError, match="not a concrete SampleStore subclass"):
+        registry.register(SampleStore)
 
 
 def test_entry_point_name_is_a_label_not_a_lookup_key() -> None:
@@ -109,6 +177,7 @@ def test_registering_duplicate_class_names_logs_error_and_lookup_raises(
 
     assert "DuplicateSampleStore" not in registry.sample_store_names
     assert "DuplicateSampleStore" not in registry.sample_store_classes
+    assert "DuplicateSampleStore" in caplog.text
     with pytest.raises(AmbiguousSampleStoreError, match="DuplicateSampleStore"):
         registry.sample_store_for_name("DuplicateSampleStore")
 

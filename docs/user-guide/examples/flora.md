@@ -3,15 +3,19 @@
 # Minimise prediction risk with a forest, one measurement at a time
 
 Measuring every configuration of an experiment is often too expensive.
-FLORA uses a Random Forest to find regions where trees disagree and few
-measurements are available. It then trains a **surrogate model** on the
-selected measurements to estimate the rest.
+FLORA uses a Random Forest to decide where to spend its measurement budget.
+The trees make their own predictions, and their disagreement shows where the
+model is uncertain. The leaves group candidates into regions, so FLORA can
+compare how well each region has been measured. Forests also handle numerical
+and categorical inputs without elaborate feature engineering and can be refit
+quickly as new labels arrive. FLORA measures where disagreement is high and
+coverage is low, then trains a **surrogate model** on those measurements to
+estimate the rest.
 
 This tutorial applies FLORA to the [acid–base titration example](tutorials/titration.md).
-The space has 1,830 possible conditions and the budget is 60 measurements.
-You will create the discovery space, run FLORA, and compare its predictions
-with the pH from the titration equations. Choose a Random Forest or a model
-that AutoGluon selects for the final predictor.
+With 60 measurements from a space of 1,830 conditions, you will predict the
+remaining pH values and check them against the titration equations. You can
+use a Random Forest or let AutoGluon select the final predictor.
 
 ## Prerequisites
 
@@ -110,8 +114,8 @@ FLORA schedules its forest refits automatically.
     reuses its earlier measurements and spends its budget on additional
     entities.
 
-Choose the final model for this run. FLORA uses the same forest to select
-measurements with either backend.
+Choose the final predictor. This choice does not affect sampling: FLORA uses
+the same Random Forest to select measurements in both cases.
 
 <!-- markdownlint-disable MD013 -->
 
@@ -158,10 +162,10 @@ Success! Created operation with identifier operation-flora@0.1.0-f077442c and it
    groups conditions into regions called leaves.
 3. **Score:** For every entity, FLORA computes how much the trees disagree
    about its pH. It combines this disagreement with the number of
-   measurements in each leaf to estimate the gain from one more label.
-4. **Select:** FLORA chooses the unmeasured entity with the highest mean gain
-   across the trees. It waits for the target label, then updates the measured
-   leaf counts.
+   measurements in each leaf to estimate the benefit of one more label.
+4. **Select:** FLORA chooses the unmeasured entity with the highest average
+   benefit across the trees. It waits for the target label, then updates the
+   measured leaf counts.
 5. **Refit and repeat:** FLORA refits the forest after 5, 8, 12, 17, 23, 31, 40,
    and 51 measurements. Selection continues until it measures 60 entities or
    exhausts the pool.
@@ -206,7 +210,7 @@ operation. Export the latest data container to JSON:
 ado get datacontainer --use-latest -o json --output-file flora-results.json
 ```
 
-The command names the data container that it exports:
+The command prints the name of the exported data container:
 
 ```text
 INFO:   Using data container datacontainer-d2c695a7.
@@ -236,8 +240,8 @@ columns = ["acid_concentration", "base_concentration", "titrant_volume", "ph"]
 print(table.loc[table["is_predicted"], columns].head(3))
 ```
 
-Both paths give the same row counts. The pH estimates below are from the
-Random Forest run:
+Both final predictors give the same row counts. The pH estimates below are
+from the Random Forest run:
 
 ```text
 Total entities:     1830
@@ -250,8 +254,8 @@ Predicted entities: 1770
 ```
 
 The `is_predicted` column is `False` for measured values and `True` for model
-estimates. The default `seed` selects the same entities on every run with the
-same package versions.
+estimates. With the same seed and package versions, a fresh run on the same
+space selects the same entities.
 
 The forest predicts 3.9 for each of the first three volumes. At 0 mL, the
 titration equations give a pH of 1.7, so the first estimate is 2.2 pH units
@@ -259,9 +263,9 @@ too high. FLORA measured only two entities for this acid–base pair.
 
 ### Check a configuration near the equivalence point
 
-This configuration is one of the 1,770 entities that FLORA did not measure. It
-lies 0.5 mL before the equivalence point, where the titration equations give a
-pH of 2.6. Read its estimate from the table:
+FLORA did not measure this configuration. It lies 0.5 mL before the
+equivalence point, where the titration equations give a pH of 2.6. Read its
+estimate from the table:
 
 ```python
 configuration = table[

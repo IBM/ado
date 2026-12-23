@@ -175,7 +175,7 @@ class SampleStoreSpecification(pydantic.BaseModel):
     def check_parameters_valid_for_sample_store_module(
         cls, parameters: dict, context: pydantic.ValidationInfo
     ) -> dict:
-        """Validate parameters against the sample store class in the module.
+        """Validate parameters with the SampleStore class registered under ``module.moduleClass``.
 
         Args:
             parameters: The sample-store-specific parameters to validate.

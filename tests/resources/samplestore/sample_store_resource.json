@@ -3,7 +3,6 @@
   "config": {
     "specification": {
       "module": {
-        "moduleName": "ado.core.samplestore.sql",
         "moduleClass": "SQLSampleStore"
       },
       "parameters": {
@@ -13,7 +12,6 @@
     "copyFrom": [
       {
         "module": {
-          "moduleName": "ado.core.samplestore.csv",
           "moduleClass": "CSVSampleStore"
         },
         "parameters": {

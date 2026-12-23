@@ -16,6 +16,7 @@ from ado.core.samplestore.config import (
     SampleStoreConfiguration,
     SampleStoreModuleConf,
     SampleStoreReference,
+    SampleStoreSpecification,
 )
 from ado.core.samplestore.csv import (
     CSVSampleStore,
@@ -304,6 +305,41 @@ def test_sample_store_correct_class(
         config
     )
     assert isinstance(sample_store.storageLocation, expectedClass)
+
+
+def test_sample_store_reference_with_name_only_module(
+    csv_sample_store_parameters: tuple[
+        dict[str, str],
+        dict[str, str | list[str] | list[dict[str, str | dict[str, str]]]],
+    ],
+) -> None:
+    """A name-only module validates storageLocation and loads the CSV store.
+
+    Args:
+        csv_sample_store_parameters: Tuple of CSV file location and CSV sample store parameters.
+    """
+    location, parameters = csv_sample_store_parameters
+
+    reference = SampleStoreReference(
+        module=SampleStoreModuleConf(moduleClass="CSVSampleStore"),
+        parameters=parameters,
+        storageLocation=location,
+    )
+
+    assert isinstance(reference.storageLocation, FilePathLocation)
+    assert isinstance(SampleStore.from_reference(reference), CSVSampleStore)
+
+
+def test_sample_store_configuration_with_name_only_sql_module() -> None:
+    """A name-only SQLSampleStore specification passes the active-store check."""
+    configuration = SampleStoreConfiguration(
+        specification=SampleStoreSpecification(
+            module=SampleStoreModuleConf(moduleClass="SQLSampleStore")
+        )
+    )
+
+    assert configuration.specification.module.moduleClass == "SQLSampleStore"
+    assert not hasattr(configuration.specification.module, "moduleName")
 
 
 def test_base_entity_with_constitutive_property_values(

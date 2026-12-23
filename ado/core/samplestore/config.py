@@ -9,11 +9,13 @@ from pydantic import ConfigDict
 
 import ado.utilities.location
 from ado.core.metadata import ConfigurationMetadata
-from ado.modules.module import (
-    ModuleConf,
-    ModuleTypeEnum,
-    load_module_class_or_function,
+from ado.core.samplestore.registry import (
+    AmbiguousSampleStoreError,
+    SampleStoreRegistry,
+    UnknownSampleStoreError,
 )
+from ado.modules.module import ModuleTypeEnum
+from ado.utilities.pydantic import Defaultable
 
 if typing.TYPE_CHECKING:
     from ado.utilities.location import (
@@ -21,29 +23,108 @@ if typing.TYPE_CHECKING:
         SQLStoreConfiguration,
     )
 
+_LEGACY_SAMPLE_STORE_MODULE_KEYS = (
+    "moduleName",
+    "modulePath",
+    "moduleFunction",
+)
 
-class SampleStoreModuleConf(ModuleConf):
+_SAMPLE_STORE_MIGRATION_URL = (
+    "https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
+    "#removed-samplestore-modulename-and-modulepath"
+)
+
+
+class SampleStoreModuleConf(pydantic.BaseModel):
+    """Identifies a SampleStore class registered with ado."""  # noqa: DOC601, DOC603
+
+    model_config = ConfigDict(extra="forbid")
+
     moduleType: Annotated[ModuleTypeEnum, pydantic.Field()] = (
         ModuleTypeEnum.SAMPLE_STORE
     )
+    moduleClass: Annotated[
+        Defaultable[str],
+        pydantic.Field(
+            description="The class name of a registered SampleStore. Built-in "
+            "names are SQLSampleStore and CSVSampleStore; installed plugins "
+            "may register additional names."
+        ),
+    ] = "SQLSampleStore"
 
+    @pydantic.model_validator(mode="before")
     @classmethod
-    def _warn_legacy_module_name(cls, old_name: str, new_name: str) -> None:
+    def upgrade_legacy_module_format(cls, data: object) -> object:
+        """Upgrade or reject the legacy ``moduleName``/``modulePath`` format.
+
+        Legacy fields are removed when ``moduleClass`` resolves to a registered
+        sample store, and a deprecation callout is printed. If the class is
+        unknown or claimed by multiple classes, the fields are rejected with
+        the same callout.
+
+        Args:
+            data: The raw input data for the model.
+
+        Returns:
+            The input data without the legacy fields when they can be
+            auto-upgraded, otherwise the input unchanged.
+
+        Raises:
+            ValueError: If legacy fields are present and ``moduleClass`` does
+                not resolve to a single registered sample store.
+        """
+        if not isinstance(data, dict):
+            return data
+
+        legacy_keys = [key for key in _LEGACY_SAMPLE_STORE_MODULE_KEYS if key in data]
+        if not legacy_keys:
+            return data
+
         from ado.core.resources import (
             CoreResourceKinds,
             warn_deprecated_resource_model_in_use,
         )
 
+        module_class = data.get("moduleClass") or "SQLSampleStore"
+        try:
+            SampleStoreRegistry.global_registry().sample_store_for_name(module_class)
+        except (UnknownSampleStoreError, AmbiguousSampleStoreError):
+            resolves = False
+        else:
+            resolves = True
+
         warn_deprecated_resource_model_in_use(
             affected_resource=CoreResourceKinds.SAMPLESTORE,
             deprecated_from_ado_version="2.0.0",
             removed_from_ado_version="3.0.0",
-            deprecated_fields="moduleName",
-            latest_format_documentation_url=(
-                "https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
-                "#renamed-python-import-package-orchestrator-ado"
-            ),
+            deprecated_fields=legacy_keys,
+            latest_format_documentation_url=_SAMPLE_STORE_MIGRATION_URL,
+            auto_upgraded=resolves,
         )
+
+        if not resolves:
+            raise ValueError(
+                f"SampleStore 'module' fields {legacy_keys} are no longer "
+                f"supported. The moduleClass {module_class!r} must be registered by "
+                "exactly one class; install the plugin that provides it or use "
+                "a built-in sample store."
+            )
+
+        return {key: value for key, value in data.items() if key not in legacy_keys}
+
+    @pydantic.model_validator(mode="after")
+    def validate_module_class_is_registered(self) -> "SampleStoreModuleConf":
+        """Validate that ``moduleClass`` is registered by exactly one class.
+
+        An unknown class name raises :class:`UnknownSampleStoreError`; a name
+        claimed by multiple plugin classes raises
+        :class:`AmbiguousSampleStoreError`.
+
+        Returns:
+            The validated instance.
+        """
+        SampleStoreRegistry.global_registry().sample_store_for_name(self.moduleClass)
+        return self
 
 
 class SampleStoreSpecification(pydantic.BaseModel):
@@ -53,7 +134,7 @@ class SampleStoreSpecification(pydantic.BaseModel):
 
     module: Annotated[
         SampleStoreModuleConf,
-        pydantic.Field(description="The SampleStore module and class to use"),
+        pydantic.Field(description="The SampleStore class to use"),
     ]
     parameters: Annotated[
         dict,
@@ -95,12 +176,18 @@ class SampleStoreSpecification(pydantic.BaseModel):
         cls, parameters: dict, context: pydantic.ValidationInfo
     ) -> dict:
 
-        module_name = context.data.get("module")
-        if not module_name:
+        module = context.data.get("module")
+        if not module:
             return parameters
 
-        module = load_module_class_or_function(module_name)
-        validated_parameters = module.validate_parameters(parameters=parameters)
+        sample_store_class = (
+            SampleStoreRegistry.global_registry().sample_store_for_name(
+                module.moduleClass
+            )
+        )
+        validated_parameters = sample_store_class.validate_parameters(
+            parameters=parameters
+        )
         # Convert Pydantic model back to dict for serialization
         if isinstance(validated_parameters, pydantic.BaseModel):
             return validated_parameters.model_dump()
@@ -117,11 +204,15 @@ class SampleStoreSpecification(pydantic.BaseModel):
         # However if None is passed explicitly, which would happen on a load of a module which had the "none" default
         # this method will be called
         if storageLocation is not None:
-            module_name = context.data.get("module")
-            if not module_name:
+            module = context.data.get("module")
+            if not module:
                 return None
 
-            sample_store_class = load_module_class_or_function(context.data["module"])
+            sample_store_class = (
+                SampleStoreRegistry.global_registry().sample_store_for_name(
+                    module.moduleClass
+                )
+            )
             storageLocationClass = sample_store_class.storage_location_class()
             # 24/04/2025 AP:
             # We use a pydantic.RootModel to support storageLocationClass being
@@ -174,11 +265,17 @@ class SampleStoreConfiguration(pydantic.BaseModel):
     ) -> SampleStoreSpecification:
         import ado.core.samplestore.base
 
-        moduleClass = ado.modules.module.load_module_class_or_function(value.module)
+        sample_store_class = (
+            SampleStoreRegistry.global_registry().sample_store_for_name(
+                value.module.moduleClass
+            )
+        )
 
-        if not issubclass(moduleClass, ado.core.samplestore.base.ActiveSampleStore):
+        if not issubclass(
+            sample_store_class, ado.core.samplestore.base.ActiveSampleStore
+        ):
             raise ValueError(
-                f"SampleStore module {moduleClass} is not an ActiveSampleStore"
+                f"SampleStore module {sample_store_class} is not an ActiveSampleStore"
             )
 
         return value

@@ -91,7 +91,6 @@ def empty_sample_store(
         specification=SampleStoreSpecification(
             module=SampleStoreModuleConf(
                 moduleClass="SQLSampleStore",
-                moduleName="ado.core.samplestore.sql",
             ),
         )
     )

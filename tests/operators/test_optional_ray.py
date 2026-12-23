@@ -296,7 +296,6 @@ def _store_discovery_space(
         specification=SampleStoreSpecification(
             module=SampleStoreModuleConf(
                 moduleClass="SQLSampleStore",
-                moduleName="ado.core.samplestore.sql",
             ),
         )
     )

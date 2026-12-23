@@ -92,7 +92,6 @@ def test_discovery_space_with_parameterized_experiments(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 ),
             )
         )

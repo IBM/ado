@@ -4,7 +4,6 @@ config:
   specification:
     module:
       moduleClass: SQLSampleStore
-      moduleName: ado.core.samplestore.sql
     parameters:
       identifier: 07c0fa
     storageLocation:

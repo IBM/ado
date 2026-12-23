@@ -22,12 +22,10 @@ def pfas_sample_store_configuration_str() -> str:
     return """
     specification:
       module:
-        moduleName: ado.core.samplestore.sql
         moduleClass: SQLSampleStore
     copyFrom:
     - module:
         moduleClass: CSVSampleStore
-        moduleName: ado.core.samplestore.csv
       storageLocation:
         path: 'tests/test_generations.csv'
       parameters:

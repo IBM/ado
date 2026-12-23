@@ -255,12 +255,12 @@ class SampleStore(abc.ABC):
         """
         import logging
 
-        import ado.modules.module
+        from ado.core.samplestore.registry import SampleStoreRegistry
 
         logger = logging.getLogger("SampleStore.from_specification")
 
-        source_class = ado.modules.module.load_module_class_or_function(
-            specification.module
+        source_class = SampleStoreRegistry.global_registry().sample_store_for_name(
+            specification.module.moduleClass
         )
         logger.debug(f"Class: {source_class}, Params: {specification.parameters}")
 
@@ -298,12 +298,12 @@ class SampleStore(abc.ABC):
         """
         import logging
 
-        import ado.modules.module
+        from ado.core.samplestore.registry import SampleStoreRegistry
 
         logger = logging.getLogger("SampleStore.from_reference")
 
-        source_class = ado.modules.module.load_module_class_or_function(
-            reference.module
+        source_class = SampleStoreRegistry.global_registry().sample_store_for_name(
+            reference.module.moduleClass
         )
         logger.debug(f"Class: {source_class}, Params: {reference.parameters}")
 

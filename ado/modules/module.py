@@ -130,24 +130,8 @@ class ModuleConf(pydantic.BaseModel):
         cls, value: str | None, values: "pydantic.FieldValidationInfo"
     ) -> str | None:
 
-        if value is None:
-            if values.data.get("moduleType") == ModuleTypeEnum.ACTUATOR:
-                value = "ado.modules.actuators.base"
-            elif values.data.get("moduleType") == ModuleTypeEnum.SAMPLE_STORE:
-                value = "ado.core.samplestore.sql"
-
-        return value
-
-    @pydantic.field_validator("moduleClass")
-    def set_default_class_for_type(
-        cls, value: str | None, values: "pydantic.FieldValidationInfo"
-    ) -> str | None:
-
-        if (
-            value is None
-            and values.data.get("moduleType") == ModuleTypeEnum.SAMPLE_STORE
-        ):
-            value = "SQLSampleStore"
+        if value is None and values.data.get("moduleType") == ModuleTypeEnum.ACTUATOR:
+            value = "ado.modules.actuators.base"
 
         return value
 

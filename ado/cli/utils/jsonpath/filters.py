@@ -12,6 +12,7 @@ def remove_fields_from_dictionary(
     import jsonpath_ng.ext
     from jsonpath_ng.exceptions import JsonPathLexerError, JsonPathParserError
 
+    all_matches = []
     for field_to_remove in fields_to_remove:
         # Ensure we have a valid JSONPath
         try:
@@ -35,7 +36,33 @@ def remove_fields_from_dictionary(
             )
             raise typer.Exit(1)
 
-        # Remove fields from the dictionary
-        input_dictionary = path.filter(lambda d: True, input_dictionary)
+        all_matches.extend(matches)
+
+    list_deletions: dict[int, tuple[list, set[int]]] = {}
+    dict_deletions: dict[int, tuple[dict, set]] = {}
+
+    for match in all_matches:
+        if match.context is None:
+            return {}
+        parent = match.context.value
+        if isinstance(parent, list):
+            entry = list_deletions.setdefault(id(parent), (parent, set()))
+            for index in match.path.indices:
+                normalized = index if index >= 0 else len(parent) + index
+                entry[1].add(normalized)
+        elif isinstance(parent, dict):
+            key = match.path.fields[0]
+            entry = dict_deletions.setdefault(id(parent), (parent, set()))
+            entry[1].add(key)
+
+    # Remove list indices in descending order so earlier deletions do not shift later ones.
+    for parent, indices in list_deletions.values():
+        for index in sorted(indices, reverse=True):
+            if 0 <= index < len(parent):
+                del parent[index]
+
+    for parent, keys in dict_deletions.values():
+        for key in keys:
+            parent.pop(key, None)
 
     return input_dictionary

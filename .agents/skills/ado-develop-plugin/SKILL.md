@@ -236,6 +236,15 @@ name they are registered under, so class names must be unique. Built-in names
 (`SQLSampleStore`, `CSVSampleStore`) are reserved. If two plugin classes register
 the same name, an error is logged and lookups of that name raise an error.
 
+Entry-point modules are imported before their classes are registered, so do
+not construct sample-store configs at module level. Define sample-store
+resources in YAML (see the testing checklist), or construct configs at runtime
+once the registry is loaded.
+
+For the resource-side documentation, see `docs/resources/sample-stores.md` if
+the source repo is available, otherwise see
+<https://ibm.github.io/ado/latest/resources/sample-stores/#custom-sample-stores>.
+
 ---
 
 ## Custom Experiments
@@ -349,8 +358,8 @@ shown in the "Run commands" column of the
   uv run pytest tests/
   ```
 
-Keep the validated `space.yaml` and `operation.yaml` in the package's `examples/`
-directory as its example YAML files.
+Keep the validated `space.yaml`, `operation.yaml`, and any `samplestore.yaml` in
+the package's `examples/` directory as its example YAML files.
 
 ---
 

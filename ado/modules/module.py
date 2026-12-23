@@ -129,7 +129,17 @@ class ModuleConf(pydantic.BaseModel):
     def set_default_module_name_for_type(
         cls, value: str | None, values: "pydantic.FieldValidationInfo"
     ) -> str | None:
+        """Default the module name for actuator module configs.
 
+        Args:
+            value: The supplied module name.
+            values: Pydantic field validation info with the sibling
+                ``moduleType``.
+
+        Returns:
+            The default actuator module name when ``value`` is None and the
+            module type is ACTUATOR, otherwise ``value``.
+        """
         if value is None and values.data.get("moduleType") == ModuleTypeEnum.ACTUATOR:
             value = "ado.modules.actuators.base"
 

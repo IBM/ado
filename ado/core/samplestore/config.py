@@ -175,7 +175,15 @@ class SampleStoreSpecification(pydantic.BaseModel):
     def check_parameters_valid_for_sample_store_module(
         cls, parameters: dict, context: pydantic.ValidationInfo
     ) -> dict:
+        """Validate parameters against the sample store class in the module.
 
+        Args:
+            parameters: The sample-store-specific parameters to validate.
+            context: Pydantic validation info providing the sibling ``module``.
+
+        Returns:
+            The validated parameters as a dict.
+        """
         module = context.data.get("module")
         if not module:
             return parameters
@@ -198,6 +206,15 @@ class SampleStoreSpecification(pydantic.BaseModel):
     def set_correct_resource_location_class_for_sample_store_module(
         cls, storageLocation: dict, context: pydantic.ValidationInfo
     ) -> "SQLiteStoreConfiguration | SQLStoreConfiguration | None":
+        """Convert a storage location dict to the sample store's location type.
+
+        Args:
+            storageLocation: The raw storage location value.
+            context: Pydantic validation info providing the sibling ``module``.
+
+        Returns:
+            The validated storage location, or None when no module is available.
+        """
         # Only do this if storageLocation is not None
         # Note: The default is None, in which case if storageLocation is not explicitly give
         # this method  is not called
@@ -263,6 +280,17 @@ class SampleStoreConfiguration(pydantic.BaseModel):
     def check_sample_store_specification_class_is_active(
         cls, value: SampleStoreSpecification
     ) -> SampleStoreSpecification:
+        """Validate that the specification's sample store class is active.
+
+        Args:
+            value: The sample store specification to validate.
+
+        Returns:
+            The validated specification.
+
+        Raises:
+            ValueError: If the sample store class is not an ActiveSampleStore.
+        """
         import ado.core.samplestore.base
 
         sample_store_class = (

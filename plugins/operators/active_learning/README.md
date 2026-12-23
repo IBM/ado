@@ -64,4 +64,5 @@ This installs AutoGluon with its required dependencies for the final predictor.
 - [PKH operator guide](../../../docs/user-guide/operators/pkh.md)
 - [Tutorial: build a surrogate model with PKH](../../../docs/user-guide/examples/pkh.md)
 - [FLORA operator guide](../../../docs/user-guide/operators/flora.md)
-- [Tutorial: FLORA surrogate modeling](../../../docs/user-guide/examples/flora.md)
+- [Tutorial: Minimise prediction risk with a forest, one measurement at a
+  time](../../../docs/user-guide/examples/flora.md)

@@ -11,7 +11,8 @@
 !!! tip
 
     For a step-by-step walkthrough on an example problem, see the
-    [Surrogate Modeling with FLORA Tutorial](../examples/flora.md).
+    [Minimise prediction risk with a forest, one measurement at a
+    time](../examples/flora.md).
 
 ## Why Use FLORA?
 

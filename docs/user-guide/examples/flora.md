@@ -1,6 +1,6 @@
 <!-- markdownlint-disable code-block-style -->
 
-# Build a Surrogate Model with FLORA
+# Minimise prediction risk with a forest, one measurement at a time
 
 Measuring every configuration of an experiment is often too expensive.
 FLORA uses a Random Forest to find regions where trees disagree and few

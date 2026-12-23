@@ -322,6 +322,10 @@ Class names must be unique. A plugin class whose name matches a built-in
 register the same name, an error is logged and lookups of that name raise an
 error.
 
+Entry-point modules are imported before their classes are registered, so do
+not construct sample-store configs at module level. Define sample-store
+resources in YAML, or construct configs at runtime once the registry is loaded.
+
 Validate a sample store YAML that uses your class with:
 
 ```commandline

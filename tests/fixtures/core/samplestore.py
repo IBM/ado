@@ -327,7 +327,6 @@ def ado_sql_sample_store_with_storagelocation() -> (
       module:
         moduleClass: SQLSampleStore
         moduleName: ado.core.samplestore.sql
-        modulePath: .
         moduleType: sample_store
       parameters: {}
       storageLocation:

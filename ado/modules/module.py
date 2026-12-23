@@ -2,15 +2,13 @@
 # SPDX-License-Identifier: MIT
 
 import enum
+import importlib
 import logging
 import typing
 from typing import Annotated
 
 import pydantic
 from pydantic import ConfigDict
-
-if typing.TYPE_CHECKING:
-    from types import ModuleType
 
 moduleLog = logging.getLogger("module")
 
@@ -40,12 +38,6 @@ class ModuleConf(pydantic.BaseModel):
             "with the resource. If None a guess will be made based on the type",
         ),
     ] = None
-    modulePath: Annotated[
-        str,
-        pydantic.Field(
-            description="The location of the module on filesystem. Required if its not in sys.path"
-        ),
-    ] = "."
     moduleClass: Annotated[
         str | None,
         pydantic.Field(
@@ -83,6 +75,32 @@ class ModuleConf(pydantic.BaseModel):
             old_name,
             new_name,
         )
+
+    @pydantic.model_validator(mode="before")
+    @classmethod
+    def strip_legacy_module_path(cls, data: object) -> object:
+        """Remove the unsupported legacy ``modulePath`` key from input.
+
+        Resources stored before ``modulePath`` was removed serialise it, so it
+        is accepted and ignored rather than rejected by ``extra="forbid"``.
+        A warning is logged when the key is present.
+
+        Args:
+            data: The raw input data for the model.
+
+        Returns:
+            The input data without the legacy ``modulePath`` key.
+        """
+        if isinstance(data, dict) and "modulePath" in data:
+            data = {key: value for key, value in data.items() if key != "modulePath"}
+            moduleLog.warning(
+                "The modulePath field is no longer supported and was ignored. "
+                "Remove it from your resource. If this is a stored resource, "
+                "run the appropriate ado upgrade command to update it. "
+                "See https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
+                "#removed-modulepath-in-module-configurations",
+            )
+        return data
 
     @pydantic.field_validator("moduleName", mode="before")
     @classmethod
@@ -140,71 +158,8 @@ class ModuleConf(pydantic.BaseModel):
             description += f" Class: {self.moduleClass}"
         if self.moduleName:
             description += f" Module: {self.moduleName}"
-        if self.modulePath:
-            description += f" Path: {self.modulePath}"
 
         return description
-
-
-def load_module(conf: ModuleConf) -> "ModuleType":
-    """Loads a module and returns the module
-
-    Params:
-        conf: A ModuleConf
-
-    A module is a python module at some path
-    THe module can already be loaded or be a default class in the ado.
-
-    Returns:
-        The module
-
-    Raises:
-        ValueError: If the module spec cannot be loaded.
-    """
-
-    import importlib.util
-    import sys
-
-    moduleLog.debug(f"Module loading: Loading {conf}")
-
-    # Check if a module with the name is loaded
-    if sys.modules.get(conf.moduleName, None) is None:
-        if conf.moduleName is not None:
-            sys.path.insert(-1, conf.modulePath)
-
-        # Create a spec for the module
-        spec = importlib.util.find_spec(conf.moduleName)
-
-        if spec is not None:
-            # Convert the spec to a module
-            module = importlib.util.module_from_spec(spec)
-
-            # Load and add the module to active modules
-            sys.modules[conf.moduleName] = module
-            spec.loader.exec_module(module)
-            moduleLog.debug(f"Module loading: {module} has been imported")
-
-            # Now we need to connect the parent package (module) to the actuator module
-            # If we don't do this, doing "import $conf.moduleName" and then accessing $conf.moduleName will
-            # raise Attribute error. see second last line of Approximating import_module at https://docs.python.org/3/library/importlib.html
-            absolute_name = importlib.util.resolve_name(conf.moduleName, package=None)
-            if "." in absolute_name:
-                parent_name, _, child_name = absolute_name.rpartition(".")
-                setattr(sys.modules[parent_name], child_name, module)
-        else:
-            moduleLog.warning(
-                f"Module loading: Failure. spec for {conf.moduleName} could not be loaded from {conf.modulePath}"
-            )
-            raise ValueError(
-                f"Module loading: Failure: spec for {conf.moduleName} "
-                f"could not be loaded from {conf.modulePath}"
-            )
-    else:
-        moduleLog.debug(
-            f"Module loading: module {conf.moduleName} is already present {conf}"
-        )
-
-    return sys.modules[conf.moduleName]
 
 
 def load_module_class_or_function(conf: ModuleConf) -> type | typing.Callable:
@@ -213,19 +168,31 @@ def load_module_class_or_function(conf: ModuleConf) -> type | typing.Callable:
     Params:
         conf: A ModuleConf
 
-    A module is a python module at some path with some class (the module class)
-    THe module can already be loaded or be a default class in the ado.
+    The module named by conf is imported and the class (moduleClass) or
+    function (moduleFunction) it provides is returned.
 
     Returns:
         The module class or function
 
     Raises:
         ValueError: If no class or function matching conf can be loaded.
-    """
+        ModuleNotFoundError: If the module exists but a module it imports is
+            missing.
+    """  # noqa: DOC503
 
     attribute = conf.moduleClass or conf.moduleFunction
     try:
-        retval = getattr(load_module(conf), attribute)
+        module = importlib.import_module(conf.moduleName)
+        retval = getattr(module, attribute)
+    except ModuleNotFoundError as error:
+        # Only the module itself (or one of its parent packages) being absent
+        # means the class or function cannot be loaded. A dependency missing
+        # from an existing module must surface as-is.
+        if conf.moduleName == error.name or conf.moduleName.startswith(
+            f"{error.name}."
+        ):
+            raise ValueError(f"Unable to load class or function from {conf}") from error
+        raise
     except AttributeError as error:
         raise ValueError(f"Unable to load class or function from {conf}") from error
 

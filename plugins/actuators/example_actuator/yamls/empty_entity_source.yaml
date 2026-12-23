@@ -2,5 +2,4 @@
 # SPDX-License-Identifier: MIT
 specification:
   module:
-    moduleName: ado.core.samplestore.sql
     moduleClass: SQLSampleStore

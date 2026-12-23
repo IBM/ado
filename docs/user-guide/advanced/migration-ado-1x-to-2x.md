@@ -26,8 +26,11 @@ New operations and YAML files should use `operationType: explore`.
 ### Removed: `modulePath` in module configurations
 
 The `modulePath` field of module configurations, such as the `module` of a
-samplestore or a custom sampler, is no longer supported. Modules are always
-loaded by importing the installed Python package named by `moduleName`.
+samplestore or a custom sampler, is no longer supported. For module
+configurations that still use `moduleName`, such as custom samplers, modules are
+loaded by importing the installed Python package it names. Sample stores are
+selected by `moduleClass` alone; see
+[Removed: samplestore `moduleName` and `modulePath`](#removed-samplestore-modulename-and-modulepath).
 
 **Existing YAML files and stored resources continue to work without
 modification.** The `modulePath` field is ignored when a resource is loaded and

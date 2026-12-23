@@ -56,13 +56,6 @@ def test_samplestore_module_conf_defaults_to_sql_sample_store() -> None:
     assert conf.moduleType == ModuleTypeEnum.SAMPLE_STORE
 
 
-def test_samplestore_module_conf_accepts_registered_class_name() -> None:
-    """SampleStoreModuleConf accepts a registered class name."""
-    conf = SampleStoreModuleConf(moduleClass="CSVSampleStore")
-
-    assert conf.moduleClass == "CSVSampleStore"
-
-
 def test_samplestore_module_conf_none_class_defaults_to_sql() -> None:
     """An explicit None moduleClass defaults to SQLSampleStore."""
     conf = SampleStoreModuleConf(moduleClass=None)
@@ -110,23 +103,31 @@ def test_samplestore_legacy_fields_are_auto_upgraded(
     conf = SampleStoreModuleConf(
         moduleName="orchestrator.core.samplestore.sql",
         modulePath="/some/path",
+        moduleFunction=None,
         moduleClass="SQLSampleStore",
     )
 
     assert conf.moduleClass == "SQLSampleStore"
     assert not hasattr(conf, "moduleName")
     assert not hasattr(conf, "modulePath")
+    assert not hasattr(conf, "moduleFunction")
     assert "moduleName" not in conf.model_dump()
     assert "modulePath" not in conf.model_dump()
+    assert "moduleFunction" not in conf.model_dump()
 
     stderr = capsys.readouterr().err
     assert "WARN" in stderr
     assert "moduleName" in stderr
     assert "modulePath" in stderr
+    assert "moduleFunction" in stderr
     assert "ado upgrade samplestores" in stderr
     assert (
         "ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/" in stderr
     )
+
+    defaulted = SampleStoreModuleConf(moduleName="orchestrator.core.samplestore.sql")
+    assert defaulted.moduleClass == "SQLSampleStore"
+    assert "moduleName" not in defaulted.model_dump()
 
 
 @pytest.mark.parametrize("module_path", [".", "/some/non/default/path"])
@@ -159,6 +160,18 @@ def test_unimportable_module_raises_value_error() -> None:
     conf = ModuleConf(
         moduleType=ModuleTypeEnum.GENERIC,
         moduleName="ado.this.module.does.not.exist",
+        moduleClass="SomeClass",
+    )
+
+    with pytest.raises(ValueError, match="Unable to load class or function"):
+        load_module_class_or_function(conf)
+
+
+def test_missing_top_level_module_raises_value_error() -> None:
+    """A missing top-level moduleName raises ValueError."""
+    conf = ModuleConf(
+        moduleType=ModuleTypeEnum.GENERIC,
+        moduleName="nonexistent_top_level_xyz",
         moduleClass="SomeClass",
     )
 

@@ -3,7 +3,6 @@
 copyFrom:
   - module:
       moduleClass: CSVSampleStore
-      moduleName: ado.core.samplestore.csv
     parameters:
       experiments:
         - actuatorIdentifier: replay
@@ -26,4 +25,3 @@ metadata:
 specification:
   module:
     moduleClass: SQLSampleStore
-    moduleName: ado.core.samplestore.sql

@@ -70,16 +70,24 @@ from ado.modules.actuators.custom_experiments import custom_experiment
 from ado.schema.experiment import Experiment
 ```
 
-**YAML files:** if you have samplestore YAML files with a `moduleName` field,
-update the value from `orchestrator.*` to `ado.*`:
+**YAML files:** samplestore YAML files no longer use `moduleName`. A legacy
+`moduleName` (including `orchestrator.*` values) is ignored when `moduleClass`
+is registered, and can be removed:
 
 ```yaml
 # Before
-moduleName: orchestrator.modules.samplestores.my_store
+module:
+  moduleName: orchestrator.modules.samplestores.my_store
+  moduleClass: MySQLSampleStore
 
 # After
-moduleName: ado.modules.samplestores.my_store
+module:
+  moduleClass: MySQLSampleStore
 ```
+
+See
+[Removed: samplestore `moduleName` and `modulePath`](#removed-samplestore-modulename-and-modulepath)
+for details.
 
 To find all affected imports and module names in your codebase, run:
 
@@ -148,6 +156,41 @@ valid operation YAML file.
 
 Nested `moduleName` and `moduleClass` fields inside operation `parameters`, such
 as those that configure a custom sampler, are unchanged.
+
+### Removed: samplestore `moduleName` and `modulePath`
+
+The `module` field of a samplestore no longer has `moduleName` or `modulePath`
+fields. Sample stores are selected by the `moduleClass` field alone, which is
+the class name the sample store is registered under. The built-in names are
+`SQLSampleStore` and `CSVSampleStore`; installed plugins can register
+additional names through the `ado.samplestores` entry-point group.
+
+`moduleName`, `modulePath` and `moduleFunction` are temporarily auto-upgraded
+when `moduleClass` resolves to a registered sample store, and a warning is
+printed. Run `ado upgrade samplestores` to persist the upgraded form of sample
+stores already stored in a metastore. If `moduleClass` is not registered, or is
+claimed by multiple classes, the legacy fields are rejected. This auto-upgrade
+will be removed in ado 3.0.0.
+
+**Who is affected:** any samplestore YAML file whose `module` contains
+`moduleName`, `modulePath` or `moduleFunction`.
+
+**Before (ado 1.x):**
+
+```yaml
+specification:
+  module:
+    moduleName: ado.core.samplestore.sql
+    moduleClass: SQLSampleStore
+```
+
+**After (ado 2.x):**
+
+```yaml
+specification:
+  module:
+    moduleClass: SQLSampleStore
+```
 
 ### Renamed: `ado show entities` → `ado show measurements`
 

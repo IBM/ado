@@ -125,6 +125,98 @@ def test_flora_titration_example(tmp_path: Path) -> None:
     assert measured_rows.to_dict() == pytest.approx(measured.ph.to_dict())
 
 
+@pytest.mark.timeout(900)
+def test_flora_reuses_measurements_without_spending_new_budget(
+    tmp_path: Path,
+) -> None:
+    """Reuse stored labels while applying the budget to new entities only.
+
+    Args:
+        tmp_path: Pytest-provided temporary directory.
+    """
+    budget = 4
+    operation_file = Path(
+        "plugins/operators/active_learning/examples/titration/operation_flora.yaml"
+    ).resolve()
+    space_file = Path("tests/resources/titration/space_minimal.yaml").resolve()
+    runs = []
+    with chdir(tmp_path):
+        created = CliRunner().invoke(
+            app,
+            [
+                "--override-ado-app-dir",
+                str(tmp_path),
+                "create",
+                "space",
+                "-f",
+                str(space_file),
+                "--new-sample-store",
+            ],
+        )
+        assert created.exit_code == 0, created.output
+        for _ in range(2):
+            result = CliRunner().invoke(
+                app,
+                [
+                    "--override-ado-app-dir",
+                    str(tmp_path),
+                    "create",
+                    "operation",
+                    "-f",
+                    str(operation_file),
+                    "--use-latest",
+                    "space",
+                    "--set",
+                    f"operation.parameters.numberEntities={budget}",
+                    "--set",
+                    "operation.parameters.pilotSize=3",
+                ],
+            )
+            assert result.exit_code == 0, result.output
+            [flora_id] = set(
+                re.findall(r"operation-flora@[\w.]+-[a-f0-9]{8}", result.output)
+            )
+            related = _ado_output(
+                tmp_path, "show", "related", "operation", flora_id, "--max-hops", "1"
+            )
+            [container_id] = re.findall(r"datacontainer-[a-f0-9]{8}", related)
+            [walk_id] = re.findall(r"random_walk@[\w.-]+", related)
+            stored = _ado_output(
+                tmp_path, "get", "datacontainer", container_id, "-o", "json"
+            )
+            observations = _ado_output(
+                tmp_path, "show", "measurements", "operation", walk_id, "-o", "csv"
+            )
+            runs.append(
+                (
+                    DataContainerResource.model_validate_json(stored),
+                    set(pd.read_csv(StringIO(observations))["identifier"]),
+                )
+            )
+
+    (first_container, first_ids), (second_container, second_ids) = runs
+    first_table = (
+        first_container.config.tabularData["predictions"]
+        .dataframe()
+        .set_index("entityIdentifier", verify_integrity=True)
+    )
+    second_table = (
+        second_container.config.tabularData["predictions"]
+        .dataframe()
+        .set_index("entityIdentifier", verify_integrity=True)
+    )
+    assert (~first_table.is_predicted).sum() == budget
+    assert len(first_ids) == budget
+    assert len(second_ids) == budget
+    assert first_ids.isdisjoint(second_ids)
+    assert len(second_table) == 16
+    assert second_table.is_predicted.sum() == 16 - 2 * budget
+    assert set(second_table.index[~second_table.is_predicted]) == first_ids | second_ids
+    assert second_container.config.metadata.labels["predictorTrainingRows"] == str(
+        2 * budget
+    )
+
+
 @pytest.mark.timeout(300)
 def test_oversized_budget_returns_failed_child_walk(tmp_path: Path) -> None:
     """Preserve the child walk, its metadata and its error when the budget is too big.

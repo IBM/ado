@@ -151,6 +151,25 @@ def test_entry_point_name_is_a_label_not_a_lookup_key() -> None:
         registry.sample_store_for_name("csv")
 
 
+def test_duplicate_entry_points_for_same_class_are_noop() -> None:
+    """Two entry points resolving to the same class keep it registered."""
+    registry = SampleStoreRegistry()
+    first = importlib.metadata.EntryPoint(
+        name="example-a",
+        value="tests.samplestore.test_registry:ExampleSampleStore",
+        group="ado.samplestores",
+    )
+    second = importlib.metadata.EntryPoint(
+        name="example-b",
+        value="tests.samplestore.test_registry:ExampleSampleStore",
+        group="ado.samplestores",
+    )
+
+    load_sample_store_entry_points(registry, entry_points=[first, second])
+
+    assert registry.sample_store_for_name("ExampleSampleStore") is ExampleSampleStore
+
+
 def test_registering_duplicate_class_names_logs_error_and_lookup_raises(
     caplog: pytest.LogCaptureFixture,
 ) -> None:

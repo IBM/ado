@@ -179,6 +179,18 @@ def test_missing_top_level_module_raises_value_error() -> None:
         load_module_class_or_function(conf)
 
 
+def test_missing_class_in_existing_module_raises_value_error() -> None:
+    """A missing class in an importable module raises ValueError."""
+    conf = ModuleConf(
+        moduleType=ModuleTypeEnum.GENERIC,
+        moduleName="ado.core.samplestore.csv",
+        moduleClass="NotAClass",
+    )
+
+    with pytest.raises(ValueError, match="Unable to load class or function"):
+        load_module_class_or_function(conf)
+
+
 def test_missing_dependency_error_is_not_masked(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

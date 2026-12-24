@@ -495,6 +495,36 @@ def test_space_resource_rich_print_includes_constraints(
     assert "x_needs_non_negative_opt2" in output
 
 
+@pytest.mark.parametrize("section", [None, "entitySpace", "experiments"])
+def test_space_resource_rich_print_optional_sections(
+    constrained_space_configuration: DiscoverySpaceConfiguration,
+    section: str | None,
+) -> None:
+    """Describe only the parts supplied in a partial space configuration.
+
+    Args:
+        constrained_space_configuration: Source of a valid entity or measurement space.
+        section: The one optional section to keep, or None for a sample store alone.
+    """
+    from rich.console import Console
+
+    config = {"sampleStoreIdentifier": "my-store"}
+    if section is not None:
+        config.update(constrained_space_configuration.model_dump(include={section}))
+    space = DiscoverySpaceResource(
+        config=DiscoverySpaceConfiguration.model_validate(config)
+    )
+    console = Console(width=200)
+    with console.capture() as capture:
+        console.print(space)
+
+    output = capture.get()
+    assert space.identifier in output
+    assert "my-store" in output
+    assert ("Entity Space:" in output) == (section == "entitySpace")
+    assert ("Measurement Space:" in output) == (section == "experiments")
+
+
 def test_sampled_entities(ml_multi_cloud_space: DiscoverySpace) -> None:
 
     assert (len(ml_multi_cloud_space.sampledEntities())) == 0

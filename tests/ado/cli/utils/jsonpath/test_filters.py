@@ -91,3 +91,38 @@ def test_invalid_jsonpath_exits() -> None:
     with pytest.raises(typer.Exit) as exc:
         remove_fields_from_dictionary({"status": ["A"]}, ["status["])
     assert exc.value.exit_code == 1
+
+
+def test_single_index_exclusion_and_legacy_index_attr(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import jsonpath_ng.ext
+
+    resource = {"status": ["A", "B", "C"]}
+    assert remove_fields_from_dictionary(deepcopy(resource), ["status[0]"]) == {
+        "status": ["B", "C"]
+    }
+
+    # Simulate jsonpath-ng 1.7.0 Index objects that expose `.index` but not `.indices`.
+    orig_parse = jsonpath_ng.ext.parse
+
+    class _LegacyIndexPath:
+        def __init__(self, index: int) -> None:
+            self.index = index
+
+    class _LegacyMatch:
+        def __init__(self, match: object) -> None:
+            self.context = match.context
+            self.path = _LegacyIndexPath(match.path.indices[0])
+
+    class _LegacyExpr:
+        def __init__(self, expr: object) -> None:
+            self._expr = expr
+
+        def find(self, data: dict) -> list[_LegacyMatch]:
+            return [_LegacyMatch(m) for m in self._expr.find(data)]
+
+    monkeypatch.setattr(jsonpath_ng.ext, "parse", lambda s: _LegacyExpr(orig_parse(s)))
+    assert remove_fields_from_dictionary(deepcopy(resource), ["status[0]"]) == {
+        "status": ["B", "C"]
+    }

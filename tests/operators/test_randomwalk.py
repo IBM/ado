@@ -1,9 +1,17 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
+import importlib
+import sys
+
 import pytest
 
 import ado.modules.operators.collections
+import ado.modules.operators.random_walk
+from ado.core.discoveryspace.samplers import (
+    ExplicitEntitySpaceGridSampleGenerator,
+    WalkModeEnum,
+)
 from ado.core.discoveryspace.space import DiscoverySpace
 from ado.core.operation.operation import OperationException
 from ado.core.operation.resource import (
@@ -11,11 +19,13 @@ from ado.core.operation.resource import (
     OperationExitStateEnum,
     OperationResourceEventEnum,
 )
-from ado.modules.operators.randomwalk import (
+from ado.modules.operators.random_walk import (
     AllCountSource,
     BaseSamplerConfiguration,
+    CustomSamplerConfiguration,
     EntityFilter,
     FilterModeEnum,
+    SamplerModuleConf,
     resolve_number_entities_to_sample,
 )
 from ado.schema.domain import PropertyDomain
@@ -58,6 +68,24 @@ def _generator() -> BaseSamplerConfiguration:
     """
 
     return BaseSamplerConfiguration(samplerType="generator", mode="sequential")
+
+
+def _custom_generator() -> CustomSamplerConfiguration:
+    """Build a custom sampler configuration that generates entities.
+
+    Returns:
+        A custom sampler configuration using ExplicitEntitySpaceGridSampleGenerator.
+    """
+
+    return CustomSamplerConfiguration(
+        module=SamplerModuleConf(
+            moduleClass="ExplicitEntitySpaceGridSampleGenerator",
+            moduleName="ado.core.discoveryspace.samplers",
+        ),
+        parameters=ExplicitEntitySpaceGridSampleGenerator.parameters_model()(
+            mode=WalkModeEnum.SEQUENTIAL
+        ),
+    )
 
 
 def test_selector_all_uses_matching_entities_when_space_is_larger(
@@ -109,13 +137,26 @@ def test_selector_all_with_no_matching_entities_samples_zero(
     assert resolved.count == 0
 
 
+@pytest.mark.parametrize(
+    "sampler_config",
+    [_generator(), _custom_generator()],
+    ids=["base-generator", "custom-sampler"],
+)
 def test_generator_all_uses_entity_space_size(
+    sampler_config: BaseSamplerConfiguration | CustomSamplerConfiguration,
     property_domain_implicit_discrete_with_values: PropertyDomain,
 ) -> None:
+    """Samplers that do not select existing entities resolve ``all`` to the space size.
+
+    Args:
+        sampler_config: A generator or custom sampler configuration.
+        property_domain_implicit_discrete_with_values: Domain of the entity space property.
+    """
+
     entity_space = _entity_space(property_domain_implicit_discrete_with_values)
     resolved = resolve_number_entities_to_sample(
         number_entities="all",
-        sampler_config=_generator(),
+        sampler_config=sampler_config,
         entity_space=entity_space,
         matching_entity_count=None,
         sample_store_entity_count=1,
@@ -355,3 +396,23 @@ def test_random_walk_selector_filter_succeeds_when_fewer_entities_pass(
     assert operation_output.exitStatus.exit_state == OperationExitStateEnum.SUCCESS
     assert operation_output.operation.metadata["entities_submitted"] == 0
     assert operation_output.operation.metadata["experiments_requested"] == 0
+
+
+def test_deprecated_randomwalk_module_reexports_the_random_walk_package(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Importing ado.modules.operators.randomwalk warns and gives the random_walk package's objects.
+
+    Args:
+        monkeypatch: Removes any cached import of the deprecated module, so it is
+            imported again, and restores the cache afterwards.
+    """
+
+    monkeypatch.delitem(sys.modules, "ado.modules.operators.randomwalk", raising=False)
+    with pytest.warns(DeprecationWarning, match="ado.modules.operators.random_walk"):
+        deprecated_module = importlib.import_module("ado.modules.operators.randomwalk")
+
+    package = ado.modules.operators.random_walk
+    assert deprecated_module.__all__ == package.__all__
+    for name in package.__all__:
+        assert getattr(deprecated_module, name) is getattr(package, name)

@@ -1,3 +1,66 @@
+## [2.5.0](https://github.com/ibm/ado/compare/8181cdf0e7ce276aa0bafe5a06e8e9c9492fae85..2.5.0) - 2026-12-21
+#### Features
+- (**active-learning**) add PKH active-learning operator (#1688) - ([bb73c48](https://github.com/ibm/ado/commit/bb73c48a7028fba9cb6db7a8e990b3e5047ed480)) - Emile Aydar
+- (**cli**) support passing context name in ado -c option (#1742) - ([1b10152](https://github.com/ibm/ado/commit/1b101525af01eaad56187a2ea4ab3f95d34bdd23)) - Alessandro Pomponio
+- (**core**) improve rich formatting for constraints (#1683) - ([7c58cc1](https://github.com/ibm/ado/commit/7c58cc172de4cb34ee39996c70a36a27792830f5)) - Michael Johnston
+- (**core**) support constraints in custom_experiment decorator (#1682) - ([d910c5f](https://github.com/ibm/ado/commit/d910c5f115c205145652b4cab85e60e3d8ec570f)) - Michael Johnston
+- (**core**) propagate experiment constraints to discoveryspace (#1681) - ([1f0919f](https://github.com/ibm/ado/commit/1f0919fc812e13d257c19b46e4dc06b7cfe60a4f)) - Michael Johnston
+- (**core**) add constraints to experiments and measurement space (#1679) - ([02311e1](https://github.com/ibm/ado/commit/02311e193f4696ea61d1731f054cb0e476e6c073)) - Michael Johnston
+- (**core**) do not require ray for non-explore operators unless they request it (#1673) - ([44b1e79](https://github.com/ibm/ado/commit/44b1e798458bdafae9783c2cbc3e3de3a4bca536)) - Michael Johnston
+- (**core**) enable run_experiment to execute experiments locally without ray (#1670) - ([f2594b5](https://github.com/ibm/ado/commit/f2594b5c9f3a26ddcce53f0f45f8ad68a77fcc0d)) - Michael Johnston
+- (**core**) add constraints to DiscoverySpaceConfiguration and EntitySpaceRepresentation (#1678) - ([8a7be7d](https://github.com/ibm/ado/commit/8a7be7da9c4595f0a5eb82e5239a8ccdbd28f63c)) - Michael Johnston
+- (**core**) add IntermediateMeasurementResult (#1676) - ([4007492](https://github.com/ibm/ado/commit/400749247c2d8bcacfddc832e0b79ea8f1646840)) - Daniele Lotito
+- (**cplex-mip**) add support for additional CPLEX options (#1677) - ([17213e8](https://github.com/ibm/ado/commit/17213e893b93ff974439c305d7f30dc045ea0c2b)) - Michael Johnston
+#### Bug Fixes
+- (**cli**) show global options only in top-level ado usage (#1724) - ([abf55eb](https://github.com/ibm/ado/commit/abf55eb11faa2a495ba5f46adf3799150850be3c)) - Alessandro Pomponio
+- (**core**) continuous batching not completing entity measurement before sampling new entities (#1692) - ([35c0d7b](https://github.com/ibm/ado/commit/35c0d7b848dcf21265108adac8602da77162c967)) - Michael Johnston
+- (**core**) tighten rules for dependent experiments in measurement spaces and fix code that gave incorrect behaviour (#1767) - ([952096b](https://github.com/ibm/ado/commit/952096bb8ba2f67588db60f7dbe693feca8fb969)) - Michael Johnston
+- (**core**) handle ObservedProperty instances in custom_experiment decorator (#1685) - ([9c84b7e](https://github.com/ibm/ado/commit/9c84b7e89682f8bcc9be448599aaa4ba18f7216a)) - Michael Johnston
+- (**docs**) resolve pydoclint violations (#1715) - ([8725c4f](https://github.com/ibm/ado/commit/8725c4f952c12b456187ff4f2dda9cb46b90cdc8)) - Alessandro Pomponio
+- (**test**) install autoconf and trim in tox nonlocked envs via factor conditions (#1746) - ([5abb16d](https://github.com/ibm/ado/commit/5abb16d0ba096fae6bdfd5dd4167de20bccc3f31)) - Alessandro Pomponio
+- (**test**) isolate custom experiment registry in actuator tests (#1735) - ([de6c725](https://github.com/ibm/ado/commit/de6c725f5a8b0abae518b46fb31276fed8c76027)) - Alessandro Pomponio
+- (**trim**) enable loose ray version support for autogluon (#1736) - ([4a1e61a](https://github.com/ibm/ado/commit/4a1e61af721284b4ee8adac614474c6c183a0cf5)) - Alessandro Pomponio
+#### Performance Improvements
+- (**core**) fetch measurements only for matched entities in entitiesWithConstitutivePropertyValues (#1732) - ([a42d3ac](https://github.com/ibm/ado/commit/a42d3aca7bc6df5f323e51e1aa71c6f8709137af)) - Alessandro Pomponio
+#### Documentation
+- (**agents**) ensure plugin skill respects requested output location (#1762) - ([825bc3d](https://github.com/ibm/ado/commit/825bc3d6b5d9b27bed1430626bc7e0ada069fe15)) - Alessandro Pomponio
+- (**agents**) add .claude link to .agents (#1747) - ([740c2ca](https://github.com/ibm/ado/commit/740c2ca8cdec352b708d90db0717b79db6ffe1ca)) - Alessandro Pomponio
+- (**agents**) do not check commit messages in ado-review-pr (#1737) - ([c20fa9f](https://github.com/ibm/ado/commit/c20fa9f28900ea4ceb2c90b232e0730ea341fafb)) - Alessandro Pomponio
+- (**agents**) make review workflow more structured (#1708) - ([6edc092](https://github.com/ibm/ado/commit/6edc09276c0539a08b52a00e54fcc291e60ce261)) - Alessandro Pomponio
+- (**agents**) ensure agents.md is in line with review skill (#1707) - ([4f749b5](https://github.com/ibm/ado/commit/4f749b5e5378bf74f302fec37699995f5cf8fd34)) - Alessandro Pomponio
+- (**agents**) add ado-review-pr skill (#1705) - ([4f03e11](https://github.com/ibm/ado/commit/4f03e11007a5d4de31b9d7445c7bfb8e0b3c89f3)) - Alessandro Pomponio
+- (**changelog**) add release notes for 2.4.0 (#1696) - ([8181cdf](https://github.com/ibm/ado/commit/8181cdf0e7ce276aa0bafe5a06e8e9c9492fae85)) - DRL-NextGen
+- (**website**) add an ado CLI landing page to the user guide (#1738) - ([38fdb90](https://github.com/ibm/ado/commit/38fdb902c977a7d979e211f710b8cb3a7c397c61)) - Alessandro Pomponio
+- simplify contributing and developing (#1733) - ([83b5cdd](https://github.com/ibm/ado/commit/83b5cdd18624ba4e80b25b69c8d4bfc1cabaab02)) - Alessandro Pomponio
+- add an acid-base titration example experiment (#1694) - ([114464c](https://github.com/ibm/ado/commit/114464c889b841835c4a5f5f053d2d6b09b7bb6d)) - Emile Aydar
+- disable pydoclint's skip-checking-short-docstrings (#1721) - ([6992c87](https://github.com/ibm/ado/commit/6992c87c49d3a612ad5fe1eccc56609554c544b3)) - Alessandro Pomponio
+#### Build system
+- (**deps**) update dependencies (#1780) - ([7357b76](https://github.com/ibm/ado/commit/7357b7674d80577a8e69edddce76a84cb8ce120a)) - DRL-NextGen
+- (**deps**) update dependencies (#1757) - ([54867f8](https://github.com/ibm/ado/commit/54867f8951f05dcd4288811e4baf55915b346c9d)) - DRL-NextGen
+- (**deps**) update dependencies (#1745) - ([87267c3](https://github.com/ibm/ado/commit/87267c3f136e5d72e51a3178e5b36bdce2eb6b92)) - DRL-NextGen
+- (**deps**) update dependencies (#1709) - ([5275883](https://github.com/ibm/ado/commit/5275883f3661c50b8b69ae3d1cea7224e8b861b5)) - DRL-NextGen
+- (**deps**) update dependencies (#1698) - ([6f0c620](https://github.com/ibm/ado/commit/6f0c620511a787bc14176411765660a0f2211bb8)) - DRL-NextGen
+- (**hooks**) update pre-commit hooks (#1781) - ([a041393](https://github.com/ibm/ado/commit/a041393b52caa086ebce464543bad299e5acd1e3)) - DRL-NextGen
+- (**hooks**) update pre-commit hooks (#1758) - ([83fd36b](https://github.com/ibm/ado/commit/83fd36b50e227d9d6f67ea08668a1b8b112dd735)) - DRL-NextGen
+- (**hooks**) update pre-commit hooks (#1731) - ([ca5a7a0](https://github.com/ibm/ado/commit/ca5a7a0acee21fabeeb26f2f24c75f0f44f7aba0)) - DRL-NextGen
+- (**hooks**) add pydoclint pre-commit hook (#1713) - ([e73a918](https://github.com/ibm/ado/commit/e73a918516e90ed6dd4210c20be8f1a393b29ca0)) - Alessandro Pomponio
+- (**hooks**) update pre-commit hooks (#1699) - ([1f711f3](https://github.com/ibm/ado/commit/1f711f3d187221e3234a27014b2843b1a1596727)) - DRL-NextGen
+- (**test**) install batching test experiments in nonlocked tox envs (#1784) - ([3cbc43d](https://github.com/ibm/ado/commit/3cbc43dd4df04e002e8a0ace78b7aedb2c4d070a)) - Alessandro Pomponio
+- (**test**) resolve batching test experiments via path source (#1783) - ([a604390](https://github.com/ibm/ado/commit/a604390248faf469297b7e38fbb4e8e3cb9a7e93)) - Alessandro Pomponio
+#### Refactoring
+- (**cli**) merge --matching-space-id into --matching-space (#1744) - ([6bf607e](https://github.com/ibm/ado/commit/6bf607e140d0427199199652893bb3ab8e33aca7)) - Alessandro Pomponio
+- ![BREAKING](https://img.shields.io/badge/BREAKING-red) (**cli**) remove ado get -o stats (#1734) - ([5fdf662](https://github.com/ibm/ado/commit/5fdf662da33216b5e855e95c80681ad8d410bdae)) - Alessandro Pomponio
+- (**core**) move random_walk operator to submodule and split (#1768) - ([9a45989](https://github.com/ibm/ado/commit/9a45989065baf580873986163c1a44e6532ea598)) - Michael Johnston
+- (**core**) remove legacy custom experiments (#1687) - ([a17f90c](https://github.com/ibm/ado/commit/a17f90ca72bb75b45df934b33cab55559265a9d4)) - Michael Johnston
+- (**core**) remove SQLStore shim (#1704) - ([ff30bf6](https://github.com/ibm/ado/commit/ff30bf6e5fa43b39417b8869a255134a563a0aa7)) - Alessandro Pomponio
+- (**core**) remove legacy OperatorModuleConf (#1702) - ([1fadf0b](https://github.com/ibm/ado/commit/1fadf0b4f744b8732cc4ac9086aaa8e1e55143da)) - Alessandro Pomponio
+- (**cplex-mip**) extract CPLEX parameter setup into a reusable function (#1726) - ([5b4338e](https://github.com/ibm/ado/commit/5b4338e05ddcc0dfec70c8beab87521d395fc7bb)) - Michael Johnston
+- (**docs**) convert legacy custom experiment examples (#1686) - ([cca2185](https://github.com/ibm/ado/commit/cca21859168167a43bb403d73c0572a1fc9fd63b)) - Michael Johnston
+- (**test**) use single MySQL instance instead of 1 per worker (#1701) - ([b4b63cf](https://github.com/ibm/ado/commit/b4b63cf572d18ed0cad9a386a5fb605de7bdcd4f)) - Alessandro Pomponio
+- (**vllm-performance**) use Pydantic model for deployment parameters (#1739) - ([b8f6337](https://github.com/ibm/ado/commit/b8f6337dd5c6cbae76c8868bc0d3e4571a9e706c)) - Alessandro Pomponio
+
+- - -
+
 ## [2.4.0](https://github.com/ibm/ado/compare/4397c5dc1ea8193c38a59c726e5b7d37cf737580..2.4.0) - 2026-11-20
 #### Features
 - (**cli**) extend --with and --use-latest to handle multiple inputs (#1655) - ([a84bea6](https://github.com/ibm/ado/commit/a84bea669e9f2a3c0b7781481113708b937ea29c)) - Michael Johnston

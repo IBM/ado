@@ -30,7 +30,7 @@ from ado.core.resources import (
     ADOResourceEventEnum,
     CoreResourceKinds,
 )
-from ado.modules.operators.randomwalk import (
+from ado.modules.operators.random_walk import (
     BaseSamplerConfiguration,
     CustomSamplerConfiguration,
     RandomWalk,
@@ -198,7 +198,7 @@ def test_operator_function_configuration_unknown_type() -> None:
 
 def test_random_walk_operation_configuration() -> None:
 
-    from ado.modules.operators.randomwalk import (
+    from ado.modules.operators.random_walk import (
         RandomWalk,
         RandomWalkParameters,
     )

@@ -7,7 +7,7 @@ from contextlib import AbstractContextManager
 
 import pytest
 
-import ado.modules.operators.randomwalk  # noqa: F401 — loads operator plugins
+import ado.modules.operators.random_walk  # noqa: F401 — loads operator plugins
 from ado.core.datacontainer.resource import DataContainer, DataContainerResource
 from ado.core.operation.config import (
     FunctionOperationInfo,

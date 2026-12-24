@@ -14,7 +14,7 @@ except ImportError:  # pragma: nocover
     from yaml import SafeLoader  # type: ignore[assignment]
 
 from ado.core.operation.config import DiscoveryOperationResourceConfiguration
-from ado.modules.operators.randomwalk import RandomWalkParameters
+from ado.modules.operators.random_walk import RandomWalkParameters
 
 YAML_EXAMPLES_SUBDIR = pathlib.Path("skills/ado-choose-sampling-strategy/assets")
 

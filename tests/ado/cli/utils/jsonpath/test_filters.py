@@ -1,12 +1,19 @@
 # Copyright IBM Corporation 2025, 2026
 # SPDX-License-Identifier: MIT
 
+import importlib.metadata
 import sys
 import types
 from copy import deepcopy
 
 import pytest
 import typer
+
+_JSONPATH_NG_VERSION = tuple(
+    int(part)
+    for part in importlib.metadata.version("jsonpath-ng").split(".")[:2]
+    if part.isdigit()
+)
 
 
 def _ensure_prints_module() -> None:
@@ -27,7 +34,13 @@ from ado.cli.utils.jsonpath.filters import remove_fields_from_dictionary  # noqa
     [
         ["status[0]", "status[1]"],
         ["status[1]", "status[0]"],
-        ["status[0,1]"],
+        pytest.param(
+            ["status[0,1]"],
+            marks=pytest.mark.skipif(
+                _JSONPATH_NG_VERSION < (1, 8),
+                reason="jsonpath-ng < 1.8 does not support comma-separated multi-index syntax",
+            ),
+        ),
     ],
 )
 def test_remove_first_two_status_entries(paths: list[str]) -> None:
@@ -113,7 +126,12 @@ def test_single_index_exclusion_and_legacy_index_attr(
     class _LegacyMatch:
         def __init__(self, match: object) -> None:
             self.context = match.context
-            self.path = _LegacyIndexPath(match.path.indices[0])
+            raw_index = (
+                match.path.indices[0]
+                if hasattr(match.path, "indices")
+                else match.path.index
+            )
+            self.path = _LegacyIndexPath(raw_index)
 
     class _LegacyExpr:
         def __init__(self, expr: object) -> None:

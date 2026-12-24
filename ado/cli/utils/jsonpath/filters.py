@@ -47,7 +47,12 @@ def remove_fields_from_dictionary(
         parent = match.context.value
         if isinstance(parent, list):
             entry = list_deletions.setdefault(id(parent), (parent, set()))
-            for index in match.path.indices:
+            indices = (
+                match.path.indices
+                if hasattr(match.path, "indices")
+                else (match.path.index,)
+            )
+            for index in indices:
                 normalized = index if index >= 0 else len(parent) + index
                 entry[1].add(normalized)
         elif isinstance(parent, dict):

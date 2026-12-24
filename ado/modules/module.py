@@ -91,15 +91,17 @@ class ModuleConf(pydantic.BaseModel):
         Returns:
             The input data without the legacy ``modulePath`` key.
         """
-        if isinstance(data, dict) and "modulePath" in data:
-            data = {key: value for key, value in data.items() if key != "modulePath"}
-            moduleLog.warning(
-                "The modulePath field is no longer supported and was ignored. "
-                "Remove it from your resource. If this is a stored resource, "
-                "run the appropriate ado upgrade command to update it. "
-                "See https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
-                "#removed-modulepath-in-module-configurations",
-            )
+        if not isinstance(data, dict) or "modulePath" not in data:
+            return data
+
+        data = {key: value for key, value in data.items() if key != "modulePath"}
+        moduleLog.warning(
+            "The modulePath field is no longer supported and was ignored. "
+            "Remove it from your resource. If this is a stored resource, "
+            "run the appropriate ado upgrade command to update it. "
+            "See https://ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/"
+            "#removed-modulepath-in-module-configurations",
+        )
         return data
 
     @pydantic.field_validator("moduleName", mode="before")
@@ -129,25 +131,19 @@ class ModuleConf(pydantic.BaseModel):
     def set_default_module_name_for_type(
         cls, value: str | None, values: "pydantic.FieldValidationInfo"
     ) -> str | None:
+        """Default the module name for actuator module configs.
 
-        if value is None:
-            if values.data.get("moduleType") == ModuleTypeEnum.ACTUATOR:
-                value = "ado.modules.actuators.base"
-            elif values.data.get("moduleType") == ModuleTypeEnum.SAMPLE_STORE:
-                value = "ado.core.samplestore.sql"
+        Args:
+            value: The supplied module name.
+            values: Pydantic field validation info with the sibling
+                ``moduleType``.
 
-        return value
-
-    @pydantic.field_validator("moduleClass")
-    def set_default_class_for_type(
-        cls, value: str | None, values: "pydantic.FieldValidationInfo"
-    ) -> str | None:
-
-        if (
-            value is None
-            and values.data.get("moduleType") == ModuleTypeEnum.SAMPLE_STORE
-        ):
-            value = "SQLSampleStore"
+        Returns:
+            The default actuator module name when ``value`` is None and the
+            module type is ACTUATOR, otherwise ``value``.
+        """
+        if value is None and values.data.get("moduleType") == ModuleTypeEnum.ACTUATOR:
+            value = "ado.modules.actuators.base"
 
         return value
 

@@ -106,7 +106,6 @@ def controlled_error_space(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 ),
             )
         )

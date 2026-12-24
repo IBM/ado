@@ -160,7 +160,6 @@ def csv_sample_store_reference(
     return SampleStoreReference(
         module=SampleStoreModuleConf(
             moduleClass="CSVSampleStore",
-            moduleName="ado.core.samplestore.csv",
         ),
         storageLocation=location,
         parameters=parameters,
@@ -190,7 +189,6 @@ def sample_store_configuration_smiles_yaml() -> dict[str, Any]:  # noqa: ANN401
     copyFrom:
     - module:
         moduleClass: CSVSampleStore
-        moduleName: ado.core.samplestore.csv
       storageLocation:
         path: 'tests/test_generations.csv'
       parameters:
@@ -270,7 +268,6 @@ def sample_store_test_data(
 csvConfig = """
 module:
   moduleClass: CSVSampleStore
-  moduleName: ado.core.samplestore.csv
 parameters:
   generatorIdentifier: 'gt4sd-pfas-molgx-model-one'
   identifierColumn: 'smiles'
@@ -288,7 +285,6 @@ storageLocation:
 """
 sqlConfig = """
 module:
-  moduleName: ado.core.samplestore.sql
   moduleClass: SQLSampleStore
 storageLocation:
   scheme: mysql+pymysql
@@ -306,7 +302,6 @@ def sample_store_module_and_storage_location(
 ) -> tuple[SampleStoreModuleConf, SQLStoreConfiguration]:
     return SampleStoreModuleConf(
         moduleClass="SQLSampleStore",
-        moduleName="ado.core.samplestore.sql",
     ), SQLStoreConfiguration(
         scheme="mysql+pymysql",
         host="localhost",
@@ -326,7 +321,6 @@ def ado_sql_sample_store_with_storagelocation() -> (
     specification:
       module:
         moduleClass: SQLSampleStore
-        moduleName: ado.core.samplestore.sql
         moduleType: sample_store
       parameters: {}
       storageLocation:

@@ -113,15 +113,20 @@ copying from other sample stores is:
 specification:
   module:
     moduleClass: SQLSampleStore
-    moduleName: ado.core.samplestore.sql
 copyFrom: # An array of Sample Stores data will be copied from
   - identifier: # Optional, the id of the Sample Store if not given in the storageLocation
     module: # The type of this Sample Store
-      moduleClass: ... # The module class for this sample store
-      moduleName: ... # The name of the module containing the class
+      moduleClass: ... # The registered class name of this sample store
     parameters: # Sample Store parameters
     storageLocation: # The location of this Sample Store
 ```
+
+`moduleClass` is the class name a sample store is registered under. The
+built-in names are `SQLSampleStore` and `CSVSampleStore`; installed plugins can
+register additional names. Sample store YAML files that still contain the
+removed `moduleName` or `modulePath` fields are auto-upgraded when the class is
+registered. Run `ado upgrade samplestores` to persist the upgraded form of
+stored sample stores.
 
 The [Sample Store types](#sample-store-types) section details how to fill the
 above fields for the different available Sample Store. Here is an example of
@@ -168,7 +173,6 @@ copyFrom:
   - identifier: source_abc123
     module:
       moduleClass: SQLSampleStore
-      moduleName: ado.core.samplestore.sql
     storageLocation:
       host: localhost
       port: 30002
@@ -196,7 +200,6 @@ not provided by an installed `ado` actuator.
 copyFrom:
   - module:
       moduleClass: CSVSampleStore
-      moduleName: ado.core.samplestore.csv
     storageLocation:
       path: 'examples/ml-multi-cloud/ml_export.csv'. # The path to the CSV file
     parameters:
@@ -253,7 +256,6 @@ experiment definition.
 copyFrom:
   - module:
       moduleClass: CSVSampleStore
-      moduleName: ado.core.samplestore.csv
     storageLocation:
       path: "results_export.csv"
     parameters:
@@ -287,6 +289,48 @@ If any validation fails, a detailed error message will indicate what's wrong.
 > parameterized experiment identifier the data will fail to import with an
 > UnknownExperimentError If you use the base experiment identifier the data will
 > be mapped to the wrong experiment
+
+## Custom sample stores
+
+Sample stores are pluggable. A Python package can provide additional SampleStore
+classes by declaring an `ado.samplestores` entry point in its `pyproject.toml`.
+The entry point may reference a single class:
+
+```toml
+[project.entry-points."ado.samplestores"]
+my_store = "my_package.stores:MySampleStore"
+```
+
+or a module, which `ado` scans for concrete `SampleStore` subclasses:
+
+```toml
+[project.entry-points."ado.samplestores"]
+my_stores = "my_package.stores"
+```
+
+The entry-point name is only a label. Sample stores are referenced in YAML by
+the class name they are registered under:
+
+```yaml
+specification:
+  module:
+    moduleClass: MySampleStore
+```
+
+Class names must be unique. A plugin class whose name matches a built-in
+(`SQLSampleStore` or `CSVSampleStore`) is rejected. If two plugin classes
+register the same name, an error is logged and lookups of that name raise an
+error.
+
+Entry-point modules are imported before their classes are registered, so do
+not construct sample-store configs at module level. Define sample-store
+resources in YAML, or construct configs at runtime once the registry is loaded.
+
+Validate a sample store YAML that uses your class with:
+
+```commandline
+ado create samplestore -f my-sample-store.yaml --dry-run
+```
 
 ## Deleting sample stores
 

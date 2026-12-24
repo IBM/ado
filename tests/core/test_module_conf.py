@@ -26,7 +26,7 @@ def test_legacy_orchestrator_prefix_is_rewritten(
     """
     with caplog.at_level(logging.WARNING, logger="module"):
         conf = ModuleConf(
-            moduleType=ModuleTypeEnum.SAMPLE_STORE,
+            moduleType=ModuleTypeEnum.GENERIC,
             moduleName="orchestrator.core.samplestore.sql",
             moduleClass="SQLSampleStore",
         )
@@ -48,35 +48,86 @@ def test_orchestrator_not_at_prefix_is_unchanged() -> None:
     assert conf.moduleName == "ado.something.orchestrator.module"
 
 
-def test_none_triggers_default_for_sample_store_type() -> None:
-    """None moduleName is defaulted to ado.core.samplestore.sql for SAMPLE_STORE."""
-    conf = ModuleConf(
-        moduleType=ModuleTypeEnum.SAMPLE_STORE,
-        moduleClass="SQLSampleStore",
-    )
-    assert conf.moduleName == "ado.core.samplestore.sql"
+def test_samplestore_module_conf_defaults_to_sql_sample_store() -> None:
+    """SampleStoreModuleConf defaults to the SQLSampleStore class name."""
+    conf = SampleStoreModuleConf()
+
+    assert conf.moduleClass == "SQLSampleStore"
+    assert conf.moduleType == ModuleTypeEnum.SAMPLE_STORE
 
 
-def test_samplestore_subclass_emits_rich_warning(
+def test_samplestore_module_conf_none_class_defaults_to_sql() -> None:
+    """An explicit None moduleClass defaults to SQLSampleStore."""
+    conf = SampleStoreModuleConf(moduleClass=None)
+
+    assert conf.moduleClass == "SQLSampleStore"
+
+
+def test_samplestore_module_conf_rejects_unregistered_class() -> None:
+    """An unregistered class name raises ValueError listing available stores."""
+    with pytest.raises(ValueError, match="NotASampleStore") as excinfo:
+        SampleStoreModuleConf(moduleClass="NotASampleStore")
+
+    assert "CSVSampleStore" in str(excinfo.value)
+    assert "SQLSampleStore" in str(excinfo.value)
+
+
+def test_samplestore_module_conf_rejects_unregistered_class_with_legacy_fields(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """SampleStoreModuleConf emits the resource-specific rich WARN callout.
+    """Legacy fields with an unregistered class are rejected.
+
+    Args:
+        capsys: Pytest fixture capturing stdout and stderr.
+    """
+    with pytest.raises(ValueError, match="no longer supported"):
+        SampleStoreModuleConf(
+            moduleClass="NotASampleStore",
+            moduleName="ado.core.samplestore.sql",
+            modulePath="/some/path",
+        )
+
+    stderr = capsys.readouterr().err
+    assert "WARN" in stderr
+    assert "rejected" in stderr
+
+
+def test_samplestore_legacy_fields_are_auto_upgraded(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """SampleStoreModuleConf auto-upgrades legacy fields for a registered class.
 
     Args:
         capsys: Pytest fixture capturing stdout and stderr.
     """
     conf = SampleStoreModuleConf(
         moduleName="orchestrator.core.samplestore.sql",
+        modulePath="/some/path",
+        moduleFunction=None,
         moduleClass="SQLSampleStore",
     )
-    assert conf.moduleName == "ado.core.samplestore.sql"
+
+    assert conf.moduleClass == "SQLSampleStore"
+    assert not hasattr(conf, "moduleName")
+    assert not hasattr(conf, "modulePath")
+    assert not hasattr(conf, "moduleFunction")
+    assert "moduleName" not in conf.model_dump()
+    assert "modulePath" not in conf.model_dump()
+    assert "moduleFunction" not in conf.model_dump()
+
     stderr = capsys.readouterr().err
     assert "WARN" in stderr
     assert "moduleName" in stderr
+    assert "modulePath" in stderr
+    assert "moduleFunction" in stderr
     assert "ado upgrade samplestores" in stderr
     assert (
         "ibm.github.io/ado/latest/user-guide/advanced/migration-ado-1x-to-2x/" in stderr
     )
+
+    defaulted = SampleStoreModuleConf(moduleName="orchestrator.core.samplestore.sql")
+    assert defaulted.moduleClass == "SQLSampleStore"
+    assert "moduleName" not in defaulted.model_dump()
 
 
 @pytest.mark.parametrize("module_path", [".", "/some/non/default/path"])
@@ -110,6 +161,30 @@ def test_unimportable_module_raises_value_error() -> None:
         moduleType=ModuleTypeEnum.GENERIC,
         moduleName="ado.this.module.does.not.exist",
         moduleClass="SomeClass",
+    )
+
+    with pytest.raises(ValueError, match="Unable to load class or function"):
+        load_module_class_or_function(conf)
+
+
+def test_missing_top_level_module_raises_value_error() -> None:
+    """A missing top-level moduleName raises ValueError."""
+    conf = ModuleConf(
+        moduleType=ModuleTypeEnum.GENERIC,
+        moduleName="nonexistent_top_level_xyz",
+        moduleClass="SomeClass",
+    )
+
+    with pytest.raises(ValueError, match="Unable to load class or function"):
+        load_module_class_or_function(conf)
+
+
+def test_missing_class_in_existing_module_raises_value_error() -> None:
+    """A missing class in an importable module raises ValueError."""
+    conf = ModuleConf(
+        moduleType=ModuleTypeEnum.GENERIC,
+        moduleName="ado.core.samplestore.csv",
+        moduleClass="NotAClass",
     )
 
     with pytest.raises(ValueError, match="Unable to load class or function"):

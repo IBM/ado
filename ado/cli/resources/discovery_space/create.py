@@ -169,7 +169,6 @@ def create_discovery_space(parameters: AdoCreateCommandParameters) -> str | None
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 ),
                 storageLocation=parameters.ado_configuration.project_context.metadataStore,
             )
@@ -243,7 +242,6 @@ def create_discovery_space(parameters: AdoCreateCommandParameters) -> str | None
                             specification=SampleStoreSpecification(
                                 module=SampleStoreModuleConf(
                                     moduleClass="SQLSampleStore",
-                                    moduleName="ado.core.samplestore.sql",
                                 ),
                                 storageLocation=parameters.ado_configuration.project_context.metadataStore,
                             )

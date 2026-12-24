@@ -12,6 +12,7 @@ dynamic = ["version"]
 # - ado.actuators:          my-ado-plugin = "my_plugin.actuator:MyActuator"
 # - ado.operators:          my-ado-plugin = "my_plugin.operator"
 # - ado.custom_experiments: my-ado-plugin = "my_plugin.experiments"
+# - ado.samplestores:       my-ado-plugin = "my_plugin.stores:MySampleStore"
 [project.entry-points."ado.custom_experiments"]
 my-ado-plugin = "my_plugin.experiments"
 

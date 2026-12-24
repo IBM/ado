@@ -3,11 +3,9 @@
 specification:
   module:
     moduleClass: SQLSampleStore
-    moduleName: ado.core.samplestore.sql
 copyFrom:
   - module:
       moduleClass: CSVSampleStore
-      moduleName: ado.core.samplestore.csv
     storageLocation:
       path: 'data/GM_Comparison/Transfromer/Sample_0/test_generations.csv'
     parameters:

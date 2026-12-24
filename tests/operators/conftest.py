@@ -66,7 +66,6 @@ def dependent_batch_space(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 ),
             )
         )

@@ -78,6 +78,10 @@ run_experiment = "ado.utilities.run_experiment:main"
 [project.entry-points."ado.operators"]
 randomwalk = "ado.modules.operators.random_walk"
 
+[project.entry-points."ado.samplestores"]
+csv = "ado.core.samplestore.csv:CSVSampleStore"
+sql = "ado.core.samplestore.sql:SQLSampleStore"
+
 [dependency-groups]
 dev = [
   "coverage>=7.10.2",

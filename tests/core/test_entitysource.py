@@ -16,6 +16,7 @@ from ado.core.samplestore.config import (
     SampleStoreConfiguration,
     SampleStoreModuleConf,
     SampleStoreReference,
+    SampleStoreSpecification,
 )
 from ado.core.samplestore.csv import (
     CSVSampleStore,
@@ -304,6 +305,16 @@ def test_sample_store_correct_class(
         config
     )
     assert isinstance(sample_store.storageLocation, expectedClass)
+
+
+def test_sample_store_configuration_rejects_passive_store() -> None:
+    """A passive sample store class is rejected by the active-store check."""
+    with pytest.raises(ValueError, match="not an ActiveSampleStore"):
+        SampleStoreConfiguration(
+            specification=SampleStoreSpecification(
+                module=SampleStoreModuleConf(moduleClass="CSVSampleStore")
+            )
+        )
 
 
 def test_base_entity_with_constitutive_property_values(

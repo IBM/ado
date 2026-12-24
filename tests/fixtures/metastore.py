@@ -33,7 +33,6 @@ from tests.fixtures.shared_mysql_instance import MySqlConnectionDetails
 @pytest.fixture(
     params=[
         ModuleTypeEnum.ACTUATOR,
-        ModuleTypeEnum.SAMPLE_STORE,
     ]
 )
 def module_config(request: pytest.FixtureRequest) -> ModuleConf:
@@ -280,7 +279,6 @@ def active_contest_test_sample_store_resource(
             specification=ado.core.samplestore.config.SampleStoreSpecification(
                 module=ado.core.samplestore.config.SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 ),
                 storageLocation=ado_test_file_project_context.metadataStore,
             )

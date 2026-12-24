@@ -1,11 +1,12 @@
 ---
 name: ado-develop-plugin
 description: >-
-  Guidelines for developing ado plugins (actuators, operators, and custom
-  experiments). Covers where to create the package, package structure,
-  versioning, entry points, custom experiment decorators, testing, and linting.
-  Use when creating, modifying, or reviewing an ado plugin; adding an actuator,
-  operator, or custom experiment; or when the user asks how to extend ado.
+  Guidelines for developing ado plugins (actuators, operators, custom
+  experiments, and sample stores). Covers where to create the package, package
+  structure, versioning, entry points, custom experiment decorators, testing,
+  and linting. Use when creating, modifying, or reviewing an ado plugin; adding
+  an actuator, operator, custom experiment, or sample store; or when the user
+  asks how to extend ado.
 ---
 
 # Plugin Development
@@ -24,7 +25,7 @@ that applies:
   `plugins/`, or gives no location while the working directory is the ado repo
   and the user does not ask for an example. Create the package as
   `plugins/<type>/<package_name>`, where `<type>` is one of `actuators`,
-  `operators` or `custom_experiments`.
+  `operators`, `custom_experiments` or `samplestores`.
 - **B. Under `examples/`.** The user names a location under the ado repo's
   `examples/`, or gives no location and asks for an example while the working
   directory is the ado repo. Create the package as `examples/<package_name>`.
@@ -57,8 +58,8 @@ linted. The sections below give the details for each row:
 
 ### Package Organization
 
-Each actuator or operator is its own package, and custom experiments can share
-one package. The package directory is determined by
+Each actuator, operator, or sample store is its own package, and custom
+experiments can share one package. The package directory is determined by
 [Output Location](#output-location).
 
 ### Directory Layout
@@ -213,6 +214,38 @@ ado-ray-tune = "ado_ray_tune.operator"
 min_gpu_experiment = "autoconf.min_gpu_recommender"
 ```
 
+### Sample Stores: Entry Points
+
+Sample stores use the `ado.samplestores` entry point. Use a class entry point by
+default:
+
+```toml
+[project.entry-points."ado.samplestores"]
+my_store = "my_plugin.stores:MySampleStore"
+```
+
+For a module that defines several sample stores, use a module entry point; ado
+scans it for concrete `SampleStore` subclasses:
+
+```toml
+[project.entry-points."ado.samplestores"]
+my_stores = "my_plugin.stores"
+```
+
+The entry-point name is only a label. Sample stores are referenced by the class
+name they are registered under, so class names must be unique. Built-in names
+(`SQLSampleStore`, `CSVSampleStore`) are reserved. If two plugin classes register
+the same name, an error is logged and lookups of that name raise an error.
+
+Entry-point modules are imported before their classes are registered, so do
+not construct sample-store configs at module level. Define sample-store
+resources in YAML (see the testing checklist), or construct configs at runtime
+once the registry is loaded.
+
+For the resource-side documentation, see `docs/resources/sample-stores.md` if
+the source repo is available, otherwise see
+<https://ibm.github.io/ado/latest/resources/sample-stores/#custom-sample-stores>.
+
 ---
 
 ## Custom Experiments
@@ -306,6 +339,13 @@ shown in the "Run commands" column of the
   uv run ado create operation -f operation.yaml --dry-run
   ```
 
+- **Valid SampleStore YAML**: Create and validate a samplestore YAML that uses
+  the sample store class
+
+  ```bash
+  uv run ado create samplestore -f samplestore.yaml --dry-run
+  ```
+
 - **Unit tests pass**: Run pytest on the plugin package's `tests/` directory.
   For cases A and B, run from the root:
 
@@ -319,8 +359,8 @@ shown in the "Run commands" column of the
   uv run pytest tests/
   ```
 
-Keep the validated `space.yaml` and `operation.yaml` in the package's `examples/`
-directory as its example YAML files.
+Keep the validated `space.yaml`, `operation.yaml`, and any `samplestore.yaml` in
+the package's `examples/` directory as its example YAML files.
 
 ---
 

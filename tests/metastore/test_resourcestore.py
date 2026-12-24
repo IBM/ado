@@ -864,7 +864,6 @@ def resource_hierarchy(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 )
             )
         )
@@ -1397,7 +1396,6 @@ def two_op_hierarchy(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 )
             )
         )
@@ -1828,7 +1826,6 @@ def test_valid_traversal_with_no_related_resources(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 )
             )
         )
@@ -2026,7 +2023,6 @@ def resource_hierarchy_with_child_operation(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 )
             )
         )
@@ -2229,7 +2225,6 @@ def resource_hierarchy_with_document(
             specification=SampleStoreSpecification(
                 module=SampleStoreModuleConf(
                     moduleClass="SQLSampleStore",
-                    moduleName="ado.core.samplestore.sql",
                 )
             )
         )

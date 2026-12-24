@@ -23,6 +23,25 @@ ado upgrade operations
 
 New operations and YAML files should use `operationType: explore`.
 
+### Removed: `modulePath` in module configurations
+
+The `modulePath` field of module configurations, such as the `module` of a
+samplestore or a custom sampler, is no longer supported. Modules are always
+loaded by importing the installed Python package named by `moduleName`.
+
+**Existing YAML files and stored resources continue to work without
+modification.** The `modulePath` field is ignored when a resource is loaded and
+is omitted when the resource is saved again.
+
+To clean stored records, remove `modulePath` from your YAML files and run:
+
+```shell
+ado upgrade samplestores
+```
+
+For other resources that embed a module configuration, re-save them to drop the
+field from the stored record.
+
 ## Breaking Changes
 
 ### Renamed: Python import package `orchestrator` → `ado`

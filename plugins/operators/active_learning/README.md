@@ -3,6 +3,11 @@
 Operators that decide which entities of a finite ADO discovery space are worth
 measuring when each experiment is expensive.
 
+- [`pkh`](#pkh-predictive-kernel-herding) measures a representative sample of
+  the space and returns a completed table.
+- [`flora`](#flora) measures the entities where Random Forest trees disagree
+  most and returns a completed table.
+
 ## PKH: Predictive Kernel Herding
 
 The `pkh` characterize operator measures a fixed budget of entities and returns
@@ -23,6 +28,27 @@ predictions everywhere else. It chooses entities in four steps:
 The discovery space needs a finite grid and exactly one experiment, and
 `targetOutput` selects the numeric output to model.
 
+## FLORA
+
+The `flora` characterize operator measures a fixed budget of entities and returns
+a table with the measured value where it ran the experiment and a model
+prediction everywhere else. It chooses entities in four steps:
+
+1. **Start from what is known.** Target values already in the sample store
+   count toward a small random pilot.
+2. **Measure disagreement.** A Random Forest trained on the measurements
+   predicts every entity. The variance of the trees' predictions is the
+   entity's disagreement.
+3. **Spend labels where they help most.** FLORA scores each entity by the
+   disagreement of its leaves and the number of measurements they hold, waits
+   for the selected entity's value, and refits the forest at a growing
+   interval.
+4. **Complete the table.** The final AutoGluon model that PKH also uses,
+   trained on all measurements, predicts the remaining entities.
+
+The discovery space needs a finite grid and exactly one experiment, and
+`targetOutput` selects the numeric output to model.
+
 ## Installation
 
 From the root of an `ado` checkout:
@@ -37,3 +63,6 @@ This installs AutoGluon with its required dependencies for the final predictor.
 
 - [PKH operator guide](../../../docs/user-guide/operators/pkh.md)
 - [Tutorial: build a surrogate model with PKH](../../../docs/user-guide/examples/pkh.md)
+- [FLORA operator guide](../../../docs/user-guide/operators/flora.md)
+- [Tutorial: Minimise prediction risk with a forest, one measurement at a
+  time](../../../docs/user-guide/examples/flora.md)

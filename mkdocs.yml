@@ -174,6 +174,7 @@ nav:
               - The Ray Tune Operator: user-guide/operators/ray-tune.md
               - The TRIM Operator: user-guide/operators/trim.md
               - The PKH Operator: user-guide/operators/pkh.md
+              - The FLORA Operator: user-guide/operators/flora.md
       - Advanced:
           - Running experiments on single entities: user-guide/advanced/run-experiment.md
           - Running ado on remote Ray clusters: user-guide/advanced/remote-execution.md
@@ -201,6 +202,7 @@ nav:
           - Identify the important dimensions of a space: user-guide/examples/lhu.md
           - Quickly building a predictive model: user-guide/examples/trim.md
           - Map a whole space from a few representative measurements: user-guide/examples/pkh.md
+          - Minimise prediction risk with a forest, one measurement at a time: user-guide/examples/flora.md
       - Fine-tuning:
           - Measure fine-tuning throughput locally: user-guide/examples/finetune-locally.md
           - Measure fine-tuning throughput on a RayCluster: user-guide/examples/finetune-remotely.md

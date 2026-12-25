@@ -53,6 +53,11 @@ a configuration space after, or instead of, exhaustive measurement.
   the PKH operator to measure the entities that best represent the space,
   predict every other entity, and check the predictions against the ideal gas
   law.
+- **[Minimise prediction risk with a forest, one measurement at a
+  time](flora.md)** — Use the FLORA operator to spend a fixed budget on the
+  entities where Random Forest trees disagree most, predict
+  every other entity in the space, and check the predictions against the
+  titration equations.
 
 ## Fine-tuning
 

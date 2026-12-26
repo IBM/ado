@@ -16,9 +16,16 @@ if TYPE_CHECKING:
     from ado.schema.result import MeasurementResultStateEnum
 
 from ado.cli.core.cli import app as ado
+from ado.core import CoreResourceKinds
 from ado.core.discoveryspace.space import DiscoverySpace
+from ado.core.operation.resource import (
+    OperationExitStateEnum,
+    OperationResourceEventEnum,
+    OperationResourceStatus,
+)
 from ado.core.samplestore.sql import SQLSampleStore
 from ado.metastore.project import ProjectContext
+from ado.metastore.sqlstore import SQLResourceStore
 from ado.schema.request import MeasurementRequest
 from tests.conftest import requires_sqlite_3_38
 
@@ -190,3 +197,89 @@ def test_show_stats_operation_request_level_stats_values(
     assert stats["TOTAL_REQUESTS"] == number_requests
     assert stats["FAILED_REQUESTS"] == 0
     assert stats["SUCCESSFUL_REQUESTS"] == number_requests
+
+
+# ---------------------------------------------------------------------------
+# operation — EXIT_STATE column (regression test for #1756)
+# ---------------------------------------------------------------------------
+
+
+@requires_sqlite_3_38
+def test_show_stats_operation_includes_exit_state(
+    tmp_path: pathlib.Path,
+    valid_ado_project_context: ProjectContext,
+    create_active_ado_context: Callable[
+        [CliRunner, pathlib.Path, ProjectContext], None
+    ],
+    simulate_ml_multi_cloud_random_walk_operation: Callable[
+        [
+            int,
+            int,
+            int,
+            "str | None",
+            "dt.datetime | None",
+            "MeasurementResultStateEnum | None",
+        ],
+        tuple[SQLSampleStore, list[MeasurementRequest], list[str]],
+    ],
+) -> None:
+    """show stats operation reports the exit state of a finished operation.
+
+    Setup: 1 operation whose status records a FINISHED event with a
+    SUCCESS exit state.
+    Expected values:
+      - STATUS: finished
+      - EXIT_STATE: success
+
+    Args:
+        tmp_path: Pytest fixture providing a temporary directory.
+        valid_ado_project_context: Fixture providing a valid project context.
+        create_active_ado_context: Fixture that creates and activates an ado context for the project context.
+        simulate_ml_multi_cloud_random_walk_operation: Fixture that simulates a random walk operation on the ml_multi_cloud sample store.
+    """
+    runner = CliRunner()
+    create_active_ado_context(
+        runner=runner, path=tmp_path, project_context=valid_ado_project_context
+    )
+
+    operation_id = "show-stats-op-exit-state-001"
+    simulate_ml_multi_cloud_random_walk_operation(
+        number_entities=2,
+        number_requests=1,
+        measurements_per_result=1,
+        operation_id=operation_id,
+    )
+
+    sql_store = SQLResourceStore(project_context=valid_ado_project_context)
+    operation = sql_store.getResource(
+        identifier=operation_id,
+        kind=CoreResourceKinds.OPERATION,
+        raise_error_if_no_resource=True,
+    )
+    operation.status.append(
+        OperationResourceStatus(
+            event=OperationResourceEventEnum.FINISHED,
+            exit_state=OperationExitStateEnum.SUCCESS,
+        )
+    )
+    sql_store.updateResource(operation)
+
+    result = runner.invoke(
+        ado,
+        [
+            "show",
+            "stats",
+            "operation",
+            operation_id,
+            "-o",
+            "json",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.output)
+    assert operation_id in data
+    stats = data[operation_id]
+
+    assert stats["STATUS"] == OperationResourceEventEnum.FINISHED.value
+    assert stats["EXIT_STATE"] == OperationExitStateEnum.SUCCESS.value

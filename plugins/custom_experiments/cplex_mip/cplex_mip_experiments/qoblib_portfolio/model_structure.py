@@ -132,6 +132,26 @@ def portfolio_structure(model: cplex.Cplex) -> PortfolioStructure:
     )
 
 
+def _period_of_rows(model: cplex.Cplex) -> dict[int, int]:
+    """Return the period of every budget and cardinality row, renumbered from 0.
+
+    Args:
+        model: CPLEX model of a QOBLIB portfolio problem.
+
+    Returns:
+        The period of each row ``c2_t`` or ``c3_t``, keyed by row index.
+    """
+    numbers = {}
+    for k, name in enumerate(model.linear_constraints.get_names()):
+        prefix, _, suffix = name.partition("_")
+        if prefix in ("c2", "c3") and suffix.isdigit():
+            numbers[k] = int(suffix)
+    if not numbers:
+        return {}
+    first = min(numbers.values())
+    return {k: number - first for k, number in numbers.items()}
+
+
 def period_of_variables(model: cplex.Cplex) -> np.ndarray:
     """Return the period of every variable from the budget and cardinality rows.
 
@@ -150,26 +170,14 @@ def period_of_variables(model: cplex.Cplex) -> np.ndarray:
         ValueError: If a variable is in the rows of two periods.
     """
     period = -np.ones(model.variables.get_num(), dtype=int)
-    rows = []
-    for name, row in zip(
-        model.linear_constraints.get_names(),
-        model.linear_constraints.get_rows(),
-        strict=True,
-    ):
-        prefix, _, suffix = name.partition("_")
-        if prefix in ("c2", "c3") and suffix.isdigit():
-            rows.append((int(suffix), row.ind))
-    if not rows:
-        return period
-    first = min(number for number, _ in rows)
     names = model.variables.get_names()
-    for number, columns in rows:
-        for i in columns:
-            if period[i] not in (-1, number - first):
+    for k, row_period in _period_of_rows(model).items():
+        for i in model.linear_constraints.get_rows(k).ind:
+            if period[i] not in (-1, row_period):
                 raise ValueError(
                     f"{NOT_A_PORTFOLIO}: {names[i]} is in the rows of two periods"
                 )
-            period[i] = number - first
+            period[i] = row_period
     return period
 
 
@@ -187,6 +195,21 @@ def period_blocks(model: cplex.Cplex) -> list[list[int]]:
     return [
         np.nonzero(period == t)[0].tolist() for t in sorted(set(period.tolist()) - {-1})
     ]
+
+
+def period_rows(model: cplex.Cplex) -> list[list[int]]:
+    """Return the budget and cardinality rows of each period, in period order.
+
+    Args:
+        model: CPLEX model of a QOBLIB portfolio problem.
+
+    Returns:
+        One sorted list of row indices per period.
+    """
+    rows = collections.defaultdict(list)
+    for k, row_period in sorted(_period_of_rows(model).items()):
+        rows[row_period].append(k)
+    return [rows[t] for t in sorted(rows)]
 
 
 def _check_transaction_links(

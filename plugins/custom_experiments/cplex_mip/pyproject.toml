@@ -17,6 +17,12 @@ reformulate-bqp = "cplex_mip_experiments.qoblib_portfolio.reformulate_bqp:main"
 cplex_mip = "cplex_mip_experiments.solve_mip"
 cplex_mip_lns = "cplex_mip_experiments.lns_experiments"
 
+[project.optional-dependencies]
+qcr = [
+  "clarabel",
+  "cvxpy",
+]
+
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
 build-backend = "hatchling.build"

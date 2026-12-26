@@ -165,6 +165,119 @@ def test_linear_ordered_form_shifted_per_period_is_convex_per_period(
         assert np.linalg.eigvalsh(matrix[np.ix_(block, block)])[0] >= 1e-3 * (1 - 1e-6)
 
 
+def _rows_by_name(model: cplex.Cplex) -> dict[str, tuple]:
+    """Return each row's sense, right-hand side and entries, keyed by row name.
+
+    Args:
+        model: CPLEX model.
+
+    Returns:
+        Sense, right-hand side and sorted (variable name, coefficient) pairs of
+        every row, keyed by row name.
+    """
+    names = model.variables.get_names()
+    return {
+        row_name: (
+            sense,
+            rhs,
+            sorted(
+                (names[i], coefficient)
+                for i, coefficient in zip(row.ind, row.val, strict=True)
+            ),
+        )
+        for row_name, sense, rhs, row in zip(
+            model.linear_constraints.get_names(),
+            model.linear_constraints.get_senses(),
+            model.linear_constraints.get_rhs(),
+            model.linear_constraints.get_rows(),
+            strict=True,
+        )
+    }
+
+
+def test_linear_ordered_form_with_per_period_qcr_keeps_rows_and_start(
+    qoblib_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Per-period QCR solves one SDP per period and changes only the objective.
+
+    Every period block has smallest eigenvalue at least the margin, the start
+    keeps its objective in the linear ordered form, and the rows are those of
+    that form.
+
+    Args:
+        qoblib_dir: Directory with the decompressed QOBLIB fixtures.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Captured standard output and error.
+    """
+    pytest.importorskip("cvxpy")
+    src = qoblib_dir / "lp" / "bqp_a010_t10_orig_b004_l1e-3.lp"
+    start = qoblib_dir / "mst" / "a010_l1e3_inc_-8397.mst"
+    options = ["--order-copies", "--transaction-costs", "linear"]
+    linear = _run(
+        capsys,
+        src,
+        tmp_path / "linear.lp",
+        *options,
+        "--start",
+        start,
+        "--start-out",
+        tmp_path / "linear.mst",
+    )
+    dst, start_out = tmp_path / "qcr.lp", tmp_path / "qcr.mst"
+    summary = _run(
+        capsys,
+        src,
+        dst,
+        *options,
+        "--convexify",
+        "qcr",
+        "--per-period",
+        "--start",
+        start,
+        "--start-out",
+        start_out,
+    )
+    blocks = summary["steps"]["convexify"]["blocks"]
+    assert len(blocks) == 10
+    assert all(block["status"] in ("optimal", "optimal_inaccurate") for block in blocks)
+    assert min(block["min_eigenvalue"] for block in blocks) >= 1e-3 * (1 - 1e-6)
+    assert summary["start_objective"] == pytest.approx(
+        linear["start_objective"], abs=1e-4
+    )
+    rewritten = read_model(dst)
+    matrix = half_quadratic(rewritten)
+    for block in period_blocks(rewritten):
+        assert np.linalg.eigvalsh(matrix[np.ix_(block, block)])[0] >= 1e-3 * (1 - 1e-6)
+    assert _rows_by_name(rewritten) == _rows_by_name(read_model(tmp_path / "linear.lp"))
+
+
+def test_whole_model_qcr_of_the_linear_form_is_rejected(
+    qoblib_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The transaction rows of the linear form are inequalities QCR cannot use.
+
+    Args:
+        qoblib_dir: Directory with the decompressed QOBLIB fixtures.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Captured standard output and error.
+    """
+    pytest.importorskip("cvxpy")
+    with pytest.raises(SystemExit) as raised:
+        main(
+            [
+                str(qoblib_dir / "lp" / "bqp_a010_t10_orig_b004_l1e-3.lp"),
+                str(tmp_path / "out.lp"),
+                "--transaction-costs",
+                "linear",
+                "--convexify",
+                "qcr",
+            ]
+        )
+    assert raised.value.code == 1
+    assert "must be an equality" in capsys.readouterr().err
+    assert not (tmp_path / "out.lp").exists()
+
+
 def test_linearized_form_has_a_feasible_start_with_the_same_objective(
     qoblib_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

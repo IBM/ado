@@ -10,8 +10,10 @@ The selected steps run in this order:
    c * (x + y - 2 x y) as c * (x - y) ** 2; ``linear`` replaces it by a
    variable tc >= |x - y| with cost c.
 3. ``--convexify shift`` shifts the diagonal of H so its smallest eigenvalue is
-   at least ``--margin``; with ``--per-period``, each period's block is shifted
-   by its own amount.
+   at least ``--margin``; ``qcr`` convexifies with QCR over the equality rows,
+   which needs the ``qcr`` extra. With ``--per-period``, each period's block is
+   convexified on its own, and QCR uses the period's budget and cardinality
+   rows.
 4. ``--linearize compact`` replaces the quadratic objective by its compact
    (Glover) linearization.
 
@@ -28,7 +30,7 @@ import json
 import pathlib
 from typing import TYPE_CHECKING, Any
 
-from cplex_mip_experiments.binary_qp.convexify import eigenvalue_shift
+from cplex_mip_experiments.binary_qp.convexify import eigenvalue_shift, qcr
 from cplex_mip_experiments.binary_qp.linearize import compact_linearization
 from cplex_mip_experiments.optimization_model import (
     objective_value,
@@ -37,7 +39,10 @@ from cplex_mip_experiments.optimization_model import (
     write_mst_values,
 )
 from cplex_mip_experiments.qoblib_portfolio.copy_ordering import order_copies
-from cplex_mip_experiments.qoblib_portfolio.model_structure import period_blocks
+from cplex_mip_experiments.qoblib_portfolio.model_structure import (
+    period_blocks,
+    period_rows,
+)
 from cplex_mip_experiments.qoblib_portfolio.transaction_costs import (
     linear_transaction_costs,
     square_transaction_costs,
@@ -80,7 +85,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--convexify",
-        choices=["none", "shift"],
+        choices=["none", "shift", "qcr"],
         default="none",
         help="Convexification of the objective (default: none).",
     )
@@ -94,6 +99,11 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=1e-3,
         help="Smallest eigenvalue after convexification (default: 1e-3).",
+    )
+    parser.add_argument(
+        "--solver",
+        default="CLARABEL",
+        help="cvxpy SDP solver of --convexify qcr (default: CLARABEL).",
     )
     parser.add_argument(
         "--linearize",
@@ -113,7 +123,7 @@ def main(argv: list[str] | None = None) -> None:
 
     Conflicting options, or a start without a value for some variable, exit
     with status 2 before anything is written. A model that a step cannot
-    rewrite exits with status 1.
+    rewrite, or a step without its optional dependencies, exits with status 1.
 
     Args:
         argv: Command-line arguments; None reads them from sys.argv.
@@ -160,6 +170,19 @@ def main(argv: list[str] | None = None) -> None:
                 ),
             )
         )
+    elif arguments.convexify == "qcr":
+        steps.append(
+            (
+                "convexify",
+                lambda model: qcr(
+                    model,
+                    arguments.margin,
+                    arguments.solver,
+                    blocks=period_blocks(model) if arguments.per_period else None,
+                    rows=period_rows(model) if arguments.per_period else None,
+                ),
+            )
+        )
     if arguments.linearize == "compact":
         steps.append(("linearize", compact_linearization))
     summary: dict[str, Any] = {"steps": {}}
@@ -168,7 +191,7 @@ def main(argv: list[str] | None = None) -> None:
     for name, step in steps:
         try:
             rewrite = step(model)
-        except ValueError as error:
+        except (ImportError, ValueError) as error:
             parser.exit(1, f"{parser.prog}: error: {error}\n")
         summary["steps"][name] = rewrite.summary
         if values is not None:

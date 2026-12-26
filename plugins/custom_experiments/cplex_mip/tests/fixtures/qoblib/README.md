@@ -9,5 +9,6 @@ in the QOBLIB repository).
 
 | File | Source | Changes |
 | --- | --- | --- |
-| `bqp_a010_t10_orig_b004_l1e-3.lp.xz` | QOBLIB `06-portfolio/models/binary_quadratic_programming/lp_files/a010_t10_orig_b004/` | None |
+| `bqp_a010_t10_orig_b004_l1e-4.lp.xz`, `bqp_a010_t10_orig_b004_l1e-3.lp.xz`, `bqp_a010_t10_orig_b004_l1e-2.lp.xz` | QOBLIB `06-portfolio/models/binary_quadratic_programming/lp_files/a010_t10_orig_b004/` | None |
 | `cplex_a010_l1e3_inc_-8397.mst.gz` | Solution of `bqp_a010_t10_orig_b004_l1e-3` found with CPLEX (objective -8397) | Gzipped CPLEX MIP start |
+| `gurobi_a010_l1e4.mst.gz`, `gurobi_a010_l1e3.mst.gz`, `gurobi_a010_l1e2.mst.gz` | QOBLIB `06-portfolio/submissions/20250819_MIP_Schicker/po_a010_t10_orig/po_a010_t10_orig_b004_l1e-{4,3,2}/po_a010_t10_orig_b004_l1e-{4,3,2}_solution.sol` (Gurobi 12.0.1 baseline) | Converted from holdings per period and asset to a CPLEX MIP start that sets every variable of the LP of the same lambda, then gzipped |

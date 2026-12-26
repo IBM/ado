@@ -10,6 +10,9 @@ dependencies = [
 ]
 dynamic = ["version"]
 
+[project.scripts]
+reformulate-bqp = "cplex_mip_experiments.qoblib_portfolio.reformulate_bqp:main"
+
 [project.entry-points."ado.custom_experiments"]
 cplex_mip = "cplex_mip_experiments.solve_mip"
 cplex_mip_lns = "cplex_mip_experiments.lns_experiments"

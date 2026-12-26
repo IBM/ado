@@ -236,7 +236,9 @@ class AdoConfiguration(pydantic.BaseModel):
                 ado_config._context_override = project_context
                 return ado_config
 
-            ado_config.default_context = project_context.project
+            # The default context is the registered name of the context
+            # (its file name), which can differ from the project field
+            # inside the file. Keep the stored name so it isn't replaced.
             ado_config.store()
             return ado_config
 

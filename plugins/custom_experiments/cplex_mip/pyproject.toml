@@ -11,6 +11,7 @@ dependencies = [
 dynamic = ["version"]
 
 [project.scripts]
+bqp-period-bound = "cplex_mip_experiments.qoblib_portfolio.period_bound:main"
 reformulate-bqp = "cplex_mip_experiments.qoblib_portfolio.reformulate_bqp:main"
 
 [project.entry-points."ado.custom_experiments"]

@@ -110,6 +110,21 @@ def test_models_outside_binary_minimization_are_rejected(
         compact_linearization(toy_qp(sense=sense, binary=binary))
 
 
+def test_continuous_variable_outside_the_quadratic_part_is_kept(
+    toy_qp: Callable[..., cplex.Cplex],
+) -> None:
+    """A continuous variable without quadratic terms gets no product variable.
+
+    Args:
+        toy_qp: Reads the toy binary QP.
+    """
+    model = toy_qp()
+    model.variables.add(names=["t"], obj=[2.0], lb=[0.0], ub=[1.0])
+    rewrite = compact_linearization(model)
+    assert rewrite.summary["product_variables"] == 3
+    assert model.objective.get_linear("t") == 2.0
+
+
 @pytest.mark.parametrize(("instance", "mst"), CASES)
 def test_converted_qoblib_start_is_feasible_with_its_objective(
     qoblib_dir: Path, instance: str, mst: str

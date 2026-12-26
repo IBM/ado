@@ -24,6 +24,9 @@ from cplex_mip_experiments.optimization_model import (  # noqa: E402
     read_model,
     read_mst_values,
 )
+from cplex_mip_experiments.qoblib_portfolio.model_structure import (  # noqa: E402
+    period_blocks,
+)
 from cplex_mip_experiments.qoblib_portfolio.reformulate_bqp import main  # noqa: E402
 from cplex_mip_experiments.qoblib_portfolio.transaction_costs import (  # noqa: E402
     transaction_pairs,
@@ -101,6 +104,65 @@ def test_squared_and_shifted_form_is_convex_with_the_same_start_objective(
         sorted(zip(row.ind, row.val, strict=True))
         for row in original.linear_constraints.get_rows()
     ]
+
+
+@pytest.mark.parametrize(("instance", "mst", "objective"), CASES)
+def test_linear_ordered_form_shifted_per_period_is_convex_per_period(
+    qoblib_dir: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    instance: str,
+    mst: str,
+    objective: float,
+) -> None:
+    """Linear costs, copy ordering and per-period shifts give a convex form.
+
+    Each period block has smallest eigenvalue at least the margin, no period
+    is shifted more than the global shift, and the converted start is
+    feasible with an objective no larger than the original start's.
+
+    Args:
+        qoblib_dir: Directory with the decompressed QOBLIB fixtures.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Captured standard output and error.
+        instance: QOBLIB instance name, for example ``a010_t10_orig_b004_l1e-3``.
+        mst: Name of a MIP start in ``mst/`` with a known solution of the instance.
+        objective: Objective of that solution in the original LP.
+    """
+    src = qoblib_dir / "lp" / f"bqp_{instance}.lp"
+    options = ["--order-copies", "--transaction-costs", "linear"]
+    options += ["--convexify", "shift"]
+    dst, start_out = tmp_path / "per_period.lp", tmp_path / "per_period.mst"
+    summary = _run(
+        capsys,
+        src,
+        dst,
+        *options,
+        "--per-period",
+        "--start",
+        qoblib_dir / "mst" / mst,
+        "--start-out",
+        start_out,
+    )
+    uniform = _run(capsys, src, tmp_path / "global.lp", *options)
+    steps = summary["steps"]
+    assert steps["order_copies"] == {"copy_groups": 40, "ordering_rows": 400}
+    assert steps["transaction_costs"] == {"transaction_variables": 480}
+    assert len(steps["convexify"]["block_shifts"]) == 10
+    assert max(steps["convexify"]["block_shifts"]) <= (
+        uniform["steps"]["convexify"]["block_shifts"][0] + 1e-9
+    )
+    assert summary["original_start_objective"] == pytest.approx(objective, abs=1e-6)
+    assert summary["start_objective"] <= objective + 1e-6
+    rewritten = read_model(dst)
+    values = read_mst_values(start_out)
+    assert max_row_violation(rewritten, values) <= 1e-9
+    assert objective_value(rewritten, values) == pytest.approx(
+        summary["start_objective"], abs=1e-6
+    )
+    matrix = half_quadratic(rewritten)
+    for block in period_blocks(rewritten):
+        assert np.linalg.eigvalsh(matrix[np.ix_(block, block)])[0] >= 1e-3 * (1 - 1e-6)
 
 
 def test_linearized_form_has_a_feasible_start_with_the_same_objective(
@@ -184,8 +246,9 @@ def test_near_integer_start_values_are_rounded(
             ["--convexify", "shift", "--linearize", "compact"],
             "--linearize compact cannot be combined with --convexify",
         ),
+        (["--per-period"], "--per-period requires --convexify"),
     ],
-    ids=["start-only", "start-out-only", "convexify-and-linearize"],
+    ids=["start-only", "start-out-only", "convexify-and-linearize", "per-period"],
 )
 def test_conflicting_options_are_rejected_before_anything_is_written(
     qoblib_dir: Path,
@@ -241,6 +304,32 @@ def test_model_a_step_cannot_rewrite_exits_with_its_error(
     assert raised.value.code == 1
     assert "must have a negative coefficient" in capsys.readouterr().err
     assert not (tmp_path / "out.lp").exists()
+
+
+def test_per_period_shift_of_the_squared_form_is_rejected(
+    qoblib_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Squared costs keep cross-period products, so periods cannot be shifted apart.
+
+    Args:
+        qoblib_dir: Directory with the decompressed QOBLIB fixtures.
+        tmp_path: Temporary directory provided by pytest.
+        capsys: Captured standard output and error.
+    """
+    with pytest.raises(SystemExit) as raised:
+        main(
+            [
+                str(qoblib_dir / "lp" / "bqp_a010_t10_orig_b004_l1e-3.lp"),
+                str(tmp_path / "out.lp"),
+                "--transaction-costs",
+                "square",
+                "--convexify",
+                "shift",
+                "--per-period",
+            ]
+        )
+    assert raised.value.code == 1
+    assert "is not inside one block" in capsys.readouterr().err
 
 
 def test_start_without_every_variable_is_rejected(

@@ -7,12 +7,15 @@ y hold the same position in consecutive periods. For binary x and y this equals
 c * (x - y) ** 2. The squared form adds c to the diagonal of H = Q/2 for both
 variables of every such pair and subtracts c from their linear coefficients,
 which leaves the objective unchanged at every binary point.
+
+For binary x and y the cost also equals c * |x - y|. The linear form removes the
+product, subtracts c from the linear coefficients of x and y, and adds a
+continuous variable tc >= |x - y| with objective coefficient c.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
+import cplex
 import numpy as np
 
 from cplex_mip_experiments.binary_qp.model import (
@@ -24,9 +27,6 @@ from cplex_mip_experiments.binary_qp.model import (
 from cplex_mip_experiments.qoblib_portfolio.model_structure import (
     portfolio_structure,
 )
-
-if TYPE_CHECKING:
-    import cplex
 
 
 def transaction_pairs(model: cplex.Cplex) -> list[tuple[int, int, float]]:
@@ -90,3 +90,72 @@ def square_transaction_costs(model: cplex.Cplex) -> Rewrite:
         shifts[later] += cost
     shift_diagonal(model, shifts)
     return Rewrite(summary={"transaction_pairs": len(pairs)})
+
+
+def linear_transaction_costs(model: cplex.Cplex) -> Rewrite:
+    """Replace every transaction product of model by a variable tc#k >= |x - y|.
+
+    Transaction pair k gets a continuous variable ``tc#<k>`` in [0, 1] with the
+    pair's cost, and rows ``tcp#<k>`` and ``tcm#<k>`` that bound it below by
+    x - y and y - x. A variable that is not binary, or a model without the
+    QOBLIB portfolio structure or with a positive cross-period product, raises
+    ValueError.
+
+    Args:
+        model: CPLEX model of a QOBLIB portfolio problem, changed in place.
+
+    Returns:
+        The rewrite, whose summary holds the number of transaction variables.
+        Its start conversion sets each tc#k to the absolute change of its lots.
+    """
+    check_binary(model)
+    names = model.variables.get_names()
+    pairs = transaction_pairs(model)
+    linear = np.array(model.objective.get_linear())
+    for earlier, later, cost in pairs:
+        linear[earlier] -= cost
+        linear[later] -= cost
+    model.objective.set_linear(list(enumerate(linear.tolist())))
+    model.objective.set_quadratic_coefficients(
+        [(earlier, later, 0.0) for earlier, later, _ in pairs]
+    )
+    num_variables = len(names)
+    model.variables.add(
+        obj=[cost for _, _, cost in pairs],
+        lb=[0.0] * len(pairs),
+        ub=[1.0] * len(pairs),
+        types=[model.variables.type.continuous] * len(pairs),
+        names=[f"tc#{k}" for k in range(len(pairs))],
+    )
+    rows, row_names = [], []
+    for k, (earlier, later, _) in enumerate(pairs):
+        transaction = num_variables + k
+        rows += [
+            cplex.SparsePair(ind=[transaction, earlier, later], val=[1.0, -1.0, 1.0]),
+            cplex.SparsePair(ind=[transaction, earlier, later], val=[1.0, 1.0, -1.0]),
+        ]
+        row_names += [f"tcp#{k}", f"tcm#{k}"]
+    model.linear_constraints.add(
+        lin_expr=rows,
+        senses=["G"] * len(rows),
+        rhs=[0.0] * len(rows),
+        names=row_names,
+    )
+
+    def convert_start(values: dict[str, float]) -> dict[str, float]:
+        """Add every transaction variable to values at the change of its lots.
+
+        Args:
+            values: Values by name of every variable before the rewrite.
+
+        Returns:
+            A copy of values with each tc#k set to |x - y|.
+        """
+        converted = dict(values)
+        for k, (earlier, later, _) in enumerate(pairs):
+            converted[f"tc#{k}"] = abs(values[names[earlier]] - values[names[later]])
+        return converted
+
+    return Rewrite(
+        summary={"transaction_variables": len(pairs)}, convert_start=convert_start
+    )

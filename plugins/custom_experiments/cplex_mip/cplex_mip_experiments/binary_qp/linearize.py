@@ -25,6 +25,7 @@ from cplex_mip_experiments.binary_qp.model import (
     check_binary,
     check_minimization,
     half_quadratic,
+    quadratic_columns,
 )
 
 
@@ -51,8 +52,8 @@ def compact_linearization(model: cplex.Cplex) -> Rewrite:
 
     The diagonal of H moves to the linear coefficients, and one product variable
     ``w#<name>`` with rows ``wl#<k>`` and ``wg#<k>`` is added for every variable
-    with off-diagonal terms. A maximization, or a variable that is not binary,
-    raises ValueError.
+    with off-diagonal terms. A maximization, or a variable of a quadratic term
+    that is not binary, raises ValueError.
 
     Args:
         model: CPLEX model of a binary QP minimization, changed in place.
@@ -63,7 +64,7 @@ def compact_linearization(model: cplex.Cplex) -> Rewrite:
         x_i g_i(x), its smallest feasible value.
     """
     check_minimization(model)
-    check_binary(model)
+    check_binary(model, quadratic_columns(model))
     names = model.variables.get_names()
     half_quadratic_matrix = half_quadratic(model)
     off_diagonal = half_quadratic_matrix - np.diag(np.diag(half_quadratic_matrix))

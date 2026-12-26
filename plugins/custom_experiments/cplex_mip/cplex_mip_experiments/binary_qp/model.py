@@ -96,26 +96,60 @@ def shift_diagonal(model: cplex.Cplex, shifts: np.ndarray) -> None:
     )
 
 
-def check_binary(model: cplex.Cplex) -> None:
-    """Check that every variable of model is binary or integer and bounded 0..1.
+def integer_columns(model: cplex.Cplex) -> list[int]:
+    """Return the columns of the binary and integer variables of model.
 
     Args:
         model: CPLEX model.
 
-    Raises:
-        ValueError: If a variable has a lower bound other than 0, an upper
-            bound other than 1, or a type other than binary or integer.
+    Returns:
+        Column indices in increasing order.
     """
-    if set(model.variables.get_lower_bounds()) != {0.0} or set(
-        model.variables.get_upper_bounds()
-    ) != {1.0}:
-        raise ValueError("all variables must be bounded 0..1")
-    integral = model.variables.get_num_binary() + model.variables.get_num_integer()
-    variable_types = (
-        model.variables.get_types() if integral else ["C"] * model.variables.get_num()
-    )
-    if any(variable_type not in ("B", "I") for variable_type in variable_types):
-        raise ValueError("all variables must be binary or integer")
+    if not model.variables.get_num_binary() + model.variables.get_num_integer():
+        return []
+    return [
+        i
+        for i, variable_type in enumerate(model.variables.get_types())
+        if variable_type in ("B", "I")
+    ]
+
+
+def quadratic_columns(model: cplex.Cplex) -> list[int]:
+    """Return the columns of the variables in a quadratic term of the objective.
+
+    Args:
+        model: CPLEX model.
+
+    Returns:
+        Column indices in increasing order.
+    """
+    return np.nonzero(np.any(half_quadratic(model) != 0, axis=1))[0].tolist()
+
+
+def check_binary(model: cplex.Cplex, columns: list[int] | None = None) -> None:
+    """Check that variables of model are binary or integer and bounded 0..1.
+
+    Args:
+        model: CPLEX model.
+        columns: Columns to check, or None for every variable.
+
+    Raises:
+        ValueError: If a checked variable has a lower bound other than 0, an
+            upper bound other than 1, or a type other than binary or integer.
+            The message names the first such variable.
+    """
+    if columns is None:
+        columns = list(range(model.variables.get_num()))
+    names = model.variables.get_names()
+    lower = model.variables.get_lower_bounds()
+    upper = model.variables.get_upper_bounds()
+    for i in columns:
+        if lower[i] != 0.0 or upper[i] != 1.0:
+            raise ValueError(f"{names[i]} must be bounded 0..1")
+    integral = set(integer_columns(model))
+    for i in columns:
+        if i not in integral:
+            raise ValueError(f"{names[i]} must be binary or integer")
 
 
 def check_minimization(model: cplex.Cplex) -> None:

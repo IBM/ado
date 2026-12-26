@@ -22,6 +22,8 @@ cplex = pytest.importorskip("cplex")
 
 from cplex_mip_experiments.optimization_model import read_model  # noqa: E402
 from cplex_mip_experiments.qoblib_portfolio.model_structure import (  # noqa: E402
+    period_blocks,
+    period_of_variables,
     portfolio_structure,
 )
 
@@ -278,6 +280,42 @@ def test_positions_are_labelled_long_or_short_by_budget_sign(
     for side in ("long", "short"):
         lot = _lot_in_period(a010_l1e3_model, first, side=side)
         assert labels["position"][lot] == f"{labels['asset'][lot]}:{side}"
+
+
+def test_every_variable_has_the_period_of_its_budget_and_cardinality_rows(
+    a010_l1e3_structure: PortfolioStructure,
+    a010_l1e3_model: cplex.Cplex,
+) -> None:
+    """Lots, cash and slack variables all have a period; 71 variables per period.
+
+    The periods of the lots are their ``period`` labels.
+
+    Args:
+        a010_l1e3_structure: Portfolio structure of the a010 lambda 1e-3 model.
+        a010_l1e3_model: The a010 lambda 1e-3 model.
+    """
+    names = a010_l1e3_model.variables.get_names()
+    period = period_of_variables(a010_l1e3_model)
+    assert collections.Counter(period.tolist()) == dict.fromkeys(range(10), 71)
+    for name, label in a010_l1e3_structure.labels["period"].items():
+        assert period[names.index(name)] == label
+
+
+def test_period_blocks_leave_out_variables_of_no_period(
+    a010_l1e3_model: cplex.Cplex,
+) -> None:
+    """A variable in no budget or cardinality row is in no period block.
+
+    Args:
+        a010_l1e3_model: The a010 lambda 1e-3 model.
+    """
+    model = cplex.Cplex(a010_l1e3_model)
+    model.variables.add(names=["extra"], lb=[0.0], ub=[1.0])
+    extra = model.variables.get_num() - 1
+    assert period_of_variables(model)[extra] == -1
+    blocks = period_blocks(model)
+    assert len(blocks) == 10
+    assert sorted(i for block in blocks for i in block) == list(range(extra))
 
 
 def test_non_lot_variables_are_the_cash_and_slack_variables(

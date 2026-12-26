@@ -18,6 +18,8 @@ import collections
 import dataclasses
 from typing import TYPE_CHECKING, Any
 
+import numpy as np
+
 if TYPE_CHECKING:
     import cplex
 
@@ -128,6 +130,63 @@ def portfolio_structure(model: cplex.Cplex) -> PortfolioStructure:
             "n_copies": copies.pop(),
         },
     )
+
+
+def period_of_variables(model: cplex.Cplex) -> np.ndarray:
+    """Return the period of every variable from the budget and cardinality rows.
+
+    Every variable of a row ``c2_t`` or ``c3_t``, lot, cash or slack, belongs to
+    period t. Periods are renumbered from 0, as the ``period`` labels of
+    portfolio_structure are.
+
+    Args:
+        model: CPLEX model of a QOBLIB portfolio problem.
+
+    Returns:
+        The period of each variable in column order, -1 for a variable in no
+        budget or cardinality row.
+
+    Raises:
+        ValueError: If a variable is in the rows of two periods.
+    """
+    period = -np.ones(model.variables.get_num(), dtype=int)
+    rows = []
+    for name, row in zip(
+        model.linear_constraints.get_names(),
+        model.linear_constraints.get_rows(),
+        strict=True,
+    ):
+        prefix, _, suffix = name.partition("_")
+        if prefix in ("c2", "c3") and suffix.isdigit():
+            rows.append((int(suffix), row.ind))
+    if not rows:
+        return period
+    first = min(number for number, _ in rows)
+    names = model.variables.get_names()
+    for number, columns in rows:
+        for i in columns:
+            if period[i] not in (-1, number - first):
+                raise ValueError(
+                    f"{NOT_A_PORTFOLIO}: {names[i]} is in the rows of two periods"
+                )
+            period[i] = number - first
+    return period
+
+
+def period_blocks(model: cplex.Cplex) -> list[list[int]]:
+    """Return the columns of each period, in period order.
+
+    Args:
+        model: CPLEX model of a QOBLIB portfolio problem.
+
+    Returns:
+        One list of column indices per period; variables of no period are left
+        out.
+    """
+    period = period_of_variables(model)
+    return [
+        np.nonzero(period == t)[0].tolist() for t in sorted(set(period.tolist()) - {-1})
+    ]
 
 
 def _check_transaction_links(

@@ -23,11 +23,16 @@ cplex = pytest.importorskip("cplex")
 
 from cplex_mip_experiments.binary_qp.model import half_quadratic  # noqa: E402
 from cplex_mip_experiments.optimization_model import (  # noqa: E402
+    max_row_violation,
     objective_value,
     read_model,
     read_mst_values,
 )
+from cplex_mip_experiments.qoblib_portfolio.model_structure import (  # noqa: E402
+    period_of_variables,
+)
 from cplex_mip_experiments.qoblib_portfolio.transaction_costs import (  # noqa: E402
+    linear_transaction_costs,
     square_transaction_costs,
     transaction_pairs,
 )
@@ -111,6 +116,42 @@ def test_squared_costs_keep_the_objective_at_binary_points(
             objective_value(original, point), abs=1e-6
         )
     assert _rows(squared) == _rows(original)
+
+
+@pytest.mark.parametrize(("instance", "mst", "objective"), CASES)
+def test_linear_costs_keep_the_objective_of_converted_points(
+    qoblib_dir: Path, instance: str, mst: str, objective: float
+) -> None:
+    """With each tc#k at |x - y|, binary points keep their objective and rows.
+
+    The quadratic part left after the rewrite links only variables of one
+    period.
+
+    Args:
+        qoblib_dir: Directory with the decompressed QOBLIB fixtures.
+        instance: QOBLIB instance name, for example ``a010_t10_orig_b004_l1e-3``.
+        mst: Name of a MIP start in ``mst/`` with a known solution of the instance.
+        objective: Objective of that solution in the original LP.
+    """
+    src = qoblib_dir / "lp" / f"bqp_{instance}.lp"
+    original, linear = read_model(src), read_model(src)
+    rewrite = linear_transaction_costs(linear)
+    assert rewrite.summary == {"transaction_variables": 480}
+    start = rewrite.convert_start(read_mst_values(qoblib_dir / "mst" / mst))
+    assert set(start) == set(linear.variables.get_names())
+    assert objective_value(linear, start) == pytest.approx(objective, abs=1e-6)
+    assert max_row_violation(linear, start) <= 1e-9
+    names = original.variables.get_names()
+    rng = np.random.default_rng(5)
+    for _ in range(5):
+        point = rng.integers(0, 2, len(names)).astype(float)
+        converted = rewrite.convert_start(dict(zip(names, point.tolist(), strict=True)))
+        assert objective_value(linear, converted) == pytest.approx(
+            objective_value(original, point), abs=1e-6
+        )
+    period = period_of_variables(linear)
+    rows, columns = np.nonzero(half_quadratic(linear))
+    assert (period[rows] == period[columns]).all()
 
 
 def test_positive_transaction_product_is_rejected(

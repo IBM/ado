@@ -3,6 +3,7 @@
 
 import json
 import logging
+import sqlite3
 import sys
 import typing
 import uuid
@@ -79,6 +80,35 @@ _reflected_metadata_cache: dict[tuple[str, str], sqlalchemy.MetaData] = {}
 # Using a distinct object lets us cache ``None`` (empty store) without
 # confusing it with "not yet computed".
 _UNSET = object()
+
+# Upper bound on the number of identifiers bound in one SQL ``IN`` clause.
+# SQLite accepts 32,766 bound variables by default (999 on older builds), so
+# batching below the connection's own limit keeps large identifier sets safe
+# on every backend.
+_DEFAULT_IN_CLAUSE_BATCH_SIZE = 900
+
+
+def _sql_in_batch_size(connection: sqlalchemy.Connection) -> int:
+    """Return a safe ``IN``-list batch size for an active SQLAlchemy connection."""
+    limit = _DEFAULT_IN_CLAUSE_BATCH_SIZE
+    if connection.dialect.name == "sqlite":
+        try:
+            driver = connection.connection.driver_connection
+            limit = int(driver.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER))
+        except Exception:  # noqa: BLE001 - fall back to the conservative default
+            limit = _DEFAULT_IN_CLAUSE_BATCH_SIZE
+    # Reserve room for the other bound parameters in the same statement
+    # (for example JSON path literals and min_insert_id).
+    return max(1, min(_DEFAULT_IN_CLAUSE_BATCH_SIZE, limit - 8))
+
+
+def _batched(
+    values: typing.Iterable[str], batch_size: int
+) -> typing.Iterator[list[str]]:
+    """Yield lists of at most *batch_size* items from *values*."""
+    items = list(values)
+    for start in range(0, len(items), batch_size):
+        yield items[start : start + batch_size]
 
 
 class SQLSampleStoreConfiguration(pydantic.BaseModel):
@@ -557,30 +587,36 @@ class SQLSampleStore(ActiveSampleStore):
             entity_ids = None
 
         entity_table = self._metadata.tables[self._tablename]
-        stmt = select(entity_table.c.identifier, entity_table.c.representation)
-        if entity_ids is not None:
-            stmt = stmt.where(entity_table.c.identifier.in_(entity_ids))
-
+        entities = {}
         try:
             with self.engine.begin() as connectable:
-                cur = connectable.execute(stmt)
+                if entity_ids is None:
+                    batches: typing.Iterable[list[str] | None] = [None]
+                else:
+                    batches = _batched(entity_ids, _sql_in_batch_size(connectable))
+                for batch in batches:
+                    stmt = select(
+                        entity_table.c.identifier, entity_table.c.representation
+                    )
+                    if batch is not None:
+                        stmt = stmt.where(entity_table.c.identifier.in_(batch))
+                    for entity_identifier, entity_representation in connectable.execute(
+                        stmt
+                    ):
+                        try:
+                            entities[entity_identifier] = Entity.model_validate(
+                                json.loads(entity_representation)
+                            )
+                        except Exception as error:  # noqa: PERF203
+                            raise FailedToDecodeStoredEntityError(
+                                entity_identifier=entity_identifier,
+                                entity_representation=entity_representation,
+                                cause=error,
+                            ) from error
         except SQLAlchemyError as error:
             msg = f"Unable to fetch entities from sample store {self._tablename}"
             self.log.critical(f"{msg}. Error: {error}")
             raise SystemError(f"{msg}. Error: {error}") from error
-
-        entities = {}
-        for entity_identifier, entity_representation in cur:
-            try:
-                entities[entity_identifier] = Entity.model_validate(
-                    json.loads(entity_representation)
-                )
-            except Exception as error:  # noqa: PERF203
-                raise FailedToDecodeStoredEntityError(
-                    entity_identifier=entity_identifier,
-                    entity_representation=entity_representation,
-                    cause=error,
-                ) from error
 
         self.log.debug(
             f"Fetched {len(entities)} entities"
@@ -634,45 +670,54 @@ class SQLSampleStore(ActiveSampleStore):
             entity_ids = None
 
         res_table = self._result_table
-        stmt = (
-            select(res_table.c.insert_id, res_table.c.entity_id, res_table.c.data)
-            .where(res_table.c.insert_id > min_insert_id)
-            .order_by(res_table.c.insert_id)
-        )
-        if entity_ids is not None:
-            stmt = stmt.where(res_table.c.entity_id.in_(entity_ids))
+        results_by_entity = defaultdict(list)
+        max_insert_id = min_insert_id
 
         try:
             with self.engine.begin() as connectable:
-                cur = connectable.execute(stmt)
+                if entity_ids is None:
+                    batches: typing.Iterable[list[str] | None] = [None]
+                else:
+                    batches = _batched(entity_ids, _sql_in_batch_size(connectable))
+                for batch in batches:
+                    stmt = (
+                        select(
+                            res_table.c.insert_id,
+                            res_table.c.entity_id,
+                            res_table.c.data,
+                        )
+                        .where(res_table.c.insert_id > min_insert_id)
+                        .order_by(res_table.c.insert_id)
+                    )
+                    if batch is not None:
+                        stmt = stmt.where(res_table.c.entity_id.in_(batch))
+                    for insert_id, entity_id, result_data in connectable.execute(stmt):
+                        max_insert_id = max(max_insert_id, insert_id)
+
+                        if result_data is None:
+                            self.log.debug(
+                                f"Measurement result {insert_id} for entity {entity_id} had no data, skipping"
+                            )
+                            continue
+
+                        try:
+                            if not result_data.get("measurements", None):
+                                continue
+
+                            measurement_result = ValidMeasurementResult.model_validate(
+                                result_data
+                            )
+                            results_by_entity[entity_id].append(measurement_result)
+                        except Exception as error:
+                            raise FailedToDecodeStoredMeasurementResultForEntityError(
+                                entity_identifier=entity_id,
+                                result_representation=result_data,
+                                cause=error,
+                            ) from error
         except SQLAlchemyError as error:
             msg = f"Unable to fetch measurement results from sample store {self._tablename}"
             self.log.critical(f"{msg}. Error: {error}")
             raise SystemError(f"{msg}. Error: {error}") from error
-        results_by_entity = defaultdict(list)
-        max_insert_id = min_insert_id
-
-        for insert_id, entity_id, result_data in cur:
-            max_insert_id = max(max_insert_id, insert_id)
-
-            if result_data is None:
-                self.log.debug(
-                    f"Measurement result {insert_id} for entity {entity_id} had no data, skipping"
-                )
-                continue
-
-            try:
-                if not result_data.get("measurements", None):
-                    continue
-
-                measurement_result = ValidMeasurementResult.model_validate(result_data)
-                results_by_entity[entity_id].append(measurement_result)
-            except Exception as error:
-                raise FailedToDecodeStoredMeasurementResultForEntityError(
-                    entity_identifier=entity_id,
-                    result_representation=result_data,
-                    cause=error,
-                ) from error
 
         # Attach results to cached entities and update the measurement-loaded tracking set.
         total_attached = 0
@@ -893,15 +938,25 @@ class SQLSampleStore(ActiveSampleStore):
                 missing_measurement_ids = set(self._entities).difference(
                     self._entities_with_measurements_loaded
                 )
+                # A cold cache loads results by insert_id only instead of
+                # binding one variable per cached entity.  When only some
+                # entities are missing measurements, restrict the batched
+                # query to those ids so warm results are not read again.
+                measurement_entity_ids = (
+                    None
+                    if len(missing_measurement_ids) == len(self._entities)
+                    else missing_measurement_ids
+                )
             else:
                 missing_measurement_ids = requested_ids.difference(
                     self._entities_with_measurements_loaded
                 )
+                measurement_entity_ids = missing_measurement_ids
 
             if missing_measurement_ids:
                 self._fetch_measurement_results(
                     min_insert_id=0,
-                    entity_ids=missing_measurement_ids,
+                    entity_ids=measurement_entity_ids,
                 )
 
         # --- build result list ---
@@ -1585,19 +1640,26 @@ class SQLSampleStore(ActiveSampleStore):
             from sqlalchemy import select
 
             res_table = self._result_table
-            # A measurement result is valid when the ``reason`` field is absent
-            # from its stored JSON blob.
-            stmt = (
-                select(res_table.c.entity_id)
-                .where(res_table.c.entity_id.in_(entity_identifiers))
-                .where(
-                    sqlalchemy.func.json_extract(res_table.c.data, "$.reason").is_(None)
-                )
-                .distinct()
-            )
+            valid_ids: set[str] = set()
             with self.engine.begin() as connectable:
-                rows = connectable.execute(stmt).fetchall()
-            return {row.entity_id for row in rows}
+                for batch in _batched(
+                    entity_identifiers, _sql_in_batch_size(connectable)
+                ):
+                    # A measurement result is valid when the ``reason`` field is
+                    # absent from its stored JSON blob.
+                    stmt = (
+                        select(res_table.c.entity_id)
+                        .where(res_table.c.entity_id.in_(batch))
+                        .where(
+                            sqlalchemy.func.json_extract(
+                                res_table.c.data, "$.reason"
+                            ).is_(None)
+                        )
+                        .distinct()
+                    )
+                    rows = connectable.execute(stmt).fetchall()
+                    valid_ids.update(row.entity_id for row in rows)
+            return valid_ids
         except SQLAlchemyError as error:
             msg = "Unable to get entities with valid measurement"
             self.log.critical(f"{msg}. Error: {error}")
@@ -1642,27 +1704,30 @@ class SQLSampleStore(ActiveSampleStore):
             is_valid_col = (
                 sqlalchemy.func.json_extract(res_table.c.data, "$.reason").is_(None)
             ).label("is_valid")
-            stmt = (
-                select(res_table.c.entity_id, exp_ref_col, is_valid_col)
-                .where(res_table.c.entity_id.in_(entity_identifiers))
-                .distinct()
-            )
-
-            with self.engine.begin() as connectable:
-                rows = connectable.execute(stmt).fetchall()
-
             result: dict[str, ExperimentReferencesByMeasurementValidity] = {}
-            for row in rows:
-                blob = row.experiment_reference_json
-                if blob is None:
-                    continue
-                exp_ref = ExperimentReference.model_validate_json(blob)
-                if row.entity_id not in result:
-                    result[row.entity_id] = ExperimentReferencesByMeasurementValidity()
-                if row.is_valid:
-                    result[row.entity_id].with_valid_measurements.add(exp_ref)
-                else:
-                    result[row.entity_id].with_invalid_measurements.add(exp_ref)
+            with self.engine.begin() as connectable:
+                for batch in _batched(
+                    entity_identifiers, _sql_in_batch_size(connectable)
+                ):
+                    stmt = (
+                        select(res_table.c.entity_id, exp_ref_col, is_valid_col)
+                        .where(res_table.c.entity_id.in_(batch))
+                        .distinct()
+                    )
+                    rows = connectable.execute(stmt).fetchall()
+                    for row in rows:
+                        blob = row.experiment_reference_json
+                        if blob is None:
+                            continue
+                        exp_ref = ExperimentReference.model_validate_json(blob)
+                        if row.entity_id not in result:
+                            result[row.entity_id] = (
+                                ExperimentReferencesByMeasurementValidity()
+                            )
+                        if row.is_valid:
+                            result[row.entity_id].with_valid_measurements.add(exp_ref)
+                        else:
+                            result[row.entity_id].with_invalid_measurements.add(exp_ref)
             return result
         except SQLAlchemyError as error:
             msg = "Unable to get entity experiment references"

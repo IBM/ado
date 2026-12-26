@@ -12,6 +12,7 @@ identifiers is passed in.
 import sqlite3
 from pathlib import Path
 
+import pytest
 from sqlalchemy import event
 
 from ado.core.samplestore.sql import SQLSampleStore
@@ -126,3 +127,57 @@ def test_large_identifier_sets_are_batched_under_sqlite_variable_limit(
         _EXPERIMENT_REFERENCE in refs.with_valid_measurements
         for refs in references.values()
     )
+
+
+def test_get_entities_all_after_partial_measurement_load_reads_only_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A warm cache must not reread results of entities whose measurements are loaded."""
+    store = _make_store(tmp_path / "partial.db")
+    entity_ids = _populate(store)
+
+    # All entities are cached, and all but one have their measurements loaded.
+    store.get_entities(require_measurements=False)
+    loaded = sorted(entity_ids)[:-1]
+    store.get_entities(identifiers=set(loaded), require_measurements=True)
+    missing_id = max(entity_ids)
+
+    calls: list[dict] = []
+    original = ValidMeasurementResult.model_validate
+
+    def counting(
+        cls: type, value: dict, *args: object, **kwargs: object
+    ) -> ValidMeasurementResult:
+        calls.append(value)
+        return original(value, *args, **kwargs)
+
+    monkeypatch.setattr(ValidMeasurementResult, "model_validate", classmethod(counting))
+    result = store.get_entities(require_measurements=True)
+
+    assert {entity.identifier for entity in result} == entity_ids
+    assert [value["entityIdentifier"] for value in calls] == [missing_id]
+    assert all(len(entity.measurement_results) == 1 for entity in result)
+
+
+def test_get_entities_cold_cache_reads_every_measurement_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A cold cache still loads every measurement result once, by insert_id."""
+    store = _make_store(tmp_path / "cold.db")
+    entity_ids = _populate(store)
+
+    calls: list[dict] = []
+    original = ValidMeasurementResult.model_validate
+
+    def counting(
+        cls: type, value: dict, *args: object, **kwargs: object
+    ) -> ValidMeasurementResult:
+        calls.append(value)
+        return original(value, *args, **kwargs)
+
+    monkeypatch.setattr(ValidMeasurementResult, "model_validate", classmethod(counting))
+    result = store.get_entities(require_measurements=True)
+
+    assert {entity.identifier for entity in result} == entity_ids
+    assert sorted(value["entityIdentifier"] for value in calls) == sorted(entity_ids)
+    assert all(len(entity.measurement_results) == 1 for entity in result)

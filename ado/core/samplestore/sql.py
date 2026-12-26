@@ -938,19 +938,25 @@ class SQLSampleStore(ActiveSampleStore):
                 missing_measurement_ids = set(self._entities).difference(
                     self._entities_with_measurements_loaded
                 )
+                # A cold cache loads results by insert_id only instead of
+                # binding one variable per cached entity.  When only some
+                # entities are missing measurements, restrict the batched
+                # query to those ids so warm results are not read again.
+                measurement_entity_ids = (
+                    None
+                    if len(missing_measurement_ids) == len(self._entities)
+                    else missing_measurement_ids
+                )
             else:
                 missing_measurement_ids = requested_ids.difference(
                     self._entities_with_measurements_loaded
                 )
+                measurement_entity_ids = missing_measurement_ids
 
             if missing_measurement_ids:
-                # When every entity was requested, load results by insert_id
-                # only instead of binding one variable per cached entity.
                 self._fetch_measurement_results(
                     min_insert_id=0,
-                    entity_ids=None
-                    if requested_ids is None
-                    else missing_measurement_ids,
+                    entity_ids=measurement_entity_ids,
                 )
 
         # --- build result list ---

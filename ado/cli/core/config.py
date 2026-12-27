@@ -42,6 +42,7 @@ class AdoConfiguration(pydantic.BaseModel):
     _app_dir: Path = Path(typer.get_app_dir(ADO_APP_NAME))
     _project_context: ProjectContext | None = None
     _context_override: ProjectContext | None = None
+    _context_override_name: str | None = None
     default_context: Annotated[
         str | None,
         pydantic.Field(
@@ -177,6 +178,7 @@ class AdoConfiguration(pydantic.BaseModel):
                 context_path = ado_config.project_context_path_for_context(
                     override_value
                 )
+                ado_config._context_override_name = override_value
             else:
                 override_path = Path(override_value)
                 if override_path.exists() and not override_path.is_file():
@@ -310,12 +312,13 @@ class AdoConfiguration(pydantic.BaseModel):
         """Return the name of the context in use for this invocation.
 
         Returns:
-            The project name of the context loaded as an override, or the
-            default context when there is no override. None if there is no
-            override and no default context.
+            The registered name of an override selected by name, the project
+            name of an override loaded from a file, or the default context when
+            there is no override. None if there is no override and no default
+            context.
         """
         if self._context_override is not None:
-            return self._context_override.project
+            return self._context_override_name or self._context_override.project
 
         return self.default_context
 

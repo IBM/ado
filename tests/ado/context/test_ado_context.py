@@ -786,6 +786,18 @@ def test_ado_context_keeps_copied_context_as_default(
         assert context_result.exit_code == 0, context_result.output
         assert context_result.output.strip() == copy_name
 
+    # Selecting it explicitly by name must show the same name
+    override_result = runner.invoke(ado, ["-c", copy_name, "context"])
+    assert override_result.exit_code == 0, override_result.output
+    assert override_result.output.strip() == copy_name
+
+    contexts_result = runner.invoke(
+        ado, ["-c", copy_name, "get", "contexts", "-o", "csv"]
+    )
+    assert contexts_result.exit_code == 0, contexts_result.output
+    assert f"{copy_name},True" in contexts_result.output
+    assert f"{original_name},False" in contexts_result.output
+
     stored_configuration = json.loads(ado_configuration.config_file.read_text())
     assert stored_configuration["default_context"] == copy_name
 

@@ -319,3 +319,41 @@ def test_get_entities_deprecated_entities_property(
 
     assert len(result_entities) == 2
     assert all(len(e.measurement_results) == 1 for e in result_entities)
+
+
+def test_get_entities_omits_intermediate_results(
+    sample_store_with_each_result_type: tuple[
+        SQLSampleStore, MeasurementResult, MeasurementResult, MeasurementResult
+    ],
+) -> None:
+    """Entities loaded from the store hold their valid results but not intermediate ones.
+
+    Args:
+        sample_store_with_each_result_type: Fixture storing one valid, one invalid and one intermediate result in an empty sample store.
+    """
+    sample_store, valid_result, _, intermediate_result = (
+        sample_store_with_each_result_type
+    )
+
+    entities_by_identifier = {
+        entity.identifier: entity
+        for entity in sample_store.get_entities(
+            identifiers={
+                valid_result.entityIdentifier,
+                intermediate_result.entityIdentifier,
+            },
+            require_measurements=True,
+            refresh=True,
+        )
+    }
+
+    assert [
+        result.uid
+        for result in entities_by_identifier[
+            valid_result.entityIdentifier
+        ].measurement_results
+    ] == [valid_result.uid]
+    assert (
+        entities_by_identifier[intermediate_result.entityIdentifier].measurement_results
+        == []
+    )

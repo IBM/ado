@@ -13,6 +13,7 @@ from dateutil.tz import tzlocal
 from ado.schema.entity import Entity
 from ado.schema.reference import ExperimentReference
 from ado.schema.result import (
+    IntermediateMeasurementResult,
     InvalidMeasurementResult,
     MeasurementResultType,
     ValidMeasurementResult,
@@ -115,11 +116,39 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
         data: Any,  # noqa: ANN401
         handler: "ValidatorFunctionWrapHandler",  # noqa: ANN401
     ) -> "MeasurementRequest":
+        """Validate a MeasurementRequest and keep its measurements fixed once set.
+
+        A dictionary, or an instance whose measurements were never set, is
+        validated through the handler and its valid results are added to the
+        entities they measure. An instance whose measurements were set is
+        validated through the handler and its result uids are compared with the
+        uids before validation.
+
+        Args:
+            data: The dictionary to validate into a request, or an existing
+                request being revalidated.
+            handler: The pydantic validator that builds the validated model.
+
+        Returns:
+            The validated request.
+
+        Raises:
+            ValueError: If the measurements of a request that held measurements
+                are set to None or replaced by different results.
+        """
 
         def populate_measurement_results_in_entities(
             request: "MeasurementRequest",
         ) -> None:
+            """Add the valid results of a request to the entities they measure.
 
+            Only results of exactly the type ValidMeasurementResult are added;
+            intermediate and invalid results are skipped. A result already held
+            by its entity is skipped.
+
+            Args:
+                request: The request whose results are added to its entities.
+            """
             if not request.measurements:
                 return
 
@@ -128,7 +157,9 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
                     result
                     for result in request.measurements
                     if result.entityIdentifier == entity.identifier
-                    and isinstance(result, ValidMeasurementResult)
+                    # Intermediate results subclass ValidMeasurementResult and
+                    # are not added to entities
+                    and type(result) is ValidMeasurementResult
                 ]
                 for result in results_for_entity:
                     if result not in entity.measurement_results:
@@ -181,10 +212,39 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
     @classmethod
     def validate_measurements(
         cls,
-        value: list[ValidMeasurementResult | InvalidMeasurementResult] | None,
+        value: list[
+            ValidMeasurementResult
+            | IntermediateMeasurementResult
+            | InvalidMeasurementResult
+        ]
+        | None,
         values: pydantic.ValidationInfo,
-    ) -> list[ValidMeasurementResult | InvalidMeasurementResult] | None:
+    ) -> (
+        list[
+            ValidMeasurementResult
+            | IntermediateMeasurementResult
+            | InvalidMeasurementResult
+        ]
+        | None
+    ):
+        """Validate the results of a request.
 
+        None is accepted. Otherwise the results must be non-empty, made by one
+        experiment, and hold exactly one result for each entity of the request.
+
+        Args:
+            value: The results of the request, or None.
+            values: The validation context, holding the entities of the request.
+
+        Returns:
+            The results, unchanged.
+
+        Raises:
+            ValueError: If the results are empty, come from more than one
+                experiment, include several results for one entity, include a
+                result for an entity outside the request, or lack a result for an
+                entity of the request.
+        """
         # None is allowed
         if value is None:
             return value
@@ -246,7 +306,12 @@ class MeasurementRequest(pydantic.BaseModel, validate_assignment=True):
 
     def measurement_for_entity(
         self, entity_identifier: str
-    ) -> ValidMeasurementResult | InvalidMeasurementResult | None:
+    ) -> (
+        ValidMeasurementResult
+        | IntermediateMeasurementResult
+        | InvalidMeasurementResult
+        | None
+    ):
         """Returns the measurement for the requested entity identifier.
 
         If no measurements have been set returns None

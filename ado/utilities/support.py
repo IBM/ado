@@ -103,15 +103,20 @@ def compute_measurement_status(
         measurements: List of measurements.
 
     Returns:
-        SUCCESS if at least one measurement is valid, otherwise FAILED.
+        SUCCESS if at least one measurement is a ValidMeasurementResult of a
+        completed experiment, otherwise FAILED. IntermediateMeasurementResults
+        do not count as valid, so a request holding only intermediate results
+        is FAILED.
     """
     if len(measurements) <= 0:
         # No measurements collected
         return MeasurementRequestStateEnum.FAILED
     failed = True
     for m in measurements:
-        # for every collected measurement
-        if isinstance(m, ValidMeasurementResult):
+        # for every collected measurement.
+        # IntermediateMeasurementResult subclasses ValidMeasurementResult,
+        # so test the exact type
+        if type(m) is ValidMeasurementResult:
             failed = False
             break
     if failed:

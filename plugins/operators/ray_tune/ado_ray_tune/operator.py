@@ -280,6 +280,9 @@ def tune_trainable(config: dict, parameters: dict) -> dict[str, Any]:
 
     A valid trial that fails is not expected to cause an Exception to be raised from this function.
     The actuator should handle this via an InvalidMeasurementResult.
+    A result that is not a ValidMeasurementResult of a completed experiment (an
+    InvalidMeasurementResult or an IntermediateMeasurementResult) records the
+    configured failed metric value for every observed property.
     All Exceptions raised from this function indicate that RayTune should stop.
     An UnknownExperimentError is raised if the requested experiment is unknown to the actuator,
     and a DeprecatedExperimentError if it cannot be executed by the actuator because it is deprecated.
@@ -430,7 +433,9 @@ def tune_trainable(config: dict, parameters: dict) -> dict[str, Any]:
                 )
                 completedRequests += 1
                 newCompletedRequests.append(request.requestid)
-                if isinstance(request.measurements[0], ValidMeasurementResult):
+                # Intermediate results subclass ValidMeasurementResult and are
+                # handled as failed measurements
+                if type(request.measurements[0]) is ValidMeasurementResult:
                     for k, v in retrieve_results(
                         request.entities[0],
                         request.experimentReference,

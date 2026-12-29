@@ -19,6 +19,7 @@ from ado.schema.request import (
     ReplayedMeasurement,
 )
 from ado.schema.result import (
+    IntermediateMeasurementResult,
     InvalidMeasurementResult,
     MeasurementResult,
     MeasurementResultStateEnum,
@@ -321,6 +322,32 @@ def test_operation_entity_statistics_mixed_valid_invalid(
     assert stats["entities_with_at_least_one_successful_measurement"] == 2
 
 
+def test_operation_entity_statistics_excludes_intermediate_results(
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]],
+        tuple[
+            SQLSampleStore,
+            str,
+            dict[MeasurementResultStateEnum, list[MeasurementResult]],
+        ],
+    ],
+) -> None:
+    """An entity whose only result is intermediate has no successful measurement.
+
+    Args:
+        store_operation_with_results: Fixture storing an operation with a given number of results of each status.
+    """
+    sample_store, operation_id, _ = store_operation_with_results(
+        dict.fromkeys(MeasurementResultStateEnum, 1)
+    )
+
+    assert sample_store.operation_entity_statistics(operation_id=operation_id) == {
+        "entities_with_all_successful_measurements": 1,
+        "entities_with_at_least_one_successful_measurement": 1,
+        "total_entities": 3,
+    }
+
+
 def test_measurement_results_for_operation(
     random_identifier: Callable[[], str],
     simulate_ml_multi_cloud_random_walk_operation: Callable[
@@ -371,6 +398,37 @@ def test_measurement_results_for_operation(
                 abs(measurement.value - retrieved_results[i].measurements[j].value)
                 < 1e-15
             )
+
+
+def test_measurement_results_for_operation_returns_each_result_type(
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]],
+        tuple[
+            SQLSampleStore,
+            str,
+            dict[MeasurementResultStateEnum, list[MeasurementResult]],
+        ],
+    ],
+) -> None:
+    """Stored results are read back as their own types.
+
+    Args:
+        store_operation_with_results: Fixture storing an operation with a given number of results of each status.
+    """
+    sample_store, operation_id, results_by_status = store_operation_with_results(
+        dict.fromkeys(MeasurementResultStateEnum, 1)
+    )
+    (valid_result,) = results_by_status[MeasurementResultStateEnum.VALID]
+    (invalid_result,) = results_by_status[MeasurementResultStateEnum.INVALID]
+    (intermediate_result,) = results_by_status[MeasurementResultStateEnum.INTERMEDIATE]
+
+    results = sample_store.measurement_results_for_operation(operation_id=operation_id)
+
+    assert {result.uid: type(result) for result in results} == {
+        valid_result.uid: ValidMeasurementResult,
+        invalid_result.uid: InvalidMeasurementResult,
+        intermediate_result.uid: IntermediateMeasurementResult,
+    }
 
 
 def test_measurement_requests_for_operation(
@@ -438,6 +496,43 @@ def test_measurement_requests_for_operation(
                 assert isinstance(
                     retrieved_requests[i].measurements[j], InvalidMeasurementResult
                 )
+
+
+def test_measurement_requests_for_operation_returns_each_result_type(
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]],
+        tuple[
+            SQLSampleStore,
+            str,
+            dict[MeasurementResultStateEnum, list[MeasurementResult]],
+        ],
+    ],
+) -> None:
+    """Results attached to stored requests are read back as their own types.
+
+    Args:
+        store_operation_with_results: Fixture storing an operation with a given number of results of each status.
+    """
+    sample_store, operation_id, results_by_status = store_operation_with_results(
+        dict.fromkeys(MeasurementResultStateEnum, 1)
+    )
+    (valid_result,) = results_by_status[MeasurementResultStateEnum.VALID]
+    (invalid_result,) = results_by_status[MeasurementResultStateEnum.INVALID]
+    (intermediate_result,) = results_by_status[MeasurementResultStateEnum.INTERMEDIATE]
+
+    requests = sample_store.measurement_requests_for_operation(
+        operation_id=operation_id
+    )
+
+    assert {
+        result.uid: type(result)
+        for request in requests
+        for result in request.measurements
+    } == {
+        valid_result.uid: ValidMeasurementResult,
+        invalid_result.uid: InvalidMeasurementResult,
+        intermediate_result.uid: IntermediateMeasurementResult,
+    }
 
 
 def test_measurement_requests_for_operation_multi_id(
@@ -1339,6 +1434,44 @@ def test_operation_measurement_statistics_mixed_valid_invalid(
 
 
 @requires_sqlite_3_38
+def test_operation_measurement_statistics_counts_intermediate_results_separately(
+    store_operation_with_results: Callable[
+        [dict[MeasurementResultStateEnum, int]],
+        tuple[
+            SQLSampleStore,
+            str,
+            dict[MeasurementResultStateEnum, list[MeasurementResult]],
+        ],
+    ],
+) -> None:
+    """Intermediate results are counted apart from successful and failed results.
+
+    Unequal numbers of results per status make a statistic that reads the results
+    of another status report a different count.
+
+    Args:
+        store_operation_with_results: Fixture storing an operation with a given number of results of each status.
+    """
+    sample_store, operation_id, _ = store_operation_with_results(
+        {
+            MeasurementResultStateEnum.VALID: 1,
+            MeasurementResultStateEnum.INVALID: 2,
+            MeasurementResultStateEnum.INTERMEDIATE: 3,
+        }
+    )
+
+    (statistics,) = sample_store.operation_measurement_statistics(
+        operation_ids={operation_id}
+    )
+
+    assert statistics.total_results == 6
+    assert statistics.successful_results == 1
+    assert statistics.failed_results == 2
+    assert statistics.intermediate_results == 3
+    assert statistics.measured_entities == 6
+
+
+@requires_sqlite_3_38
 def test_operation_measurement_statistics_measured_entities_distinct(
     random_identifier: Callable[[], str],
     simulate_ml_multi_cloud_random_walk_operation: Callable[
@@ -1704,6 +1837,29 @@ def test_entities_with_valid_measurements_mixed(
 # ---------------------------------------------------------------------------
 
 
+def test_entities_with_valid_measurements_excludes_intermediate_results(
+    sample_store_with_each_result_type: tuple[
+        SQLSampleStore, MeasurementResult, MeasurementResult, MeasurementResult
+    ],
+) -> None:
+    """Only the entity with a valid result is returned.
+
+    Args:
+        sample_store_with_each_result_type: Fixture storing one valid, one invalid and one intermediate result in an empty sample store.
+    """
+    sample_store, valid_result, invalid_result, intermediate_result = (
+        sample_store_with_each_result_type
+    )
+
+    assert sample_store.entities_with_valid_measurements(
+        {
+            valid_result.entityIdentifier,
+            invalid_result.entityIdentifier,
+            intermediate_result.entityIdentifier,
+        }
+    ) == {valid_result.entityIdentifier}
+
+
 def test_experiment_references_by_entity_empty_input(
     simulate_ml_multi_cloud_random_walk_operation: Callable[
         [int, int, int, str | None],
@@ -1985,6 +2141,43 @@ def test_experiment_references_by_entity_mixed_valid_invalid(
     assert e2_refs.with_invalid_measurements == {exp_ref_a}
 
 
+def test_experiment_references_by_entity_separates_intermediate_results(
+    sample_store_with_each_result_type: tuple[
+        SQLSampleStore, MeasurementResult, MeasurementResult, MeasurementResult
+    ],
+) -> None:
+    """The experiment of an intermediate result is listed only under intermediate measurements.
+
+    Args:
+        sample_store_with_each_result_type: Fixture storing one valid, one invalid and one intermediate result in an empty sample store.
+    """
+    from ado.core.samplestore.base import ExperimentReferencesByMeasurementValidity
+
+    sample_store, valid_result, invalid_result, intermediate_result = (
+        sample_store_with_each_result_type
+    )
+
+    references_by_entity = sample_store.experiment_references_by_entity(
+        {
+            valid_result.entityIdentifier,
+            invalid_result.entityIdentifier,
+            intermediate_result.entityIdentifier,
+        }
+    )
+
+    assert references_by_entity == {
+        valid_result.entityIdentifier: ExperimentReferencesByMeasurementValidity(
+            with_valid_measurements={valid_result.experimentReference}
+        ),
+        invalid_result.entityIdentifier: ExperimentReferencesByMeasurementValidity(
+            with_invalid_measurements={invalid_result.experimentReference}
+        ),
+        intermediate_result.entityIdentifier: ExperimentReferencesByMeasurementValidity(
+            with_intermediate_measurements={intermediate_result.experimentReference}
+        ),
+    }
+
+
 def test_experiment_references_by_entity_same_experiment_invalid_then_valid(
     random_identifier: Callable[[], str],
     random_sql_sample_store: Callable[[], SQLSampleStore],
@@ -2247,11 +2440,11 @@ def test_measurement_results_count_for_operation_with_status_filter(
     valid_ado_project_context: ProjectContext,
     ml_multi_cloud_operation_configuration: "DiscoveryOperationResourceConfiguration",
 ) -> None:
-    """measurement_results_count_for_operation respects status_filter=VALID/INVALID.
+    """measurement_results_count_for_operation counts only the results of the filtered status.
 
-    Uses json_extract(data, '$.reason') on the joined results table:
-    - Valid results have no 'reason' field (NULL)
-    - Invalid results always have a 'reason' field (NOT NULL)
+    The operation holds 2 valid, 1 invalid and 3 intermediate results. The unequal
+    counts make a filter that reads the results of another status report a different
+    count.
 
     Args:
         random_identifier: Factory fixture that returns a random identifier.
@@ -2280,9 +2473,9 @@ def test_measurement_results_count_for_operation_with_status_filter(
         relatedIdentifiers=ml_multi_cloud_operation_configuration.spaces,
     )
 
-    entities = random_ml_multi_cloud_benchmark_performance_entities(3)
+    entities = random_ml_multi_cloud_benchmark_performance_entities(6)
 
-    # 2 valid results, 1 invalid result
+    # 2 valid results, 1 invalid result, 3 intermediate results
     measurements = [
         random_ml_multi_cloud_benchmark_performance_measurement_results(
             entity=entities[0],
@@ -2298,6 +2491,14 @@ def test_measurement_results_count_for_operation_with_status_filter(
             entity=entities[2],
             measurements_per_result=1,
             status=MeasurementResultStateEnum.INVALID,
+        ),
+        *(
+            random_ml_multi_cloud_benchmark_performance_measurement_results(
+                entity=entity,
+                measurements_per_result=1,
+                status=MeasurementResultStateEnum.INTERMEDIATE,
+            )
+            for entity in entities[3:]
         ),
     ]
 
@@ -2329,8 +2530,12 @@ def test_measurement_results_count_for_operation_with_status_filter(
     invalid = sample_store.measurement_results_count_for_operation(
         operation_id=operation_id, status_filter=MeasurementResultStateEnum.INVALID
     )
+    intermediate = sample_store.measurement_results_count_for_operation(
+        operation_id=operation_id,
+        status_filter=MeasurementResultStateEnum.INTERMEDIATE,
+    )
 
-    assert total == 3
+    assert total == 6
     assert valid == 2
     assert invalid == 1
-    assert valid + invalid == total
+    assert intermediate == 3
